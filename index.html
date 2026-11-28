@@ -308,10 +308,10 @@ body.attract .hud,body.attract #onceBar,body.attract #floaters,body.attract #mar
 .hint.gone{opacity:0}
 .hint span{white-space:nowrap}
 kbd{display:inline-block;min-width:20px;padding:3px 6px;border-radius:6px;background:#fff8ec;color:#2a1d10;font:900 12px/1 Nunito,sans-serif;text-align:center;box-shadow:0 2px 0 #b9a98f;margin-right:3px}
-.pcact{position:absolute;transform:translate(-50%,0);display:flex;align-items:center;gap:7px;background:var(--amber);color:#2a1d10;border-radius:999px;padding:5px 12px 5px 5px;font:900 15px/1 Nunito,sans-serif;pointer-events:none;animation:glow 1.1s ease-in-out infinite;white-space:nowrap}
+.pcact{position:absolute;z-index:6;transform:translate(-50%,-100%);display:flex;align-items:center;gap:7px;background:rgba(30,22,40,.88);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 13px 5px 5px;font:900 15px/1 Nunito,sans-serif;pointer-events:auto;cursor:pointer;white-space:nowrap;touch-action:none;user-select:none}.pcact::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-top-color:rgba(255,255,255,.35);border-bottom:0}.pcact.newk{background:var(--amber);color:#2a1d10;border-color:#fff3c4;animation:glow 1.1s ease-in-out infinite}.pcact .hand{display:none}.pcact.tch kbd{display:none}.pcact.tch .hand{display:block}.pcact.tch{padding:7px 15px 7px 9px;font-size:17px}
 .pcact[hidden]{display:none}
 .pcact kbd{font-size:14px;padding:4px 7px;box-shadow:0 2px 0 #8a6a2a}
-.is-touch .pcact{display:none}
+
 .is-touch .hint{display:none}
 .pc-build{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:10px;gap:10px 7px;padding-top:10px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94vw}
 .pc-build .hb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:58px;padding:4px 2px;border-radius:14px;background:rgba(32,20,40,.88);border:2px solid rgba(255,255,255,.16);color:#fff8ec;font:800 14px/1.1 Nunito,sans-serif;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
@@ -465,7 +465,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
   <div class="hint" id="hint"><span><kbd>WASD</kbd> move</span><span><kbd>Click</kbd> swing</span><span><kbd>Space</kbd> roll</span><span><kbd>E</kbd> interact</span><span><kbd>1</kbd>–<kbd>=</kbd> <kbd>Z</kbd>–<kbd>N</kbd> build</span><span><kbd>F</kbd> copter</span><span><kbd>Esc</kbd> stop</span><span><kbd>U</kbd> upgrades</span><span><kbd>I</kbd> bag</span><span><kbd>R</kbd> spin</span><span><kbd>Q</kbd> weapon</span></div>
   <div class="pcspin" id="pcJet" hidden style="margin-top:120px;background:#2f9ec2"><kbd>J</kbd> Jetpack!</div><div class="pcspin" id="pcFrenzy" hidden style="margin-top:80px;background:#e0507a"><kbd>F</kbd> Roll frenzy!</div><div class="pcspin" id="pcCopter" hidden style="margin-top:80px;background:#c86bff"><kbd>F</kbd> Scythe-copter!</div>
   <div class="pcspin" id="pcWpn" hidden style="margin-top:40px"><kbd>Q</kbd> switch weapon</div>
-  <div class="pcact" id="pcAct" hidden><kbd>E</kbd><span id="pcActT"></span></div>
+  <div class="pcact" id="pcAct" hidden><kbd>E</kbd><svg class="hand" viewBox="0 0 24 24" width="22" height="22"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4a1.5 1.5 0 0 1 3 0v6m0-1a1.5 1.5 0 0 1 3 0v4.5c0 4-2.5 7-6.5 7S6 18 4.6 15.4L3 12.6a1.5 1.5 0 0 1 2.4-1.7L7 13V7.5a1.5 1.5 0 0 1 3 0" fill="#fff" stroke="#2a1d10" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="pcActT"></span></div>
 </div>
 
 <div class="tree" id="tree" hidden>
@@ -516,7 +516,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.89</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.90</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -2404,8 +2404,8 @@ addEventListener('keydown', e => {
   if ((e.code === 'KeyI' || e.code === 'Tab') && phase !== 'menu') { toggleBag(); e.preventDefault(); }
   if (e.code === 'Escape' && treeOpen) openTree(false);
   if (e.code === 'KeyF' && treeOpen) { feeding = true; feedT = 0; }
-  if (e.code === 'KeyE' && phase === 'live' && onPad() && !treeOpen) openTree(true);
-  else if (e.code === 'KeyE' && phase === 'live' && !treeOpen) { const it = getInteract(); if (it && it.act) it.act(); }
+  if (e.code === 'KeyE' && phase === 'live' && onPad() && !treeOpen) { actUsed('Crystal'); openTree(true); }
+  else if (e.code === 'KeyE' && phase === 'live' && !treeOpen) { const it = getInteract(); if (it && it.act) { actUsed(it.label); it.act(); } }
 });
 const keySeen = {}; addEventListener('keydown', e => { keySeen[e.code] = performance.now(); }, true);
 function clearInput() { for (const k in keys) keys[k] = false; joy.id = null; joy.x = joy.y = 0; const jz = $('joy'); if (jz) jz.style.display = 'none'; actHeld = false; }
@@ -2455,6 +2455,7 @@ function hold(id, down, up) {
   if (up) { el.addEventListener('pointerup', up); el.addEventListener('pointerleave', up); el.addEventListener('pointercancel', up); }
 }
 let touchAct = false;
+hold('pcAct', () => { iconAct = true; });
 hold('bAct', () => { touchAct = true; P.buffer = 0.15; }, () => { touchAct = false; });
 hold('bDodge', dodge);
 hold('bWall', () => { SFX.click(); setBuild(WALL); }); hold('pWall', () => setBuild(WALL));
@@ -5101,7 +5102,7 @@ function getInteract() {
   if (leashOn && !inBonus && kennelAt >= 0 && tamedCount() < petCap && pets.filter(q => q.tamed && q.kind === 'zombie').length < 3 && !P.onWall) { let lz = null, ld = 1.5; for (const z of zombies) { if (z.dead || !(z.cut >= 1) || z.kind === 'brute') continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < ld) { ld = d; lz = z; } } if (lz && !zombies.some(o => o !== lz && !o.dead && Math.hypot(o.x - P.x, o.z - P.z) < 2.6)) return { label: 'Leash', act: () => leashZombie(lz) }; }
   if (zombies.some(z => !z.dead && Math.hypot(z.x - P.x, z.z - P.z) < 1.4) || P.onWall || P.stuck) return null;
   let best = null, bd = 1.5;
-  const consider = (x, z, o) => { const d = Math.hypot(x - P.x, z - P.z); if (d < bd) { bd = d; best = o; } };
+  const consider = (x, z, o) => { const d = Math.hypot(x - P.x, z - P.z); if (d < bd) { bd = d; o.x = x; o.z = z; best = o; } };
   for (const d of gearDrops) if (!d.dead) consider(d.x, d.z, { label: d.t > (d.sl === 'jetpack' ? (jetOn ? 1 : 0) : d.sl === 'scythe' ? scyRare : gear[d.sl]) ? 'Equip ▲' : 'Scrap +' + (d.sl === 'jetpack' ? 100 : d.sl === 'scythe' ? 40 : 5) * d.t, act: () => equipDrop(d) });
   for (const n of npcs) if (n.sling && n.hostile && !n.dead) { const pc = Math.round(120 * priceK()); consider(n.x, n.z, { label: 'Pay off ' + pc, act: () => { if (scrap < pc) { SFX.bonk(); return; } scrap -= pc; n.hostile = false; n.calm = true; n.life = 25; SFX.coins(5); showLoot('scrap', 'He takes the scrap', 'and leaves you alone', '#ffd166'); } }); }
   if (carried) return { label: 'Put down', act: () => { const pt = carried; carried = null; pt.post = true; pt.px = P.x + P.ax * 0.7; pt.pz = P.z + P.az * 0.7; if (blocked(pt.px, pt.pz, 0.2, true)) { pt.px = P.x; pt.pz = P.z; } pt.x = pt.px; pt.z = pt.pz; pt.tx = pt.px; pt.tz = pt.pz; hearts(pt.x, pt.z); SFX.click(); } };
@@ -5115,7 +5116,7 @@ function getInteract() {
   if (!decoy && decoyCd <= 0 && phase === 'live' && crystal.planted && !hoardeOn) for (const c of sabCamps) if (!c.used) consider(c.x, c.z, { label: 'Decoy ' + DECOY_COST, act: () => plantDecoy(c) });
   if (!guestCtx) { for (const v of vehicles) if (v !== P.mount && !v.water && !v.riderG) consider(v.x, v.z, { label: v.fixed ? 'Ride' : 'Fix ' + Math.round(v.cost * priceK()), act: () => useVehicle(v) }); }
   else for (const v of vehicles) if (GUEST_RIDE[v.kind] && v !== net.hm && !v.riderG) consider(v.x, v.z, { label: v.fixed ? 'Ride' : 'Fix ' + Math.round(v.cost * priceK()), act: () => useVehicle(v) });
-  if (!guestCtx) for (const v of vehicles) if (v.water) { const l = Math.hypot(v.x - P.x, v.z - P.z); if (l < 1.9 && l < bd + 0.4) { bd = l; best = { label: v.fixed ? 'Board' : 'Fix ' + Math.round(v.cost * priceK()), act: () => useVehicle(v) }; } }
+  if (!guestCtx) for (const v of vehicles) if (v.water) { const l = Math.hypot(v.x - P.x, v.z - P.z); if (l < 1.9 && l < bd + 0.4) { bd = l; best = { label: v.fixed ? 'Board' : 'Fix ' + Math.round(v.cost * priceK()), x: v.x, z: v.z, act: () => useVehicle(v) }; } }
   for (const pt of pets) {
     if (!pt.tamed) consider(pt.x, pt.z, { label: pt.kind === 'dog' ? 'Give bone' : 'Give fish', act: () => feedPet(pt) });
     else if (pt.tamed && pt.kind === 'wolf' && !pt.ridden && !guestCtx) consider(pt.x, pt.z, { label: 'Ride wolf', act: () => mountWolf(pt) });
@@ -5127,7 +5128,7 @@ function getInteract() {
   if (kennelAt >= 0 && !guestCtx && pets.some(pt => pt.tamed)) consider(tc(kennelAt % N), tc((kennelAt / N) | 0) + 0.9, { label: 'Pets (' + tamedCount() + ')', act: openPets });
   if (siloAt >= 0 && bakeOn) consider(tc(siloAt % N), tc((siloAt / N) | 0), { label: 'Bake', act: bake });
   for (const n of npcs) if (n.hero && !n.dead && !(n.down > 0)) { const H = HEROES[n.heroType]; consider(n.x, n.z, n.free ? { label: 'Rejoin ' + H.name, act: () => { n.free = false; n.fishing = false; n.hired = true; n.mode = 'guard'; if (n.rod) n.rod.visible = false; hearts(n.x, n.z); sendHome(n); SFX.levelUp(); showLoot('heart', H.full + ' is back at base', '', '#ffd166'); } } : !n.hired ? { label: 'Hire ' + H.name + ' ' + Math.round(H.cost * priceK()), act: () => hireHero(n) } : n.mode === 'follow' && (n.owner || null) !== guestCtx ? { label: H.name + ': follow me', act: () => { n.owner = guestCtx; SFX.click(); hearts(n.x, n.z); } } : { label: n.mode === 'follow' ? H.name + ': send to base' : H.name + ': follow me', act: () => { n.mode = n.mode === 'follow' ? 'guard' : 'follow'; n.owner = guestCtx; SFX.click(); hearts(n.x, n.z); if (n.mode === 'guard') sendHome(n); } }); }
-  { const bd0 = bd; bd = Math.max(bd, 2.3); let tb = null; for (const n of npcs) if (!n.hostile && !n.dead && (n.kind === 'trader' || (n.sling && n.stock))) { const d = Math.hypot(n.x - P.x, n.z - P.z); if (d < bd) { bd = d; tb = n; } } if (tb) best = { label: 'Trade', act: () => tradeWith === tb ? closeTrade() : openTrade(tb) }; else bd = bd0; }
+  { const bd0 = bd; bd = Math.max(bd, 2.3); let tb = null; for (const n of npcs) if (!n.hostile && !n.dead && (n.kind === 'trader' || (n.sling && n.stock))) { const d = Math.hypot(n.x - P.x, n.z - P.z); if (d < bd) { bd = d; tb = n; } } if (tb) best = { label: 'Trade', x: tb.x, z: tb.z, act: () => tradeWith === tb ? closeTrade() : openTrade(tb) }; else bd = bd0; }
   if (!best && nearWater(2.2)) best = { label: 'Fish', act: startFishing };
   return best;
 }
@@ -5183,10 +5184,11 @@ function finishMoveVisual(dt, spd) {
   const g = player.g; g.position.set(P.x, P.y, P.z); g.rotation.y = P.face; if (P.sweepT > 0) { P.sweepT -= dt; g.rotation.y += (1 - P.sweepT / 0.35) * Math.PI * 2; }
   player.roll.rotation.x = P.air ? P.air.t / P.air.dur * Math.PI * 2 : 0; player.inner.rotation.x = 0; player.inner.rotation.z = 0;
   player.scythe.visible = !P.mount || P.mount.water; player.gun.visible = false;
-  const gi = getInteract(); setAct(gi ? gi.label : 'Swing', !!(gi && gi.act));
-  const it2 = getInteract(), pressed = touchAct || (P.buffer > 0 && lastInput !== 'mouse');
-  if (P.mount && P.mount.water && (P.buffer > 0 || touchAct) && P.swingCd <= 0 && !it2) doSwing();
-  else if (pressed && it2 && it2.act) { P.buffer = 0; touchAct = false; it2.act(); }
+  const gi = getInteract(), boat = P.mount && P.mount.water, offOnly = gi && gi.label === 'Get off' && !boat;
+  setAct(gi && !gi.act ? gi.label : offOnly ? 'Get off' : 'Swing', gi && gi.act ? gi : null, dt);
+  if (iconAct) { iconAct = false; if (gi && gi.act) { actUsed(gi.label); gi.act(); } }
+  else if (boat && (P.buffer > 0 || touchAct) && P.swingCd <= 0) doSwing();
+  else if (offOnly && touchAct) { touchAct = false; P.buffer = 0; gi.act(); }
 }
 function updateQuicksand(dt) {
   const on = inb(tt(P.x), tt(P.z)) && grid[idx(tt(P.x), tt(P.z))] === QSAND;
@@ -5438,9 +5440,8 @@ function updatePlayer(dt) {
   const wantAct = phase !== 'over' && (P.buffer > 0 || touchAct || (actHeld && !buildMode));
   const padAct = onPad() && !zombies.some(z => !z.dead && Math.hypot(z.x - P.x, z.z - P.z) < 2.4);
   const it = phase === 'live' && !onPad() ? getInteract() : null;
-  if (it && it.act && (touchAct || (P.buffer > 0 && lastInput !== 'mouse'))) { P.buffer = 0; touchAct = false; it.act(); }
-  else if (wantAct && padAct && (!buildMode || lastInput !== 'mouse') && (touchAct || (P.buffer > 0 && lastInput !== 'mouse'))) { P.buffer = 0; touchAct = false; openTree(true); }
-  else if (weapon !== 'scythe') { P.buffer = 0; }
+  if (iconAct) { iconAct = false; if (it && it.act) { actUsed(it.label); it.act(); } else if (padAct) { actUsed('Crystal'); openTree(true); } }
+  if (weapon !== 'scythe') { P.buffer = 0; }
   else if (wantAct && P.swingCd <= 0 && !(lastInput === 'mouse' && buildMode)) { if (P.onWall && !longScy) { P.buffer = 0; if (gate('nowallw', 2500)) floater(P.x, P.z, 'Get a gun or the Long scythe', '#ffd166'); } else doSwing(); }
   if (P.hurtT > 3.5 && P.hp < 100) P.hp = Math.min(100, P.hp + 5 * dt);
 
@@ -5455,7 +5456,7 @@ function updatePlayer(dt) {
   const s = P.swingT > 0 ? P.swingT / 0.17 : 0;
   player.pivot.rotation.y = P.swingT > 0 ? -1.4 + s * 2.8 : player.pivot.rotation.y + (0.25 - player.pivot.rotation.y) * (1 - Math.exp(-dt * 12));
   trailMesh.material.opacity = Math.max(0, trailMesh.material.opacity - dt * 5);
-  setAct(padAct ? 'Crystal' : it ? it.label : P.onWall && weapon !== 'scythe' ? 'Shoot' : P.onWall && !longScy ? 'No weapon' : weapon !== 'scythe' ? 'Shoot' : 'Swing', padAct || !!(it && it.act));
+  setAct(it && !it.act ? it.label : P.onWall && weapon !== 'scythe' ? 'Shoot' : P.onWall && !longScy ? 'No weapon' : weapon !== 'scythe' ? 'Shoot' : 'Swing', it && it.act ? it : padAct ? { label: 'Crystal', x: tc(crystal.i), z: tc(crystal.j) } : null, dt);
   updateQuicksand(dt);
 }
 
@@ -5657,7 +5658,7 @@ function updateFx(dt) {
     padMark.position.set(tc(crystal.i), 0, tc(crystal.j + 1)); const on = onPad();
     padMark.userData.arrow.position.y = 0.32 + Math.abs(Math.sin(time * 3)) * 0.18; padMark.userData.ring.scale.setScalar(on ? 1.25 : 1 + Math.sin(time * 3) * 0.06);
     padMark.userData.ring.material.color.setHex(points > 0 ? 0xf2b632 : 0x5fd4ff);
-    if (on) tip(lastInput === 'touch' ? 'Tap Crystal to feed and upgrade.' : 'Press E to feed and upgrade.', 'padtip');
+    if (on) tip(lastInput === 'touch' ? 'Tap the hand icon to feed and upgrade.' : 'Press E to feed and upgrade.', 'padtip');
   }
   gem.rotation.y += dt * 0.8; if (crystal.planted) gem.position.y += crystal.towerH || 0;
   crystal.hitT -= dt; mat.gem.emissive.setHex(crystal.hitT > 0 && Math.sin(time * 40) > 0 ? 0xe2483d : 0x1a7fa5);
@@ -5716,10 +5717,20 @@ function updateCamera(dt) {
 let hudCache = {};
 let cGhost = 100, pcActLbl = '', playerBase = 0x3fb8d6;
 function tintPlayer(body, hat) { playerBase = body; if (!player.hatOwn) { const hm = mat.hat.clone(); player.hatParts.forEach(h => { h.material = hm; }); player.hatOwn = hm; } player.hatOwn.color.setHex(hat); applyGear(); }
-function setAct(label, glow) {
-  setText('bAct', label); $('bAct').classList.toggle('interact', !!glow);
-  const show = !!glow && lastInput !== 'touch' && phase === 'live' && !treeOpen; setHidden('pcAct', !show); pcActLbl = show ? label : '';
-  if (show) { setText('pcActT', label); _mv.set(P.x, 0, P.z + 0.55).project(camera); const el = $('pcAct'); el.style.left = ((_mv.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - _mv.y) / 2 * innerHeight) + 'px'; }
+let iconAct = false, actSeen = new Set(), actNear = {};
+try { actSeen = new Set(JSON.parse(localStorage.getItem('hoarderActSeen') || '[]')); } catch (e) {}
+const actKind = l => String(l).replace(/[\d+▲()]/g, '').trim().split(' ')[0];
+function actUsed(l) { const k = actKind(l); if (actSeen.has(k)) return; actSeen.add(k); try { localStorage.setItem('hoarderActSeen', JSON.stringify([...actSeen])); } catch (e) {} }
+function setAct(label, it, dt) {
+  setText('bAct', label); $('bAct').classList.remove('interact');
+  const show = !!it && phase === 'live' && !treeOpen && !mg && !attract; setHidden('pcAct', !show); pcActLbl = show ? it.label : '';
+  if (!show) return;
+  const k = actKind(it.label), fresh = !actSeen.has(k);
+  if (fresh && (actNear[k] = (actNear[k] || 0) + (dt || 0)) > 60) actUsed(it.label);
+  const el = $('pcAct'); el.classList.toggle('newk', fresh); el.classList.toggle('tch', lastInput === 'touch');
+  setText('pcActT', it.label);
+  const x = it.x ?? P.x, z = it.z ?? P.z; _mv.set(x, (it.x == null ? 1.9 : 1.7) + (P.mount && it.x == null ? 0.6 : 0), z).project(camera);
+  el.style.left = Math.max(60, Math.min(innerWidth - 60, (_mv.x + 1) / 2 * innerWidth)) + 'px'; el.style.top = Math.max(70, (1 - _mv.y) / 2 * innerHeight) + 'px';
 }
 function setText(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } }
 function setHidden(id, v) { const k = id + ':h'; if (hudCache[k] !== v) { hudCache[k] = v; $(id).hidden = v; } }
