@@ -144,6 +144,7 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 .nd.tease{width:4.6%;background:rgba(255,255,255,.12);box-shadow:none;cursor:default;font:800 11px/1 Nunito,sans-serif;color:rgba(255,248,236,.5)}
 .nd.sel{transform:translate(-50%,-50%) scale(1.15)}
 .nd .lbl{position:absolute;top:104%;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 11px/1.1 Nunito,sans-serif;color:var(--ink);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.ncost{font:800 13px/1.35 Nunito,sans-serif;color:#ffd166;margin:4px 0 2px}.ncost .nut{width:14px;height:14px;vertical-align:-2px}
 .detail{width:100%;min-height:84px;background:rgba(255,255,255,.06);border-radius:14px;padding:10px 14px;text-align:center}
 .detail b{display:block;font:22px/1.1 'Lilita One',sans-serif;margin-bottom:4px}
 .detail p{margin:0 0 8px;opacity:.85}
@@ -192,7 +193,7 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 .banner{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 196px);text-align:center;font:clamp(28px,7.5vw,48px)/1 'Lilita One',sans-serif;color:var(--ink);text-shadow:0 4px 0 rgba(0,0,0,.25);opacity:0;transform:scale(.8);transition:opacity .35s,transform .35s}
 .banner.show{opacity:1;transform:scale(1)}
 .inmenu .hud>*:not(.screen),.inmenu .touch,.inmenu .pc-build,.inmenu .hint{visibility:hidden}
-#quitBox{pointer-events:auto}body.qmenu .hud>*:not(#quitBox),body.qmenu>*:not(#hud):not(canvas):not(svg):not(script){visibility:hidden!important}
+#quitBox,#pauseBox{pointer-events:auto}#pauseBox h2{font-size:34px}body.qmenu .hud>*:not(#quitBox):not(#pauseBox),body.qmenu>*:not(#hud):not(canvas):not(svg):not(script){visibility:hidden!important}
 #cPill .bar,#hpPill .bar{width:118px!important;height:11px}
 #mazePill{padding:3px 7px;font-size:11px;gap:3px}
 @media (max-width:600px) and (orientation:portrait){
@@ -252,6 +253,8 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 #cBarWrap{position:relative}
 .pill.nope{animation:nope .45s}
 @keyframes nope{20%,60%{transform:translateX(-6px);background:#b8322a}40%,80%{transform:translateX(6px);background:#b8322a}}
+#bErase.undo,#pErase.undo{background:#2f6b3a!important;border-color:#7be08a!important;color:#fff;animation:glow 1s ease-in-out infinite}
+#bDodge.blk{opacity:.55}#bDodge.blk::after{content:'';position:absolute;inset:8px;border-radius:50%;border:4px solid rgba(255,90,80,.85);background:linear-gradient(135deg,transparent 46%,rgba(255,90,80,.85) 46%,rgba(255,90,80,.85) 54%,transparent 54%);pointer-events:none}
 #bDodge.mash{background:var(--amber);color:#2a1d10;animation:glow .5s ease-in-out infinite}
 .hurt{position:absolute;inset:0;box-shadow:inset 0 0 90px 20px rgba(226,72,61,.55);opacity:0;transition:opacity .25s}
 .hurt.show{opacity:1;transition:none}
@@ -361,6 +364,21 @@ body.attract .hud,body.attract #onceBar,body.attract #floaters,body.attract #mar
   .tray{bottom:calc(env(safe-area-inset-bottom) + 12px);right:calc(env(safe-area-inset-right) + 250px);grid-template-columns:repeat(4,56px);max-height:calc(100dvh - 150px)}
   .lefty .tray{right:auto;left:calc(env(safe-area-inset-left) + 250px)}
   #tray .cbtn{width:56px;height:56px}
+  .top{flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;gap:6px;top:calc(env(safe-area-inset-top) + 6px)}
+  .top .row{display:contents}
+  .top .pill{padding:3px 9px;font-size:14px;min-height:0}
+  #cPill{order:-1}#hpPill{order:99}
+  #cPill .bar,#hpPill .bar{width:96px!important;height:10px}
+  #bTree .bar{width:40px!important}
+  #bPlant{padding:6px 14px;font-size:15px;margin:0}
+  .top .row:has(#hoarde) #hoarde.pill{flex-direction:row;gap:4px}
+  .top .row:has(#hoarde) #hoarde.pill .sky{width:32px;height:32px;padding:5px 2px}
+  .top .row:has(#hoarde) .nestp.pill{padding:2px 8px;font-size:11px}
+  .tree{grid-template-columns:minmax(0,1fr) min(42vw,380px);grid-template-rows:auto auto minmax(0,1fr);column-gap:16px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 60px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 12px)}
+  .tree .thead{grid-column:1;grid-row:1}.tree h2{font-size:20px}
+  .tree .ttabs{grid-column:1;grid-row:2}
+  .tree .tmid{grid-column:1;grid-row:3;height:100%}
+  .tree .tfoot{grid-column:2;grid-row:1/span 3;width:100%;max-height:100%;overflow:auto;align-self:center}
 }
 .hint{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 136px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;max-width:min(860px,94vw);font:800 13px/1 Nunito,sans-serif;color:#fff8ec;background:rgba(32,20,40,.72);padding:9px 14px;border-radius:14px;transition:opacity .8s;pointer-events:none}
 .hint.gone{opacity:0}
@@ -409,7 +427,8 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
 .sum span{background:rgba(255,255,255,.08);border-radius:12px;padding:8px;font:800 12px/1.2 Nunito,sans-serif;opacity:.9}
 .sum span b{display:block;font:22px/1 'Lilita One',sans-serif;color:var(--gold)}
 .newbest{color:var(--amber);font:22px/1 'Lilita One',sans-serif;margin:-6px 0 10px;animation:pz 1s infinite}
-.card #bSet,.card #bContinue,.card #bPlay,.card #bCoop{display:block;margin:10px auto 0;min-width:220px}
+.modeb{display:block;margin:10px auto 0;min-width:240px}.modeb b{display:block;font-size:19px}.modeb small{display:block;font:700 12px/1.3 Nunito,sans-serif;opacity:.85;margin-top:2px}
+.card #bTut,.card #bSet,.card #bContinue,.card #bPlay,.card #bCoop{display:block;margin:10px auto 0;min-width:220px}
 .coop{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .coop[hidden]{display:none}
 .joinrow{display:flex;gap:8px}
@@ -442,10 +461,10 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
     <div class="row">
       <div class="pill phase" id="phase"></div>
       <button class="btn cyan" id="bPlant" hidden>Plant crystal</button>
-      <div id="onceBar" hidden></div><div id="lowhp"></div><div id="crysAlert" hidden><div class="glow"></div><svg viewBox="0 0 48 48" width="64" height="64"><path d="M6 24 H34 M24 10 L40 24 L24 38" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 24 H34 M24 10 L40 24 L24 38" stroke="#ff4a4a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div id="reveal" hidden><div class="rays"></div><div class="rcard"><div id="revIcon"></div><b id="revName"></b><span id="revRar"></span></div></div><div class="pill phase nestp" id="bonusPill" hidden style="color:#e2b8ff"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M5 21 V9 A7 7 0 0 1 19 9 V21" stroke="#e2b8ff" stroke-width="3" fill="none"/></svg><span id="bonusN"></span></div><div class="pill phase nestp" id="mazePill" hidden style="color:#ffe9a8"><span id="mazeN"></span><svg viewBox="0 0 24 24" width="14" height="14" style="margin-left:3px"><path d="M12 2 L20.5 7 V17 L12 22 L3.5 17 V7 Z" fill="#c9ccd2"/><circle cx="12" cy="12" r="3.6" fill="#7b818a"/></svg></div><div id="mazeTip" hidden>Longer zombie path = more scrap per kill<br><span style="color:#fff8ec;font-weight:600">Green arrows show their route</span></div><div id="bossBar" hidden style="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 178px);transform:translateX(-50%);width:min(70vw,320px);height:14px;border-radius:8px;background:rgba(0,0,0,.55);border:2px solid #ffd166;overflow:hidden;z-index:6;pointer-events:none"><div id="bossFill" style="height:100%;width:100%;background:linear-gradient(90deg,#c0392b,#ff6b3d)"></div><svg viewBox="0 0 24 24" width="22" height="22" style="position:absolute;left:-2px;top:-5px"><path d="M3 18 L5 7 L9 12 L12 5 L15 12 L19 7 L21 18 Z" fill="#ffd166"/></svg></div><div class="pill phase nestp" id="goldPill" hidden style="color:#ffd166"><b>×3</b><span id="goldN"></span></div><div class="pill phase nestp" id="decoyPill" hidden style="color:#d9b3ff"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 2 L18 12 L12 22 L6 12 Z" fill="#d9b3ff"/></svg><span id="decoyN"></span></div><div class="pill phase nestp" id="lurePill" hidden style="color:#ffb0a0"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M3 10 H7 L15 4 V20 L7 14 H3 Z" fill="#ffb0a0"/></svg><span id="lureN"></span></div><div class="pill phase nestp" id="peacePill" hidden style="color:#bdf5c8"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 3 Q18 4 18 12 V16 L20 18 H4 L6 16 V12 Q6 4 12 3 Z" fill="#bdf5c8"/></svg><span id="peaceN"></span></div><div class="pill phase nestp" id="ammoPill" hidden style="color:#ffd166"><span id="ammoI" style="display:flex"></span><span id="ammoN">0</span></div><div class="pill phase nestp" id="nestPill" hidden><svg viewBox="0 0 24 24" width="18" height="18"><path d="M2 20 Q12 2 22 20 Z" fill="#6b5240"/><ellipse cx="12" cy="17" rx="4" ry="3" fill="#120a08"/><circle cx="10.5" cy="16.5" r=".9" fill="#9bff5a"/><circle cx="13.5" cy="16.5" r=".9" fill="#9bff5a"/></svg><span id="nestN">1</span></div><div class="pill phase hoarde" id="hoarde" hidden><svg class="sky" viewBox="0 0 48 27"><g id="skyBody" transform="translate(24 13.5)"><g id="skyRays" stroke="#ffd166" stroke-width="1.6" stroke-linecap="round"><line x1="0" y1="-9" x2="0" y2="-11.5"/><line x1="0" y1="9" x2="0" y2="11.5"/><line x1="-9" y1="0" x2="-11.5" y2="0"/><line x1="9" y1="0" x2="11.5" y2="0"/><line x1="6.4" y1="6.4" x2="8.1" y2="8.1"/><line x1="-6.4" y1="6.4" x2="-8.1" y2="8.1"/><line x1="6.4" y1="-6.4" x2="8.1" y2="-8.1"/><line x1="-6.4" y1="-6.4" x2="-8.1" y2="-8.1"/></g><circle id="skySun" r="4.6" fill="#ffd166"/><g id="skyMoon" style="display:none"><mask id="moonMask" maskUnits="userSpaceOnUse" x="-8" y="-8" width="16" height="16"><circle r="5.6" fill="#fff"/><circle r="5" id="moonDark" fill="#000"/></mask><circle r="5.6" fill="#e9eeff" opacity=".12"/><circle r="5.6" id="moonLit" fill="#e9eeff" mask="url(#moonMask)"/></g></g></svg><span id="hoardeT"></span></div>
+      <div id="onceBar" hidden></div><div id="lowhp"></div><div id="crysAlert" hidden><div class="glow"></div><svg viewBox="0 0 48 48" width="64" height="64"><path d="M6 24 H34 M24 10 L40 24 L24 38" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 24 H34 M24 10 L40 24 L24 38" stroke="#ff4a4a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div id="reveal" hidden><div class="rays"></div><div class="rcard"><div id="revIcon"></div><b id="revName"></b><span id="revRar"></span></div></div><div class="pill phase nestp" id="bonusPill" hidden style="color:#e2b8ff"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M5 21 V9 A7 7 0 0 1 19 9 V21" stroke="#e2b8ff" stroke-width="3" fill="none"/></svg><span id="bonusN"></span></div><div class="pill phase nestp" id="shieldPill" hidden style="color:#5fe0ff"><span id="shieldN"></span></div><div class="pill phase nestp" id="mazePill" hidden style="color:#ffe9a8"><span id="mazeN"></span><svg viewBox="0 0 24 24" width="14" height="14" style="margin-left:3px"><path d="M12 2 L20.5 7 V17 L12 22 L3.5 17 V7 Z" fill="#c9ccd2"/><circle cx="12" cy="12" r="3.6" fill="#7b818a"/></svg></div><div id="mazeTip" hidden>Longer zombie path = more scrap per kill<br><span style="color:#fff8ec;font-weight:600">Green arrows show their route</span></div><div id="bossBar" hidden style="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 178px);transform:translateX(-50%);width:min(70vw,320px);height:14px;border-radius:8px;background:rgba(0,0,0,.55);border:2px solid #ffd166;overflow:hidden;z-index:6;pointer-events:none"><div id="bossFill" style="height:100%;width:100%;background:linear-gradient(90deg,#c0392b,#ff6b3d)"></div><svg viewBox="0 0 24 24" width="22" height="22" style="position:absolute;left:-2px;top:-5px"><path d="M3 18 L5 7 L9 12 L12 5 L15 12 L19 7 L21 18 Z" fill="#ffd166"/></svg></div><div class="pill phase nestp" id="goldPill" hidden style="color:#ffd166"><b>×3</b><span id="goldN"></span></div><div class="pill phase nestp" id="decoyPill" hidden style="color:#d9b3ff"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 2 L18 12 L12 22 L6 12 Z" fill="#d9b3ff"/></svg><span id="decoyN"></span></div><div class="pill phase nestp" id="lurePill" hidden style="color:#ffb0a0"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M3 10 H7 L15 4 V20 L7 14 H3 Z" fill="#ffb0a0"/></svg><span id="lureN"></span></div><div class="pill phase nestp" id="peacePill" hidden style="color:#bdf5c8"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 3 Q18 4 18 12 V16 L20 18 H4 L6 16 V12 Q6 4 12 3 Z" fill="#bdf5c8"/></svg><span id="peaceN"></span></div><div class="pill phase nestp" id="ammoPill" hidden style="color:#ffd166"><span id="ammoI" style="display:flex"></span><span id="ammoN">0</span></div><div class="pill phase nestp" id="nestPill" hidden><svg viewBox="0 0 24 24" width="18" height="18"><path d="M2 20 Q12 2 22 20 Z" fill="#6b5240"/><ellipse cx="12" cy="17" rx="4" ry="3" fill="#120a08"/><circle cx="10.5" cy="16.5" r=".9" fill="#9bff5a"/><circle cx="13.5" cy="16.5" r=".9" fill="#9bff5a"/></svg><span id="nestN">1</span></div><div class="pill phase hoarde" id="hoarde" hidden><svg class="sky" viewBox="0 0 48 27"><g id="skyBody" transform="translate(24 13.5)"><g id="skyRays" stroke="#ffd166" stroke-width="1.6" stroke-linecap="round"><line x1="0" y1="-9" x2="0" y2="-11.5"/><line x1="0" y1="9" x2="0" y2="11.5"/><line x1="-9" y1="0" x2="-11.5" y2="0"/><line x1="9" y1="0" x2="11.5" y2="0"/><line x1="6.4" y1="6.4" x2="8.1" y2="8.1"/><line x1="-6.4" y1="6.4" x2="-8.1" y2="8.1"/><line x1="6.4" y1="-6.4" x2="8.1" y2="-8.1"/><line x1="-6.4" y1="-6.4" x2="-8.1" y2="-8.1"/></g><circle id="skySun" r="4.6" fill="#ffd166"/><g id="skyMoon" style="display:none"><mask id="moonMask" maskUnits="userSpaceOnUse" x="-8" y="-8" width="16" height="16"><circle r="5.6" fill="#fff"/><circle r="5" id="moonDark" fill="#000"/></mask><circle r="5.6" fill="#e9eeff" opacity=".12"/><circle r="5.6" id="moonLit" fill="#e9eeff" mask="url(#moonMask)"/></g></g></svg><span id="hoardeT"></span></div>
     </div>
   </div>
-  <button class="btn dark mute" id="bHome" aria-label="Main menu" style="right:auto;left:calc(env(safe-area-inset-left) + 4px);top:calc(env(safe-area-inset-top) + 8px);width:31px;height:31px"><svg viewBox="0 0 24 24"><path d="M4 6.5 H20 M4 12 H20 M4 17.5 H20" stroke="#fff8ec" stroke-width="2.6" stroke-linecap="round"/></svg></button><div class="screen" id="quitBox" hidden><div class="card qcard"><h2>Menu</h2><button class="btn" id="bQuitNo">Keep playing</button><button class="btn dark" id="bQuitYes">Save &amp; main menu</button><div class="qset"><label class="setrow">Volume <input type="range" id="qVol" min="0" max="100" value="80"></label><div class="mtogs"><label class="sw"><input type="checkbox" id="qAuto"><i></i>Auto-attack</label><label class="sw"><input type="checkbox" id="qShake"><i></i>Screen shake</label><label class="sw"><input type="checkbox" id="qLefty"><i></i>Left-handed</label><label class="sw pconly"><input type="checkbox" id="qGoals"><i></i>Goal list</label></div></div></div></div>
+  <button class="btn dark mute" id="bHome" aria-label="Menu and settings" style="right:auto;left:calc(env(safe-area-inset-left) + 4px);top:calc(env(safe-area-inset-top) + 8px);width:38px;height:38px;border:2px solid rgba(255,255,255,.35)"><svg viewBox="0 0 24 24"><path d="M4 6.5 H20 M4 12 H20 M4 17.5 H20" stroke="#fff8ec" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="btn dark mute" id="bPause" aria-label="Pause" style="right:auto;left:calc(env(safe-area-inset-left) + 4px);top:calc(env(safe-area-inset-top) + 52px);width:38px;height:38px;border:2px solid rgba(255,255,255,.35)"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="#fff8ec"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#fff8ec"/></svg></button><div class="screen" id="pauseBox" hidden><div class="card"><h2>Paused</h2><button class="btn" id="bResume">Resume</button></div></div><div class="screen" id="quitBox" hidden><div class="card qcard"><h2>Menu</h2><button class="btn" id="bQuitNo">Keep playing</button><button class="btn dark" id="bQuitYes">Save &amp; main menu</button><div class="qset"><label class="setrow">Volume <input type="range" id="qVol" min="0" max="100" value="80"></label><div class="mtogs"><label class="sw"><input type="checkbox" id="qAuto"><i></i>Auto-attack</label><label class="sw"><input type="checkbox" id="qShake"><i></i>Screen shake</label><label class="sw"><input type="checkbox" id="qLefty"><i></i>Left-handed</label><label class="sw pconly"><input type="checkbox" id="qGoals"><i></i>Goal list</label></div></div></div></div>
   <button class="btn dark mute bagbtn" id="bBag" aria-label="Inventory"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 V4.5 a2.5 2.5 0 0 1 5 0 V5.5" fill="none" stroke="#e8c48a" stroke-width="1.8"/><rect x="5" y="5.5" width="14" height="16" rx="4.5" fill="#c99a5b"/><rect x="7.5" y="13" width="9" height="6" rx="2" fill="#a97a43"/><path d="M7.5 15.5 H16.5" stroke="#6b4a2b" stroke-width="1.2"/><rect x="5" y="9" width="14" height="1.6" fill="#a97a43"/></svg><i class="bagdot" id="bagDot" hidden></i></button>
   <div class="bag" id="bag" hidden><button class="bagx" id="bBagX" aria-label="Close">✕</button>
     <div class="bagrow" id="bagWpn"></div>
@@ -460,7 +479,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
   <div class="pcspin" id="pcSpin" hidden>R · Spin attack ready</div>
   <div class="trade" id="trade" hidden><div class="thd"><b>Trader</b><button id="bTradeX" aria-label="Close">✕</button></div><div id="tradeList"></div></div>
   <div class="goals" id="goals"></div>
-  <div id="guide" hidden><span class="gn" id="gN">1</span><span><span id="gT"></span><span class="gp" id="gP"></span></span><button id="gSkip">Skip</button></div>
+  <div id="guide" hidden style="pointer-events:auto"><span class="gn" id="gN">1</span><span><span id="gT"></span><span class="gp" id="gP"></span></span><button id="gSkip">Skip</button></div>
   <div id="gHand" hidden><svg viewBox="0 0 24 24" width="38" height="38"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4a1.5 1.5 0 0 1 3 0v6m0-1a1.5 1.5 0 0 1 3 0v4.5c0 4-2.5 7-6.5 7S6 18 4.6 15.4L3 12.6a1.5 1.5 0 0 1 2.4-1.7L7 13V7.5a1.5 1.5 0 0 1 3 0" fill="#fff" stroke="#2a1d10" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
   <div id="edgeRed"></div><div id="joyZone" hidden><span>Move</span></div>
   <div id="demoCap" hidden></div><div id="demoFade"></div>
@@ -548,6 +567,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
     <div class="detail" id="treeDetail"></div>
   </div>
 </div>
+<div class="screen" id="modeAsk" style="z-index:30" hidden><div class="card"><h2>Choose a mode</h2><button class="btn modeb" id="bModeNormal"><b>Normal</b><small>The full game</small></button><button class="btn cyan modeb" id="bModeEasy"><b>Easy</b><small>2-minute crystal shield, slower and smaller waves</small></button><button class="btn dark" id="bModeBack">Back</button></div></div>
 <div class="screen" id="newAsk" style="z-index:30" hidden><div class="card"><h2>Start a new world?</h2><p id="newAskTxt">Your saved world will be erased.</p><button class="btn" id="bNewYes">Start new world</button><button class="btn dark" id="bNewNo">Keep my save</button></div></div>
 <div class="screen" id="lobby" hidden>
   <div class="card lobbycard">
@@ -569,6 +589,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
     <button class="btn" id="bContinue">Continue <span id="contLv"></span></button>
     <button class="btn" id="bPlay">New game</button>
     <button class="btn dark" id="bCoop">Co-op</button>
+    <button class="btn dark" id="bTut">Tutorial</button>
     <button class="btn dark" id="bSet">Settings</button>
     <div class="mtogs"><label class="sw"><input type="checkbox" id="mAuto"><i></i>Auto-attack</label><label class="sw pconly"><input type="checkbox" id="mGoals"><i></i>Goal list</label></div>
     <div class="coop" id="setBox" hidden>
@@ -583,7 +604,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.05</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.06</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -850,6 +871,7 @@ ghost.add(ghostWall, ghostPit); ghost.visible = false; scene.add(ghost);
 const P = { extend: 0, wasRolling: false, x: 0, z: 0, y: 0, vx: 0, vz: 0, ax: 0, az: 1, face: 0, hp: 100, hurtT: 9, dodgeT: 0, dodgeCd: 0, dx: 0, dz: 1, swingCd: 0, swingT: 0, buffer: 0, mvx: 0, mvz: 1, onWall: false };
 let zombies = [], gibs = [], floaters = [], bullets = [], barrels = [], spawnTiles = [], spawnStrips = [];
 let phase = 'menu', timer = 0, toSpawn = 0, spawnT = 0, scrap = 0, buildMode = 0, lastPaint = -1, drawId = null;
+let gameMode = 'normal', shieldT = 0, shieldMesh = null; const easyK = () => gameMode === 'easy' ? 0.7 : gameMode === 'tutorial' ? 0.6 : 1;
 let level = 1, charge = 0, liveTime = 0, graceT = 0, surgeT = 90, trickleT = 2, feedT = 0, feeding = false, scy = 1, regen = 0, wallTough = 100, barrelUnlocked = false;
 let hoardeDir = null, hoardeWarned = false, hoardeWarn10 = false, hoardeT = 600, hoardeLeft = 0, hoardeOn = false, hoardeCount = 0, hoardes = 0, stage = 'day';
 const STAGE_NAME = { day: 'Day', dusk: 'Dusk', night: 'Night' };
@@ -1077,6 +1099,7 @@ function newGoal() {
   const g = pool[(Math.random() * pool.length) | 0]; g.base = g.abs ? 0 : g.get(); g.reward = 15 + level * 6; goals.push(g);
 }
 function updateGoals() {
+  setHidden('shieldPill', !(shieldT > 0) || phase !== 'live'); if (shieldT > 0) setText('shieldN', '🛡 ' + fmtT(Math.ceil(shieldT)));
   setHidden('mazePill', phase !== 'live' || !crystal.planted || mazeF < 1.05); setText('mazeN', 'Maze ×' + mazeF.toFixed(1));
   if (phase !== 'live' || !crystal.planted || netRole === 'guest') { $('goals').innerHTML = ''; return; }
   while (goals.length < 3) { const n0 = goals.length; newGoal(); if (goals.length === n0) break; }
@@ -1137,7 +1160,36 @@ function blocked(x, z, r, fp) {
   return false;
 }
 function moatAt(x, z, r) { for (let i = tt(x - r); i <= tt(x + r); i++) for (let j = tt(z - r); j <= tt(z + r); j++) { if (!inb(i, j)) continue; const n = idx(i, j), g = grid[n]; if (g === MOAT || (g === DRAWB && !drawDown(n))) { const x0 = i - HALF, z0 = j - HALF, cx = Math.max(x0, Math.min(x, x0 + 1)), cz = Math.max(z0, Math.min(z, z0 + 1)); if ((x - cx) ** 2 + (z - cz) ** 2 < r * r) return true; } } return false; }
+// Rolling along a run of pits/moat: keep the player centred in the lane and follow turns instead of rolling off the end into a wall.
+// Rolling along a walled lane of pits/moat: keep the player centred and carry them round corners.
+// Only kicks in when both sides of the lane are walls, so open pit fields roll freely. At a fork the joystick picks the way; with no input it goes straight or stops.
+function rollFunnel(ti, tj, dt) {
+  const isGap = (i, j) => { if (!inb(i, j)) return false; const n = idx(i, j); return (grid[n] === PIT && fill[n] < CAP) || grid[n] === MOAT; };
+  const wallT = (i, j) => solid(i, j, false);
+  const ax = Math.abs(P.dx) >= Math.abs(P.dz), cx = ax ? Math.sign(P.dx) : 0, cz = ax ? 0 : Math.sign(P.dz);
+  const lane = ax ? wallT(ti, tj - 1) && wallT(ti, tj + 1) : wallT(ti - 1, tj) && wallT(ti + 1, tj);
+  const ahead = isGap(ti + cx, tj + cz), aheadWall = wallT(ti + cx, tj + cz);
+  if (!lane && !aheadWall) return;
+  const k = Math.min(1, dt * 12);
+  if (lane) { if (ax) { P.z += (tc(tj) - P.z) * k; P.dz *= 1 - k; } else { P.x += (tc(ti) - P.x) * k; P.dx *= 1 - k; } const l = Math.hypot(P.dx, P.dz) || 1; P.dx /= l; P.dz /= l; }
+  const past = ax ? (P.x - tc(ti)) * cx : (P.z - tc(tj)) * cz;
+  if (past < -0.05 || ahead || !aheadWall) return;
+  const sides = (ax ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0]]).filter(([sx, sz]) => isGap(ti + sx, tj + sz));
+  if (!sides.length) return;
+  let pick = sides.length === 1 ? sides[0] : null;
+  const jx = joy.x + ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0), jz = joy.y + ((keys.KeyS || keys.ArrowDown) ? 1 : 0) - ((keys.KeyW || keys.ArrowUp) ? 1 : 0);
+  if (Math.hypot(jx, jz) > 0.3) { let best = -0.2; for (const sd of sides) { const d = sd[0] * jx + sd[1] * jz; if (d > best) { best = d; pick = sd; } } }
+  if (!pick) return;
+  P.dx = pick[0]; P.dz = pick[1]; if (ax) P.x = tc(ti); else P.z = tc(tj); if (gate('rollTurn', 150)) tone({ type: 'triangle', f: 520, f2: 780, t: 0.06, v: 0.035 });
+}
 function moveEnt(e, dx, dz, r, fp) {
+  { const L = Math.max(Math.abs(dx), Math.abs(dz)); if (L > 0.22) { const n = Math.min(12, Math.ceil(L / 0.22)); for (let k = 0; k < n; k++) moveEnt(e, dx / n, dz / n, r, fp); return; } }
+  // Player stuck over a pit/moat (e.g. a roll ended mid-gap): let them walk off it, but never through walls.
+  if (e === P && fp !== false && blocked(e.x, e.z, r, fp) && !blocked(e.x, e.z, r, false)) {
+    const ci = tt(e.x), cj = tt(e.z); let best = null, bs = -9;
+    for (const [a, b] of D8) { const i = ci + a, j = cj + b; if (!inb(i, j) || solid(i, j, true)) continue; const vx = tc(i) - e.x, vz = tc(j) - e.z, vl = Math.hypot(vx, vz) || 1, sc = (dx * vx + dz * vz) / ((Math.hypot(dx, dz) || 1) * vl) - vl * 0.4; if (sc > bs) { bs = sc; best = [vx / vl, vz / vl]; } }
+    const sp = Math.max(Math.hypot(dx, dz), 0.04); if (best) { e.x += best[0] * sp; e.z += best[1] * sp; if (blocked(e.x, e.z, r, false)) { e.x -= best[0] * sp; e.z -= best[1] * sp; } } return;
+  }
   if (blocked(e.x, e.z, r, fp)) { if (fp === true && moatAt(e.x + dx, e.z + dz, r) && !moatAt(e.x, e.z, r)) { e.vx *= 0.2; e.vz *= 0.2; return; } if (e !== P && !inBonus) { const ni = tt(e.x + dx), nj = tt(e.z + dz), ci = tt(e.x), cj = tt(e.z); if (inb(ni, nj) && grid[idx(ni, nj)] === WATER && !(inb(ci, cj) && grid[idx(ci, cj)] === WATER)) { e.vx *= 0.2; e.vz *= 0.2; return; } } e.x += dx; e.z += dz; return; }
   let mv = false;
   if (!blocked(e.x + dx, e.z, r, fp)) { e.x += dx; mv = true; } else e.vx *= 0.2;
@@ -1224,6 +1276,13 @@ function makeRock() {
   r.castShadow = r.receiveShadow = true; g.add(r);
   if (Math.random() < 0.6) { const r2 = new THREE.Mesh(geo.rock, mat.rock2); r2.scale.setScalar(0.45); r2.position.set((Math.random() - 0.5) * 0.5, 0.15, (Math.random() - 0.5) * 0.5); r2.castShadow = true; g.add(r2); }
   return g;
+}
+const canyonFill = new Map(), CANYON_CAP = 200;
+function canyonVis(n) { const o = tileObj[n], c = canyonFill.get(n) || 0; if (o && o.children[1]) o.children[1].position.y = -1.38 + 1.25 * Math.min(1, c / CANYON_CAP); }
+function canyonFall(n) {
+  const c = (canyonFill.get(n) || 0) + 1; canyonFill.set(n, c); SFX.pitFall(Math.min(CAP, 1 + (c / CANYON_CAP) * CAP));
+  if (c >= CANYON_CAP) { canyonFill.delete(n); removeTile(n); grid[n] = EMPTY; setGround(n, true); burst(tc(n % N), 0.3, tc((n / N) | 0), mat.dirt || mat.white, 16, 4); floater(tc(n % N), tc((n / N) | 0), 'Canyon filled!', '#ffd166'); version++; computeFlow(); }
+  else canyonVis(n);
 }
 function makeCanyon(n) {
   setGround(n, false); const g = new THREE.Group();
@@ -1633,7 +1692,7 @@ function place(i, j, type) {
   }
   if (type === DRAWB && grid[n] === MOAT) { removeTile(n); recount(); }
   clearDecorAt(n);
-  grid[n] = type; built[n] = 1; if (!loadingSave) { placedAt.set(n, time); scrap -= costOf(type); if (type === WALL) cnt.walls++; } version++;
+  grid[n] = type; built[n] = 1; if (!loadingSave) { placedAt.set(n, time); undoStack.push(n); if (undoStack.length > 30) undoStack.shift(); scrap -= costOf(type); if (type === WALL) cnt.walls++; } version++;
   let obj;
   if (type === WALL) {
     obj = new THREE.Mesh(geo.wall, mat.wall); obj.position.y = 0.35; obj.castShadow = obj.receiveShadow = true; wallMax[n] = wallHp[n] = wallTough;
@@ -1689,7 +1748,7 @@ function place(i, j, type) {
     for (let q = 0; q < 4; q++) { const l = new THREE.Mesh(geo.lip, mat.lip); l.position.set(0, 0.03, 0.47); const h = new THREE.Group(); h.rotation.y = q * Math.PI / 2; h.add(l); rim.add(h); }
     const cap = new THREE.Mesh(geo.tile, mat.filled); cap.position.y = 0.006; cap.visible = false;
     const tally = new THREE.Sprite(new THREE.SpriteMaterial({ map: tallyTex(0), depthTest: false, transparent: true }));
-    tally.scale.set(1.0, 0.42, 1); tally.position.y = 1.15; tally.renderOrder = 10; tally.visible = false;
+    tally.scale.set(0.82, 0.34, 1); tally.position.set(0, 0.14, 0.3); tally.renderOrder = 10; tally.visible = false;
     obj.add(well, floor, rim, cap, tally); obj.userData = { rim, cap, tally, bodies: [], floor };
   }
   obj.userData.pop = 0; obj.scale.setScalar(0.2); addObj(n, obj); popping.push(obj);
@@ -1735,7 +1794,7 @@ function plantAt(i, j) {
   crystal.planted = true; crystal.i = i; crystal.j = j; grid[idx(i, j)] = CRYS; version++; setTimeout(updateBuildButtons, 50);
   const pn = padIdx(); if (pn >= 0 && grid[pn] !== EMPTY) removeTile(pn);
   zone.visible = false; computeFlow();
-  phase = 'live'; graceT = 40; surgeT = 90; trickleT = 0; liveTime = 0; hoardeT = 600; $('bPlant').hidden = true;
+  phase = 'live'; graceT = gameMode === 'easy' ? 60 : 40; surgeT = 90; trickleT = 0; liveTime = 0; hoardeT = 600; $('bPlant').hidden = true; if (gameMode === 'easy' && !loadingSave) { shieldT = 120; showLoot('scrap', 'Crystal shield · 2:00', 'Zombies come for you instead. Explore and build!', '#5fe0ff'); }
   points = 1; tip('Walk to the arrow below the crystal.');
   setTimeout(() => tip('Feed scrap to the crystal to level up.', 'feed'), 12000); placeMystery();
   banner('Planted!'); SFX.plant(); buzz(30); if (netRole === 'host') setTimeout(sendWorld, 300);
@@ -1964,7 +2023,9 @@ function renderDetail() {
   if (!selNode) { d.innerHTML = '<p>' + (points ? 'Tap a glowing circle to choose your upgrade.' : 'Feed the crystal to reach the next level and earn an upgrade.') + '</p>'; return; }
   const [bi, ni] = selNode, br = UPG[bi], nd = br.nodes[ni], st = nodeState(bi, ni);
   const btn = st === 'own' ? '<button class="btn dark" disabled>Owned</button>' : st === 'ride' ? '<button class="btn dark" disabled>' + RIDE_TXT[NEED_RIDE[nd[0]]] + '</button>' : st !== 'can' ? '<button class="btn dark" disabled>Locked</button>' : menuPts() > 0 ? '<button class="btn" id="bBuy">Unlock</button>' : '<button class="btn dark" disabled>Unlock</button>';
-  d.innerHTML = '<div class="br"></div><b></b><p></p>' + btn;
+  const mk = menuKey(), mp = menuPts(), left = mk ? Math.max(0, needS(SL[mk].lv, mk) - SL[mk].ch) : Math.max(0, need(level) - charge);
+  const cost = st === 'own' ? '' : '<div class="ncost"><svg class="nut"><use href="#nut"/></svg> Cost: 1 upgrade point · you have ' + mp + (mp > 0 ? '' : '<br>Feed ' + Math.ceil(left) + ' more scrap to earn the next one') + '</div>';
+  d.innerHTML = '<div class="br"></div><b></b><p></p>' + cost + btn;
   d.querySelector('.br').textContent = br.name; d.querySelector('b').textContent = nd[1]; d.querySelector('p').textContent = nd[2];
   const bb = $('bBuy'); if (bb) bb.addEventListener('click', () => buyNode(bi, ni));
 }
@@ -2012,7 +2073,9 @@ function setTowerLook() {
   plinth.scale.y = h / 0.24; plinth.position.y = h / 2; crystal.towerH = h - 0.24;
 }
 function refreshPits() { for (let n = 0; n < N * N; n++) if (grid[n] === PIT) setPitVisual(n); version++; computeFlow(); }
-const UNLOCK_LV = { [COMPILER]: 3, [SHED]: 4, [BELL]: 5 }; let unlockAnn = new Set(), placedAt = new Map();
+const UNLOCK_LV = { [COMPILER]: 3, [SHED]: 4, [BELL]: 5 }; let unlockAnn = new Set(), placedAt = new Map(), undoStack = [];
+function undoReady() { while (undoStack.length) { const n = undoStack[undoStack.length - 1]; if (built[n] && grid[n] !== EMPTY && time - (placedAt.get(n) ?? -99) < 10) return n; undoStack.pop(); } return -1; }
+function undoBuild() { const n = undoReady(); if (n < 0) { SFX.bonk(); return; } undoStack.pop(); const keep = buildMode; place(n % N, (n / N) | 0, ERASE); buildMode = keep; floater(tc(n % N), tc((n / N) | 0), 'Undone · refunded', '#7be08a'); }
 const isUnlocked = t => t === BELL ? level >= 5 : t === SHED ? (hoardes >= 1 && !hoardeOn) || hoardes >= 2 || level >= 7 : (hoardes >= 2 && !hoardeOn) || hoardes >= 3 || level >= 8;
 const UNLOCK_TXT = { [COMPILER]: ['Compiler unlocked', 'Place it free. Feed it scrap for power upgrades', 'bComp'], [SHED]: ['Workshop unlocked', 'Place it free. Feed it scrap for vehicles, pets & gear', 'bShed'], [BELL]: ['Peace bell unlocked', 'Place it free. Ring it to hold off the Horde', 'bBell'] };
 function announceUnlock() { if (attract) return; updateBuildButtons(); for (const t of [SHED, COMPILER, BELL]) if (isUnlocked(t) && !unlockAnn.has(t) && (unlockAnn.add(t), true) && (t === COMPILER ? compAt : t === SHED ? shedAt : bellAt) < 0) { const [h, sub, id] = UNLOCK_TXT[t]; setTimeout(() => { banner(h, sub, 3.4); SFX.surge(); unlockCard(t); const b = $(id); if (b) { b.classList.add('newb'); setTimeout(() => b.classList.remove('newb'), 9000); } }, 3600); } }
@@ -2028,7 +2091,7 @@ function levelUp() {
   burst(tc(crystal.i), 1.2, tc(crystal.j), mat.hat, 16, 4); burst(tc(crystal.i), 1.2, tc(crystal.j), mat.gem, 10, 3);
   SFX.levelUp(); setTimeout(() => SFX.coins(6), 500); shake = 0.3;
   reveal(tc(crystal.i), tc(crystal.j), 9 + level); fogTile = -1;
-  if (!hoardeOn) toSpawn += 3 + level;
+  if (!hoardeOn) toSpawn += Math.round((3 + level) * easyK());
   tip('New upgrade ready at the crystal.', 'pointtip'); setTimeout(saveGame, 500);
 }
 function suckFx() {
@@ -2064,7 +2127,7 @@ const padMark = new THREE.Group();
   padMark.add(ring, arrow); padMark.userData = { ring, arrow }; padMark.visible = false; scene.add(padMark);
 }
 function padIdx() { return crystal.planted && inb(crystal.i, crystal.j + 1) ? idx(crystal.i, crystal.j + 1) : -1; }
-function onPad() { return crystal.planted && !P.onWall && phase === 'live' && Math.hypot(P.x - tc(crystal.i), P.z - tc(crystal.j + 1)) < 0.8; }
+function onPad() { return crystal.planted && !P.onWall && phase === 'live' && Math.hypot(P.x - tc(crystal.i), P.z - tc(crystal.j)) < 1.85; }
 function nearCrystal() { return crystal.planted && Math.hypot(P.x - tc(crystal.i), P.z - tc(crystal.j)) < 2.4; }
 function zombieStats() {
   let hp = 40 + 10.5 * level; if (level > 10) hp *= Math.pow(1.06, level - 10);
@@ -2075,8 +2138,9 @@ function startHoarde() {
   let defence = 0; for (let n = 0; n < N * N; n++) { if (grid[n] === WALL) defence += 0.12; else if (grid[n] === PIT) defence += 0.5; }
   let count = Math.round(14 + 6 * level + 3 * hoardes + Math.min(30, defence));
   if (crystal.hp < crystal.max * 0.5) count = Math.round(count * 0.8);
+  if (hoardes <= 3) count = Math.round(count * (gameMode === 'easy' || gameMode === 'tutorial' ? 0.6 : 0.85)); else if (gameMode === 'easy') count = Math.round(count * 0.75);
   hoardeCount = count; hoardeLeft = count; hoardeOn = true; toSpawn += count; hoardeT = 600;
-  spawnBias = null; hoardeWarned = false; hoardeWarn10 = false; if (hoardeDir === null) hoardeDir = Math.random() * Math.PI * 2 - Math.PI; if (guide && hoardes === 1) count = Math.round(count * 0.6), hoardeCount = hoardeLeft = count, toSpawn = Math.max(0, toSpawn - Math.round(count / 0.6 * 0.4)); banner('THE HORDE', '', 2.2); SFX.hoarde(); shake = 0.5;
+  spawnBias = null; hoardeWarned = false; hoardeWarn10 = false; if (hoardeDir === null) hoardeDir = Math.random() * Math.PI * 2 - Math.PI; if (guide && hoardes === 1 && gameMode === 'normal') count = Math.round(count * 0.6), hoardeCount = hoardeLeft = count, toSpawn = Math.max(0, toSpawn - Math.round(count / 0.6 * 0.4)); banner('THE HORDE', '', 2.2); SFX.hoarde(); shake = 0.5;
   if (hoardes % 3 === 0 || (hoardes === 1 && level >= 8)) setTimeout(spawnBoss, 8000);
 }
 let hoardeStall = 0, stallMarkT = 0, goldenT = 0, priceT = 0, lastPK = -1;
@@ -2130,6 +2194,25 @@ const GSTEPS = [
   { t: () => 'Survive! Keep zombies off your crystal', p: () => hoardeLeft + ' left', done: () => !hoardeOn },
   { t: () => 'You did it! Keep feeding your crystal to unlock more', init: g => { g.t = 6; SFX.levelUp(); }, done: g => g.t <= 0 }
 ];
+// Tutorial mode: a longer guided world. No horde until the lessons are done.
+const tInfo = (txt, secs) => ({ t: () => txt, init: g => { g.t = secs; }, p: g => g.t > 0 ? '' : 'Tap here to continue', done: g => g.t <= 0 && (g.tap || g.t < -4) });
+const TSTEPS = [
+  GSTEPS[0],
+  { t: () => lastInput === 'touch' ? 'Drag on the left side of the screen to move' : 'Move with WASD or the arrow keys', init: g => { g.bx = P.x; g.bz = P.z; }, done: g => Math.hypot(P.x - g.bx, P.z - g.bz) > 6 },
+  GSTEPS[1],
+  { t: () => lastInput === 'touch' ? 'Tap Roll to dodge. Try it twice' : 'Press Space to roll. Try it twice', h: () => lastInput === 'touch' ? 'bDodge' : null, init: g => { g.base = P.rollId || 0; }, p: g => Math.min(2, (P.rollId || 0) - g.base) + ' / 2', done: g => (P.rollId || 0) - g.base >= 2 },
+  tInfo('Rolling dodges hits. Roll down a walled lane of pits and you glide over them', 6),
+  GSTEPS[2], GSTEPS[3], GSTEPS[4], GSTEPS[5], GSTEPS[6],
+  tInfo('Each pit holds a few zombies. The tally on it counts them. Swing at a full pit to dig it out for scrap', 8),
+  GSTEPS[7],
+  { t: () => lastInput === 'touch' ? 'Open your bag (top right)' : 'Press I to open your bag', h: () => lastInput === 'touch' ? 'bBag' : null, done: () => !$('bag').hidden },
+  tInfo('Weapons, armour and food live here. Bread heals you', 6),
+  tInfo('Out in the world: chests, traders, ruins and glowing gateways to mini-games. Explore between hordes!', 8),
+  tInfo('The Workshop (vehicles, pets) unlocks after your first horde, the Compiler (power upgrades) after the second', 8),
+  GSTEPS[8], GSTEPS[9],
+  { t: () => 'Tutorial complete! This world is yours to keep playing', init: g => { g.t = 6; SFX.levelUp(); }, done: g => g.t <= 0 }
+];
+const T_HORDE = TSTEPS.indexOf(GSTEPS[8]);
 function guideHand(h) {
   const el = $('gHand'); if (!h) { el.hidden = true; return; }
   let x, y; if (typeof h === 'string') { const t = h[0] === '.' ? document.querySelector(h) : $(h); if (!t || t.hidden || !t.offsetParent && t.id !== 'pcAct') { el.hidden = true; return; } const r = t.getBoundingClientRect(); if (!r.width) { el.hidden = true; return; } x = r.left + r.width / 2; y = r.top + r.height * 0.6; }
@@ -2139,12 +2222,13 @@ function guideHand(h) {
 function updateGuide(dt) {
   for (const g of ghosts) { g.m.material.opacity = 0.3 + Math.abs(Math.sin(time * 3)) * 0.35; if (grid[g.n] !== EMPTY) g.m.visible = false; }
   const box = $('guide');
-  const overlay = quitPause || mg || !$('menu').hidden || ['quitBox', 'petBox', 'setBox', 'lobby', 'newAsk', 'trade'].some(id => { const e = $(id); return e && !e.hidden; });
+  const overlay = quitPause || mg || !$('menu').hidden || ['quitBox', 'pauseBox', 'petBox', 'setBox', 'lobby', 'newAsk', 'modeAsk', 'trade'].some(id => { const e = $(id); return e && !e.hidden; });
   if (!guide || attract || phase === 'menu' || phase === 'over' || inBonus || cardOpen || overlay) { if (!box.hidden) box.hidden = true; $('gHand').hidden = true; if (guide && phase === 'over') guideEnd(false); return; }
-  let st = GSTEPS[guide.s]; if (!st) { guideEnd(true); return; }
+  const STEPS = guide.tut ? TSTEPS : GSTEPS; if (guide.tut && guide.s < T_HORDE && !hoardeOn) hoardeT = Math.max(hoardeT, 200);
+  let st = STEPS[guide.s]; if (!st) { guideEnd(true); return; }
   if (guide.init !== guide.s) { if (st.skip && st.skip(guide)) { guide.s++; return; } guide.init = guide.s; st.init && st.init(guide); }
   guide.t -= dt;
-  if (st.done(guide)) { guide.s++; if (guide.s < GSTEPS.length) SFX.click(); return; }
+  if (st.done(guide)) { guide.s++; guide.tap = false; if (guide.s < STEPS.length) SFX.click(); return; }
   if (treeOpen) $('hArr').hidden = true;
   box.hidden = guide.s === 0; box.classList.toggle('top', treeOpen);
   guide.top = Math.round(hudB + 8) + 'px';
@@ -2312,7 +2396,7 @@ function endHoarde() {
   hoardeOn = false; if (!guide || guide.s > 9) hoardeDir = null; const bonus = Math.round((25 + 8 * level) * lootK()); scrap += bonus; charge += need(level) * 0.3;
   crystal.hp = Math.min(crystal.max, crystal.hp + crystal.max * 0.2);
   banner('Horde survived!', '+' + bonus + ' scrap · crystal charged and healed', 3); SFX.hoardeWin(); setTimeout(() => SFX.coins(8), 700);
-  graceT = 25; surgeT = 90; if (peaceT <= 0) { peaceT = bossPeace ? 210 : Math.min(180, 70 + Math.round(hoardeCount * 1.2)); bossPeace = false; peaceFree = true; toSpawn = 0; spawnBias = null; }
+  graceT = gameMode === 'easy' ? 45 : 32; surgeT = 90; if (peaceT <= 0) { peaceT = bossPeace ? 210 : Math.min(180, 70 + Math.round(hoardeCount * 1.2)); bossPeace = false; peaceFree = true; toSpawn = 0; spawnBias = null; }
   if (levelCd <= 0 && charge >= need(level)) levelUp(); else if (levelCd > 0) charge = Math.min(charge, need(level));
   setTimeout(announceUnlock, 2500);
 }
@@ -2417,10 +2501,11 @@ function doSwing() {
   if (scyRare === 2 && (P.ancCd || 0) < time) { P.ancCd = time + 0.9; setTimeout(() => ancientSweep(sR, sD), 170); }
   trailMesh.material.color.setHex(scy >= 4 ? 0xffb347 : 0xfff4d6);
   for (const z of zombies) {
-    if (z.dead) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz);
+    if (z.dead || (!inBonus && !z.fly && !z.climb && solid(tt(z.x), tt(z.z), false))) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz);
     if (d < sR && (d < 0.6 || (dx * P.ax + dz * P.az) / d > sC)) hitZombie(z, sD, dx / (d || 1), dz / (d || 1));
   }
   mineGemHit(); swingNpcs(SCY.r[scy], SCY.cos[scy], SCY.dmg[scy] * 0.8); for (const nt of nests) { const dx = nt.x - P.x, dz = nt.z - P.z, d = Math.hypot(dx, dz); if (!nt.dead && d < SCY.r[scy] + 1.1 && (d < 1.4 || (dx * P.ax + dz * P.az) / d > SCY.cos[scy])) hitNest(nt, SCY.dmg[scy]); }
+  if (landOn && !inBonus) pushRamp();
   const pi = tt(P.x), pj = tt(P.z);
   if (!inBonus) for (let i = pi - 2; i <= pi + 2; i++) for (let j = pj - 2; j <= pj + 2; j++) {
     if (!inb(i, j)) continue; const n = idx(i, j), g = grid[n];
@@ -2434,7 +2519,8 @@ function doSwing() {
         else { removeTile(n); computeFlow(); scrap += 3; floater(tc(i), tc(j), '+3', '#ffe066'); burst(tc(i), 0.4, tc(j), mat.rock, 10, 3); SFX.crumble(); } continue; } }
     if (g !== PIT && g !== SCRAPPILE && g !== BARREL && g !== WALL && g !== HAY && g !== TREE && g !== CACTUS && g !== CHEST && g !== CRATE && g !== ORE) continue;
     const dx = tc(i) - P.x, dz = tc(j) - P.z, d = Math.hypot(dx, dz);
-    if (!(d < 1.7 && (d < 0.9 || (dx * P.ax + dz * P.az) / d > 0.3))) continue;
+    const farPit = g === PIT && fill[n] > 0 && d >= 1.7 && d < 2.75 && (dx * P.ax + dz * P.az) / d > 0.55 && (() => { const mi = tt(P.x + dx * 0.5), mj = tt(P.z + dz * 0.5), mn = inb(mi, mj) ? idx(mi, mj) : -1; return !(mn >= 0 && mn !== n && grid[mn] === PIT && fill[mn] > 0) && !solid(mi, mj, false); })();
+    if (!farPit && !(d < 1.7 && (d < 0.9 || (dx * P.ax + dz * P.az) / d > 0.3))) continue;
     if (g === PIT && fill[n] > 0) {
       const was = fill[n], got = 1; scrap += got; fill[n]--; setPitVisual(n); if (was === CAP) { version++; computeFlow(); }
       floater(tc(i), tc(j), '+' + got); burst(tc(i), 0.2, tc(j), mat.filled, 4); SFX.coins(1);
@@ -2541,7 +2627,7 @@ const mouse = { x: 0, y: 0, has: false }, joy = { id: null, ox: 0, oy: 0, x: 0, 
 let actHeld = false;
 addEventListener('keydown', e => {
   if (e.repeat) return; keys[e.code] = true;
-  if (phase === 'menu' || phase === 'over') { if ((e.code === 'Enter' || e.code === 'Space') && (phase === 'menu' ? !$('menu').hidden : !$('over').hidden) && netRole !== 'guest') newGame(); return; }
+  if (phase === 'menu' || phase === 'over') { if ((e.code === 'Enter' || e.code === 'Space') && (phase === 'menu' ? !$('menu').hidden : !$('over').hidden) && netRole !== 'guest') { if (phase === 'over') newGame({ mode: gameMode }); else if ($('modeAsk').hidden && $('newAsk').hidden) $('bPlay').click(); } return; }
   if (e.code === 'Space') { dodge(); e.preventDefault(); }
   if (e.code === 'Digit1') setBuild(WALL);
   if (e.code === 'Digit2') setBuild(PIT);
@@ -2574,6 +2660,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyT') setBuild(TITAN);
   if (e.code === 'Equal') setBuild(FARM);
   if (e.code === 'KeyR' && phase === 'live') { if (spinOn) setSpinAim(!spinAim); else quickSpin(); }
+  if (e.code === 'Backspace' && phase === 'live' && buildMode) { e.preventDefault(); undoBuild(); }
   if (e.code === 'KeyU' && phase === 'live') { if (treeOpen) openTree(false); else if (nearCrystal() || onPad()) openTree(true); else { SFX.bonk(); tempMark(tc(crystal.i), tc(crystal.j), '#5fd4ff', 'radio', 4); } }
   if ((e.code === 'KeyI' || e.code === 'Tab') && phase !== 'menu') { toggleBag(); e.preventDefault(); }
   if (e.code === 'Escape' && treeOpen) openTree(false);
@@ -2590,6 +2677,7 @@ function setInput(t) { if (t === lastInput) return; lastInput = t; document.body
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
   if (quitPause) return;
+  if (phase === 'live' && !buildMode && !spinAim && !treeOpen && onPad()) { const v = new THREE.Vector3(tc(crystal.i), 0.9 + (crystal.towerH || 0), tc(crystal.j)).project(camera), sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight; if (Math.hypot(e.clientX - sx, e.clientY - sy) < 60) { e.preventDefault(); setInput(e.pointerType === 'mouse' ? 'mouse' : 'touch'); actUsed('Crystal'); openTree(true); return; } }
   if (e.pointerType === 'mouse') {
     setInput('mouse'); mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true;
     if (e.button === 2) { if (spinAim) setSpinAim(false); setBuild(0); return; }
@@ -2642,7 +2730,7 @@ hold('bAct', () => { touchAct = true; P.buffer = 0.15; }, () => { touchAct = fal
 hold('bDodge', dodge);
 hold('bWall', () => { SFX.click(); setBuild(WALL); }); hold('pWall', () => setBuild(WALL));
 hold('bPit', () => { SFX.click(); setBuild(PIT); }); hold('pPit', () => setBuild(PIT));
-hold('bErase', () => { SFX.click(); setBuild(ERASE); }); hold('pErase', () => setBuild(ERASE));
+hold('bErase', () => { if (undoReady() >= 0 && buildMode !== ERASE) { undoBuild(); return; } SFX.click(); setBuild(ERASE); }); hold('pErase', () => { if (undoReady() >= 0 && buildMode !== ERASE) { undoBuild(); return; } setBuild(ERASE); });
 hold('bPlant', tryPlant);
 hold('bBarrel', () => { SFX.click(); setBuild(BARREL); }); hold('pBarrel', () => setBuild(BARREL));
 hold('bSentry', () => { SFX.click(); setBuild(SENTRY); }); hold('pSentry', () => setBuild(SENTRY));
@@ -2680,14 +2768,23 @@ let newAskFn = null;
 function askNew(fn) { const d = readSave(); if (!d) { fn(); return; } newAskFn = fn; $('newAskTxt').textContent = 'Your saved world (Level ' + (d.level || 1) + ') will be erased. This cannot be undone.'; $('newAsk').hidden = false; SFX.click(); }
 $('bNewYes').addEventListener('click', () => { $('newAsk').hidden = true; const f = newAskFn; newAskFn = null; if (f) f(); });
 $('bNewNo').addEventListener('click', () => { $('newAsk').hidden = true; newAskFn = null; SFX.click(); });
-$('bPlay').addEventListener('click', () => askNew(() => newGame()));
+let modeFn = null; function pickMode(fn) { modeFn = fn; $('modeAsk').hidden = false; SFX.click(); }
+$('bModeNormal').addEventListener('click', () => { $('modeAsk').hidden = true; const f = modeFn; modeFn = null; if (f) f('normal'); });
+$('bModeEasy').addEventListener('click', () => { $('modeAsk').hidden = true; const f = modeFn; modeFn = null; if (f) f('easy'); });
+$('bModeBack').addEventListener('click', () => { $('modeAsk').hidden = true; modeFn = null; SFX.click(); });
+$('bPlay').addEventListener('click', () => pickMode(m => askNew(() => newGame({ mode: m }))));
+$('guide').addEventListener('pointerdown', e => { if (e.target.id === 'gSkip') return; if (guide) guide.tap = true; });
+$('bTut').addEventListener('click', () => askNew(() => newGame({ mode: 'tutorial' })));
 let quitPause = false;
 $('bHome').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (phase === 'menu' || attract) return; quitPause = true; $('quitBox').hidden = false; clearInput(); SFX.click(); });
 $('bQuitNo').addEventListener('click', () => { quitPause = false; $('quitBox').hidden = true; });
-$('bQuitYes').addEventListener('click', () => { if (netRole !== 'guest' && phase === 'live') saveGame(); try { if (net.peer) leaveRoom(); } catch (e) { } location.reload(); });
+$('bPause').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (phase !== 'live' || attract) return; quitPause = true; $('pauseBox').hidden = false; clearInput(); SFX.click(); });
+$('bResume').addEventListener('click', () => { quitPause = false; $('pauseBox').hidden = true; SFX.click(); });
+$('bQuitYes').addEventListener('click', () => { if (netRole !== 'guest' && phase === 'live') saveGame(); try { if (net.peer) leaveRoom(); } catch (e) { } phase = 'menu'; location.reload(); });
 $('bContinue').addEventListener('click', () => { if (!readSave()) { refreshMenu(); return; } audioInit(); loadGame(); });
+setTimeout(() => { let t = 0; try { t = +localStorage.getItem('hoarder.resume') || 0; localStorage.removeItem('hoarder.resume'); } catch (e) { } if (t && Date.now() - t < 20000 && phase === 'menu' && readSave()) { try { loadGame(); } catch (e) { } } }, 50);
 setTimeout(refreshMenu, 0);
-$('bAgain').addEventListener('click', () => { if (netRole === 'guest') { $('over').hidden = true; phase = 'menu'; leaveRoom(); return; } if (hostHasGuests() || (netRole === 'host' && net.guests.size)) { newGame(); autoPlant(); return; } newGame(); });
+$('bAgain').addEventListener('click', () => { if (netRole === 'guest') { $('over').hidden = true; phase = 'menu'; leaveRoom(); return; } if (hostHasGuests() || (netRole === 'host' && net.guests.size)) { newGame({ mode: gameMode }); autoPlant(); return; } newGame({ mode: gameMode }); });
 if (matchMedia('(pointer: coarse)').matches) { lastInput = ''; setInput('touch'); }
 
 const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), ndc = new THREE.Vector2();
@@ -2709,7 +2806,7 @@ function clearBoard() {
   grid.fill(0); fill.fill(0); spawnMask.fill(0); built.fill(0); for (const pk of pickups) scene.remove(pk.m); pickups = []; version++; sealCache.clear();
 }
 function newGame(opts) {
-  mazeF = 1;
+  mazeF = 1; canyonFill.clear(); gameMode = (opts && opts.mode) || 'normal'; shieldT = 0; if (shieldMesh) shieldMesh.visible = false;
   cardQ = []; if (cardOpen) { cardOpen = false; $('uCard').hidden = true; }
   if (attract) { attract = false; demo = null; $('demoCap').hidden = true; $('demoFade').classList.remove('on'); document.body.classList.remove('attract'); player.g.visible = true; for (const h of attractExtra) scene.remove(h); attractExtra = []; }
   clearTimeout(overTimer); $('over').hidden = true; raidPendT = -1;
@@ -2740,7 +2837,7 @@ function newGame(opts) {
   sentryMax = 0; sentryRate = 0.55; shieldMax = 0; climbTime = 0; pulseOn = false; pulseT = 8; spikedWalls = false; sentries = []; shields = [];
   player.blade.material = mat.blade; updateBuildButtons(); setTowerLook(); wallHp.fill(0); wallMax.fill(0);
   scrap = 60; buildMode = 0; setBuild(0); phase = 'placing'; timer = 60; computeFlow(); recount();
-  $('menu').hidden = true; $('over').hidden = true; $('bPlant').hidden = false; guideStart();
+  $('menu').hidden = true; $('over').hidden = true; $('bPlant').hidden = false; guideStart(); if (gameMode === 'tutorial' && !attract) guide = { s: 0, base: 0, t: 0, init: -1, tut: true };
   camTarget.set(P.x, 0, P.z);
   seenTips.clear(); tip('Carry the crystal somewhere good. Plant it.');
 }
@@ -3100,7 +3197,7 @@ $('mAuto').checked = autoSwingOn(); $('mAuto').addEventListener('change', () => 
 const syncSetUI = () => { $('sVol').value = $('qVol').value = Math.round(SET.vol * 100); $('sShake').checked = $('qShake').checked = !!SET.shake; $('sLefty').checked = $('qLefty').checked = !!SET.lefty; $('mAuto').checked = $('qAuto').checked = autoSwingOn(); $('mGoals').checked = $('qGoals').checked = !!SET.goals; };
 $('qVol').addEventListener('input', () => { SET.vol = $('qVol').value / 100; applySet(); syncSetUI(); }); $('qVol').addEventListener('change', () => SFX.coin());
 for (const [id, k] of [['qShake', 'shake'], ['qLefty', 'lefty'], ['qAuto', 'auto'], ['qGoals', 'goals']]) $(id).addEventListener('change', () => { SET[k] = $(id).checked; applySet(); syncSetUI(); SFX.click(); });
-new MutationObserver(() => { document.body.classList.toggle('qmenu', !$('quitBox').hidden); if (!$('quitBox').hidden) syncSetUI(); }).observe($('quitBox'), { attributes: true, attributeFilter: ['hidden'] });
+{ const mo = new MutationObserver(() => { document.body.classList.toggle('qmenu', !$('quitBox').hidden || !$('pauseBox').hidden); if (!$('quitBox').hidden) syncSetUI(); }); mo.observe($('quitBox'), { attributes: true, attributeFilter: ['hidden'] }); mo.observe($('pauseBox'), { attributes: true, attributeFilter: ['hidden'] }); }
 new MutationObserver(() => { if (!$('menu').hidden) syncSetUI(); }).observe($('menu'), { attributes: true, attributeFilter: ['hidden'] });
 $('mGoals').checked = !!SET.goals; $('mGoals').addEventListener('change', () => { SET.goals = $('mGoals').checked; applySet(); SFX.click(); });
 setTimeout(drawRuns, 0);
@@ -3143,7 +3240,7 @@ function buildSave() {
       npcs: npcs.filter(n => !n.dead && !n.wanderer && !n.raid).map(n => n.hero ? ['hero', +n.x.toFixed(2), +n.z.toFixed(2), +n.hx.toFixed(1), +n.hz.toFixed(1), 0, 0, 0, 0, null, n.heroType, n.hired ? 1 : 0, n.mode, n.free ? 1 : 0] : [n.kind, +n.x.toFixed(2), +n.z.toFixed(2), +n.hx.toFixed(1), +n.hz.toFixed(1), n.hostile ? 1 : 0, n.angry ? 1 : 0, n.camp || n.campR ? 1 : 0, n.calm ? 1 : 0, n.stock ? n.stock.map(st => [OFFERS.indexOf(st.o), st.left, st.o.get[0]]) : null]),
       junks: junks.map(jk => [+jk.x.toFixed(2), +jk.z.toFixed(2), jk.hp]),
       pick: pickups.filter(pk => !pk.dead).map(pk => [pk.kind, +pk.x.toFixed(2), +pk.z.toFixed(2)]),
-      mys: mystery ? [mystery.x, mystery.z] : null, scl: scareCrowLv, wg: wendyGrave ? [+wendyGrave.x.toFixed(2), +wendyGrave.z.toFixed(2)] : null, db: deathBag ? [+deathBag.x.toFixed(2), +deathBag.z.toFixed(2), deathBag.gear, Math.round(deathBag.t)] : null, mysteryT, radio: radio ? [radio.fixed ? 1 : 0, Math.round(radio.cd), radio.used ? 1 : 0] : null, ms: sites.filter(o => o.done.size || o.fueled || o.blown).map(o => [o.kind, Math.round(o.x * 10), Math.round(o.z * 10), [...o.done], o.fueled ? 1 : 0, o.blown ? 1 : 0, o.bread || 0]), lt: lights.map(l => [+l.x.toFixed(2), +l.z.toFixed(2)]), ls: lightStock, jf: jetFound ? 1 : 0, mo: millOn ? 1 : 0, mt: Math.round(millT), rb: rocketBoost, fs: farmSpeed,
+      mys: mystery ? [mystery.x, mystery.z] : null, scl: scareCrowLv, gm: gameMode, sht: Math.round(shieldT), rp: ramps.map(r => [r.x, r.z]), cf: [...canyonFill].filter(([n]) => grid[n] === CANYON), wg: wendyGrave ? [+wendyGrave.x.toFixed(2), +wendyGrave.z.toFixed(2)] : null, db: deathBag ? [+deathBag.x.toFixed(2), +deathBag.z.toFixed(2), deathBag.gear, Math.round(deathBag.t)] : null, mysteryT, radio: radio ? [radio.fixed ? 1 : 0, Math.round(radio.cd), radio.used ? 1 : 0] : null, ms: sites.filter(o => o.done.size || o.fueled || o.blown).map(o => [o.kind, Math.round(o.x * 10), Math.round(o.z * 10), [...o.done], o.fueled ? 1 : 0, o.blown ? 1 : 0, o.bread || 0]), lt: lights.map(l => [+l.x.toFixed(2), +l.z.toFixed(2)]), ls: lightStock, jf: jetFound ? 1 : 0, mo: millOn ? 1 : 0, mt: Math.round(millT), rb: rocketBoost, fs: farmSpeed,
       nests: nests.filter(nt => !nt.dead).map(nt => [nt.tiles[0], Math.round(nt.hp), nt.max])
     };
     if (mv && mv.kind !== 'wolf') { const v = d.veh[vehicles.indexOf(mv)]; if (v) { v[1] = +P.x.toFixed(2); v[2] = +P.z.toFixed(2); } }
@@ -3192,6 +3289,9 @@ function loadGame(given) {
     for (const n of drawbs) { const o = tileObj[n]; if (o) o.rotation.y = (grid[n - N] === MOAT || grid[n + N] === MOAT) && !(grid[n - 1] === MOAT || grid[n + 1] === MOAT) ? Math.PI / 2 : 0; }
     d.owned = d.owned.map(id => id === 'pistol' ? 'longscy' : id); if (d.owned.includes('tesla') && !d.owned.includes('gtower')) d.owned.push('gtower'); if (d.owned.includes('gtower') && !d.owned.includes('sam')) d.owned.push('sam');
     for (const id of d.owned) for (const br of UPG) for (const nd of br.nodes) if (nd[0] === id && !owned.has(id)) { owned.add(id); nd[3](); }
+    gameMode = d.gm || 'normal'; shieldT = d.sht || 0;
+    if (Array.isArray(d.rp) && d.rp.length === ramps.length) d.rp.forEach(([x, z], q) => { ramps[q].x = x; ramps[q].z = z; ramps[q].mesh.position.set(x, 0, z); });
+    canyonFill.clear(); if (Array.isArray(d.cf)) for (const [n, c] of d.cf) if (grid[n] === CANYON) { canyonFill.set(n, c); canyonVis(n); }
     scareCrowLv = owned.has('scare2') ? (d.scl ?? Math.max(1, (d.level || 1) - 2)) : -1;
     if (samOn && !sam) { samT = 4; samQuiet = true; }
     for (let q = 0; q < d.fills.length; q += 2) { fill[d.fills[q]] = d.fills[q + 1]; if (grid[d.fills[q]] === PIT) setPitVisual(d.fills[q]); }
@@ -3203,7 +3303,7 @@ function loadGame(given) {
     level = d.level; charge = d.charge; points = d.points; scrap = d.scrap; P.hp = d.hp; P.x = d.px; P.z = d.pz; crystal.max = d.cr[3] || crystal.max; crystal.hp = Math.min(d.cr[2], crystal.max); bloodMoon = !!d.bm;
     levelCd = d.levelCd; hoardeT = d.hoardeT; hoardeWarned = hoardeT <= 60; hoardes = d.hoardes; liveTime = d.liveTime; kills = d.kills || 0; nights = d.nights || 0; peaceCd = d.peaceCd || 0; tradeTax = d.tt || 0; padDir = new Map(d.pd || []); rode = new Set(d.rd || []); quakeCd = d.qc || 0; setTimeout(refreshPads, 0); structHp = new Map((d.sh || []).map(([n, hp, off]) => [n, { hp, max: 220, off: !!off }])); scyRare = d.sr || 0; setBladeLook(); if (d.pb !== undefined && d.pb >= 0 && grid[d.pb] === BELL) bellAt = d.pb; if (d.cp !== undefined && d.cp >= 0 && grid[d.cp] === COMPILER) compAt = d.cp; if (d.sw) { [SL.w.lv, SL.w.ch, SL.w.pts, SL.w.cd] = d.sw; SL.w.cd = SL.w.cd || 0; } else { SL.w.lv = d.sl || 1; SL.w.ch = 0; SL.w.pts = 0; } if (d.sc) { [SL.c.lv, SL.c.ch, SL.c.pts, SL.c.cd] = d.sc; SL.c.cd = SL.c.cd || 0; } else { SL.c.lv = 1; SL.c.ch = 0; SL.c.pts = 1; } shedLv = Math.min(6, SL.w.lv); jetOn = !!d.jp; setJetLook(); refreshShed(); if (d.cc) placeCosmic(d.cc[0], d.cc[1], Math.max(0.01, d.cc[2])); for (const [n, hp] of d.scares || []) { const sc = scares.get(n); if (sc) sc.hp = hp; } gear = d.gear || { head: 0, chest: 0, legs: 0, feet: 0 }; applyGear(); fish = d.fish || 0; bones = d.bones || 0; wheat = d.wheat || 0; bread = d.bread || 0; repu = d.repu || 0; spinCharges = d.spinCharges || 0; gunAmmo = d.gunAmmo || 0; bowOwned = !!d.bowOwned; fuel = d.fuel || 0; molotovs = d.molotovs || 0; nestNextLv = d.nestNextLv || 3;
     if (d.mys) { const { g, q } = makePresent(); g.position.set(d.mys[0], 0, d.mys[1]); scene.add(g); mystery = { x: d.mys[0], z: d.mys[1], mesh: g, q, sp: 0 }; } mysteryT = d.mysteryT || 0;
-    if (d.wg) placeWendyGrave(d.wg[0], d.wg[1]); if (d.db && d.db[3] > 0) makeDeathBag(d.db[0], d.db[1], d.db[2], d.db[3]); cactusBag = d.cb || 0; unlockAnn = new Set(d.ua || [SHED, COMPILER, BELL].filter(t => (t === SHED ? d.level >= 4 : t === COMPILER ? d.level >= 3 : d.level >= 5))); hoardeDir = d.hd ?? null; if (d.gd >= 0 && netRole !== 'guest') guide = { s: d.gd, base: 0, t: 0, init: -1 }; seenZ = new Set(d.sz || (d.level > 2 ? Object.keys(ZNEW) : []));
+    if (d.wg) placeWendyGrave(d.wg[0], d.wg[1]); if (d.db && d.db[3] > 0) makeDeathBag(d.db[0], d.db[1], d.db[2], d.db[3]); cactusBag = d.cb || 0; unlockAnn = new Set(d.ua || [SHED, COMPILER, BELL].filter(t => (t === SHED ? d.level >= 4 : t === COMPILER ? d.level >= 3 : d.level >= 5))); hoardeDir = d.hd ?? null; if (d.gd >= 0 && netRole !== 'guest') guide = { s: d.gd, base: 0, t: 0, init: -1, tut: d.gm === 'tutorial' }; seenZ = new Set(d.sz || (d.level > 2 ? Object.keys(ZNEW) : []));
     if (radio && d.radio) { radio.fixed = !!d.radio[0]; radio.cd = d.radio[1]; radio.used = !!d.radio[2] || radio.fixed; }
     for (const [k, x, z, dn, fu, bl, br] of d.ms || []) { const st = sites.find(o => o.kind === k && Math.abs(o.x * 10 - x) < 2 && Math.abs(o.z * 10 - z) < 2); if (st) { st.done = new Set(dn); st.fueled = !!fu; st.blown = !!bl; st.bread = br || 0; } }
     for (const [x, z] of d.lt || []) placeLight(x, z, false); lightStock = d.ls || 0; jetFound = !!d.jf; millOn = !!d.mo; millT = d.mt || 0; rocketBoost = d.rb || 0; if (d.fs) farmSpeed = d.fs;
@@ -3217,8 +3317,10 @@ function cavernAt(i, j, hp, max) {
   const m = makeCavern(); m.position.set(tc(i) + 0.5, 0, tc(j) + 0.5); scene.add(m); tileObj[tiles[0]] = m;
   nests.push({ x: tc(i) + 0.5, z: tc(j) + 0.5, mx: tc(i) + 0.5, mz: tc(j) + 2.2, hp, max, spawnT: 4, tiles, mesh: m, flash: 0 }); version++;
 }
-addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
-addEventListener('pagehide', saveGame);
+// Rotating the phone makes the Android app reload the page. Remember we were mid-game so we can drop straight back in.
+const markResume = () => { saveGame(); try { if (phase === 'live' && !net.peer && !inBonus) localStorage.setItem('hoarder.resume', String(Date.now())); else localStorage.removeItem('hoarder.resume'); } catch (e) { } };
+addEventListener('visibilitychange', () => { if (document.hidden) markResume(); try { if (typeof ac !== 'undefined' && ac) { if (document.hidden) ac.suspend(); else if (!muted) ac.resume(); } } catch (e) { } });
+addEventListener('pagehide', markResume);
 
 /* ---------- v0.21 zombie caverns ---------- */
 let nests = [], nestNextLv = 3;
@@ -3941,9 +4043,12 @@ function makeBell() {
   const beam = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.12), wood); beam.position.y = 1.2; g.add(beam);
   const sw = new THREE.Group(); sw.position.y = 1.15; const bm = new THREE.MeshLambertMaterial({ color: 0xe9b949, emissive: 0x3a2a00 }), bell = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.26, 0.36, 12, 1, true), bm); bell.position.y = -0.24; bm.side = THREE.DoubleSide;
   const top = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), bm); top.position.y = -0.06; sw.add(bell, top); g.add(sw);
-  const pips = []; for (let q = 0; q < 10; q++) { const a = q / 10 * Math.PI * 2, pp = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), new THREE.MeshBasicMaterial({ color: 0x3a3440 })); pp.position.set(Math.cos(a) * 0.55, 0.04, Math.sin(a) * 0.55); g.add(pp); pips.push(pp); }
+  const pips = []; const track = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.68, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x2a2232, transparent: true, opacity: 0.85, depthWrite: false })); track.position.y = 0.035; g.add(track);
+  const fillM = new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.95, depthWrite: false }), fillR = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.68, 40, 1, Math.PI / 2, 0.001), fillM); fillR.rotation.x = -Math.PI / 2; fillR.scale.x = -1; fillR.position.y = 0.045; g.add(fillR);
+  const lc = document.createElement('canvas'); lc.width = 128; lc.height = 64; const lx = lc.getContext('2d'); lx.fillStyle = 'rgba(32,20,40,.88)'; lx.beginPath(); if (lx.roundRect) lx.roundRect(4, 8, 120, 48, 24); else lx.rect(4, 8, 120, 48); lx.fill(); lx.fillStyle = '#ffd166'; lx.font = '900 34px Nunito, sans-serif'; lx.textAlign = 'center'; lx.textBaseline = 'middle'; lx.fillText('300', 64, 33);
+  const lt = new THREE.CanvasTexture(lc); lt.colorSpace = THREE.SRGBColorSpace; const lbl = new THREE.Sprite(new THREE.SpriteMaterial({ map: lt, depthTest: false, transparent: true })); lbl.scale.set(0.62, 0.31, 1); lbl.position.set(0, 1.62, 0); lbl.renderOrder = 9; g.add(lbl);
   const aura = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.68, 30).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.5, depthWrite: false })); aura.position.y = 0.03; g.add(aura);
-  g.userData = { sw, bm, pips, aura, nope: 0 }; return g;
+  g.userData = { sw, bm, pips, aura, fillR, fillM, lbl, lastF: -1, wasReady: false, nope: 0 }; return g;
 }
 const upSigns = { w: null, c: null };
 function structSign(k, at, h) {
@@ -3965,7 +4070,9 @@ function updateBaseItems(dt) {
     u.sw.rotation.z = peace ? Math.sin(time * 3) * 0.35 : u.nope > 0 ? Math.sin(time * 40) * 0.15 : ready ? Math.sin(time * 1.5) * 0.06 : 0; if (u.nope > 0) u.nope -= dt;
     u.bm.color.setHex(peace ? 0x8fe3a0 : ready ? 0xe9b949 : 0x7a7480); u.bm.emissive.setHex(peace ? 0x1a4d2a : ready ? 0x4d3a00 : 0x000000);
     u.aura.visible = ready || peace; u.aura.material.color.setHex(peace ? 0x5fe08a : 0xffd166); u.aura.material.opacity = 0.3 + Math.sin(time * 3) * 0.2; u.aura.scale.setScalar(peace ? 1 + Math.sin(time * 2) * 0.1 : 1);
-    const frac = peace ? Math.min(1, peaceT / peaceLen) : peaceCd > 0 ? 1 - peaceCd / 300 : 1, lit = Math.round(frac * 10); u.pips.forEach((pp, q) => pp.material.color.setHex(q < lit ? (peace ? 0x5fe08a : ready ? 0xffd166 : 0x8fb3ff) : 0x3a3440)); }
+    const frac = peace ? Math.min(1, peaceT / peaceLen) : peaceCd > 0 ? 1 - peaceCd / 300 : 1, lit = Math.round(frac * 10); u.pips.forEach((pp, q) => pp.material.color.setHex(q < lit ? (peace ? 0x5fe08a : ready ? 0xffd166 : 0x8fb3ff) : 0x3a3440));
+    if (u.fillR) { const fq = Math.round(frac * 40) / 40; if (fq !== u.lastF) { u.lastF = fq; u.fillR.geometry.dispose(); u.fillR.geometry = new THREE.RingGeometry(0.5, 0.68, 40, 1, Math.PI / 2, Math.max(0.001, fq * Math.PI * 2)); } u.fillM.color.setHex(peace ? 0x5fe08a : ready ? 0xffd166 : peaceCd > 0 ? 0x8fb3ff : 0xb07a2a); u.fillM.opacity = ready ? 0.8 + Math.sin(time * 5) * 0.2 : 0.9; u.lbl.visible = !peace; u.lbl.material.opacity = ready ? 1 : 0.6; u.lbl.scale.set(ready ? 0.66 + Math.sin(time * 5) * 0.03 : 0.62, ready ? 0.33 : 0.31, 1);
+      if (ready && !u.wasReady && phase === 'live') { [[784, 0], [988, 0.09], [1175, 0.18]].forEach(([f, d]) => tone({ type: 'triangle', f, t: 0.35, v: 0.05, delay: d })); floater(tc(bellAt % N), tc((bellAt / N) | 0), 'Bell ready', '#ffd166'); } u.wasReady = ready; } }
   if (compAt >= 0 && tileObj[compAt] && tileObj[compAt].userData.junk) { const u = tileObj[compAt].userData; u.junk.children.forEach((j2, q) => { j2.position.x = -0.45 + ((time * 0.25 + q * 0.3) % 0.9); }); u.mouth.material.color.setHex(Math.sin(time * 6) > 0 ? 0xff9f43 : 0xffb347); if (Math.random() < dt * 2) puff(tc(compAt % N) + 0.35, 1.2, tc((compAt / N) | 0) - 0.3, 0x6a6460); }
 }
 function makeShed() {
@@ -4037,6 +4144,14 @@ function padArrow(n) { const o = tileObj[n]; if (!o || grid[n] !== GRAVPAD) retu
   const a = new THREE.Group(), main = new THREE.Mesh(ROAD_ARR, B(0xe2b8ff)); main.scale.setScalar(2.1); main.position.y = 0.09; a.add(main); for (let q = 1; q <= 3; q++) { const t = new THREE.Mesh(ROAD_ARR, PAD_TRAIL[q - 1]); t.scale.setScalar(1.5); t.position.set(0, 0.07, q * 0.95); a.add(t); } a.rotation.y = Math.atan2(d[0], d[1]); o.add(a); o.userData.arr = a; }
 const PAD_TRAIL = [0, 1, 2].map(q => new THREE.MeshBasicMaterial({ color: 0xc86bff, transparent: true, opacity: 0.7, depthWrite: false }));
 const gravPrev = (() => { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xc86bff, transparent: true, opacity: 0.85, depthWrite: false }); const a = new THREE.Mesh(ROAD_ARR, m); a.scale.setScalar(2.6); a.position.y = 0.12; g.add(a); for (let q = 1; q <= 6; q++) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.12, 10).rotateX(-Math.PI / 2), m); d.position.set(0, 0.1, q); g.add(d); } const ring = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.5, 20).rotateX(-Math.PI / 2), m); ring.position.set(0, 0.1, 6); g.add(ring); g.visible = false; scene.add(g); return g; })();
+// Jump pad placement preview: dashed arc from the pad to where a zombie would land (towards the crystal), plus a ring on the landing tile.
+const jumpPrev = (() => { const g = new THREE.Group(), m = new THREE.LineDashedMaterial({ color: 0x8fe3ff, dashSize: 0.25, gapSize: 0.18, transparent: true, opacity: 0.9, depthWrite: false });
+  const geo2 = new THREE.BufferGeometry(); geo2.setAttribute('position', new THREE.BufferAttribute(new Float32Array(25 * 3), 3)); const line = new THREE.Line(geo2, m); line.frustumCulled = false; g.add(line);
+  const rm = new THREE.MeshBasicMaterial({ color: 0x8fe3ff, transparent: true, opacity: 0.8, depthWrite: false }); const ring = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.48, 24).rotateX(-Math.PI / 2), rm); ring.position.y = 0.1; g.add(ring);
+  const tile = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.96).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8fe3ff, transparent: true, opacity: 0.18, depthWrite: false })); tile.position.y = 0.06; g.add(tile);
+  g.visible = false; scene.add(g); return { g, line, ring, tile }; })();
+function padLanding(gi, gj) { if (!crystal.planted) return null; const ddx = crystal.i - gi, ddj = crystal.j - gj, dl = Math.hypot(ddx, ddj) || 1, d = [ddx / dl, ddj / dl];
+  for (let q = 4; q >= 1; q--) { const a = Math.round(gi + d[0] * q), b = Math.round(gj + d[1] * q); if (inb(a, b) && (grid[idx(a, b)] === CANYON || (zPass(idx(a, b)) && grid[idx(a, b)] !== JUMPPAD && grid[idx(a, b)] !== GRAVPAD))) return [a, b]; } return null; }
 function refreshPads() { for (let n = 0; n < N * N; n++) if (grid[n] === GRAVPAD) padArrow(n); }
 function leashZombie(z) {
   if (z.dead) return; z.dead = true; scene.remove(z.g); zombies = zombies.filter(q => q !== z);
@@ -4281,6 +4396,15 @@ function relaunchRocket(st) {
   sites = sites.filter(o => o !== st);
 }
 const RAMP_M = new THREE.MeshLambertMaterial({ color: 0x8a8278, flatShading: true });
+// Landscaping: swing at a vehicle ramp to shove it one tile. Ramps can't be pushed within 30 tiles of your crystal.
+function pushRamp() {
+  for (const r of ramps) { const dx = r.x - P.x, dz = r.z - P.z, d = Math.hypot(dx, dz); if (!(d < 1.7 && (d < 0.9 || (dx * P.ax + dz * P.az) / d > 0.3))) continue;
+    const fx = Math.abs(P.ax) > Math.abs(P.az) ? Math.sign(P.ax) : 0, fz = fx ? 0 : Math.sign(P.az) || 1, nx = r.x + fx, nz = r.z + fz, i = tt(nx), j = tt(nz);
+    const home = crystal.planted && Math.hypot(i - crystal.i, j - crystal.j) < 30;
+    const free = inb(i, j) && grid[idx(i, j)] === EMPTY && !spawnMask[idx(i, j)] && !ramps.some(o => o !== r && Math.hypot(o.x - nx, o.z - nz) < 1.5);
+    if (home || !free) { if (gate('rampblk', 400)) { floater(r.x, r.z, home ? 'Too close to base' : 'Blocked', '#ffd166'); SFX.bonk(); } return; }
+    r.x = nx; r.z = nz; r.mesh.position.set(nx, 0, nz); r.moved = true; burst(nx, 0.3, nz, mat.rock, 6, 2); SFX.crumble(); return; }
+}
 function buildRamps() {
   for (const r of ramps) scene.remove(r.mesh); ramps = []; let sd = (worldSeed ^ 0x5bd1e995) >>> 0; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
   for (let t = 0; t < 400 && ramps.length < 16; t++) { const i = 8 + ((rnd() * (N - 16)) | 0), j = 8 + ((rnd() * (N - 16)) | 0), dir = (rnd() * 4) | 0, [di, dj] = D4[dir];
@@ -4740,7 +4864,7 @@ function pauseFx(on) {
     if (padNodes) return;
     // bouncy menu loop: I - vi - IV - V in C, plucky arpeggio + walking bass, 132 bpm
     const B = 60 / 132 / 2, CH = [[262, 330, 392, 523], [220, 262, 330, 440], [175, 220, 262, 349], [196, 247, 294, 392]], BASS = [131, 110, 87, 98], ARP = [0, 1, 2, 3, 2, 1, 2, 3];
-    let bar = 0, step = 0; const tick = () => { if (!padNodes || muted) return; for (let k = 0; k < 4; k++, step++) { const c = CH[bar % 4], d = k * B, n = ARP[step % 8];
+    let bar = 0, step = 0; const tick = () => { if (!padNodes || muted || document.hidden) return; for (let k = 0; k < 4; k++, step++) { const c = CH[bar % 4], d = k * B, n = ARP[step % 8];
         tone({ type: 'triangle', f: c[n] * 2, t: 0.09, v: 0.03, delay: d + 0.05 });
         if (step % 4 === 0) tone({ type: 'sine', f: BASS[bar % 4], t: 0.22, v: 0.06, delay: d + 0.05 });
         if (step % 4 === 2) tone({ type: 'sine', f: BASS[bar % 4] * 1.5, t: 0.12, v: 0.035, delay: d + 0.05 });
@@ -4967,7 +5091,7 @@ function updateSpinMove(dt) {
   player.scythe.scale.setScalar(1 + 0.2 * scy);
   trail.position.set(P.x, 0, P.z); trail.rotation.y += dt * 38; trailMesh.material.opacity = 0.85; trail.scale.setScalar(R / 1.8); trailMesh.material.color.setHex(scy >= 4 ? 0xffb347 : 0xfff4d6);
   if (sp.seg >= sp.path.length) {
-    if (blocked(P.x, P.z, 0.3, true)) { let best = null; for (let r = 0.5; r <= 5 && !best; r += 0.5) for (let a = 0; a < 16; a++) { const x = P.x + Math.cos(a * 0.393) * r, z = P.z + Math.sin(a * 0.393) * r; if (!blocked(x, z, 0.3, true) && !(inb(tt(x), tt(z)) && grid[idx(tt(x), tt(z))] === WATER)) { best = [x, z]; break; } } if (best) { puff(P.x, 0.4, P.z, 0xd8d0c0); P.x = best[0]; P.z = best[1]; } }
+    if (blocked(P.x, P.z, 0.3, true)) { let best = null; for (let r = 0.5; r <= 2 && !best; r += 0.5) for (let a = 0; a < 16; a++) { const x = P.x + Math.cos(a * 0.393) * r, z = P.z + Math.sin(a * 0.393) * r; if (!blocked(x, z, 0.3, true) && !(inb(tt(x), tt(z)) && grid[idx(tt(x), tt(z))] === WATER)) { best = [x, z]; break; } } if (best) { puff(P.x, 0.4, P.z, 0xd8d0c0); P.x = best[0]; P.z = best[1]; } }
     P.spin = null; player.scythe.scale.setScalar(1); P.vx = P.vz = 0; shake = 0.35;
     if (scy >= 3 && netRole !== 'guest') { burst(P.x, 0.4, P.z, scy >= 4 ? mat.lava : mat.gem, 14, 5); for (const z of zombies) { const d = Math.hypot(z.x - P.x, z.z - P.z); if (!z.dead && d < R + 1.2) hitZombie(z, 200, (z.x - P.x) / (d || 1), (z.z - P.z) / (d || 1), 'spin'); } SFX.boom(); }
   }
@@ -5426,7 +5550,8 @@ function finishMoveVisual(dt, spd) {
 function updateQuicksand(dt) {
   const on = inb(tt(P.x), tt(P.z)) && grid[idx(tt(P.x), tt(P.z))] === QSAND;
   if (on && !P.stuck && P.dodgeT <= 0 && !P.qsImmune && !P.onWall) { P.stuck = true; P.qsRolls = 0; tip('Quicksand! Spam roll to escape.'); SFX.hurt(); }
-  $('bDodge').classList.toggle('mash', !!P.stuck);
+  $('bDodge').classList.toggle('mash', !!P.stuck); { const u = !!buildMode && buildMode !== ERASE && phase === 'live' && undoReady() >= 0; if (hudCache.undo !== u) { hudCache.undo = u; $('bErase').classList.toggle('undo', u); $('bErase').textContent = u ? 'Undo' : 'Erase'; $('pErase').classList.toggle('undo', u); $('pErase').querySelector('.nm').textContent = u ? 'Undo' : 'Erase'; } } setHidden('bPause', phase !== 'live' || hostHasGuests() || netRole === 'guest');
+  { const blk = !!P.air || !!P.spin || (P.dodgeCd > 0.15 && P.dodgeT <= 0); if (hudCache.rblk !== blk) { hudCache.rblk = blk; $('bDodge').classList.toggle('blk', blk); } const lb = P.mount || P.seatK !== undefined ? 'Get off' : 'Roll'; if (hudCache.rlb !== lb) { hudCache.rlb = lb; $('bDodge').textContent = lb; } }
   if (P.stuck) { P.y = -0.3 - Math.sin(time * 4) * 0.03; player.g.position.y = P.y; if (!on) P.stuck = false; }
 }
 function openMystery() {
@@ -5624,11 +5749,11 @@ function updatePlayer(dt) {
   if (frenzyT > 0) { frenzyT -= dt; if (P.dodgeT <= 0 && !P.onWall && !P.mount) { P.dodgeCd = 0; dodge(); { let bx = 0, bz = 0, bs = 0; for (const z of zombies) { if (z.dead) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz); if (d < 0.3 || d > 7) continue; let c = 0; for (const o of zombies) if (!o.dead && Math.hypot(o.x - z.x, o.z - z.z) < 1.6) c++; const sc = c / (1 + d * 0.35); if (sc > bs) { bs = sc; bx = dx / d; bz = dz / d; } } if (bs > 0) { P.dx = bx; P.dz = bz; P.ax = bx; P.az = bz; } } if (Math.random() < 0.6) puff(P.x, 0.3, P.z, 0xe0507a); } if (frenzyT <= 0) frenzyT = 0; }
   const SPEED = (inBonus && bTile(P.x, P.z) === 2 ? 0.5 : inBonus && BL && BL.type === 'stealth' && !BL.alarm ? 0.6 : 1) * (copterT > 0 ? 1.35 : 1) * (P.onWall ? wallSpeed : runSpeed * [1, 1.08, 1.16, 1.25][spdTier]) * (1 + 0.07 * gear.legs) * (P.stuck ? 0.06 : 1) * (!inBonus && !P.onWall && inb(tt(P.x), tt(P.z)) && grid[idx(tt(P.x), tt(P.z))] === TAR ? 0.4 : 1);
   if (P.safeT > 0) P.safeT -= dt;
-  if (P.dodgeT > 0) { P.dodgeT -= dt; const ti = tt(P.x), tj = tt(P.z), gn = inb(ti, tj) ? idx(ti, tj) : -1, gap = gn >= 0 && ((grid[gn] === PIT && fill[gn] < CAP) || grid[gn] === MOAT), dk = (P.dash ? 1.15 : 1) * (gap ? 0.35 : 1); if (gap) P.dodgeT += dt * 0.55; P.vx = P.dx * rollSpeed * dk * (1 + 0.05 * gear.feet); P.vz = P.dz * rollSpeed * dk * (1 + 0.05 * gear.feet);
+  if (P.dodgeT > 0) { P.dodgeT -= dt; const ti = tt(P.x), tj = tt(P.z), gn = inb(ti, tj) ? idx(ti, tj) : -1, gap = gn >= 0 && ((grid[gn] === PIT && fill[gn] < CAP) || grid[gn] === MOAT), dk = (P.dash ? 1.15 : 1) * (gap ? 0.35 : 1); if (gap) { P.dodgeT += dt * 0.55; rollFunnel(ti, tj, dt); } P.vx = P.dx * rollSpeed * dk * (1 + 0.05 * gear.feet); P.vz = P.dz * rollSpeed * dk * (1 + 0.05 * gear.feet);
     if (P.dash) { puff(P.x, 0.3, P.z, 0x8fe3ff); for (const z of zombies) { if (P.dash <= 0) break; if (z.dead || z.dashed === P.rollId) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < 0.95 + z.r) { z.dashed = P.rollId; P.dash--; if (z.boss) hitZombie(z, 300, P.dx, P.dz, 'roll'); else if (z.kind === 'brute') hitZombie(z, 260, P.dx, P.dz, 'roll'); else { hitZombie(z, 9999, P.dx, P.dz, 'roll'); } burst(z.x, 0.6, z.z, mat.gem, 6, 3); } } if (P.dodgeT <= 0) P.dash = 0; }
     const rh = frenzyT > 0 ? 3 : rollHit;
     if (rh && netRole !== 'guest') for (const z of zombies) { if (z.dead || z.rollId === P.rollId) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz); if (d > 0.62 + z.r) continue;
-      z.rollId = P.rollId; const nx = dx / (d || 1), nz = dz / (d || 1), push = (frenzyT > 0 ? 20 : [0, 7, 12, 16][rollHit]) / (z.kind === 'brute' ? 2 : 1); z.vx += nx * push; z.vz += nz * push; z.x += nx * 0.3; z.z += nz * 0.3;
+      z.rollId = P.rollId; const nx = dx / (d || 1), nz = dz / (d || 1), push = (frenzyT > 0 ? 20 : [0, 7, 12, 16][rollHit]) / (z.kind === 'brute' ? 2 : 1); z.vx += nx * push; z.vz += nz * push; moveEnt(z, nx * 0.3, nz * 0.3, z.r, false);
       burst(z.x, 0.4, z.z, mat.white, 3, 2); shake = Math.max(shake, 0.15); SFX.hit();
       if (rh >= 2) hitZombie(z, rh >= 3 ? (z.kind === 'brute' ? 220 : 999) : 45, nx, nz, 'roll'); } }
   else { const k = 1 - Math.exp(-dt * (inBonus && bTile(P.x, P.z) === 3 ? 1.8 : !inBonus && regionBiome[regionAt(tt(P.x), tt(P.z))] === 'tundra' ? 6 : 28)); P.vx += (mx * SPEED - P.vx) * k; P.vz += (mz * SPEED - P.vz) * k; }
@@ -5673,6 +5798,7 @@ function updatePlayer(dt) {
   // actions
   const wantAct = phase !== 'over' && (P.buffer > 0 || touchAct || (actHeld && !buildMode));
   const padAct = onPad() && !zombies.some(z => !z.dead && Math.hypot(z.x - P.x, z.z - P.z) < 2.4);
+  if (padAct && !P.crysTip) { P.crysTip = true; let seen = false; try { seen = localStorage.getItem('hoarder.crysTip') === '1'; localStorage.setItem('hoarder.crysTip', '1'); } catch (e) { } if (!seen) showLoot('scrap', 'Crystal upgrades', lastInput === 'touch' ? 'Tap your crystal (or the icon above it)' : 'Press E or click your crystal', '#5fd4ff'); }
   const it = phase === 'live' && !onPad() ? getInteract() : null;
   if (iconAct) { iconAct = false; if (it && it.act) { actUsed(it.label); it.act(); } else if (padAct) { actUsed('Crystal'); openTree(true); } }
   if (weapon === 'scythe' && autoSwingOn() && !wantAct && P.swingCd <= 0 && !buildMode && !P.onWall && !treeOpen && phase === 'live' && !P.dead) { const R2 = SCY.r[scy] * [1, 1.45, 1.8][scyRare] * 0.85; let tz = null, td = R2; for (const z of zombies) { if (z.dead || z.inPit) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < td) { td = d; tz = z; } } if (tz) { P.ax = (tz.x - P.x) / (td || 1); P.az = (tz.z - P.z) / (td || 1); P.face = Math.atan2(P.ax, P.az); doSwing(); } }
@@ -5701,8 +5827,8 @@ function updateZombies(dt) {
   for (let a = 0; a < zombies.length; a++) {
     const z = zombies[a]; if (z.dead) continue;
     if (!isFinite(z.x) || !isFinite(z.z)) { z.dead = true; scene.remove(z.g); if (z.hoarde && hoardeOn) hoardeLeft--; continue; }
-    if (z.fly) { const f = z.fly; f.t += dt / 0.9; const k = Math.min(1, f.t); z.x = f.x0 + (f.x1 - f.x0) * k; z.z = f.z0 + (f.z1 - f.z0) * k; z.g.position.set(z.x, Math.sin(k * Math.PI) * 3.2, z.z); z.g.rotation.x += dt * 9; if (k >= 1) { z.fly = null; z.g.rotation.x = 0; burst(z.x, 0.2, z.z, mat.dirt || mat.white, 6, 2); let pn = -1; for (let dj = -1; dj <= 1 && pn < 0; dj++) for (let di = -1; di <= 1; di++) { const a = tt(z.x) + di, b = tt(z.z) + dj; if (!inb(a, b)) continue; const m = idx(a, b); if (grid[m] === PIT && fill[m] < CAP && Math.hypot(tc(a) - z.x, tc(b) - z.z) < 1.0) { pn = m; break; } } if (pn >= 0 && z.kind !== 'jumper') { z.x = tc(pn % N); z.z = tc((pn / N) | 0); fill[pn] = Math.min(CAP, fill[pn] + (z.kind === 'brute' ? 2 : 1)); setPitVisual(pn); killZombie(z, 'pit'); SFX.pitFall(fill[pn]); if (fill[pn] >= CAP) { version++; computeFlow(); } } else hitZombie(z, 8 + level, 0, 0, 'boom'); } continue; }
-    if (!z.boss && z.kind !== 'brute') { const gi = tt(z.x), gj = tt(z.z); if (inb(gi, gj)) { const gn = idx(gi, gj), gv = grid[gn] === GRAVPAD; if ((gv || grid[gn] === JUMPPAD) && (z.padCd || 0) < time) { let d; if (gv) d = padDir.get(gn) || [0, 1]; else { const C0 = crystalFor(z.x, z.z), ddx = C0.i - gi, ddj = C0.j - gj, dl = Math.hypot(ddx, ddj) || 1; d = [ddx / dl, ddj / dl]; } const D = gv ? 6 : 4; let ti = gi, tj = gj; for (let q = D; q >= 1; q--) { const a = Math.round(gi + d[0] * q), b = Math.round(gj + d[1] * q); if (inb(a, b) && zPass(idx(a, b)) && grid[idx(a, b)] !== JUMPPAD && grid[idx(a, b)] !== GRAVPAD) { ti = a; tj = b; break; } } ti = Math.max(2, Math.min(N - 3, ti)); tj = Math.max(2, Math.min(N - 3, tj)); z.fly = { x0: z.x, z0: z.z, x1: tc(ti), z1: tc(tj), t: 0 }; z.padWise = true; z.padCd = time + 2; if (gate('grav', 120)) tone({ type: SQ, f: 200, f2: 900, t: 0.2, v: 0.06 }); continue; } } }
+    if (z.fly) { const f = z.fly; f.t += dt / 0.9; const k = Math.min(1, f.t); z.x = f.x0 + (f.x1 - f.x0) * k; z.z = f.z0 + (f.z1 - f.z0) * k; z.g.position.set(z.x, Math.sin(k * Math.PI) * 3.2, z.z); z.g.rotation.x += dt * 9; if (k >= 1) { z.fly = null; z.g.rotation.x = 0; { const cn = inb(tt(z.x), tt(z.z)) ? idx(tt(z.x), tt(z.z)) : -1; if (cn >= 0 && grid[cn] === CANYON && !inBonus) { canyonFall(cn); killZombie(z, 'pit'); continue; } } burst(z.x, 0.2, z.z, mat.dirt || mat.white, 6, 2); let pn = -1; for (let dj = -1; dj <= 1 && pn < 0; dj++) for (let di = -1; di <= 1; di++) { const a = tt(z.x) + di, b = tt(z.z) + dj; if (!inb(a, b)) continue; const m = idx(a, b); if (grid[m] === PIT && fill[m] < CAP && Math.hypot(tc(a) - z.x, tc(b) - z.z) < 1.0) { pn = m; break; } } if (pn >= 0 && z.kind !== 'jumper') { z.x = tc(pn % N); z.z = tc((pn / N) | 0); fill[pn] = Math.min(CAP, fill[pn] + (z.kind === 'brute' ? 2 : 1)); setPitVisual(pn); killZombie(z, 'pit'); SFX.pitFall(fill[pn]); if (fill[pn] >= CAP) { version++; computeFlow(); } } else hitZombie(z, 8 + level, 0, 0, 'boom'); } continue; }
+    if (!z.boss && z.kind !== 'brute') { const gi = tt(z.x), gj = tt(z.z); if (inb(gi, gj)) { const gn = idx(gi, gj), gv = grid[gn] === GRAVPAD; if ((gv || grid[gn] === JUMPPAD) && (z.padCd || 0) < time) { let d; if (gv) d = padDir.get(gn) || [0, 1]; else { const C0 = crystalFor(z.x, z.z), ddx = C0.i - gi, ddj = C0.j - gj, dl = Math.hypot(ddx, ddj) || 1; d = [ddx / dl, ddj / dl]; } const D = gv ? 6 : 4; let ti = gi, tj = gj; for (let q = D; q >= 1; q--) { const a = Math.round(gi + d[0] * q), b = Math.round(gj + d[1] * q); if (inb(a, b) && ((grid[idx(a, b)] === CANYON && z.kind === 'walker') || (zPass(idx(a, b)) && grid[idx(a, b)] !== JUMPPAD && grid[idx(a, b)] !== GRAVPAD))) { ti = a; tj = b; break; } } ti = Math.max(2, Math.min(N - 3, ti)); tj = Math.max(2, Math.min(N - 3, tj)); z.fly = { x0: z.x, z0: z.z, x1: tc(ti), z1: tc(tj), t: 0 }; z.padWise = true; z.padCd = time + 2; if (gate('grav', 120)) tone({ type: SQ, f: 200, f2: 900, t: 0.2, v: 0.06 }); continue; } } }
     const CR = crystalFor(z.x, z.z), cx = tc(CR.i), cz = tc(CR.j);
     z.hitCd -= dt; if (z.flash > 0 && (z.flash -= dt) <= 0) z.body.material = z.baseMat;
     const i = tt(z.x), j = tt(z.z), n = inb(i, j) ? idx(i, j) : -1;
@@ -5733,6 +5859,7 @@ function updateZombies(dt) {
     let tx, tz; const dcx = cx - z.x, dcz = cz - z.z, dc = Math.hypot(dcx, dcz);
     if (dc < 1.05) {
       z.climb = (z.climb || 0) + dt; z.roll.position.y += Math.min(1, z.climb / Math.max(0.01, climbTime)) * (crystal.towerH || 0);
+      if ((crystal.towerH || 0) > 0.05 && z.climb < climbTime) { z.inner.rotation.x = -0.45 + Math.sin(time * 16 + z.seed) * 0.18; z.inner.rotation.z = Math.sin(time * 8 + z.seed) * 0.22; z.roll.position.y += Math.abs(Math.sin(time * 16 + z.seed)) * 0.08; if (Math.random() < dt * 3) puff(z.x, z.roll.position.y + 0.2, z.z, 0xb8ab95); } else if (z.climb >= climbTime) { z.inner.rotation.x = -0.25; }
       { const hitting = z.climb >= climbTime; CR.hp -= z.dps * dt * (hitting ? 0.8 : 0.25); CR.hitT = 0.15; if (CR.decoy) { if (gate('decoyHit', 1400)) tone({ type: TR, f: 520, f2: 460, t: 0.06, v: 0.025 }); } else if (hitting || gate('crysClaw', 300)) SFX.crystal(); } tx = dcx / dc * 0.05; tz = dcz / dc * 0.05;
       tip('Crystal under attack!', 'crys');
       if (CR.hp <= 0) { crystalFell(CR); break; }
@@ -5748,6 +5875,7 @@ function updateZombies(dt) {
       const T = nearestPlayer(z.x, z.z), dpx = T.x - z.x, dpz = T.z - z.z, dp = Math.hypot(dpx, dpz);
       if (z.sentryHunt && sentries.length && !z.boss) { if ((z.snT = (z.snT || 0) - dt) <= 0) { z.snT = 1; z.sn = -1; let sbd = 14; for (const sn of sentries) { if (isOff(sn)) continue; const d = Math.hypot(tc(sn % N) - z.x, tc((sn / N) | 0) - z.z); if (d < sbd) { sbd = d; z.sn = sn; } } } if (z.sn >= 0 && grid[z.sn] === SENTRY && !isOff(z.sn)) { const sx = tc(z.sn % N) - z.x, sz = tc((z.sn / N) | 0) - z.z, sd = Math.hypot(sx, sz) || 1; if (sd < 1.15) { tx = sx / sd * 0.03; tz = sz / sd * 0.03; hitStruct(z.sn, (z.kind === 'brute' ? 40 : 14) * dt); z.inner.rotation.x = 0.4 + Math.sin(time * 14) * 0.2; } else { tx = sx / sd; tz = sz / sd; } } }
       if (z.hunt > 0) { z.hunt -= dt; if (!T.onWall && dp < 11 && dp > 0.01) { tx = dpx / dp; tz = dpz / dp; } }
+      if (shieldT > 0 && !T.onWall && dp > 0.01 && !z.boss) { tx = dpx / dp; tz = dpz / dp; }
       if (!T.onWall && dp < 1.8 && dp > 0.01) { const w = 0.6; tx = tx * (1 - w) + dpx / dp * w; tz = tz * (1 - w) + dpz / dp * w; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; }
       if (npcs.length && (z.npcT = (z.npcT || 0) - dt) <= 0) { z.npcT = 0.5; z.npc = null; let nb = Math.min(2, dp); for (const nn of npcs) { if (nn.dead || nn.down > 0 || nn.jump || nn.seat) continue; const d = Math.hypot(nn.x - z.x, nn.z - z.z) - (nn.heroType === 'henry' && nn.hired ? 4 : 0); if (d < nb) { nb = d; z.npc = nn; } } }
       if (z.npc && !z.npc.dead) { const nx = z.npc.x - z.x, nz = z.npc.z - z.z, nd = Math.hypot(nx, nz) || 1; tx = nx / nd; tz = nz / nd; if (nd < 0.8 && z.hitCd <= 0) { z.hitCd = 0.9; npcHurt(z.npc, z.dmg); if (z.npc.heroType === 'ian') { z.frozen = 5; burst(z.x, 0.7, z.z, mat.ice, 6, 2); } } }
@@ -5803,6 +5931,7 @@ function updateBuild() {
   ghost.visible = false;
   crysZone.visible = !!buildMode && buildMode !== ERASE && phase === 'live' && crystal.planted; if (crysZone.visible) { const r = keepOut(buildMode); crysZone.scale.set(r, 1, r); crysZone.position.set(tc(crystal.i), 0.05, tc(crystal.j)); crysZone.material.opacity = 0.16 + Math.sin(time * 4) * 0.06; }
   for (let q = 0; q < 3; q++) PAD_TRAIL[q].opacity = 0.25 + 0.6 * Math.max(0, Math.sin(time * 5 - q * 0.9));
+  { let show = buildMode === JUMPPAD && phase === 'live' && !P.dead && crystal.planted; if (show) { let gi = tt(P.x), gj = tt(P.z); if (lastInput === 'mouse' && mouse.has && screenGround(mouse.x, mouse.y)) { gi = tt(hit.x); gj = tt(hit.z); } const L = inb(gi, gj) ? padLanding(gi, gj) : null; if (!L) show = false; else { const x0 = tc(gi), z0 = tc(gj), x1 = tc(L[0]), z1 = tc(L[1]), pa = jumpPrev.line.geometry.attributes.position; for (let q = 0; q <= 24; q++) { const k = q / 24; pa.setXYZ(q, x0 + (x1 - x0) * k, 0.15 + Math.sin(k * Math.PI) * 2.6, z0 + (z1 - z0) * k); } pa.needsUpdate = true; jumpPrev.line.computeLineDistances(); jumpPrev.ring.position.set(x1, 0.1, z1); jumpPrev.tile.position.set(x1, 0.06, z1); jumpPrev.ring.scale.setScalar(1 + Math.sin(time * 6) * 0.08); const cy = grid[idx(L[0], L[1])] === CANYON; jumpPrev.ring.material.color.setHex(cy ? 0xff8a5a : 0x8fe3ff); jumpPrev.tile.material.color.setHex(cy ? 0xff8a5a : 0x8fe3ff); } } jumpPrev.g.visible = show; }
   gravPrev.visible = buildMode === GRAVPAD && phase === 'live' && !P.dead; if (gravPrev.visible) { const f = Math.abs(P.ax) > Math.abs(P.az) ? [Math.sign(P.ax), 0] : [0, Math.sign(P.az) || 1]; let gx = P.x, gz = P.z; if (lastInput === 'mouse' && mouse.has && screenGround(mouse.x, mouse.y)) { gx = tc(tt(hit.x)); gz = tc(tt(hit.z)); } gravPrev.position.set(gx, 0, gz); gravPrev.rotation.y = Math.atan2(f[0], f[1]); gravPrev.children[0].material.opacity = 0.6 + Math.sin(time * 6) * 0.25; }
   if (!buildMode || buildMode === ERASE || phase === 'over' || phase === 'menu' || lastInput !== 'mouse' || !mouse.has || !screenGround(mouse.x, mouse.y)) return;
   const i = tt(hit.x), j = tt(hit.z); if (!inb(i, j)) return;
@@ -5820,6 +5949,11 @@ function updateBase(dt) {
     if (best) {
       const ax = (best.x - sx) / bd, az = (best.z - sz) / bd; o.userData.head.rotation.y = Math.atan2(ax, az);
       if (o.userData.cd <= 0) { o.userData.cd = sentryRate; fireBullet(sx + ax * 0.5, 0.6, sz + az * 0.5, ax, az, 22, true); }
+    } else if (netRole !== 'guest') {
+      // No zombies in range: shoot hostile raiders, at 40% of the zombie damage.
+      let rb = null, rd = 7.5; for (const r of npcs) { if (r.dead || r.kind !== 'raider' || !(r.hostile || r.raid)) continue; const d = Math.hypot(r.x - sx, r.z - sz); if (d < rd) { rd = d; rb = r; } }
+      if (rb) { const ax = (rb.x - sx) / rd, az = (rb.z - sz) / rd; o.userData.head.rotation.y = Math.atan2(ax, az);
+        if (o.userData.cd <= 0) { o.userData.cd = sentryRate * 1.3; const m = new THREE.Mesh(geo.bullet, mat.bullet); m.position.set(sx + ax * 0.5, 0.6, sz + az * 0.5); scene.add(m); const t0 = time, x0 = m.position.x, z0 = m.position.z; const fly = () => { const k = Math.min(1, (time - t0) / Math.max(0.05, rd / 20)); m.position.set(x0 + (rb.x - x0) * k, 0.6, z0 + (rb.z - z0) * k); if (k < 1 && !rb.dead) requestAnimationFrame(fly); else { scene.remove(m); if (!rb.dead) hitNpc(rb, 22 * 0.4, ax, az, true); } }; requestAnimationFrame(fly); if (gate('spew', 90)) tone({ type: SQ, f: 1900, f2: 600, t: 0.05, v: 0.035, a: 0.001 }); } }
     }
   }
   for (const n of shields) {
@@ -6045,6 +6179,7 @@ function step(dt) {
     }
   } else if (phase === 'live') {
     liveTime += dt;
+    if (shieldT > 0) { shieldT -= dt; if (crystal.shHp === undefined || crystal.hp > crystal.shHp) crystal.shHp = crystal.hp; crystal.hp = crystal.shHp; if (shieldT <= 0) crystal.shHp = undefined; if (!shieldMesh) { shieldMesh = new THREE.Mesh(new THREE.SphereGeometry(1.6, 24, 16), new THREE.MeshBasicMaterial({ color: 0x5fe0ff, transparent: true, opacity: 0.18, depthWrite: false })); scene.add(shieldMesh); } shieldMesh.visible = true; shieldMesh.position.set(tc(crystal.i), 0.9, tc(crystal.j)); shieldMesh.material.opacity = 0.14 + 0.06 * Math.sin(time * 3) + (shieldT < 10 ? 0.1 * Math.sin(time * 14) : 0); if (shieldT <= 0) { shieldMesh.visible = false; showLoot('scrap', 'Shield down', 'Defend your crystal!', '#ff8a7a'); } }
     const peaceful = peaceT > 0; if (peaceful) { peaceT -= dt; if (peaceT <= 0) { peaceT = 0; if (!peaceFree) peaceCd = 300; peaceFree = false; SFX.dusk(); } } else if (peaceCd > 0) peaceCd = Math.max(0, peaceCd - dt);
     if (raidPendT > 0 && (raidPendT -= dt) <= 0) { raidPendT = -1; maybeRaid(); }
     if (levelCd > 0) { levelCd -= dt; if (levelCd <= 0) { levelCd = 0; if (charge >= need(level)) levelUp(); } }
@@ -6068,14 +6203,14 @@ function step(dt) {
       if (!hoardeOn && !peaceful) {
         if (stage !== 'day') {
           surgeT -= dt;
-          if (surgeT <= 0) { surgeT = stage === 'night' ? 60 : 90; toSpawn += Math.round(((stage === 'night' ? 5 : 3) + 1.6 * level) * (bloodMoon ? 1.6 : 1)); spawnBias = lureT > 0 ? lureDir : Math.random() * Math.PI * 2 - Math.PI; banner('Surge · ' + compass(Math.cos(spawnBias), Math.sin(spawnBias))); tempMark(tc(crystal.i) + Math.cos(spawnBias) * 40, tc(crystal.j) + Math.sin(spawnBias) * 40, '#ff6b6b', 'skull', 10); SFX.surge(); }
+          if (surgeT <= 0) { surgeT = stage === 'night' ? 60 : 90; toSpawn += Math.round(((stage === 'night' ? 5 : 3) + 1.6 * level) * (bloodMoon ? 1.6 : 1) * easyK()); spawnBias = lureT > 0 ? lureDir : Math.random() * Math.PI * 2 - Math.PI; banner('Surge · ' + compass(Math.cos(spawnBias), Math.sin(spawnBias))); tempMark(tc(crystal.i) + Math.cos(spawnBias) * 40, tc(crystal.j) + Math.sin(spawnBias) * 40, '#ff6b6b', 'skull', 10); SFX.surge(); }
         }
       }
       const cap = Math.min(120, 60 + level * 4 + (hoardeOn ? 30 : 0));
       if (toSpawn <= 0 && spawnBias !== null) spawnBias = null;
       if (peaceful) { trickleT -= dt; if (trickleT <= 0 && zombies.length < 20) { const zz = spawnZombie('walker'); if (zz) zz.hoarde = false; trickleT = 9 + Math.random() * 5; } }
       else if (toSpawn > 0) { spawnT -= dt; if (spawnT <= 0 && zombies.length < cap) { spawnZombie(); toSpawn--; spawnT = hoardeOn ? 0.18 : 0.28; } }
-      else if (!hoardeOn) { trickleT -= dt; if (trickleT <= 0 && zombies.length < cap) { spawnZombie(); trickleT = 1.25 * Math.max(0.5, 4.2 * Math.pow(0.86, level - 1)) * (stage === 'day' ? 3.2 : stage === 'night' ? 0.7 : 1) / (1 + 0.15 * nests.length) / (bloodMoon ? 2 : 1); } }
+      else if (!hoardeOn) { trickleT -= dt; if (trickleT <= 0 && zombies.length < cap) { spawnZombie(); trickleT = 1.25 * Math.max(0.5, 4.2 * Math.pow(0.86, level - 1)) * (stage === 'day' ? 3.2 : stage === 'night' ? 0.7 : 1) / (1 + 0.15 * nests.length) / (bloodMoon ? 2 : 1) / easyK(); } }
     }
     if (regen && crystal.hp < crystal.max) crystal.hp = Math.min(crystal.max, crystal.hp + regen * dt);
     if (feeding) { feedT -= dt; if (feedT <= 0) { feedT = 0.11; feedCrystal(); } }
