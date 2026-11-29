@@ -583,7 +583,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.03</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.04</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -1087,7 +1087,7 @@ function updateGoals() {
   }
   goals = goals.filter(g => !g.done || time - g.done < 0.6);
   $('goals').innerHTML = html;
-  setHidden('mazePill', phase !== 'live' || mazeF < 1.05); setText('mazeN', 'Maze ×' + mazeF.toFixed(1));
+  setHidden('mazePill', phase !== 'live' || !crystal.planted || mazeF < 1.05); setText('mazeN', 'Maze ×' + mazeF.toFixed(1));
 }
 function calcMaze() {
   if (decoy) return;
@@ -2709,6 +2709,7 @@ function clearBoard() {
   grid.fill(0); fill.fill(0); spawnMask.fill(0); built.fill(0); for (const pk of pickups) scene.remove(pk.m); pickups = []; version++; sealCache.clear();
 }
 function newGame(opts) {
+  mazeF = 1;
   cardQ = []; if (cardOpen) { cardOpen = false; $('uCard').hidden = true; }
   if (attract) { attract = false; demo = null; $('demoCap').hidden = true; $('demoFade').classList.remove('on'); document.body.classList.remove('attract'); player.g.visible = true; for (const h of attractExtra) scene.remove(h); attractExtra = []; }
   clearTimeout(overTimer); $('over').hidden = true; raidPendT = -1;
