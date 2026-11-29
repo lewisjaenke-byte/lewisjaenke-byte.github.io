@@ -534,7 +534,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
     <button class="btn" id="bPlay">New game</button>
     <button class="btn dark" id="bCoop">Co-op</button>
     <button class="btn dark" id="bSet">Settings</button>
-    <div class="mtogs"><label class="sw"><input type="checkbox" id="mAuto"><i></i>Auto-swing</label><label class="sw pconly"><input type="checkbox" id="mGoals"><i></i>Goal list</label></div>
+    <div class="mtogs"><label class="sw"><input type="checkbox" id="mAuto"><i></i>Auto-attack</label><label class="sw pconly"><input type="checkbox" id="mGoals"><i></i>Goal list</label></div>
     <div class="coop" id="setBox" hidden>
       <label class="setrow">Volume <input type="range" id="sVol" min="0" max="100" value="80"></label>
       <label class="setrow"><input type="checkbox" id="sShake" checked> Screen shake</label>
@@ -547,7 +547,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.94</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.95</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -4067,7 +4067,13 @@ function updateGun(dt) {
   setHidden('ammoPill', weapon === 'scythe' || phase !== 'live'); setText('ammoN', String(cnt));
   const wl = WEAPONS.filter(wOwned).length; setHidden('bWpn', wl < 2 || phase !== 'live'); setHidden('pcWpn', wl < 2 || phase !== 'live');
   { const wk = weapon === 'bow' && gunTier ? 'g' + gunTier : weapon; if ($('bWpn').dataset.w !== wk) { $('bWpn').dataset.w = wk; $('bWpn').innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30">' + (W_ICON[wk] || W_ICON.minigun) + '</svg>'; $('bWpn').classList.toggle('mol', weapon === 'molotov'); } }
-  gunT -= dt; const held = (actHeld || touchAct) && !buildMode && !P.dead && phase === 'live' && !P.mount && !net.ia;
+  gunT -= dt; let held = (actHeld || touchAct) && !buildMode && !P.dead && phase === 'live' && !P.mount && !net.ia;
+  if (!held && weapon === 'molotov' && autoSwingOn() && wOwned(weapon) && !buildMode && !P.dead && phase === 'live' && !P.mount && !net.ia && !treeOpen && !spinAim && (P.molAuto = (P.molAuto || 0) - dt) <= 0) { P.molAuto = 0.4; for (const z of zombies) { if (z.dead || z.inPit) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < 2.5 || d > 7) continue; let c = 0; for (const z2 of zombies) if (!z2.dead && Math.hypot(z2.x - z.x, z2.z - z.z) < 2) c++; if (c >= 3) { P.ax = (z.x - P.x) / d; P.az = (z.z - P.z) / d; P.face = Math.atan2(P.ax, P.az); held = true; wPrev = false; P.molAuto = 2.5; break; } } }
+  if (!held && weapon !== 'scythe' && weapon !== 'molotov' && autoSwingOn() && wOwned(weapon) && !buildMode && !P.dead && phase === 'live' && !P.mount && !net.ia && !treeOpen && !spinAim) {
+    const rg = weapon === 'flamer' ? 3.4 : weapon === 'minigun' ? 9 : weapon === 'bow' ? (gunTier === 2 ? 5 : gunTier === 4 ? 11 : 9) : 8; let tz = null, td = rg;
+    for (const z of zombies) { if (z.dead || z.inPit || z.under) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < td) { td = d; tz = z; } }
+    if (tz) { P.ax = (tz.x - P.x) / (td || 1); P.az = (tz.z - P.z) / (td || 1); P.face = Math.atan2(P.ax, P.az); held = true; }
+  }
   if (netRole === 'guest') { if (!held || weapon === 'scythe' || !wOwned(weapon)) { wPrev = held; return; } const press = !wPrev; wPrev = held; const rate = weapon === 'bow' ? (gunTier ? GUNS[gunTier].rate : 0.55) : weapon === 'minigun' ? 0.07 : weapon === 'flamer' ? 0.1 : 0.6; if (weapon === 'molotov' && !press) return; if (gunT > 0) return; gunT = rate; netSend({ t: 'fire', w: weapon, ax: +P.ax.toFixed(3), az: +P.az.toFixed(3) }); if (weapon === 'flamer') { for (let q = 0; q < 3; q++) puff(P.x + P.ax * (0.7 + Math.random() * 2.6), 0.45, P.z + P.az * (0.7 + Math.random() * 2.6), Math.random() < 0.5 ? 0xff9f43 : 0xffd166); } else if (weapon !== 'molotov') { fireBullet(P.x + P.ax * 0.6, 0.55, P.z + P.az * 0.6, P.ax, P.az, 0, true); bullets[bullets.length - 1].foe = true; } if (gate('gpew', 80)) SFX.gun(); P.swingCd = 0.15; return; } const press = held && !wPrev; wPrev = held;
   if (!held || weapon === 'scythe') return;
   if (weapon === 'minigun' && gunT <= 0) { gunT = 0.055; gunAmmo--; const ax = P.ax, az = P.az, sp = (Math.random() - 0.5) * 0.12, c = Math.cos(sp), s2 = Math.sin(sp); fireBullet(P.x + ax * 0.6, 0.55, P.z + az * 0.6, ax * c - az * s2, ax * s2 + az * c, 28 * (1 + 0.04 * level), true); SFX.gun(); gunMesh.userData.brl.rotation.z += 1.2; shake = Math.max(shake, 0.05); }
@@ -5768,7 +5774,8 @@ function updateFx(dt) {
   for (const b of bullets) {
     b.t += dt; b.x += b.vx * dt; b.z += b.vz * dt; b.m.position.x = b.x; b.m.position.z = b.z;
     if (netRole === 'guest') { if (b.t > (b.life || 0.55)) { scene.remove(b.m); b.dead = true; } continue; }
-    for (const z of zombies) { if (z.dead || (b.hits && b.hits.has(z))) continue; const dx = z.x - b.x, dz = z.z - b.z; if (dx * dx + dz * dz < 0.16) { hitZombie(z, b.dmg || 30, b.vx / 20, b.vz / 20, 'gun'); if (b.pierce > 0) { b.pierce--; b.hits.add(z); } else { b.dead = true; break; } } }
+    const sx = b.vx * dt, sz = b.vz * dt, sl = sx * sx + sz * sz || 1;
+    for (const z of zombies) { if (z.dead || (b.hits && b.hits.has(z))) continue; const u = Math.max(0, Math.min(1, ((z.x - b.x + sx) * sx + (z.z - b.z + sz) * sz) / sl)), dx = z.x - (b.x - sx + sx * u), dz = z.z - (b.z - sz + sz * u); if (dx * dx + dz * dz < 0.16) { hitZombie(z, b.dmg || 30, b.vx / 20, b.vz / 20, 'gun'); if (b.pierce > 0) { b.pierce--; b.hits.add(z); } else { b.dead = true; break; } } }
     if (!b.dead && !b.foe) for (const n of npcs) { if (n.dead || !n.hostile || (b.hits && b.hits.has(n))) continue; const dx = n.x - b.x, dz = n.z - b.z; if (dx * dx + dz * dz < 0.2) { hitNpc(n, b.dmg || 30, b.vx / 60, b.vz / 60, true); if (b.pierce > 0) { b.pierce--; b.hits.add(n); } else { b.dead = true; break; } } }
     if (!b.dead && !b.foe) for (const nt of nests) { if (nt.dead) continue; if (Math.hypot(nt.x - b.x, nt.z - b.z) < 1.25) { hitNest(nt, (b.dmg || 30) * 0.12); b.dead = true; break; } }
     const i = tt(b.x), j = tt(b.z); if (inb(i, j) && grid[idx(i, j)] === BARREL) { lightFuse(idx(i, j), 0.15); b.dead = true; }
