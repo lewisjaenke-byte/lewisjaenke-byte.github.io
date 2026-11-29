@@ -604,7 +604,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.06</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.07</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -2075,7 +2075,7 @@ function setTowerLook() {
 function refreshPits() { for (let n = 0; n < N * N; n++) if (grid[n] === PIT) setPitVisual(n); version++; computeFlow(); }
 const UNLOCK_LV = { [COMPILER]: 3, [SHED]: 4, [BELL]: 5 }; let unlockAnn = new Set(), placedAt = new Map(), undoStack = [];
 function undoReady() { while (undoStack.length) { const n = undoStack[undoStack.length - 1]; if (built[n] && grid[n] !== EMPTY && time - (placedAt.get(n) ?? -99) < 10) return n; undoStack.pop(); } return -1; }
-function undoBuild() { const n = undoReady(); if (n < 0) { SFX.bonk(); return; } undoStack.pop(); const keep = buildMode; place(n % N, (n / N) | 0, ERASE); buildMode = keep; floater(tc(n % N), tc((n / N) | 0), 'Undone · refunded', '#7be08a'); }
+function undoBuild() { const n = undoReady(); if (n < 0) { SFX.bonk(); return; } const keep = buildMode; const ok = place(n % N, (n / N) | 0, ERASE) !== false && (netRole === 'guest' || grid[n] === EMPTY); buildMode = keep; if (!ok) { if (gate('undofar', 500)) floater(tc(n % N), tc((n / N) | 0), 'Get closer to undo', '#ffd166'); return; } undoStack.pop(); floater(tc(n % N), tc((n / N) | 0), 'Undone · refunded', '#7be08a'); }
 const isUnlocked = t => t === BELL ? level >= 5 : t === SHED ? (hoardes >= 1 && !hoardeOn) || hoardes >= 2 || level >= 7 : (hoardes >= 2 && !hoardeOn) || hoardes >= 3 || level >= 8;
 const UNLOCK_TXT = { [COMPILER]: ['Compiler unlocked', 'Place it free. Feed it scrap for power upgrades', 'bComp'], [SHED]: ['Workshop unlocked', 'Place it free. Feed it scrap for vehicles, pets & gear', 'bShed'], [BELL]: ['Peace bell unlocked', 'Place it free. Ring it to hold off the Horde', 'bBell'] };
 function announceUnlock() { if (attract) return; updateBuildButtons(); for (const t of [SHED, COMPILER, BELL]) if (isUnlocked(t) && !unlockAnn.has(t) && (unlockAnn.add(t), true) && (t === COMPILER ? compAt : t === SHED ? shedAt : bellAt) < 0) { const [h, sub, id] = UNLOCK_TXT[t]; setTimeout(() => { banner(h, sub, 3.4); SFX.surge(); unlockCard(t); const b = $(id); if (b) { b.classList.add('newb'); setTimeout(() => b.classList.remove('newb'), 9000); } }, 3600); } }
@@ -2224,7 +2224,7 @@ function updateGuide(dt) {
   const box = $('guide');
   const overlay = quitPause || mg || !$('menu').hidden || ['quitBox', 'pauseBox', 'petBox', 'setBox', 'lobby', 'newAsk', 'modeAsk', 'trade'].some(id => { const e = $(id); return e && !e.hidden; });
   if (!guide || attract || phase === 'menu' || phase === 'over' || inBonus || cardOpen || overlay) { if (!box.hidden) box.hidden = true; $('gHand').hidden = true; if (guide && phase === 'over') guideEnd(false); return; }
-  const STEPS = guide.tut ? TSTEPS : GSTEPS; if (guide.tut && guide.s < T_HORDE && !hoardeOn) hoardeT = Math.max(hoardeT, 200);
+  const STEPS = guide.tut ? TSTEPS : GSTEPS; if (guide.tut && guide.s < T_HORDE && !hoardeOn) hoardeT = Math.max(hoardeT, 400);
   let st = STEPS[guide.s]; if (!st) { guideEnd(true); return; }
   if (guide.init !== guide.s) { if (st.skip && st.skip(guide)) { guide.s++; return; } guide.init = guide.s; st.init && st.init(guide); }
   guide.t -= dt;
@@ -2665,8 +2665,7 @@ addEventListener('keydown', e => {
   if ((e.code === 'KeyI' || e.code === 'Tab') && phase !== 'menu') { toggleBag(); e.preventDefault(); }
   if (e.code === 'Escape' && treeOpen) openTree(false);
   if (e.code === 'KeyF' && treeOpen) { feeding = true; feedT = 0; }
-  if (e.code === 'KeyE' && phase === 'live' && onPad() && !treeOpen) { actUsed('Crystal'); openTree(true); }
-  else if (e.code === 'KeyE' && phase === 'live' && !treeOpen) { const it = getInteract(); if (it && it.act) { actUsed(it.label); it.act(); } }
+  if (e.code === 'KeyE' && phase === 'live' && !treeOpen) { const it = getInteract(); if (it && it.act) { actUsed(it.label); it.act(); } else if (onPad()) { actUsed('Crystal'); openTree(true); } }
 });
 const keySeen = {}; addEventListener('keydown', e => { keySeen[e.code] = performance.now(); }, true);
 function clearInput() { for (const k in keys) keys[k] = false; joy.id = null; joy.x = joy.y = 0; const jz = $('joy'); if (jz) jz.style.display = 'none'; actHeld = false; }
@@ -2677,7 +2676,7 @@ function setInput(t) { if (t === lastInput) return; lastInput = t; document.body
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
   if (quitPause) return;
-  if (phase === 'live' && !buildMode && !spinAim && !treeOpen && onPad()) { const v = new THREE.Vector3(tc(crystal.i), 0.9 + (crystal.towerH || 0), tc(crystal.j)).project(camera), sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight; if (Math.hypot(e.clientX - sx, e.clientY - sy) < 60) { e.preventDefault(); setInput(e.pointerType === 'mouse' ? 'mouse' : 'touch'); actUsed('Crystal'); openTree(true); return; } }
+  if (e.pointerType !== 'mouse' && phase === 'live' && !buildMode && !spinAim && !treeOpen && onPad()) { const v = new THREE.Vector3(tc(crystal.i), 0.9 + (crystal.towerH || 0), tc(crystal.j)).project(camera), sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight; if (Math.hypot(e.clientX - sx, e.clientY - sy) < 60) { e.preventDefault(); setInput(e.pointerType === 'mouse' ? 'mouse' : 'touch'); actUsed('Crystal'); openTree(true); return; } }
   if (e.pointerType === 'mouse') {
     setInput('mouse'); mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true;
     if (e.button === 2) { if (spinAim) setSpinAim(false); setBuild(0); return; }
@@ -5875,7 +5874,7 @@ function updateZombies(dt) {
       const T = nearestPlayer(z.x, z.z), dpx = T.x - z.x, dpz = T.z - z.z, dp = Math.hypot(dpx, dpz);
       if (z.sentryHunt && sentries.length && !z.boss) { if ((z.snT = (z.snT || 0) - dt) <= 0) { z.snT = 1; z.sn = -1; let sbd = 14; for (const sn of sentries) { if (isOff(sn)) continue; const d = Math.hypot(tc(sn % N) - z.x, tc((sn / N) | 0) - z.z); if (d < sbd) { sbd = d; z.sn = sn; } } } if (z.sn >= 0 && grid[z.sn] === SENTRY && !isOff(z.sn)) { const sx = tc(z.sn % N) - z.x, sz = tc((z.sn / N) | 0) - z.z, sd = Math.hypot(sx, sz) || 1; if (sd < 1.15) { tx = sx / sd * 0.03; tz = sz / sd * 0.03; hitStruct(z.sn, (z.kind === 'brute' ? 40 : 14) * dt); z.inner.rotation.x = 0.4 + Math.sin(time * 14) * 0.2; } else { tx = sx / sd; tz = sz / sd; } } }
       if (z.hunt > 0) { z.hunt -= dt; if (!T.onWall && dp < 11 && dp > 0.01) { tx = dpx / dp; tz = dpz / dp; } }
-      if (shieldT > 0 && !T.onWall && dp > 0.01 && !z.boss) { tx = dpx / dp; tz = dpz / dp; }
+      if (shieldT > 0 && !T.onWall && dp > 0.01 && dp < 12 && !z.boss) { tx = dpx / dp; tz = dpz / dp; }
       if (!T.onWall && dp < 1.8 && dp > 0.01) { const w = 0.6; tx = tx * (1 - w) + dpx / dp * w; tz = tz * (1 - w) + dpz / dp * w; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; }
       if (npcs.length && (z.npcT = (z.npcT || 0) - dt) <= 0) { z.npcT = 0.5; z.npc = null; let nb = Math.min(2, dp); for (const nn of npcs) { if (nn.dead || nn.down > 0 || nn.jump || nn.seat) continue; const d = Math.hypot(nn.x - z.x, nn.z - z.z) - (nn.heroType === 'henry' && nn.hired ? 4 : 0); if (d < nb) { nb = d; z.npc = nn; } } }
       if (z.npc && !z.npc.dead) { const nx = z.npc.x - z.x, nz = z.npc.z - z.z, nd = Math.hypot(nx, nz) || 1; tx = nx / nd; tz = nz / nd; if (nd < 0.8 && z.hitCd <= 0) { z.hitCd = 0.9; npcHurt(z.npc, z.dmg); if (z.npc.heroType === 'ian') { z.frozen = 5; burst(z.x, 0.7, z.z, mat.ice, 6, 2); } } }
