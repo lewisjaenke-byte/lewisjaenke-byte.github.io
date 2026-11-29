@@ -157,6 +157,7 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 .bag{position:absolute;z-index:4;right:12px;top:calc(env(safe-area-inset-top) + 154px);background:rgba(32,20,40,.9);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .bag[hidden]{display:none}
 .bagrow{display:flex;gap:6px}.qcard{display:flex;flex-direction:column;align-items:center;gap:12px}.qset{background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:6px}body.nogoals .goals{display:none!important}.mtogs{display:flex;gap:16px;justify-content:center;margin:12px auto 0;flex-wrap:wrap}.sw{display:flex;align-items:center;gap:7px;font:800 14px Nunito,sans-serif;cursor:pointer;user-select:none}.sw input{position:absolute;opacity:0;width:0;height:0}.sw i{flex:none;width:38px;height:22px;border-radius:11px;background:rgba(255,255,255,.22);position:relative;transition:background .2s}.sw i::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}.sw input:checked+i{background:#3ddc6e}.sw input:checked+i::after{left:19px}@media (max-width:700px){.sw.pconly{display:none}}.hpp{position:relative}.healp{position:absolute;left:-6px;top:-7px;width:17px;height:17px;border-radius:50%;background:#3ddc6e;color:#073d1a;font:900 15px/17px Nunito,sans-serif;text-align:center;font-style:normal;opacity:0;transform:scale(.6);transition:opacity .3s,transform .3s}.hpp.healing .healp{opacity:1;transform:scale(1);animation:healb 1s ease-in-out infinite}.hpp.healing{box-shadow:0 0 0 2px rgba(61,220,110,.55)}@keyframes healb{50%{transform:scale(1.2)}}.bagx{position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:50%;border:0;background:#3a2a4a;color:#fff;font:900 14px Nunito,sans-serif;pointer-events:auto;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.4)}.bag .slot.eat{cursor:pointer;outline:2px solid #ffd166;outline-offset:-2px}
+#bagWpn{align-items:center}#bagWpn:empty{display:none}.whint{font:800 11px Nunito,sans-serif;color:#ffe9a8;opacity:.85;margin-left:4px}.wslot{cursor:pointer}
 .bagrep{font:800 13px/1 Nunito,sans-serif;color:#fff8ec;opacity:.9;padding:2px 2px 0}
 .slot{position:relative;width:44px;height:44px;border-radius:11px;background:rgba(255,255,255,.08);display:grid;place-items:center;border:2px solid var(--c,transparent)}
 .slot svg{width:28px;height:28px;opacity:var(--o,1)}
@@ -444,6 +445,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
   <button class="btn dark mute" id="bHome" aria-label="Main menu" style="right:auto;left:calc(env(safe-area-inset-left) + 4px);top:calc(env(safe-area-inset-top) + 8px);width:31px;height:31px"><svg viewBox="0 0 24 24"><path d="M4 6.5 H20 M4 12 H20 M4 17.5 H20" stroke="#fff8ec" stroke-width="2.6" stroke-linecap="round"/></svg></button><div class="screen" id="quitBox" hidden><div class="card qcard"><h2>Menu</h2><button class="btn" id="bQuitNo">Keep playing</button><button class="btn dark" id="bQuitYes">Save &amp; main menu</button><div class="qset"><label class="setrow">Volume <input type="range" id="qVol" min="0" max="100" value="80"></label><div class="mtogs"><label class="sw"><input type="checkbox" id="qAuto"><i></i>Auto-attack</label><label class="sw"><input type="checkbox" id="qShake"><i></i>Screen shake</label><label class="sw"><input type="checkbox" id="qLefty"><i></i>Left-handed</label><label class="sw pconly"><input type="checkbox" id="qGoals"><i></i>Goal list</label></div></div></div></div>
   <button class="btn dark mute bagbtn" id="bBag" aria-label="Inventory"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 V4.5 a2.5 2.5 0 0 1 5 0 V5.5" fill="none" stroke="#e8c48a" stroke-width="1.8"/><rect x="5" y="5.5" width="14" height="16" rx="4.5" fill="#c99a5b"/><rect x="7.5" y="13" width="9" height="6" rx="2" fill="#a97a43"/><path d="M7.5 15.5 H16.5" stroke="#6b4a2b" stroke-width="1.2"/><rect x="5" y="9" width="14" height="1.6" fill="#a97a43"/></svg><i class="bagdot" id="bagDot" hidden></i></button>
   <div class="bag" id="bag" hidden><button class="bagx" id="bBagX" aria-label="Close">✕</button>
+    <div class="bagrow" id="bagWpn"></div>
     <div class="bagrow" id="bagGear"></div>
     <div class="bagrep" id="bagFx" style="text-align:left;line-height:1.35"></div>
     <div class="bagrow" id="bagItems"></div>
@@ -577,7 +579,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.00</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.01</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -2993,7 +2995,7 @@ function guestRecv(m) {
   if (m.t === 'full') { leaveRoom('That room is full (5 players max).'); return; }
   if (m.t === 'ia') { net.ia = m.l; return; }
   if (m.t === 'loot') { showLoot(...m.a); return; }
-  if (m.t === 'inv') { const keepW = weapon; invSet(m.inv); if (wOwned(keepW)) weapon = keepW; applyGear(); setBladeLook(); setJetLook(); return; }
+  if (m.t === 'inv') { const keepW = weapon, had = WEAPONS.filter(wOwned); invSet(m.inv); if (wOwned(keepW) && had.includes(m.inv.weapon)) weapon = keepW; applyGear(); setBladeLook(); setJetLook(); return; }
   if (m.t === 'trade') { tradeTax = m.tax; for (const st of m.st) if (st[0] < 0 && !OFFERS.some(o => o.txt === st[4])) { } tradeWith = { guest: true, x: m.x, z: m.z, stock: m.st.map(([oi, left, give, get, txt]) => ({ o: oi >= 0 ? OFFERS[oi] : { give, get, txt }, left })) }; $('trade').hidden = false; renderTrade(); return; }
   if (m.t === 'tradeX') { closeTrade(); return; }
   if (m.t === 'bonus') { guestBonus(m); return; }
@@ -4074,7 +4076,8 @@ const wOwned = w => w === 'scythe' || (w === 'bow' && bowOwned) || (w === 'minig
 const bowMesh = new THREE.Group(), flamerMesh = new THREE.Group();
 { const arc = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.03, 4, 14, Math.PI), mat.wood); arc.rotation.y = Math.PI / 2; const str = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.64, 0.01), M(0xf1ead8)); bowMesh.add(arc, str); bowMesh.position.set(0.34, 0.05, 0.25); bowMesh.rotation.x = Math.PI / 2; bowMesh.visible = false; player.roll.add(bowMesh);
   const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.32, 8), M(0xc0392b)); tank.rotation.x = Math.PI / 2; const noz = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.4, 6), mat.metalDark); noz.rotation.x = Math.PI / 2; noz.position.z = 0.32; flamerMesh.add(tank, noz); flamerMesh.position.set(0.3, 0.0, 0.25); flamerMesh.visible = false; player.roll.add(flamerMesh); }
-function cycleWeapon() { let k = WEAPONS.indexOf(weapon); for (let q = 1; q <= 5; q++) { const w = WEAPONS[(k + q) % 5]; if (wOwned(w)) { weapon = w; break; } } SFX.click(); }
+$('bagWpn').addEventListener('pointerdown', e => { const sl = e.target.closest('.wslot'); if (!sl) return; e.stopPropagation(); e.preventDefault(); if (wOwned(sl.dataset.w)) { weapon = sl.dataset.w; wallSwap = false; SFX.click(); renderBag(); } });
+function cycleWeapon() { let k = WEAPONS.indexOf(weapon); for (let q = 1; q <= 5; q++) { const w = WEAPONS[(k + q) % 5]; if (wOwned(w)) { weapon = w; wallSwap = false; break; } } SFX.click(); if (!$('bag').hidden) renderBag(); }
 const W_ICON = { scythe: '<path d="M5 20 L15 6" stroke="#fff8ec" stroke-width="2.4" stroke-linecap="round"/><path d="M13 4 Q21 3 22 11 Q18 7 13 8 Z" fill="#fff8ec"/>', bow: '<path d="M7 3 Q20 12 7 21" stroke="#e9c35a" stroke-width="2.4" fill="none"/><path d="M7 3 V21" stroke="#fff8ec" stroke-width="1"/><path d="M4 12 H19 M16 9 L19 12 L16 15" stroke="#fff8ec" stroke-width="1.8" fill="none"/>', minigun: '<rect x="3" y="9" width="12" height="6" rx="1" fill="#8c949c"/><rect x="14" y="10" width="8" height="4" fill="#2a2326"/>', flamer: '<rect x="3" y="8" width="7" height="8" rx="2" fill="#c0392b"/><rect x="10" y="10.5" width="6" height="3" fill="#4a4f55"/><path d="M16 12 Q20 7 22 12 Q20 17 16 12 Z" fill="#ff9f43"/>', molotov: '<rect x="9" y="9" width="7" height="12" rx="2" fill="#5a8f4a"/><rect x="11" y="5" width="3" height="5" fill="#5a8f4a"/><path d="M12.5 1 Q15 4 12.5 6 Q10 4 12.5 1 Z" fill="#ff9f43"/>' , g1: '<rect x="4" y="9" width="12" height="4" rx="1" fill="#c9c2b4"/><path d="M5 13 L4 19 H8 L9 13 Z" fill="#8a5a3a"/>', g2: '<rect x="2" y="10" width="19" height="3.5" rx="1" fill="#8c949c"/><path d="M5 13 L3 19 H7 L9 13 Z" fill="#8a5a3a"/>', g3: '<rect x="3" y="9" width="15" height="4" rx="1" fill="#2a2326" stroke="#c9c2b4"/><rect x="9" y="13" width="3" height="7" fill="#c9c2b4"/>', g4: '<rect x="2" y="9" width="20" height="4" rx="1" fill="#5a6b3a"/><path d="M5 13 L4 19 H8 L9 13 Z" fill="#5a6b3a"/><rect x="11" y="13" width="3" height="5" fill="#2a2326"/>'};
 const GUNS = [null, { n: 'Pistol', rate: 0.3, dmg: 46, k: 1, sp: 0.04, life: 0.55, len: 0.22 }, { n: 'Shotgun', rate: 0.72, dmg: 24, k: 6, sp: 0.55, life: 0.3, len: 0.42 }, { n: 'SMG', rate: 0.085, dmg: 16, k: 1, sp: 0.16, life: 0.5, len: 0.34 }, { n: 'Assault rifle', rate: 0.12, dmg: 28, k: 1, sp: 0.05, life: 0.65, len: 0.5, pierce: 1 }];
 const pewMesh = new THREE.Group(); { const body = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.11, 1), mat.metalDark), grip = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.16, 0.08), M(0x5a3a22)); grip.position.set(0, -0.1, -0.2); pewMesh.add(body, grip); pewMesh.userData.body = body; pewMesh.position.set(0.3, 0.02, 0.3); pewMesh.visible = false; player.roll.add(pewMesh); }
@@ -4586,12 +4589,11 @@ function buyOffer(tw, q) {
   payOffer(o); st.left--; cnt.trades++; const [k, v] = o.get, x = tw.x, z = tw.z; SFX.trade();
   if (k === 'scrap') { scrap += v; showLoot('scrap', '+' + v + ' scrap', 'Trade'); }
   else if (k === 'gear') { const d0 = Math.hypot(P.x - x, P.z - z) || 1; dropGear(P.x + (P.x - x) / d0 * 1.1, P.z + (P.z - z) / d0 * 1.1, 0.7); }
-  if (!tw.hostile) { const d1 = Math.hypot(tw.x - P.x, tw.z - P.z) || 1; tw.tx = tw.x + (tw.x - P.x) / d1 * 2.6; tw.tz = tw.z + (tw.z - P.z) / d1 * 2.6; tw.wanderT = 4; }
   else if (k === 'fish') { fish += v; showLoot('fish', v + ' fish', 'Trade', '#8fd3f0'); }
   else if (k === 'bone') { bones += v; showLoot('bone', v + ' bones', 'Trade', '#f1ead8'); }
   else if (k === 'bread') { bread += v; breadTip() || showLoot('bread', 'Bread', 'Eat it from your bag to heal (+40)', '#c98a3e'); }
   else if (k === 'minigun' || k === 'ammo') { gunAmmo += k === 'minigun' ? 300 : 200; if (k === 'minigun') weapon = 'minigun'; showLoot('scrap', (k === 'minigun' ? 'Minigun!' : '+200 rounds'), ''); }
-  else if (k === 'bow') { if (bowOwned) { scrap += 80; st.left++; } else { bowOwned = true; weapon = 'bow'; showLoot('scrap', 'Bow', ''); } }
+  else if (k === 'bow') { if (bowOwned) { scrap += 80; st.left++; } else { bowOwned = true; weapon = 'bow'; wallSwap = false; showLoot('scrap', 'Bow equipped', lastInput === 'touch' ? 'Tap the weapon button to switch' : 'Press Q to switch weapons', '#e9c35a'); } }
   else if (k === 'molotov') { molotovs += v; showLoot('scrap', v + ' molotovs', ''); }
   else if (k === 'flamer') { fuel += 200; weapon = 'flamer'; showLoot('scrap', 'Flamethrower', ''); }
   else if (k === 'fuel') { fuel += v; showLoot('scrap', '+' + v + ' fuel', ''); }
@@ -4599,6 +4601,7 @@ function buyOffer(tw, q) {
   else if (k === 'recruit') { if (recruitCount() >= 3) { scrap += 80; st.left++; tip('You can only have 3 guards.'); renderTrade(); return; } const g2 = addNpc('recruit', tc(crystal.i) + 1.2, tc(crystal.j) + 1.2); g2.hostile = false; banner('Guard hired!', 'They wait at your crystal', 2.2); SFX.levelUp(); }
   else if (k === 'charge') { const b2 = charge; charge += v; if (levelCd > 0) charge = Math.min(charge, need(level)); showLoot('gem', 'Crystal +' + Math.round(charge - b2), 'Trade', '#43c6ea'); }
   else { P.hp = 100; showLoot('heart', 'Full heal', 'Trade', '#ff7aa8'); }
+  if (!tw.hostile) { const d1 = Math.hypot(tw.x - P.x, tw.z - P.z) || 1; tw.tx = tw.x + (tw.x - P.x) / d1 * 2.6; tw.tz = tw.z + (tw.z - P.z) / d1 * 2.6; tw.wanderT = 4; }
   gotItem(); if (guestCtx) sendTrade(guestCtx, tw); else renderTrade(); hearts(x, z);
 };
 function openTrade(n) {
@@ -4815,11 +4818,12 @@ function updateNpcs(dt) {
     if (n.calm) { n.hostile = false; }
     if (n.raid && phase === 'live') { raidAI(n, dt, dp); continue; }
     if (n.pack > 0) n.pack -= dt;
-    if (n.hostile && phase === 'live' && !(P.mount && P.mount.fly) && dp < (n.pack > 0 ? 16 : night ? 11 : 8) && Math.hypot(n.x - n.hx, n.z - n.hz) < (n.campR ? (n.pack > 0 ? 20 : 15) : 22)) {
+    { const fh = Math.hypot(n.x - n.hx, n.z - n.hz); if (fh >= (n.campR ? (n.pack > 0 ? 20 : 15) : 22)) n.goHome = true; else if (n.goHome && fh < 3) n.goHome = false; }
+    if (n.hostile && phase === 'live' && !n.goHome && !(P.mount && P.mount.fly) && dp < (n.pack > 0 ? 16 : night ? 11 : 8)) {
       tx = P.x; tz = P.z; spd = n.campR ? 4.1 : n.kind === 'raider' ? 3.7 : 3.2; if (!n.alerted) { n.alerted = true; if (n.kind === 'raider') tip('Raiders! They hit hard.', 'raid'); }
       if (dp < 0.9 && n.cd <= 0) { n.cd = n.campR ? 0.9 : 1.1; hurtPlayer(n.campR ? 15 : n.kind === 'raider' ? 12 : 8); n.pm.inner.rotation.x = 0.5; }
     } else {
-      n.alerted = false; if ((n.wanderT -= dt) <= 0) { n.wanderT = 2 + Math.random() * 4; const a = Math.random() * 6.28, r = Math.random() * 4; n.tx = n.hx + Math.cos(a) * r; n.tz = n.hz + Math.sin(a) * r; } tx = n.tx; tz = n.tz;
+      n.alerted = false; if (n.goHome) { n.tx = n.hx; n.tz = n.hz; n.wanderT = 1; spd = 3.4; } else if ((n.wanderT -= dt) <= 0) { n.wanderT = 2 + Math.random() * 4; const a = Math.random() * 6.28, r = Math.random() * 4; n.tx = n.hx + Math.cos(a) * r; n.tz = n.hz + Math.sin(a) * r; } tx = n.tx; tz = n.tz;
       if (n.hp < (n.campR ? n.mhp : n.kind === 'trader' ? 80 : 120)) n.hp += dt * (n.campR ? 10 : 4);
       if (!n.hostile && dp < 4) { tx = n.x; tz = n.z; n.face = angLerp(n.face, Math.atan2(P.x - n.x, P.z - n.z), 1 - Math.exp(-dt * 6)); }
     }
@@ -4982,6 +4986,7 @@ function updateLoot(dt) {
 }
 const hexC = c => '#' + c.toString(16).padStart(6, '0');
 function renderBag() {
+  $('bagWpn').innerHTML = WEAPONS.filter(wOwned).map(w => { const wk = w === 'bow' && gunTier ? 'g' + gunTier : w; return '<div class="slot wslot" data-w="' + w + '" style="--c:' + (w === weapon ? '#f2b632' : 'transparent') + '"><svg viewBox="0 0 24 24">' + (W_ICON[wk] || W_ICON.minigun) + '</svg></div>'; }).join('') + (WEAPONS.filter(wOwned).length > 1 ? '<small class="whint">' + (lastInput === 'touch' ? 'Tap to equip' : 'Click or press Q') + '</small>' : '');
   let g = '';
   for (const k of ['head', 'chest', 'legs', 'feet']) g += '<div class="slot" style="--c:' + (gear[k] ? hexC(TIER_COL[gear[k]]) : 'transparent') + ';--o:' + (gear[k] ? 1 : 0.25) + '"><svg viewBox="0 0 24 24">' + ICON[k] + '</svg>' + (gear[k] ? '<b>' + gear[k] + '</b>' : '') + '</div>';
   $('bagGear').innerHTML = g;
