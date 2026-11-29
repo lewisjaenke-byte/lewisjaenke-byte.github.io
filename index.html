@@ -167,7 +167,7 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 .top{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:6px;row-gap:5px;padding:0 50px 0 46px}
 .top .row{display:contents}
 #scrapPill{grid-row:1;grid-column:1;justify-self:end}#bTree{grid-row:1;grid-column:2;justify-self:start}
-#cPill{grid-row:2;grid-column:1}#mazePill{grid-row:2;grid-column:2}#hpPill{grid-row:3;grid-column:1}#hoarde{grid-row:3;grid-column:2;justify-self:start;width:max-content}#mazePill{justify-self:start;width:max-content}
+#cPill{grid-row:2;grid-column:1}#mazePill{grid-row:2;grid-column:2}#hpPill{grid-row:3;grid-column:1}#hoarde{grid-row:3;grid-column:2}
 #phase,#bPlant,#onceBar{grid-column:1/-1;justify-self:center}
 .top .pill{padding:5px 10px}.top .bar{width:52px!important}#bTree .bar{width:50px!important}
 #bMute{top:calc(env(safe-area-inset-top) + 8px)!important;width:34px;height:34px}.bagbtn{top:calc(env(safe-area-inset-top) + 50px)!important;width:34px;height:34px}.bag{top:calc(env(safe-area-inset-top) + 92px)!important}
@@ -191,6 +191,23 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 #quitBox{pointer-events:auto}body.qmenu .hud>*:not(#quitBox),body.qmenu>*:not(#hud):not(canvas):not(svg):not(script){visibility:hidden!important}
 #cPill .bar,#hpPill .bar{width:118px!important;height:11px}
 #mazePill{padding:3px 7px;font-size:11px;gap:3px}
+@media (max-width:600px) and (orientation:portrait){
+.top{grid-template-columns:auto auto;column-gap:8px;row-gap:5px;align-items:start}
+.top .row:has(#hoarde) .pill,.top .pill{padding:4px 9px}
+#scrapPill{grid-row:1;grid-column:1;justify-self:stretch;justify-content:center;font-size:16px;min-height:30px}
+#cPill{grid-row:2;grid-column:1}#hpPill{grid-row:3;grid-column:1}
+#cPill .bar,#hpPill .bar{width:122px!important;height:13px;border:1.5px solid rgba(255,255,255,.22);box-sizing:border-box}
+#cPill svg,#hpPill>svg{width:21px;height:21px}
+#bTree.lvbtn{grid-row:1;grid-column:2;justify-self:center;width:46px;height:46px;padding:0;border-radius:50%;flex-direction:column;justify-content:center;gap:0;position:relative;background:radial-gradient(circle,rgba(40,26,38,.96) 57%,transparent 59%),conic-gradient(var(--amber) var(--xp,0%),rgba(255,255,255,.18) 0);box-shadow:0 0 0 2px rgba(40,26,38,.85)}
+#bTree .bar{display:none}#bTree .lvw{display:none}#bTree .round{font-size:20px;line-height:1}
+#bTree .lvcd{font-size:9px;line-height:1;margin-top:1px}#bTree .lvcd:empty{display:none}
+#bTree .badge{position:absolute;right:-8px;top:-6px;padding:2px 5px}
+.top .row:has(#hoarde) #hoarde.pill{grid-row:2/span 2;grid-column:2;justify-self:center;align-self:center;flex-direction:column;gap:2px;background:none;padding:0;min-height:0;font-size:11px;box-shadow:none}
+.top .row:has(#hoarde) #hoarde.pill .sky{width:46px;height:46px;margin:0;padding:8px 4px;box-sizing:border-box;border-radius:50%;background:rgba(48,32,44,.9)}
+#hoarde.soon .sky{background:rgba(170,30,30,.9)!important}
+#hoarde #hoardeT{background:rgba(48,32,44,.85);border-radius:7px;padding:1px 6px;font-weight:800;line-height:1.3}#hoarde #hoardeT:empty{display:none}
+.top .row:has(#hoarde) #mazePill.pill{grid-row:4;grid-column:1/-1;justify-self:center;padding:2px 9px;font-size:11px;gap:3px;min-height:0}
+}
 .row:has(#hoarde) #hoarde.pill{padding:3px 7px;min-height:0;font-size:11px;gap:3px}.row:has(#hoarde) #hoarde.pill .sky{width:24px;height:14px;margin:-2px 0}
 .peacebtn{display:flex;align-items:center;gap:8px;margin:0 auto 8px;border:0;border-radius:999px;padding:9px 16px;background:#3d8a5a;color:#fff8ec;font:800 15px/1 Nunito,sans-serif;cursor:pointer}
 .peacebtn:disabled{background:rgba(255,255,255,.12);opacity:.7;cursor:default}
@@ -412,7 +429,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
   <div class="top">
     <div class="row">
       <div class="pill" id="scrapPill"><svg class="nut"><use href="#nut"/></svg><span id="scrap">0</span></div>
-      <button class="pill lvbtn" id="bTree"><span class="round" id="round">Lv 1</span><span class="bar" style="width:64px"><i id="lvBar" style="background:var(--amber);width:0%"></i></span><span class="lvcd" id="lvCd"></span><span class="badge" id="ptsBadge" hidden>0</span></button>
+      <button class="pill lvbtn" id="bTree"><span class="round" id="round"><span class="lvw">Lv </span><span id="lvN">1</span></span><span class="bar" style="width:64px"><i id="lvBar" style="background:var(--amber);width:0%"></i></span><span class="lvcd" id="lvCd"></span><span class="badge" id="ptsBadge" hidden>0</span></button>
     </div>
     <div class="row">
       <div class="pill small cpill" id="cPill"><span class="cico"><svg viewBox="0 0 24 24" width="18" height="18" style="flex:none"><path d="M12 1 L19 9 L12 23 L5 9 Z" fill="#43c6ea"/><path d="M12 1 L19 9 H12 Z" fill="#bdefff"/></svg><i class="cup" id="cUp" hidden><svg viewBox="0 0 12 12"><path d="M6 1 L11 7 H8 V11 H4 V7 H1 Z" fill="#fff"/></svg></i></span><i class="carr" id="cArr" hidden><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 12 H17 M12 6 L19 12 L12 18" stroke="#bdefff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span class="bar" id="cBarWrap"><i id="cGhost" style="background:#fff8ec;position:absolute;left:0;top:0;bottom:0;opacity:.7"></i><i id="cBar" style="background:var(--cyan);position:relative"></i></span></div>
@@ -560,7 +577,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.98</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.99</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -1115,7 +1132,7 @@ function blocked(x, z, r, fp) {
 }
 function moatAt(x, z, r) { for (let i = tt(x - r); i <= tt(x + r); i++) for (let j = tt(z - r); j <= tt(z + r); j++) { if (!inb(i, j)) continue; const n = idx(i, j), g = grid[n]; if (g === MOAT || (g === DRAWB && !drawDown(n))) { const x0 = i - HALF, z0 = j - HALF, cx = Math.max(x0, Math.min(x, x0 + 1)), cz = Math.max(z0, Math.min(z, z0 + 1)); if ((x - cx) ** 2 + (z - cz) ** 2 < r * r) return true; } } return false; }
 function moveEnt(e, dx, dz, r, fp) {
-  if (blocked(e.x, e.z, r, fp)) { if (fp === true && moatAt(e.x + dx, e.z + dz, r) && !moatAt(e.x, e.z, r)) { e.vx *= 0.2; e.vz *= 0.2; return; } e.x += dx; e.z += dz; return; }
+  if (blocked(e.x, e.z, r, fp)) { if (fp === true && moatAt(e.x + dx, e.z + dz, r) && !moatAt(e.x, e.z, r)) { e.vx *= 0.2; e.vz *= 0.2; return; } if (e !== P && !inBonus) { const ni = tt(e.x + dx), nj = tt(e.z + dz), ci = tt(e.x), cj = tt(e.z); if (inb(ni, nj) && grid[idx(ni, nj)] === WATER && !(inb(ci, cj) && grid[idx(ci, cj)] === WATER)) { e.vx *= 0.2; e.vz *= 0.2; return; } } e.x += dx; e.z += dz; return; }
   let mv = false;
   if (!blocked(e.x + dx, e.z, r, fp)) { e.x += dx; mv = true; } else e.vx *= 0.2;
   if (!blocked(e.x, e.z + dz, r, fp)) { e.z += dz; mv = true; } else e.vz *= 0.2;
@@ -2469,8 +2486,7 @@ function hurtPlayer(d) {
 }
 let deathBag = null, nights = 0, bloodMoon = false;
 function playerDown() {
-  if (inBonus && BL && BL.safari) { endBonus(false); P.hp = 60; P.hurtT = 2; P.dead = false; shake = 0.6; SFX.over(); return; }
-  if (inBonus) endBonus(false);
+  if (inBonus) { endBonus(false); P.hp = 60; P.hurtT = 2; P.dead = false; shake = 0.6; SFX.over(); showLoot('scrap', 'Knocked out', 'You kept all your gear', '#ff8a7a'); return; }
   P.dead = true; P.deadT = respawnT; P.hp = 0; P.onWall = false; P.spin = null; if (P.mount) { const v = P.mount; v.x = P.x; v.z = P.z; if (v.kind === 'truck') unboardTruck(v); if (v.kind === 'wolf') { v.ridden = false; v.mode = 'guard'; } P.mount = null; P.y = 0; } cancelFishing(); setBuild(0); if (spinAim) setSpinAim(false);
   burst(P.x, 0.6, P.z, mat.player, 16, 4); SFX.over(); shake = 0.7; player.g.visible = false;
   if (gear.head || gear.chest || gear.legs || gear.feet) {
@@ -3153,7 +3169,7 @@ function loadGame(given) {
     }
     loadingSave = false;
     for (const n of drawbs) { const o = tileObj[n]; if (o) o.rotation.y = (grid[n - N] === MOAT || grid[n + N] === MOAT) && !(grid[n - 1] === MOAT || grid[n + 1] === MOAT) ? Math.PI / 2 : 0; }
-    d.owned = d.owned.map(id => id === 'pistol' ? 'longscy' : id); if (d.owned.includes('tesla') && !d.owned.includes('gtower')) d.owned.push('gtower'); if (d.owned.includes('gtower') && !d.owned.includes('sam')) d.owned.push('sam'); if (!d.owned.includes('spin')) d.owned.push('spin');
+    d.owned = d.owned.map(id => id === 'pistol' ? 'longscy' : id); if (d.owned.includes('tesla') && !d.owned.includes('gtower')) d.owned.push('gtower'); if (d.owned.includes('gtower') && !d.owned.includes('sam')) d.owned.push('sam');
     for (const id of d.owned) for (const br of UPG) for (const nd of br.nodes) if (nd[0] === id && !owned.has(id)) { owned.add(id); nd[3](); }
     if (samOn && !sam) { samT = 4; samQuiet = true; }
     for (let q = 0; q < d.fills.length; q += 2) { fill[d.fills[q]] = d.fills[q + 1]; if (grid[d.fills[q]] === PIT) setPitVisual(d.fills[q]); }
@@ -3357,14 +3373,13 @@ function buildBonusGeo(type) {
   let walls = 0, water = 0; for (let q = 0; q < BL.G.length; q++) { if (BL.G[q] === 1) walls++; else if (BL.G[q] >= 2) water++; }
   const wm = new THREE.InstancedMesh(type === 'safari' ? new THREE.DodecahedronGeometry(0.62, 0) : new THREE.BoxGeometry(1, cfg[2], 1), new THREE.MeshLambertMaterial({ color: cfg[1], flatShading: true }), Math.max(1, walls)), wtr = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: { swamp: 0x3e5a3a, ice: 0xdff3ff, grave: 0x3a2a22, train: 0x2e2a28, stealth: 0x3d6b2a, safari: 0x1d3550 }[type] || 0x3e5a3a, transparent: true, opacity: 0.9 }), Math.max(1, water));
   const m4 = new THREE.Matrix4(); let a = 0, b = 0;
-  for (let j = 0; j < BL.h; j++) for (let i = 0; i < BL.w; i++) { const v = BL.G[j * BL.w + i]; if (v === 1) { m4.makeTranslation(bwx(i), cfg[2] / 2, bwz(j)); wm.setMatrixAt(a++, m4); } else if (v >= 2) { m4.makeTranslation(bwx(i), 0.03, bwz(j)); wtr.setMatrixAt(b++, m4); } }
+  for (let j = 0; j < BL.h; j++) for (let i = 0; i < BL.w; i++) { const v = BL.G[j * BL.w + i]; if (v === 1) { if (type === 'grave' && BL.G[(j + 1) * BL.w + i] === 4) { wm.setMatrixAt(a++, _zeroM); const gr = makeGrave(); gr.scale.setScalar(1.25); gr.position.set(bwx(i), 0, bwz(j) + 0.15); g.add(gr); continue; } m4.makeTranslation(bwx(i), cfg[2] / 2, bwz(j)); wm.setMatrixAt(a++, m4); } else if (v >= 2) { m4.makeTranslation(bwx(i), 0.03, bwz(j)); wtr.setMatrixAt(b++, m4); } }
   if (type === 'train') for (const li of BL.lanes) { for (const sx of [-0.32, 0.32]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.08, BL.h - 2), mat.metalDark); rail.position.set(bwx(li) + sx, 0.06, bwz(0) - 0.5 + BL.h / 2); g.add(rail); } for (let j = 1; j < BL.h - 1; j++) { const tie = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.04, 0.18), mat.trunk); tie.position.set(bwx(li), 0.04, bwz(j)); g.add(tie); } }
   if (type === 'mine') { for (const sx of [-0.32, 0.32]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.08, BL.h - 2), mat.metalDark); rail.position.set(bwx(4) + sx, 0.06, bwz(0) - 0.5 + BL.h / 2); g.add(rail); }
     for (let j = 1; j < BL.h - 1; j += 2) { const tie = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 0.16), mat.trunk); tie.position.set(bwx(4), 0.03, bwz(j)); g.add(tie); }
     for (let j = 6; j < BL.h; j += 8) { const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 5), B(0xffb347)); lamp.position.set(bwx(j % 16 ? 1 : 7) + (j % 16 ? 0.52 : -0.52), 1.5, bwz(j)); g.add(lamp); }
     const gm = new THREE.MeshLambertMaterial({ color: 0x5fe0ff, emissive: 0x1f7aa0, flatShading: true }); BL.gemM = BL.gems.map(([i, j]) => { const c = new THREE.Group(); for (let q = 0; q < 3; q++) { const o = new THREE.Mesh(new THREE.OctahedronGeometry(0.16 + q * 0.04, 0), gm); o.position.set(0, 0.7 + q * 0.28, (q - 1) * 0.22); o.rotation.z = q; c.add(o); } c.position.set(bwx(i) + (i === 1 ? 0.5 : -0.5), 0, bwz(j)); g.add(c); return c; });
     const lan = new THREE.PointLight(0xffd59a, 3.2, 9, 1.3); lan.position.y = 2; g.add(lan); BL.lantern = lan; BL.got = BL.gems.map(() => 0); }
-  if (type === 'grave') for (let j = 0; j < BL.h; j++) for (let i = 0; i < BL.w; i++) if (BL.G[j * BL.w + i] === 1 && BL.G[(j + 1) * BL.w + i] === 4) { const cr = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.12), M(0x9a9ca4)); cr.position.set(bwx(i), 1.15, bwz(j)); g.add(cr); }
   wm.castShadow = type !== 'safari'; wm.receiveShadow = true; g.add(wm, wtr);
   const ex = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.08, 8, 24), new THREE.MeshBasicMaterial({ color: 0xc86bff })); ex.rotation.x = -Math.PI / 2; ex.position.set(bwx(BL.exit[0]), 0.1, bwz(BL.exit[1])); g.add(ex); BL.exitRing = ex;
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 12, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xc86bff, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide })); beam.position.set(ex.position.x, 6, ex.position.z); g.add(beam);
@@ -3414,6 +3429,7 @@ function openChest(c) {
   if (c.tier === 2) { dropGear(c.x, c.z, 2.5); setTimeout(() => dropGear(c.x, c.z, 2.5), 400); } else if (Math.random() < 0.6) setTimeout(() => dropGear(c.x, c.z, 1.4), 300);
   const r = Math.random(); setTimeout(() => { if (r < 0.25) { molotovs += 3; showLoot('scrap', '3 molotovs', '', '#ff9f43'); } else if (r < 0.45) { fuel += 120; showLoot('scrap', '+120 fuel', '', '#ff9f43'); } else if (r < 0.6 && !bowOwned) { bowOwned = true; showLoot('scrap', 'Bow', '', '#e9c35a'); } else if (r < 0.8) { bones += 3; showLoot('bone', '3 bones', '', '#f1ead8'); } else { fish += 3; showLoot('fish', '3 fish', '', '#8fd3f0'); } gotItem(); }, 700);
 }
+const CANYON_SHOT_G = new THREE.SphereGeometry(0.14, 8, 6), CANYON_SHOT_M = B(0xffb03a);
 function endBonus(won) {
   if (!inBonus) return; inBonus = false; const saf = BL && BL.safari, sT = BL ? BL.t : 0; if (saf) { if (safLight) scene.remove(safLight); safCd = 4; }
   for (const z of zombies) scene.remove(z.g); zombies = savedZombies || []; savedZombies = null;
@@ -3459,7 +3475,8 @@ function bonusStep(dt) {
   }
   zombies = zombies.filter(z => !z.dead);
   for (const sh of BL.shooters) { const dp = Math.hypot(P.x - sh.x, P.z - sh.z); sh.pm.g.rotation.y = Math.atan2(P.x - sh.x, P.z - sh.z); if (sh.pm.flame) sh.pm.flame.scale.y = 1.4 + Math.sin(time * 20) * 0.3; sh.cd -= dt;
-    if (dp < 10 && sh.cd <= 0 && !P.dead) { sh.cd = 1.5 + Math.random(); burst(sh.x, 3.4, sh.z, mat.bullet, 3, 2); burst(P.x, 0.6, P.z, mat.bullet, 2, 1); SFX.gun(); hurtPlayer(6); if (!inBonus) return; } }
+    if (dp < 10 && sh.cd <= 0 && !P.dead) { sh.cd = 2.2 + Math.random() * 1.2; burst(sh.x, 3.4, sh.z, mat.bullet, 3, 2); SFX.gun(); const T = Math.max(0.7, dp / 8), m = new THREE.Mesh(CANYON_SHOT_G, CANYON_SHOT_M); m.position.set(sh.x, 3.2, sh.z); BL.group.add(m); (BL.shots || (BL.shots = [])).push({ m, x: sh.x, z: sh.z, y: 3.2, vx: (P.x - sh.x) / T, vz: (P.z - sh.z) / T, vy: -3.2 / T + 0.5 * 6 * T, hit: false }); } }
+  if (BL.shots) for (let q = BL.shots.length - 1; q >= 0; q--) { const b = BL.shots[q]; b.vy -= 6 * dt; b.x += b.vx * dt; b.z += b.vz * dt; b.y += b.vy * dt; b.m.position.set(b.x, b.y, b.z); if (!b.hit && b.y < 1.3 && Math.hypot(b.x - P.x, b.z - P.z) < 0.5 && !P.dead) { b.hit = true; burst(P.x, 0.6, P.z, mat.bullet, 4, 2); hurtPlayer(5); if (!inBonus) return; } if (b.y <= 0.05 || b.hit) { if (!b.hit) burst(b.x, 0.1, b.z, mat.bullet, 3, 1.5); BL.group.remove(b.m); BL.shots.splice(q, 1); } }
   for (const c of BL.chests) if (!c.open) c.mesh.rotation.y += dt * 0.6;
   if (BL.guards && BL.guards.length) { let seen = false; const hide = bTile(P.x, P.z) === 7;
     for (const gd of BL.guards) {
@@ -4427,7 +4444,7 @@ function spawnWanderer() {
   for (let t = 0; t < 50; t++) {
     const a = Math.random() * 6.28, d = 26 + Math.random() * 6, x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d, i = tt(x), j = tt(z);
     if (!inb(i, j) || grid[idx(i, j)] !== EMPTY || nextT[idx(i, j)] < 0) continue;
-    const n = addNpc('trader', x, z); n.wanderer = true; n.life = 200; n.phase = 'in';
+    const n = addNpc('trader', tc(i), tc(j)); n.wanderer = true; n.life = 200; n.phase = 'in';
     const pool = OFFERS.slice().sort(() => Math.random() - 0.5); n.stock = pool.slice(0, 4).map(o => ({ o, left: 2 })); n.stock.push({ o: { give: [['scrap', 120]], get: ['rare'], txt: 'Rare gear' }, left: 1 });
     const mule = petMesh('wolf'); mule.traverse(o => { if (o.isMesh) o.material = M(0x8a7a6a); }); mule.scale.setScalar(1.25); const bag = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.22, 0.3), NPCM.pack); bag.position.y = 0.45; mule.add(bag); scene.add(mule); n.mule = { mesh: mule, x: x - 1, z: z };
     banner('A wandering trader', 'Follow the gold marker to find them', 2.6); SFX.coins(3); return;
@@ -5935,8 +5952,8 @@ function updateLowHp(dt) {
 }
 function updateHud(dt) {
   updateLowHp(dt || 0.016);
-  setText('scrap', String(scrap)); setText('round', 'Lv ' + level);
-  $('lvBar').style.width = Math.min(100, charge / need(level) * 100) + '%';
+  setText('scrap', String(scrap)); setText('lvN', String(level));
+  { const xp = Math.min(100, charge / need(level) * 100); $('lvBar').style.width = xp + '%'; const xs = Math.round(xp) + '%'; if (hudCache.xp !== xs) { hudCache.xp = xs; $('bTree').style.setProperty('--xp', xs); } }
   $('lvBar').style.background = levelCd > 0 ? '#9aa3d6' : 'var(--amber)';
   setText('lvCd', levelCd > 0 ? fmtT(Math.ceil(levelCd)) : '');
   { const pb = $('ptsBadge'), k = String(points); if (pb.dataset.k !== k) { pb.dataset.k = k; pb.innerHTML = '<svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1 L11 6.5 H8 V11 H4 V6.5 H1 Z" fill="#2a1d10"/></svg>' + (points > 1 ? points : ''); } } setHidden('ptsBadge', points <= 0); { const pc = levelCd > 0 ? 0 : Math.min(1, charge / need(level)), gk = Math.round(pc * 10); if (hudCache.lvg !== gk) { hudCache.lvg = gk; $('lvBar').style.boxShadow = gk > 3 ? '0 0 ' + (gk * 1.2).toFixed(0) + 'px rgba(255,205,70,' + (gk / 10).toFixed(2) + ')' : 'none'; $('lvBar').style.filter = 'brightness(' + (1 + gk * 0.04).toFixed(2) + ')'; } } $('cArr').classList.toggle('gold', points > 0); $('bTree').classList.toggle('has', points > 0 && phase === 'live');
@@ -5945,7 +5962,7 @@ function updateHud(dt) {
   setText('cWire', (counts[WIRE] || 0) + '/' + limitFor(WIRE));
   setText('cSentry', (counts[SENTRY] || 0) + '/' + sentryMax); setText('cShield', (counts[SHIELD] || 0) + '/' + shieldMax);
   setHidden('hoarde', phase !== 'live');
-  setText('hoardeT', hoardeOn ? Math.max(0, hoardeLeft) + ' left' : innerWidth < 700 ? '' : fmtT(Math.max(0, hoardeT)));
+  setText('hoardeT', hoardeOn ? Math.max(0, hoardeLeft) + ' left' : fmtT(Math.max(0, hoardeT)));
   { const t = hoardeOn ? 600 : Math.min(600, 600 - hoardeT), night = hoardeOn || t >= 420, k = night ? Math.min(1, (t - 420) / 180) : t / 420, a = Math.PI * (1 - k);
     const sun = $('skySun'), high = Math.sin(a); sun.style.display = night ? 'none' : ''; sun.setAttribute('fill', high > 0.75 ? '#ffe680' : high > 0.35 ? '#ffc04d' : '#ff8a3d'); sun.setAttribute('r', (3.2 + high * 3.4).toFixed(2)); sun.style.opacity = (0.55 + high * 0.45).toFixed(2);
     { const rays = $('skyRays'); rays.style.display = night ? 'none' : ''; rays.setAttribute('transform', 'scale(' + (0.55 + high * 0.45).toFixed(2) + ')'); rays.style.opacity = (high * 0.95).toFixed(2); rays.setAttribute('stroke', sun.getAttribute('fill')); }
