@@ -583,7 +583,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.04</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.05</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -1077,6 +1077,7 @@ function newGoal() {
   const g = pool[(Math.random() * pool.length) | 0]; g.base = g.abs ? 0 : g.get(); g.reward = 15 + level * 6; goals.push(g);
 }
 function updateGoals() {
+  setHidden('mazePill', phase !== 'live' || !crystal.planted || mazeF < 1.05); setText('mazeN', 'Maze ×' + mazeF.toFixed(1));
   if (phase !== 'live' || !crystal.planted || netRole === 'guest') { $('goals').innerHTML = ''; return; }
   while (goals.length < 3) { const n0 = goals.length; newGoal(); if (goals.length === n0) break; }
   let html = '';
@@ -1087,7 +1088,6 @@ function updateGoals() {
   }
   goals = goals.filter(g => !g.done || time - g.done < 0.6);
   $('goals').innerHTML = html;
-  setHidden('mazePill', phase !== 'live' || !crystal.planted || mazeF < 1.05); setText('mazeN', 'Maze ×' + mazeF.toFixed(1));
 }
 function calcMaze() {
   if (decoy) return;
