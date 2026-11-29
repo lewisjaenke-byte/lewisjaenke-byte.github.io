@@ -188,6 +188,10 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 .banner{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 196px);text-align:center;font:clamp(28px,7.5vw,48px)/1 'Lilita One',sans-serif;color:var(--ink);text-shadow:0 4px 0 rgba(0,0,0,.25);opacity:0;transform:scale(.8);transition:opacity .35s,transform .35s}
 .banner.show{opacity:1;transform:scale(1)}
 .inmenu .hud>*:not(.screen),.inmenu .touch,.inmenu .pc-build,.inmenu .hint{visibility:hidden}
+#quitBox{pointer-events:auto}body.qmenu .hud>*:not(#quitBox),body.qmenu>*:not(#hud):not(canvas):not(svg):not(script){visibility:hidden!important}
+#cPill .bar,#hpPill .bar{width:118px!important;height:11px}
+#mazePill{padding:3px 7px;font-size:11px;gap:3px}
+.row:has(#hoarde) #hoarde.pill{padding:3px 7px;min-height:0;font-size:11px;gap:3px}.row:has(#hoarde) #hoarde.pill .sky{width:24px;height:14px;margin:-2px 0}
 .peacebtn{display:flex;align-items:center;gap:8px;margin:0 auto 8px;border:0;border-radius:999px;padding:9px 16px;background:#3d8a5a;color:#fff8ec;font:800 15px/1 Nunito,sans-serif;cursor:pointer}
 .peacebtn:disabled{background:rgba(255,255,255,.12);opacity:.7;cursor:default}
 .mg{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,6,14,.55);z-index:7;pointer-events:auto}.mg[hidden]{display:none}.mg .mgp{background:#24162e;border:2px solid #f2b632;border-radius:18px;padding:12px 14px 14px;width:min(360px,92vw);text-align:center;position:relative}.mg h3{font:22px/1.1 'Lilita One',sans-serif;margin:2px 0 2px;color:#ffe9a8}.mg p{margin:0 0 8px;font-size:13px;opacity:.85}.mg canvas{position:static;inset:auto;height:auto;width:100%;aspect-ratio:16/10;border-radius:12px;background:#140c1a;touch-action:none;display:block}.mg .mgx{position:absolute;right:8px;top:6px;width:32px;height:32px;border-radius:50%;border:0;background:#3a2a46;color:#fff;font-size:18px}
@@ -420,7 +424,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <div id="onceBar" hidden></div><div id="lowhp"></div><div id="crysAlert" hidden><div class="glow"></div><svg viewBox="0 0 48 48" width="64" height="64"><path d="M6 24 H34 M24 10 L40 24 L24 38" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 24 H34 M24 10 L40 24 L24 38" stroke="#ff4a4a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div id="reveal" hidden><div class="rays"></div><div class="rcard"><div id="revIcon"></div><b id="revName"></b><span id="revRar"></span></div></div><div class="pill phase nestp" id="bonusPill" hidden style="color:#e2b8ff"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M5 21 V9 A7 7 0 0 1 19 9 V21" stroke="#e2b8ff" stroke-width="3" fill="none"/></svg><span id="bonusN"></span></div><div class="pill phase nestp" id="mazePill" hidden style="color:#ffe9a8"><span id="mazeN"></span><svg viewBox="0 0 24 24" width="14" height="14" style="margin-left:3px"><path d="M12 2 L20.5 7 V17 L12 22 L3.5 17 V7 Z" fill="#c9ccd2"/><circle cx="12" cy="12" r="3.6" fill="#7b818a"/></svg></div><div id="mazeTip" hidden>Longer zombie path = more scrap per kill<br><span style="color:#fff8ec;font-weight:600">Green arrows show their route</span></div><div id="bossBar" hidden style="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 178px);transform:translateX(-50%);width:min(70vw,320px);height:14px;border-radius:8px;background:rgba(0,0,0,.55);border:2px solid #ffd166;overflow:hidden;z-index:6;pointer-events:none"><div id="bossFill" style="height:100%;width:100%;background:linear-gradient(90deg,#c0392b,#ff6b3d)"></div><svg viewBox="0 0 24 24" width="22" height="22" style="position:absolute;left:-2px;top:-5px"><path d="M3 18 L5 7 L9 12 L12 5 L15 12 L19 7 L21 18 Z" fill="#ffd166"/></svg></div><div class="pill phase nestp" id="goldPill" hidden style="color:#ffd166"><b>×3</b><span id="goldN"></span></div><div class="pill phase nestp" id="decoyPill" hidden style="color:#d9b3ff"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 2 L18 12 L12 22 L6 12 Z" fill="#d9b3ff"/></svg><span id="decoyN"></span></div><div class="pill phase nestp" id="lurePill" hidden style="color:#ffb0a0"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M3 10 H7 L15 4 V20 L7 14 H3 Z" fill="#ffb0a0"/></svg><span id="lureN"></span></div><div class="pill phase nestp" id="peacePill" hidden style="color:#bdf5c8"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 3 Q18 4 18 12 V16 L20 18 H4 L6 16 V12 Q6 4 12 3 Z" fill="#bdf5c8"/></svg><span id="peaceN"></span></div><div class="pill phase nestp" id="ammoPill" hidden style="color:#ffd166"><span id="ammoN">0</span></div><div class="pill phase nestp" id="nestPill" hidden><svg viewBox="0 0 24 24" width="18" height="18"><path d="M2 20 Q12 2 22 20 Z" fill="#6b5240"/><ellipse cx="12" cy="17" rx="4" ry="3" fill="#120a08"/><circle cx="10.5" cy="16.5" r=".9" fill="#9bff5a"/><circle cx="13.5" cy="16.5" r=".9" fill="#9bff5a"/></svg><span id="nestN">1</span></div><div class="pill phase hoarde" id="hoarde" hidden><svg class="sky" viewBox="0 0 48 27"><g id="skyBody" transform="translate(24 13.5)"><g id="skyRays" stroke="#ffd166" stroke-width="1.6" stroke-linecap="round"><line x1="0" y1="-9" x2="0" y2="-11.5"/><line x1="0" y1="9" x2="0" y2="11.5"/><line x1="-9" y1="0" x2="-11.5" y2="0"/><line x1="9" y1="0" x2="11.5" y2="0"/><line x1="6.4" y1="6.4" x2="8.1" y2="8.1"/><line x1="-6.4" y1="6.4" x2="-8.1" y2="8.1"/><line x1="6.4" y1="-6.4" x2="8.1" y2="-8.1"/><line x1="-6.4" y1="-6.4" x2="-8.1" y2="-8.1"/></g><circle id="skySun" r="4.6" fill="#ffd166"/><g id="skyMoon" style="display:none"><mask id="moonMask" maskUnits="userSpaceOnUse" x="-8" y="-8" width="16" height="16"><circle r="5.6" fill="#fff"/><circle r="5" id="moonDark" fill="#000"/></mask><circle r="5.6" fill="#e9eeff" opacity=".12"/><circle r="5.6" id="moonLit" fill="#e9eeff" mask="url(#moonMask)"/></g></g></svg><span id="hoardeT"></span></div>
     </div>
   </div>
-  <button class="btn dark mute" id="bHome" aria-label="Main menu" style="right:auto;left:calc(env(safe-area-inset-left) + 4px);top:calc(env(safe-area-inset-top) + 8px);width:31px;height:31px"><svg viewBox="0 0 24 24"><path d="M4 6.5 H20 M4 12 H20 M4 17.5 H20" stroke="#fff8ec" stroke-width="2.6" stroke-linecap="round"/></svg></button><button class="btn dark mute" id="bMute" aria-label="Sound"></button><div class="screen" id="quitBox" hidden><div class="card qcard"><h2>Menu</h2><button class="btn" id="bQuitNo">Keep playing</button><div class="qset"><label class="setrow">Volume <input type="range" id="qVol" min="0" max="100" value="80"></label><div class="mtogs"><label class="sw"><input type="checkbox" id="qAuto"><i></i>Auto-attack</label><label class="sw"><input type="checkbox" id="qShake"><i></i>Screen shake</label><label class="sw"><input type="checkbox" id="qLefty"><i></i>Left-handed</label><label class="sw pconly"><input type="checkbox" id="qGoals"><i></i>Goal list</label></div></div><button class="btn dark" id="bQuitYes">Save &amp; main menu</button></div></div>
+  <button class="btn dark mute" id="bHome" aria-label="Main menu" style="right:auto;left:calc(env(safe-area-inset-left) + 4px);top:calc(env(safe-area-inset-top) + 8px);width:31px;height:31px"><svg viewBox="0 0 24 24"><path d="M4 6.5 H20 M4 12 H20 M4 17.5 H20" stroke="#fff8ec" stroke-width="2.6" stroke-linecap="round"/></svg></button><div class="screen" id="quitBox" hidden><div class="card qcard"><h2>Menu</h2><button class="btn" id="bQuitNo">Keep playing</button><button class="btn dark" id="bQuitYes">Save &amp; main menu</button><div class="qset"><label class="setrow">Volume <input type="range" id="qVol" min="0" max="100" value="80"></label><div class="mtogs"><label class="sw"><input type="checkbox" id="qAuto"><i></i>Auto-attack</label><label class="sw"><input type="checkbox" id="qShake"><i></i>Screen shake</label><label class="sw"><input type="checkbox" id="qLefty"><i></i>Left-handed</label><label class="sw pconly"><input type="checkbox" id="qGoals"><i></i>Goal list</label></div></div></div></div>
   <button class="btn dark mute bagbtn" id="bBag" aria-label="Inventory"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 V4.5 a2.5 2.5 0 0 1 5 0 V5.5" fill="none" stroke="#e8c48a" stroke-width="1.8"/><rect x="5" y="5.5" width="14" height="16" rx="4.5" fill="#c99a5b"/><rect x="7.5" y="13" width="9" height="6" rx="2" fill="#a97a43"/><path d="M7.5 15.5 H16.5" stroke="#6b4a2b" stroke-width="1.2"/><rect x="5" y="9" width="14" height="1.6" fill="#a97a43"/></svg><i class="bagdot" id="bagDot" hidden></i></button>
   <div class="bag" id="bag" hidden><button class="bagx" id="bBagX" aria-label="Close">✕</button>
     <div class="bagrow" id="bagGear"></div>
@@ -556,7 +560,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.96</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.97</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -875,7 +879,7 @@ const SET = { vol: 0.8, shake: true, lefty: false, music: true, auto: null, goal
 try { Object.assign(SET, JSON.parse(localStorage.getItem('hoarder.set') || '{}')); } catch (e) { }
 const autoSwingOn = () => SET.auto === null || SET.auto === undefined ? matchMedia('(pointer:coarse)').matches : !!SET.auto;
 function applySet() { if (master) master.gain.value = muted ? 0 : 0.75 * SET.vol; document.body.classList.toggle('lefty', !!SET.lefty); document.body.classList.toggle('nogoals', !SET.goals); try { localStorage.setItem('hoarder.set', JSON.stringify(SET)); } catch (e) { } }
-try { muted = localStorage.getItem('hoarder.muted') === '1'; } catch (e) {}
+try { localStorage.removeItem('hoarder.muted'); } catch (e) {}
 const _unlockA = e => { audioInit(); iosPlayback(); if (ac && ac.state === 'running') for (const ev of ['pointerdown', 'touchend', 'keydown', 'click']) removeEventListener(ev, _unlockA, true); };
 for (const ev of ['pointerdown', 'touchend', 'keydown', 'click']) addEventListener(ev, _unlockA, true);
 let _silent = null;
@@ -1005,7 +1009,7 @@ const SFX = {
   over() { arp([7, 6, 5], 262, 0.3, 0.26, SQ, 0.08); tone({ type: SQ, f: semi(262, 4), f2: semi(262, -1), t: 0.9, v: 0.08, delay: 0.9, vib: 6 }); arp([7, 6, 5, 4], 65, 0.3, 0.26, TR, 0.28); }
 };
 function drawMute() {
-  $('bMute').innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="#fff8ec"/>' + (muted ? '<path d="M16 9 L21 15 M21 9 L16 15" stroke="#ff8a7a" stroke-width="2.2" stroke-linecap="round"/>' : '<path d="M16 8.5 Q19 12 16 15.5 M18.5 6 Q23 12 18.5 18" stroke="#fff8ec" stroke-width="2" stroke-linecap="round" fill="none"/>') + '</svg>';
+  if ($('bMute')) $('bMute').innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="#fff8ec"/>' + (muted ? '<path d="M16 9 L21 15 M21 9 L16 15" stroke="#ff8a7a" stroke-width="2.2" stroke-linecap="round"/>' : '<path d="M16 8.5 Q19 12 16 15.5 M18.5 6 Q23 12 18.5 18" stroke="#fff8ec" stroke-width="2" stroke-linecap="round" fill="none"/>') + '</svg>';
 }
 function setMuted(m) {
   muted = m; try { localStorage.setItem('hoarder.muted', m ? '1' : '0'); } catch (e) {}
@@ -2557,6 +2561,7 @@ const cv = renderer.domElement;
 function setInput(t) { if (t === lastInput) return; lastInput = t; document.body.classList.toggle('is-touch', t === 'touch'); }
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
+  if (quitPause) return;
   if (e.pointerType === 'mouse') {
     setInput('mouse'); mouse.x = e.clientX; mouse.y = e.clientY; mouse.has = true;
     if (e.button === 2) { if (spinAim) setSpinAim(false); setBuild(0); return; }
@@ -2638,7 +2643,6 @@ $('bQuake').addEventListener('click', () => { let seen = false; try { seen = loc
 $('tTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; treeTab = +b.dataset.t; selNode = null; SFX.click(); renderTree(); });
 $('treeBody').addEventListener('click', e => { const b = e.target.closest('.nd[data-b]'); if (b) { selNode = [+b.dataset.b, +b.dataset.n]; SFX.click(); renderTree(); } });
 addEventListener('pointerdown', audioInit, true); addEventListener('keydown', audioInit, true);
-$('bMute').addEventListener('pointerdown', e => { e.stopPropagation(); audioInit(); setMuted(!muted); if (!muted) SFX.click(); });
 drawMute();
 function drawMusic() { const on = SET.music !== false; $('bMusic').innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 17 V5 L20 3 V15" stroke="#fff8ec" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.6" fill="#fff8ec"/><circle cx="17.5" cy="15.5" r="2.6" fill="#fff8ec"/>' + (on ? '' : '<path d="M3 3 L21 21" stroke="#ff8a7a" stroke-width="2.4" stroke-linecap="round"/>') + '</svg>'; $('bMusic').setAttribute('aria-label', on ? 'Mute music' : 'Play music'); }
 drawMusic();
@@ -3066,7 +3070,7 @@ $('mAuto').checked = autoSwingOn(); $('mAuto').addEventListener('change', () => 
 const syncSetUI = () => { $('sVol').value = $('qVol').value = Math.round(SET.vol * 100); $('sShake').checked = $('qShake').checked = !!SET.shake; $('sLefty').checked = $('qLefty').checked = !!SET.lefty; $('mAuto').checked = $('qAuto').checked = autoSwingOn(); $('mGoals').checked = $('qGoals').checked = !!SET.goals; };
 $('qVol').addEventListener('input', () => { SET.vol = $('qVol').value / 100; applySet(); syncSetUI(); }); $('qVol').addEventListener('change', () => SFX.coin());
 for (const [id, k] of [['qShake', 'shake'], ['qLefty', 'lefty'], ['qAuto', 'auto'], ['qGoals', 'goals']]) $(id).addEventListener('change', () => { SET[k] = $(id).checked; applySet(); syncSetUI(); SFX.click(); });
-new MutationObserver(() => { if (!$('quitBox').hidden) syncSetUI(); }).observe($('quitBox'), { attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(() => { document.body.classList.toggle('qmenu', !$('quitBox').hidden); if (!$('quitBox').hidden) syncSetUI(); }).observe($('quitBox'), { attributes: true, attributeFilter: ['hidden'] });
 new MutationObserver(() => { if (!$('menu').hidden) syncSetUI(); }).observe($('menu'), { attributes: true, attributeFilter: ['hidden'] });
 $('mGoals').checked = !!SET.goals; $('mGoals').addEventListener('change', () => { SET.goals = $('mGoals').checked; applySet(); SFX.click(); });
 setTimeout(drawRuns, 0);
@@ -4321,7 +4325,7 @@ function mgTone(f, t) { tone({ type: SQ, f, t: t || 0.07, v: 0.07 }); }
 function mgTick(dt) {
   const m = mg, g = m.game; m.t += dt;
   if (g === 'lock') { m.pos += m.dir * m.sp * dt; if (m.pos > 1) { m.pos = 1; m.dir = -1; } if (m.pos < 0) { m.pos = 0; m.dir = 1; } }
-  if (g === 'vault') { if (m.hold) { m.ang = (m.ang + dt * 70) % 360; const near = Math.abs(((m.ang - m.tgt + 540) % 360) - 180) < 7; if (near && m.last === 0) { mgTone(2400, 0.03); m.clickT = 0.25; } m.last = near ? 1 : 0; } m.clickT = Math.max(0, m.clickT - dt); }
+  if (g === 'vault') { if (m.hold) { m.ang = (m.ang + dt * 40) % 360; const near = Math.abs(((m.ang - m.tgt + 540) % 360) - 180) < 18; if (near && m.last === 0) { mgTone(2400, 0.03); m.clickT = 0.25; } m.last = near ? 1 : 0; } m.clickT = Math.max(0, m.clickT - dt); }
   if (g === 'pump') { if (m.fire > 0) m.fire -= dt; else if (m.hold) { m.lvl += dt * 0.42; if (m.lvl > 1) { m.fire = 1.2; m.lvl = 0; m.hold = false; SFX.boom(); if (!guestCtx && netRole !== 'guest') hurtPlayer(8); } } }
   if (g === 'wires') { m.time -= dt; m.spark = Math.max(0, m.spark - dt); if (m.time <= 0) { SFX.bonk(); mgInit(m); } }
   if (g === 'valves' && m.phase === 'show') { m.st -= dt; if (m.st <= 0) { if (m.lit >= 0) { m.lit = -1; m.st = 0.2; } else if (m.show < m.seq.length) { m.lit = m.seq[m.show++]; mgTone(400 + m.lit * 150, 0.2); m.st = 0.5; } else { m.phase = 'input'; m.lit = -1; } } }
@@ -4367,7 +4371,7 @@ function mgDown(px, py) {
 }
 function mgUp() {
   const m = mg; if (!m) return; const g = m.game, was = m.hold; m.hold = false; if (!was) return;
-  if (g === 'vault') { const near = Math.abs(((m.ang - m.tgt + 540) % 360) - 180) < 7; if (near) { m.hits++; mgTone(800 + m.hits * 200, 0.12); m.tgt = (m.tgt + mgRnd(80, 280)) % 360; if (m.hits >= 3) return closeMini(true); } else if (m.hits) { m.hits = 0; SFX.bonk(); } }
+  if (g === 'vault') { const near = Math.abs(((m.ang - m.tgt + 540) % 360) - 180) < 18; if (near) { m.hits++; mgTone(800 + m.hits * 200, 0.12); m.tgt = (m.tgt + mgRnd(60, 200)) % 360; if (m.hits >= 3) return closeMini(true); } }
   if (g === 'pump' && m.fire <= 0) { if (m.lvl >= m.line && m.lvl <= m.line + 0.08) { m.cans++; mgTone(600 + m.cans * 200, 0.12); m.lvl = 0; m.line = mgRnd(0.68, 0.86); if (m.cans >= 3) return closeMini(true); } else if (m.lvl > 0.05) { SFX.bonk(); m.lvl = 0; } }
 }
 { const cv = $('mgC'), pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 480, (e.clientY - r.top) / r.height * 300]; };
