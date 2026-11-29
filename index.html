@@ -202,13 +202,13 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 #bTree .bar{display:none}#bTree .lvw{display:none}#bTree .round{font-size:20px;line-height:1}
 #bTree .lvcd{font-size:9px;line-height:1;margin-top:1px}#bTree .lvcd:empty{display:none}
 #bTree .badge{position:absolute;right:-8px;top:-6px;padding:2px 5px}
-.top .row:has(#hoarde) #hoarde.pill{grid-row:2/span 2;grid-column:2;justify-self:center;align-self:center;flex-direction:column;gap:2px;background:none;padding:0;min-height:0;font-size:11px;box-shadow:none}
+.top .row:has(#hoarde) #hoarde.pill{grid-row:2/span 2;grid-column:2;justify-self:center;align-self:center}
+.top .row:has(#hoarde) #mazePill.pill{grid-row:4;grid-column:1/-1;justify-self:center;padding:2px 9px;font-size:11px;gap:3px;min-height:0}
+}
+.top .row:has(#hoarde) #hoarde.pill{flex-direction:column;gap:2px;background:none;padding:0;min-height:0;font-size:11px;box-shadow:none}
 .top .row:has(#hoarde) #hoarde.pill .sky{width:46px;height:46px;margin:0;padding:8px 4px;box-sizing:border-box;border-radius:50%;background:rgba(48,32,44,.9)}
 #hoarde.soon .sky{background:rgba(170,30,30,.9)!important}
 #hoarde #hoardeT{background:rgba(48,32,44,.85);border-radius:7px;padding:1px 6px;font-weight:800;line-height:1.3}#hoarde #hoardeT:empty{display:none}
-.top .row:has(#hoarde) #mazePill.pill{grid-row:4;grid-column:1/-1;justify-self:center;padding:2px 9px;font-size:11px;gap:3px;min-height:0}
-}
-.row:has(#hoarde) #hoarde.pill{padding:3px 7px;min-height:0;font-size:11px;gap:3px}.row:has(#hoarde) #hoarde.pill .sky{width:24px;height:14px;margin:-2px 0}
 .peacebtn{display:flex;align-items:center;gap:8px;margin:0 auto 8px;border:0;border-radius:999px;padding:9px 16px;background:#3d8a5a;color:#fff8ec;font:800 15px/1 Nunito,sans-serif;cursor:pointer}
 .peacebtn:disabled{background:rgba(255,255,255,.12);opacity:.7;cursor:default}
 .mg{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,6,14,.55);z-index:7;pointer-events:auto}.mg[hidden]{display:none}.mg .mgp{background:#24162e;border:2px solid #f2b632;border-radius:18px;padding:12px 14px 14px;width:min(360px,92vw);text-align:center;position:relative}.mg h3{font:22px/1.1 'Lilita One',sans-serif;margin:2px 0 2px;color:#ffe9a8}.mg p{margin:0 0 8px;font-size:13px;opacity:.85}.mg canvas{position:static;inset:auto;height:auto;width:100%;aspect-ratio:16/10;border-radius:12px;background:#140c1a;touch-action:none;display:block}.mg .mgx{position:absolute;right:8px;top:6px;width:32px;height:32px;border-radius:50%;border:0;background:#3a2a46;color:#fff;font-size:18px}
@@ -577,7 +577,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.99</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.00</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -873,8 +873,8 @@ function tip(text, key) {
   if (/scrap/i.test(text) && !key) { const sp = $('scrap').closest('.pill'); if (sp) { sp.classList.remove('nope'); void sp.offsetWidth; sp.classList.add('nope'); } }
 }
 let bannerTimer = 0;
-const BANNER_OK = /^(Hoarde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HOARDE|Level \d|Surge|Raiders|Cavern|Hoarde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out)/;
-function banner(text, sub, len) { if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; $('bannerT').textContent = text; $('bannerS').textContent = ''; $('banner').classList.add('show'); bannerTimer = Math.min(2.2, len || 1.4); }
+const BANNER_OK = /^(The host left|Hoarde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HOARDE|Level \d|Surge|Raiders|Cavern|Hoarde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out)/;
+function banner(text, sub, len) { if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; $('bannerT').textContent = text; $('bannerS').textContent = /^(Hoarde in|The host left)/.test(text) ? (sub || '') : ''; $('banner').classList.add('show'); bannerTimer = Math.min(2.2, len || 1.4); }
 function floater(x, z, text, color) {
   const el = document.createElement('div'); el.className = 'floater'; el.textContent = text;
   if (color) el.style.color = color;
@@ -1877,7 +1877,7 @@ const UPG = [
     ['gpistol', 'Pistol', 'Your bow becomes a pistol: faster shots, more damage', () => { gunTier = Math.max(gunTier, 1); bowOwned = true; }],
     ['gshot', 'Shotgun', 'Six-pellet blast for close range', () => { gunTier = Math.max(gunTier, 2); bowOwned = true; }],
     ['gsmg', 'Sub machine gun', 'Hold to spray', () => { gunTier = Math.max(gunTier, 3); bowOwned = true; }],
-    ['grifle', 'Assault rifle', 'Hard-hitting rounds that pierce, unlimited ammo', () => { gunTier = 4; bowOwned = true; }]] },
+    ['grifle', 'Assault rifle', 'Hard-hitting rounds that pierce', () => { gunTier = 4; bowOwned = true; }]] },
   { name: 'Hover', nodes: [
     ['hdrone', 'Hover drone', 'Park the hovercraft near your base and it patrols over moats and pits, shooting zombies', () => { hoverDrone = true; }]] },
   { name: 'Truck', nodes: [
@@ -2471,13 +2471,14 @@ function dodge() {
   if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
   const l = Math.hypot(mx, mz);
   P.dx = l > 0.1 ? mx / l : P.ax; P.dz = l > 0.1 ? mz / l : P.az;
-  P.rollId = (P.rollId || 0) + 1; P.dodgeT = 0.22; P.dodgeCd = rollCd * (1 - 0.1 * gear.feet); SFX.roll();
-  if (dashOn) { P.chain = time - (P.lastRoll || -9) < 1.3 ? (P.chain || 0) + 1 : 1; P.lastRoll = time; if (P.chain >= 3) { P.chain = 0; P.dash = 3; P.dodgeT = 0.34; P.dodgeCd = rollCd; burst(P.x, 0.4, P.z, mat.gem, 12, 4); tone({ type: SQ, f: 300, f2: 1400, t: 0.25, v: 0.07 }); shake = 0.3; } }
+  P.rollId = (P.rollId || 0) + 1; P.dodgeT = 0.22; P.dodgeCd = rollCd * (1 - 0.1 * gear.feet); SFX.roll(); { const ok = time - (P.lastSafe ?? -9) >= 0.9; if (ok) P.lastSafe = time; P.safeT = ok ? 0.22 + 0.25 : 0; P.safeOk = ok; }
+  if (dashOn) { P.chain = time - (P.lastRoll || -9) < 1.3 ? (P.chain || 0) + 1 : 1; P.lastRoll = time; if (P.chain >= 3) { P.chain = 0; P.dash = 3; P.dodgeT = 0.34; P.dodgeCd = rollCd; if (P.safeOk) P.safeT = 0.34 + 0.25; burst(P.x, 0.4, P.z, mat.gem, 12, 4); tone({ type: SQ, f: 300, f2: 1400, t: 0.25, v: 0.07 }); shake = 0.3; } }
 }
-function hurtPlayer(d) {
+function knockOffWall(z) { const i = tt(P.x), j = tt(P.z); let best = null, bd = -1; for (const [a, b] of D4) { if (solid(i + a, j + b, true)) continue; const d = Math.hypot(tc(i + a) - z.x, tc(j + b) - z.z); if (d > bd) { bd = d; best = [i + a, j + b]; } } if (!best) return; P.onWall = false; P.x = tc(best[0]); P.z = tc(best[1]); P.vx = P.vz = 0; SFX.drop(); shake = Math.max(shake, 0.35); floater(P.x, P.z, 'Knocked off!', '#ff8a7a'); }
+function hurtPlayer(d, wallHit) {
   if (attract) return;
   if (P.dead || copterT > 0 || jetT > 0) return;
-  if (P.dodgeT > 0 || P.onWall || P.air || P.spin || phase !== 'live') return;
+  if (P.safeT > 0 || (frenzyT > 0 && !P.onWall) || (P.onWall && !wallHit) || P.air || P.spin || phase !== 'live') return;
   if (hostHasGuests() && (treeOpen || spinAim || quitPause || mg)) return;
   d *= (1 - 0.08 * gear.head) * (1 - 0.1 * gear.chest);
   P.hp -= d; P.hurtT = 0; shake = Math.max(shake, 0.25); SFX.hurt(); if (buildMode) setBuild(buildMode);
@@ -2490,10 +2491,14 @@ function playerDown() {
   P.dead = true; P.deadT = respawnT; P.hp = 0; P.onWall = false; P.spin = null; if (P.mount) { const v = P.mount; v.x = P.x; v.z = P.z; if (v.kind === 'truck') unboardTruck(v); if (v.kind === 'wolf') { v.ridden = false; v.mode = 'guard'; } P.mount = null; P.y = 0; } cancelFishing(); setBuild(0); if (spinAim) setSpinAim(false);
   burst(P.x, 0.6, P.z, mat.player, 16, 4); SFX.over(); shake = 0.7; player.g.visible = false;
   if (gear.head || gear.chest || gear.legs || gear.feet) {
-    if (deathBag) scene.remove(deathBag.mesh);
+    makeDeathBag(P.x, P.z, { ...gear }, 300); gear = { head: 0, chest: 0, legs: 0, feet: 0 }; applyGear();
+  }
+}
+function makeDeathBag(x, z, gr, t) {
+  { if (deathBag) scene.remove(deathBag.mesh);
     const g = new THREE.Group(), sack = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), M(0x8a6a3e)); sack.scale.y = 0.8; sack.position.y = 0.25; const tie = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.2, 6), M(0x6b4a2b)); tie.position.y = 0.55;
-    const gl = new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), B(0xffffff)); gl.position.y = 0.95; g.add(sack, tie, gl); g.position.set(P.x, 0, P.z); scene.add(g);
-    deathBag = { x: P.x, z: P.z, gear: { ...gear }, t: 300, mesh: g, gl }; gear = { head: 0, chest: 0, legs: 0, feet: 0 }; applyGear();
+    const gl = new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), B(0xffffff)); gl.position.y = 0.95; g.add(sack, tie, gl); g.position.set(x, 0, z); scene.add(g);
+    deathBag = { x, z, gear: gr, t, mesh: g, gl };
   }
 }
 function updateDeath(dt) {
@@ -2697,6 +2702,7 @@ function clearBoard() {
   grid.fill(0); fill.fill(0); spawnMask.fill(0); built.fill(0); for (const pk of pickups) scene.remove(pk.m); pickups = []; version++; sealCache.clear();
 }
 function newGame(opts) {
+  cardQ = []; if (cardOpen) { cardOpen = false; $('uCard').hidden = true; }
   if (attract) { attract = false; demo = null; $('demoCap').hidden = true; $('demoFade').classList.remove('on'); document.body.classList.remove('attract'); player.g.visible = true; for (const h of attractExtra) scene.remove(h); attractExtra = []; }
   clearTimeout(overTimer); $('over').hidden = true; raidPendT = -1;
   if (netRole === 'guest' && !(opts && opts.seed !== undefined)) leaveRoom();
@@ -2711,7 +2717,7 @@ function newGame(opts) {
     }
   }
   for (const s of [0, 1, 2, 3]) {
-    const w = SPAWN_W * 2 + 1;
+    const w = s < 2 ? SPAWN_R * 2 + 1 : SPAWN_R * 2 - 1;
     const strip = new THREE.Mesh(new THREE.PlaneGeometry(s < 2 ? w : 1, s < 2 ? 1 : w).rotateX(-Math.PI / 2), B(0xe2483d, 0.32));
     const off = SPAWN_R; strip.position.set(s === 2 ? tc(HALF - off) : s === 3 ? tc(HALF + off) : 0.5, 0.008, s === 0 ? tc(HALF - off) : s === 1 ? tc(HALF + off) : 0.5);
     strip.position.y = 2.32; strip.renderOrder = 6; strip.material.fog = false; scene.add(strip); spawnStrips.push(strip);
@@ -3115,14 +3121,14 @@ function buildSave() {
     const mv = P.mount;
     const d = {
       v: SAVE_VER, gv: genVer, cb: cactusBag, ua: [...unlockAnn], gd: guide ? guide.s : -1, hd: hoardeDir, sz: [...seenZ], seed: worldSeed, swaps, level, charge, points, owned: [...owned], scrap, hp: P.hp, px: P.x, pz: P.z,
-      cr: [crystal.i, crystal.j, crystal.hp, crystal.max], bm: bloodMoon ? 1 : 0, tt: tradeTax, pd: [...padDir], rd: [...rode], qc: Math.round(quakeCd), sh: [...structHp].map(([n, st]) => [n, Math.round(st.hp), st.off ? 1 : 0]), sr: scyRare, sl: shedLv, sw: [SL.w.lv, +SL.w.ch.toFixed(1), SL.w.pts, Math.round(SL.w.cd)], sc: [SL.c.lv, +SL.c.ch.toFixed(1), SL.c.pts, Math.round(SL.c.cd)], pb: bellAt, cp: compAt, jp: jetOn ? 1 : 0, cc: cosmic ? [+cosmic.x.toFixed(2), +cosmic.z.toFixed(2), Math.round(cosmic.t)] : null, peaceCd: Math.round(peaceCd + (peaceT > 0 ? 300 : 0)), scares: [...scares].map(([n, sc]) => [n, Math.round(sc.hp)]), levelCd, hoardeT: hoardeOn ? 4 : hoardeT, hoardes: hoardeOn ? hoardes - 1 : hoardes, liveTime, kills, nights, gear, fish, bones, wheat, bread, repu, spinCharges, gunAmmo, bowOwned, fuel: Math.round(fuel), molotovs, nestNextLv, best: [bestLevel, bestTime],
+      cr: [crystal.i, crystal.j, crystal.hp, crystal.max], bm: bloodMoon ? 1 : 0, tt: tradeTax, pd: [...padDir], rd: [...rode], qc: Math.round(quakeCd), sh: [...structHp].map(([n, st]) => [n, Math.round(st.hp), st.off ? 1 : 0]), sr: scyRare, sl: shedLv, sw: [SL.w.lv, +SL.w.ch.toFixed(1), SL.w.pts, Math.round(SL.w.cd)], sc: [SL.c.lv, +SL.c.ch.toFixed(1), SL.c.pts, Math.round(SL.c.cd)], pb: bellAt, cp: compAt, jp: jetOn ? 1 : 0, cc: cosmic ? [+cosmic.x.toFixed(2), +cosmic.z.toFixed(2), Math.round(cosmic.t)] : null, peaceCd: Math.round(peaceCd + (peaceT > 0 ? 300 : 0)), scares: [...scares].map(([n, sc]) => [n, Math.round(sc.hp)]), levelCd, hoardeT: hoardeOn ? 10.5 : hoardeT, hoardes: hoardeOn ? hoardes - 1 : hoardes, liveTime, kills, nights, gear, fish, bones, wheat, bread, repu, spinCharges, gunAmmo, bowOwned, fuel: Math.round(fuel), molotovs, nestNextLv, best: [bestLevel, bestTime],
       diff, fills, walls, fog: b64(fogA), visited: [...visited], farms: [...farms].map(([n, f]) => [n, +f.g.toFixed(2)]),
       veh: vehicles.map(v => [v.kind, +v.x.toFixed(2), +v.z.toFixed(2), +(v.face || 0).toFixed(2), v.fixed ? 1 : 0]),
       pets: pets.map(pt => [pt.kind, +pt.x.toFixed(2), +pt.z.toFixed(2), pt.tamed ? 1 : 0, pt.prog, +pt.hx.toFixed(1), +pt.hz.toFixed(1)]),
       npcs: npcs.filter(n => !n.dead && !n.wanderer && !n.raid).map(n => n.hero ? ['hero', +n.x.toFixed(2), +n.z.toFixed(2), +n.hx.toFixed(1), +n.hz.toFixed(1), 0, 0, 0, 0, null, n.heroType, n.hired ? 1 : 0, n.mode, n.free ? 1 : 0] : [n.kind, +n.x.toFixed(2), +n.z.toFixed(2), +n.hx.toFixed(1), +n.hz.toFixed(1), n.hostile ? 1 : 0, n.angry ? 1 : 0, n.camp || n.campR ? 1 : 0, n.calm ? 1 : 0, n.stock ? n.stock.map(st => [OFFERS.indexOf(st.o), st.left, st.o.get[0]]) : null]),
       junks: junks.map(jk => [+jk.x.toFixed(2), +jk.z.toFixed(2), jk.hp]),
       pick: pickups.filter(pk => !pk.dead).map(pk => [pk.kind, +pk.x.toFixed(2), +pk.z.toFixed(2)]),
-      mys: mystery ? [mystery.x, mystery.z] : null, wg: wendyGrave ? [+wendyGrave.x.toFixed(2), +wendyGrave.z.toFixed(2)] : null, mysteryT, radio: radio ? [radio.fixed ? 1 : 0, Math.round(radio.cd), radio.used ? 1 : 0] : null, ms: sites.filter(o => o.done.size || o.fueled || o.blown).map(o => [o.kind, Math.round(o.x * 10), Math.round(o.z * 10), [...o.done], o.fueled ? 1 : 0, o.blown ? 1 : 0, o.bread || 0]), lt: lights.map(l => [+l.x.toFixed(2), +l.z.toFixed(2)]), ls: lightStock, jf: jetFound ? 1 : 0, mo: millOn ? 1 : 0, mt: Math.round(millT), rb: rocketBoost, fs: farmSpeed,
+      mys: mystery ? [mystery.x, mystery.z] : null, wg: wendyGrave ? [+wendyGrave.x.toFixed(2), +wendyGrave.z.toFixed(2)] : null, db: deathBag ? [+deathBag.x.toFixed(2), +deathBag.z.toFixed(2), deathBag.gear, Math.round(deathBag.t)] : null, mysteryT, radio: radio ? [radio.fixed ? 1 : 0, Math.round(radio.cd), radio.used ? 1 : 0] : null, ms: sites.filter(o => o.done.size || o.fueled || o.blown).map(o => [o.kind, Math.round(o.x * 10), Math.round(o.z * 10), [...o.done], o.fueled ? 1 : 0, o.blown ? 1 : 0, o.bread || 0]), lt: lights.map(l => [+l.x.toFixed(2), +l.z.toFixed(2)]), ls: lightStock, jf: jetFound ? 1 : 0, mo: millOn ? 1 : 0, mt: Math.round(millT), rb: rocketBoost, fs: farmSpeed,
       nests: nests.filter(nt => !nt.dead).map(nt => [nt.tiles[0], Math.round(nt.hp), nt.max])
     };
     if (mv && mv.kind !== 'wolf') { const v = d.veh[vehicles.indexOf(mv)]; if (v) { v[1] = +P.x.toFixed(2); v[2] = +P.z.toFixed(2); } }
@@ -3179,9 +3185,9 @@ function loadGame(given) {
     const fogA = unb64(d.fog); for (let q = 0; q < N * N; q++) fogData[q * 4 + 3] = fogA[q]; fogTex.needsUpdate = true; fogTile = -1;
     visited = new Set(d.visited);
     level = d.level; charge = d.charge; points = d.points; scrap = d.scrap; P.hp = d.hp; P.x = d.px; P.z = d.pz; crystal.max = d.cr[3] || crystal.max; crystal.hp = Math.min(d.cr[2], crystal.max); bloodMoon = !!d.bm;
-    levelCd = d.levelCd; hoardeT = d.hoardeT; hoardes = d.hoardes; liveTime = d.liveTime; kills = d.kills || 0; nights = d.nights || 0; peaceCd = d.peaceCd || 0; tradeTax = d.tt || 0; padDir = new Map(d.pd || []); rode = new Set(d.rd || []); quakeCd = d.qc || 0; setTimeout(refreshPads, 0); structHp = new Map((d.sh || []).map(([n, hp, off]) => [n, { hp, max: 220, off: !!off }])); scyRare = d.sr || 0; setBladeLook(); if (d.pb !== undefined && d.pb >= 0 && grid[d.pb] === BELL) bellAt = d.pb; if (d.cp !== undefined && d.cp >= 0 && grid[d.cp] === COMPILER) compAt = d.cp; if (d.sw) { [SL.w.lv, SL.w.ch, SL.w.pts, SL.w.cd] = d.sw; SL.w.cd = SL.w.cd || 0; } else { SL.w.lv = d.sl || 1; SL.w.ch = 0; SL.w.pts = 0; } if (d.sc) { [SL.c.lv, SL.c.ch, SL.c.pts, SL.c.cd] = d.sc; SL.c.cd = SL.c.cd || 0; } else { SL.c.lv = 1; SL.c.ch = 0; SL.c.pts = 1; } shedLv = Math.min(6, SL.w.lv); jetOn = !!d.jp; setJetLook(); refreshShed(); if (d.cc) placeCosmic(d.cc[0], d.cc[1], Math.max(0.01, d.cc[2])); for (const [n, hp] of d.scares || []) { const sc = scares.get(n); if (sc) sc.hp = hp; } gear = d.gear || { head: 0, chest: 0, legs: 0, feet: 0 }; applyGear(); fish = d.fish || 0; bones = d.bones || 0; wheat = d.wheat || 0; bread = d.bread || 0; repu = d.repu || 0; spinCharges = d.spinCharges || 0; gunAmmo = d.gunAmmo || 0; bowOwned = !!d.bowOwned; fuel = d.fuel || 0; molotovs = d.molotovs || 0; nestNextLv = d.nestNextLv || 3;
+    levelCd = d.levelCd; hoardeT = d.hoardeT; hoardeWarned = hoardeT <= 60; hoardes = d.hoardes; liveTime = d.liveTime; kills = d.kills || 0; nights = d.nights || 0; peaceCd = d.peaceCd || 0; tradeTax = d.tt || 0; padDir = new Map(d.pd || []); rode = new Set(d.rd || []); quakeCd = d.qc || 0; setTimeout(refreshPads, 0); structHp = new Map((d.sh || []).map(([n, hp, off]) => [n, { hp, max: 220, off: !!off }])); scyRare = d.sr || 0; setBladeLook(); if (d.pb !== undefined && d.pb >= 0 && grid[d.pb] === BELL) bellAt = d.pb; if (d.cp !== undefined && d.cp >= 0 && grid[d.cp] === COMPILER) compAt = d.cp; if (d.sw) { [SL.w.lv, SL.w.ch, SL.w.pts, SL.w.cd] = d.sw; SL.w.cd = SL.w.cd || 0; } else { SL.w.lv = d.sl || 1; SL.w.ch = 0; SL.w.pts = 0; } if (d.sc) { [SL.c.lv, SL.c.ch, SL.c.pts, SL.c.cd] = d.sc; SL.c.cd = SL.c.cd || 0; } else { SL.c.lv = 1; SL.c.ch = 0; SL.c.pts = 1; } shedLv = Math.min(6, SL.w.lv); jetOn = !!d.jp; setJetLook(); refreshShed(); if (d.cc) placeCosmic(d.cc[0], d.cc[1], Math.max(0.01, d.cc[2])); for (const [n, hp] of d.scares || []) { const sc = scares.get(n); if (sc) sc.hp = hp; } gear = d.gear || { head: 0, chest: 0, legs: 0, feet: 0 }; applyGear(); fish = d.fish || 0; bones = d.bones || 0; wheat = d.wheat || 0; bread = d.bread || 0; repu = d.repu || 0; spinCharges = d.spinCharges || 0; gunAmmo = d.gunAmmo || 0; bowOwned = !!d.bowOwned; fuel = d.fuel || 0; molotovs = d.molotovs || 0; nestNextLv = d.nestNextLv || 3;
     if (d.mys) { const { g, q } = makePresent(); g.position.set(d.mys[0], 0, d.mys[1]); scene.add(g); mystery = { x: d.mys[0], z: d.mys[1], mesh: g, q, sp: 0 }; } mysteryT = d.mysteryT || 0;
-    if (d.wg) placeWendyGrave(d.wg[0], d.wg[1]); cactusBag = d.cb || 0; unlockAnn = new Set(d.ua || [SHED, COMPILER, BELL].filter(t => (t === SHED ? d.level >= 4 : t === COMPILER ? d.level >= 3 : d.level >= 5))); hoardeDir = d.hd ?? null; if (d.gd >= 0 && netRole !== 'guest') guide = { s: d.gd, base: 0, t: 0, init: -1 }; seenZ = new Set(d.sz || (d.level > 2 ? Object.keys(ZNEW) : []));
+    if (d.wg) placeWendyGrave(d.wg[0], d.wg[1]); if (d.db && d.db[3] > 0) makeDeathBag(d.db[0], d.db[1], d.db[2], d.db[3]); cactusBag = d.cb || 0; unlockAnn = new Set(d.ua || [SHED, COMPILER, BELL].filter(t => (t === SHED ? d.level >= 4 : t === COMPILER ? d.level >= 3 : d.level >= 5))); hoardeDir = d.hd ?? null; if (d.gd >= 0 && netRole !== 'guest') guide = { s: d.gd, base: 0, t: 0, init: -1 }; seenZ = new Set(d.sz || (d.level > 2 ? Object.keys(ZNEW) : []));
     if (radio && d.radio) { radio.fixed = !!d.radio[0]; radio.cd = d.radio[1]; radio.used = !!d.radio[2] || radio.fixed; }
     for (const [k, x, z, dn, fu, bl, br] of d.ms || []) { const st = sites.find(o => o.kind === k && Math.abs(o.x * 10 - x) < 2 && Math.abs(o.z * 10 - z) < 2); if (st) { st.done = new Set(dn); st.fueled = !!fu; st.blown = !!bl; st.bread = br || 0; } }
     for (const [x, z] of d.lt || []) placeLight(x, z, false); lightStock = d.ls || 0; jetFound = !!d.jf; millOn = !!d.mo; millT = d.mt || 0; rocketBoost = d.rb || 0; if (d.fs) farmSpeed = d.fs;
@@ -5585,6 +5591,7 @@ function updatePlayer(dt) {
   if (updateSpecialMove(dt, mx, mz, ml)) return;
   if (frenzyT > 0) { frenzyT -= dt; if (P.dodgeT <= 0 && !P.onWall && !P.mount) { P.dodgeCd = 0; dodge(); { let bx = 0, bz = 0, bs = 0; for (const z of zombies) { if (z.dead) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz); if (d < 0.3 || d > 7) continue; let c = 0; for (const o of zombies) if (!o.dead && Math.hypot(o.x - z.x, o.z - z.z) < 1.6) c++; const sc = c / (1 + d * 0.35); if (sc > bs) { bs = sc; bx = dx / d; bz = dz / d; } } if (bs > 0) { P.dx = bx; P.dz = bz; P.ax = bx; P.az = bz; } } if (Math.random() < 0.6) puff(P.x, 0.3, P.z, 0xe0507a); } if (frenzyT <= 0) frenzyT = 0; }
   const SPEED = (inBonus && bTile(P.x, P.z) === 2 ? 0.5 : inBonus && BL && BL.type === 'stealth' && !BL.alarm ? 0.6 : 1) * (copterT > 0 ? 1.35 : 1) * (P.onWall ? wallSpeed : runSpeed * [1, 1.08, 1.16, 1.25][spdTier]) * (1 + 0.07 * gear.legs) * (P.stuck ? 0.06 : 1) * (!inBonus && !P.onWall && inb(tt(P.x), tt(P.z)) && grid[idx(tt(P.x), tt(P.z))] === TAR ? 0.4 : 1);
+  if (P.safeT > 0) P.safeT -= dt;
   if (P.dodgeT > 0) { P.dodgeT -= dt; const ti = tt(P.x), tj = tt(P.z), gn = inb(ti, tj) ? idx(ti, tj) : -1, gap = gn >= 0 && ((grid[gn] === PIT && fill[gn] < CAP) || grid[gn] === MOAT), dk = (P.dash ? 1.15 : 1) * (gap ? 0.35 : 1); if (gap) P.dodgeT += dt * 0.55; P.vx = P.dx * rollSpeed * dk * (1 + 0.05 * gear.feet); P.vz = P.dz * rollSpeed * dk * (1 + 0.05 * gear.feet);
     if (P.dash) { puff(P.x, 0.3, P.z, 0x8fe3ff); for (const z of zombies) { if (P.dash <= 0) break; if (z.dead || z.dashed === P.rollId) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < 0.95 + z.r) { z.dashed = P.rollId; P.dash--; if (z.boss) hitZombie(z, 300, P.dx, P.dz, 'roll'); else if (z.kind === 'brute') hitZombie(z, 260, P.dx, P.dz, 'roll'); else { hitZombie(z, 9999, P.dx, P.dz, 'roll'); } burst(z.x, 0.6, z.z, mat.gem, 6, 3); } } if (P.dodgeT <= 0) P.dash = 0; }
     const rh = frenzyT > 0 ? 3 : rollHit;
@@ -5712,7 +5719,7 @@ function updateZombies(dt) {
       if (npcs.length && (z.npcT = (z.npcT || 0) - dt) <= 0) { z.npcT = 0.5; z.npc = null; let nb = Math.min(2, dp); for (const nn of npcs) { if (nn.dead || nn.down > 0 || nn.jump || nn.seat) continue; const d = Math.hypot(nn.x - z.x, nn.z - z.z) - (nn.heroType === 'henry' && nn.hired ? 4 : 0); if (d < nb) { nb = d; z.npc = nn; } } }
       if (z.npc && !z.npc.dead) { const nx = z.npc.x - z.x, nz = z.npc.z - z.z, nd = Math.hypot(nx, nz) || 1; tx = nx / nd; tz = nz / nd; if (nd < 0.8 && z.hitCd <= 0) { z.hitCd = 0.9; npcHurt(z.npc, z.dmg); if (z.npc.heroType === 'ian') { z.frozen = 5; burst(z.x, 0.7, z.z, mat.ice, 6, 2); } } }
       else if (dp < 0.72 + (z.kind === 'brute' ? 0.2 : 0) && z.hitCd <= 0 && !T.onWall && !(T === P && P.mount && P.mount.fly)) { z.hitCd = 0.9; if (T === P) hurtPlayer(z.dmg); else remoteHurt(T, z.dmg); }
-      if (T === P && P.onWall && dp < 1.35) { damageWall(idx(tt(P.x), tt(P.z)), (z.kind === 'brute' ? 30 : 7) * dt); if (spikedWalls) { z.hp -= 18 * dt; if (z.hp <= 0) killZombie(z, 'spike'); } tip("They're chewing your wall! Move or repair.", 'chew'); }
+      if (T === P && P.onWall && dp < 1.35) { if (z.hitCd <= 0 && !P.dead) { z.hitCd = 0.9; hurtPlayer(z.dmg * 0.5, true); if (z.kind === 'brute') { knockOffWall(z); continue; } } damageWall(idx(tt(P.x), tt(P.z)), (z.kind === 'brute' ? 30 : 7) * dt); if (spikedWalls) { z.hp -= 18 * dt; if (z.hp <= 0) killZombie(z, 'spike'); } tip("They're chewing your wall! Move or repair.", 'chew'); }
       if (z.kind === 'boomer') {
         z.sack.scale.setScalar(1 + Math.sin(time * 9 + z.seed) * 0.15);
         if ((z.wsT = (z.wsT || 0) - dt) <= 0) { z.wsT = 0.5; z.wt = -1; let bd = 26; for (let jj = j - 5; jj <= j + 5; jj++) for (let ii = i - 5; ii <= i + 5; ii++) { if (!inb(ii, jj)) continue; const m = idx(ii, jj); if (grid[m] === WALL && built[m]) { const d = (ii - i) ** 2 + (jj - j) ** 2; if (d < bd) { bd = d; z.wt = m; } } } }
@@ -5962,7 +5969,7 @@ function updateHud(dt) {
   setText('cWire', (counts[WIRE] || 0) + '/' + limitFor(WIRE));
   setText('cSentry', (counts[SENTRY] || 0) + '/' + sentryMax); setText('cShield', (counts[SHIELD] || 0) + '/' + shieldMax);
   setHidden('hoarde', phase !== 'live');
-  setText('hoardeT', hoardeOn ? Math.max(0, hoardeLeft) + ' left' : fmtT(Math.max(0, hoardeT)));
+  setText('hoardeT', hoardeOn ? Math.max(0, hoardeLeft) + ' left' : lastInput === 'touch' ? fmtT(Math.max(0, hoardeT)) : '');
   { const t = hoardeOn ? 600 : Math.min(600, 600 - hoardeT), night = hoardeOn || t >= 420, k = night ? Math.min(1, (t - 420) / 180) : t / 420, a = Math.PI * (1 - k);
     const sun = $('skySun'), high = Math.sin(a); sun.style.display = night ? 'none' : ''; sun.setAttribute('fill', high > 0.75 ? '#ffe680' : high > 0.35 ? '#ffc04d' : '#ff8a3d'); sun.setAttribute('r', (3.2 + high * 3.4).toFixed(2)); sun.style.opacity = (0.55 + high * 0.45).toFixed(2);
     { const rays = $('skyRays'); rays.style.display = night ? 'none' : ''; rays.setAttribute('transform', 'scale(' + (0.55 + high * 0.45).toFixed(2) + ')'); rays.style.opacity = (high * 0.95).toFixed(2); rays.setAttribute('stroke', sun.getAttribute('fill')); }
@@ -6018,7 +6025,7 @@ function step(dt) {
     if (!hoardeOn && !peaceful && !decoy) {
       hoardeT -= dt;
       if (hoardeT <= 10 && hoardeT > 0) { const sec = Math.ceil(hoardeT); if (sec !== lastTick) { lastTick = sec; SFX.tick(sec <= 3); } }
-      if (hoardeT <= 60 && !hoardeWarned && phase === 'live' && !attract) { hoardeWarned = true; if (hoardeDir === null) hoardeDir = Math.random() * Math.PI * 2 - Math.PI; banner('Hoarde in 60s', 'From the ' + compass(Math.cos(hoardeDir), Math.sin(hoardeDir)) + ' · build your defences!', 3.4); SFX.dusk(); const b = $('bBuild'); if (b) { b.classList.add('newb'); setTimeout(() => b.classList.remove('newb'), 10000); } }
+      if (hoardeT <= 60 && !hoardeWarned && phase === 'live' && !attract) { hoardeWarned = true; if (hoardeDir === null) hoardeDir = Math.random() * Math.PI * 2 - Math.PI; banner('Hoarde in 60s', 'From the ' + compass(Math.cos(hoardeDir), Math.sin(hoardeDir)), 3.4); SFX.dusk(); const b = $('bBuild'); if (b) { b.classList.add('newb'); setTimeout(() => b.classList.remove('newb'), 10000); } }
       if (hoardeT <= 10 && hoardeT > 0 && !hoardeWarn10 && !attract) { hoardeWarn10 = true; banner('Here they come!', 'Protect your crystal', 2); }
       if (hoardeT <= 0) startHoarde();
     }
