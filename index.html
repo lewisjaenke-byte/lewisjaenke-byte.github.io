@@ -167,7 +167,7 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 .top{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:6px;row-gap:5px;padding:0 50px 0 46px}
 .top .row{display:contents}
 #scrapPill{grid-row:1;grid-column:1;justify-self:end}#bTree{grid-row:1;grid-column:2;justify-self:start}
-#cPill{grid-row:2;grid-column:1}#mazePill{grid-row:2;grid-column:2}#hpPill{grid-row:3;grid-column:1}#hoarde{grid-row:3;grid-column:2}
+#cPill{grid-row:2;grid-column:1}#mazePill{grid-row:2;grid-column:2}#hpPill{grid-row:3;grid-column:1}#hoarde{grid-row:3;grid-column:2;justify-self:start;width:max-content}#mazePill{justify-self:start;width:max-content}
 #phase,#bPlant,#onceBar{grid-column:1/-1;justify-self:center}
 .top .pill{padding:5px 10px}.top .bar{width:52px!important}#bTree .bar{width:50px!important}
 #bMute{top:calc(env(safe-area-inset-top) + 8px)!important;width:34px;height:34px}.bagbtn{top:calc(env(safe-area-inset-top) + 50px)!important;width:34px;height:34px}.bag{top:calc(env(safe-area-inset-top) + 92px)!important}
@@ -560,7 +560,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.97</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.98</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -1797,7 +1797,7 @@ const UPG = [
     ['tower2', 'Tall tower', 'Climb takes 6s', () => { climbTime = 6; setTowerLook(); }]] },
   { name: 'Scarecrow', nodes: [
     ['scare', 'Scarecrow', 'Draws zombies within 9 tiles to it, and more of the horde comes from its side', () => { scareLv = Math.max(scareLv, 1); }],
-    ['scare2', 'Sturdy scarecrow', 'Much tougher, one more allowed, and 3 crows peck nearby zombies', () => { scareLv = Math.max(scareLv, 2); for (const [n, sc] of scares) { sc.max = 700; sc.hp = Math.max(sc.hp, 700 * sc.hp / 320); } }],
+    ['scare2', 'Sturdy scarecrow', 'Much tougher, one more allowed, and a crow joins each level to peck nearby zombies', () => { scareLv = Math.max(scareLv, 2); for (const [n, sc] of scares) { sc.max = 700; sc.hp = Math.max(sc.hp, 700 * sc.hp / 320); } }],
     ['scare3', 'Boom scarecrow', 'Explodes when it breaks', () => { scareLv = 3; }]] },
   { name: 'Moat', nodes: [
     ['moat', 'Moat', 'Dig up to 15 tiles of water that slows zombies to a crawl and blocks you', () => { moatOn = true; }],
@@ -4272,7 +4272,7 @@ function updateScares(dt) {
   for (const n of scares.keys()) { const x = tc(n % N), z = tc((n / N) | 0); let rg = scareRings.get(n);
     if (!rg) { rg = new THREE.Mesh(new THREE.RingGeometry(8.85, 9, 64).rotateX(-Math.PI / 2), SCARE_RING_M); rg.position.set(x, 0.06, z); scene.add(rg); scareRings.set(n, rg); }
     rg.visible = buildMode === SCARE || Math.hypot(P.x - x, P.z - z) < 7;
-    if (scareLv >= 2) { let cs = scareCrows.get(n); if (!cs) { cs = [0, 1, 2].map(q => { const m = new THREE.Group(), b = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.3, 4).rotateX(Math.PI / 2), CROW_M), w = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.12), CROW_M); m.add(b, w); scene.add(m); return { m, a: q * 2.1, cd: 1 + q * 0.7, tg: null, t: 0 }; }); scareCrows.set(n, cs); }
+    if (scareLv >= 2) { const want = Math.min(3, level); let cs = scareCrows.get(n); if (cs && cs.length !== want) { cs.forEach(c => scene.remove(c.m)); scareCrows.delete(n); cs = null; } if (!cs) { cs = Array.from({ length: want }, (_, q) => { const m = new THREE.Group(), b = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.3, 4).rotateX(Math.PI / 2), CROW_M), w = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.12), CROW_M); m.add(b, w); scene.add(m); return { m, a: q * 6.2832 / want, cd: 1 + q * 0.7, tg: null, t: 0 }; }); scareCrows.set(n, cs); }
       for (const c of cs) { c.a += dt * 1.4; c.m.children[1].scale.x = 0.6 + Math.abs(Math.sin(time * 14 + c.a)) * 0.6;
         if (c.tg && (c.tg.dead || c.t > 0.6)) { c.tg = null; }
         if (c.tg) { c.t += dt; const k = Math.min(1, c.t / 0.35); c.m.position.set(c.m.position.x + (c.tg.x - c.m.position.x) * k, 2.2 - 1.6 * k, c.m.position.z + (c.tg.z - c.m.position.z) * k); if (c.t >= 0.35 && !c.hit) { c.hit = true; if (netRole !== 'guest') { hitZombie(c.tg, (40 + 10.5 * level) * 0.25, 0, 0, 'crow'); c.tg.stagger = Math.max(c.tg.stagger || 0, 0.4); } puff(c.tg.x, 1, c.tg.z, 0x1d1a22); } continue; }
