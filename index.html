@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google-site-verification" content="IoqAQj0q1208B7hyjhJ6rOl8z678P2HT4v5MFgyc9Yw" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Hoarde(r)</title>
+<title>Horder: Zombie Base Defence</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#281c36">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -464,7 +464,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
   <div id="gHand" hidden><svg viewBox="0 0 24 24" width="38" height="38"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4a1.5 1.5 0 0 1 3 0v6m0-1a1.5 1.5 0 0 1 3 0v4.5c0 4-2.5 7-6.5 7S6 18 4.6 15.4L3 12.6a1.5 1.5 0 0 1 2.4-1.7L7 13V7.5a1.5 1.5 0 0 1 3 0" fill="#fff" stroke="#2a1d10" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
   <div id="edgeRed"></div><div id="joyZone" hidden><span>Move</span></div>
   <div id="demoCap" hidden></div><div id="demoFade"></div>
-  <div id="hArr" hidden><svg viewBox="0 0 48 48" width="46" height="46"><path d="M6 24 H34 M24 10 L40 24 L24 38" stroke="#ff5a4a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Hoarde</b></div>
+  <div id="hArr" hidden><svg viewBox="0 0 48 48" width="46" height="46"><path d="M6 24 H34 M24 10 L40 24 L24 38" stroke="#ff5a4a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Horde</b></div>
   <div id="uCard" hidden><div class="uc"><div class="uk">Unlocked</div><h3 id="ucT"></h3><p id="ucW"></p><p class="how" id="ucH"></p><div class="ub"><button class="btn dark" id="ucOk">Got it</button><button class="btn cyan" id="ucTry">Try it</button></div></div></div>
   <div class="mg" id="petBox" hidden><div class="mgp"><button class="mgx" id="petX">✕</button><h3>Your pets</h3><p id="petSub"></p><div id="petList" style="display:grid;gap:6px;max-height:50vh;overflow:auto"></div></div></div>
   <div class="mg" id="mg" hidden><div class="mgp"><button class="mgx" id="mgX">✕</button><h3 id="mgT"></h3><p id="mgH"></p><canvas id="mgC" width="480" height="300"></canvas></div></div>
@@ -564,7 +564,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
 </div>
 <div class="screen" id="menu">
   <div class="card">
-    <h1 class="logo"><img src="logo.png" alt="Hoarde(r)" width="880" height="222"></h1>
+    <h1 class="logo"><img src="logo.png" alt="Horder" width="779" height="222"></h1>
     <p>Fight the hoard &amp; defend your crystal</p>
     <button class="btn" id="bContinue">Continue <span id="contLv"></span></button>
     <button class="btn" id="bPlay">New game</button>
@@ -583,7 +583,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.02</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.03</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -879,8 +879,8 @@ function tip(text, key) {
   if (/scrap/i.test(text) && !key) { const sp = $('scrap').closest('.pill'); if (sp) { sp.classList.remove('nope'); void sp.offsetWidth; sp.classList.add('nope'); } }
 }
 let bannerTimer = 0;
-const BANNER_OK = /^(The host left|Hoarde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HOARDE|Level \d|Surge|Raiders|Cavern|Hoarde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out)/;
-function banner(text, sub, len) { if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; $('bannerT').textContent = text; $('bannerS').textContent = /^(Hoarde in|The host left)/.test(text) ? (sub || '') : ''; $('banner').classList.add('show'); bannerTimer = Math.min(2.2, len || 1.4); }
+const BANNER_OK = /^(The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out)/;
+function banner(text, sub, len) { if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; $('bannerT').textContent = text; $('bannerS').textContent = /^(Horde in|The host left)/.test(text) ? (sub || '') : ''; $('banner').classList.add('show'); bannerTimer = Math.min(2.2, len || 1.4); }
 function floater(x, z, text, color) {
   const el = document.createElement('div'); el.className = 'floater'; el.textContent = text;
   if (color) el.style.color = color;
@@ -2014,7 +2014,7 @@ function setTowerLook() {
 function refreshPits() { for (let n = 0; n < N * N; n++) if (grid[n] === PIT) setPitVisual(n); version++; computeFlow(); }
 const UNLOCK_LV = { [COMPILER]: 3, [SHED]: 4, [BELL]: 5 }; let unlockAnn = new Set(), placedAt = new Map();
 const isUnlocked = t => t === BELL ? level >= 5 : t === SHED ? (hoardes >= 1 && !hoardeOn) || hoardes >= 2 || level >= 7 : (hoardes >= 2 && !hoardeOn) || hoardes >= 3 || level >= 8;
-const UNLOCK_TXT = { [COMPILER]: ['Compiler unlocked', 'Place it free. Feed it scrap for power upgrades', 'bComp'], [SHED]: ['Workshop unlocked', 'Place it free. Feed it scrap for vehicles, pets & gear', 'bShed'], [BELL]: ['Peace bell unlocked', 'Place it free. Ring it to hold off the Hoarde', 'bBell'] };
+const UNLOCK_TXT = { [COMPILER]: ['Compiler unlocked', 'Place it free. Feed it scrap for power upgrades', 'bComp'], [SHED]: ['Workshop unlocked', 'Place it free. Feed it scrap for vehicles, pets & gear', 'bShed'], [BELL]: ['Peace bell unlocked', 'Place it free. Ring it to hold off the Horde', 'bBell'] };
 function announceUnlock() { if (attract) return; updateBuildButtons(); for (const t of [SHED, COMPILER, BELL]) if (isUnlocked(t) && !unlockAnn.has(t) && (unlockAnn.add(t), true) && (t === COMPILER ? compAt : t === SHED ? shedAt : bellAt) < 0) { const [h, sub, id] = UNLOCK_TXT[t]; setTimeout(() => { banner(h, sub, 3.4); SFX.surge(); unlockCard(t); const b = $(id); if (b) { b.classList.add('newb'); setTimeout(() => b.classList.remove('newb'), 9000); } }, 3600); } }
 function levelUp() {
   charge -= need(level); level++;
@@ -2076,7 +2076,7 @@ function startHoarde() {
   let count = Math.round(14 + 6 * level + 3 * hoardes + Math.min(30, defence));
   if (crystal.hp < crystal.max * 0.5) count = Math.round(count * 0.8);
   hoardeCount = count; hoardeLeft = count; hoardeOn = true; toSpawn += count; hoardeT = 600;
-  spawnBias = null; hoardeWarned = false; hoardeWarn10 = false; if (hoardeDir === null) hoardeDir = Math.random() * Math.PI * 2 - Math.PI; if (guide && hoardes === 1) count = Math.round(count * 0.6), hoardeCount = hoardeLeft = count, toSpawn = Math.max(0, toSpawn - Math.round(count / 0.6 * 0.4)); banner('THE HOARDE', '', 2.2); SFX.hoarde(); shake = 0.5;
+  spawnBias = null; hoardeWarned = false; hoardeWarn10 = false; if (hoardeDir === null) hoardeDir = Math.random() * Math.PI * 2 - Math.PI; if (guide && hoardes === 1) count = Math.round(count * 0.6), hoardeCount = hoardeLeft = count, toSpawn = Math.max(0, toSpawn - Math.round(count / 0.6 * 0.4)); banner('THE HORDE', '', 2.2); SFX.hoarde(); shake = 0.5;
   if (hoardes % 3 === 0 || (hoardes === 1 && level >= 8)) setTimeout(spawnBoss, 8000);
 }
 let hoardeStall = 0, stallMarkT = 0, goldenT = 0, priceT = 0, lastPK = -1;
@@ -2106,7 +2106,7 @@ function guideEnd(save) { guide = null; clearGhosts(); $('guide').hidden = true;
 function clearGhosts() { for (const g of ghosts) scene.remove(g.m); ghosts = []; }
 function addGhost(n) { if (n < 0 || grid[n] !== EMPTY || ghosts.some(g => g.n === n)) return; const m = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.06, 0.92), GHOST_M); m.position.set(tc(n % N), 0.05, tc((n / N) | 0)); scene.add(m); ghosts.push({ n, m }); }
 function guidePath() {
-  // pit tile: follow the zombie path in from the hoarde side until ~5 tiles from the crystal
+  // pit tile: follow the zombie path in from the horde side until ~5 tiles from the crystal
   if (hoardeDir === null) { let best = 0, bs = -1; for (let q = 0; q < 8; q++) { const a = q / 8 * Math.PI * 2 - Math.PI; let open = 0; for (let r = 4; r < 18; r++) { const i = Math.round(crystal.i + Math.cos(a) * r), j = Math.round(crystal.j + Math.sin(a) * r); if (inb(i, j) && grid[idx(i, j)] === EMPTY && dist[idx(i, j)] > 0) open++; } if (open > bs) { bs = open; best = a; } } hoardeDir = best; }
   let n = -1; for (let r = 18; r >= 8 && n < 0; r--) { const i = Math.round(crystal.i + Math.cos(hoardeDir) * r), j = Math.round(crystal.j + Math.sin(hoardeDir) * r); if (inb(i, j) && dist[idx(i, j)] > 0) n = idx(i, j); }
   if (n < 0) return null; let pit = n;
@@ -2126,7 +2126,7 @@ const GSTEPS = [
   { t: () => treeOpen ? 'Close the menu' : 'Build walls on the glowing tiles to steer zombies into your pit', init: g => { clearGhosts(); const gp = g.gp || guidePath(); g.gp = gp; if (gp) gp.walls.forEach(addGhost); g.base = counts[WALL] || 0; }, h: g => treeOpen ? 'bTreeClose' : buildMode === WALL ? (ghosts[0] ? { x: ghosts[0].m.position.x, z: ghosts[0].m.position.z } : null) : $('tray').hidden ? 'bBuild' : 'bWall', p: g => Math.min(3, (counts[WALL] || 0) - g.base) + ' / 3 walls', done: g => (counts[WALL] || 0) - g.base >= 3, skip: () => !wallsOn },
   { t: () => treeOpen ? 'Close the menu' : 'Misplaced one? Tap Erase, then the wall: you get your scrap back', init: g => { g.base = counts[WALL] || 0; g.t = 12; }, h: () => treeOpen ? 'bTreeClose' : buildMode === ERASE ? null : $('tray').hidden ? 'bBuild' : 'bErase', p: () => 'Free refund for 10 seconds after placing', done: g => (counts[WALL] || 0) < g.base || g.t <= 0, skip: () => !wallsOn },
   { t: () => !treeOpen ? 'Now feed your crystal scrap to level it up. Go back to it' : scrap <= 0 ? 'Out of scrap! Close this and slice more zombies' : 'Press and hold the crystal in the middle to feed it', h: () => treeOpen ? (scrap > 0 ? 'treeCore' : 'bTreeClose') : !$('pcAct').hidden && pcActLbl === 'Crystal' ? 'pcAct' : { x: tc(crystal.i), z: tc(crystal.j + 1) }, p: () => levelCd > 0 ? '' : Math.floor(charge) + ' / ' + need(level) + ' power', skip: () => level >= 2, done: () => level >= 2 },
-  { t: () => 'The Hoarde is coming from the ' + compass(Math.cos(hoardeDir || 0), Math.sin(hoardeDir || 0)) + '! Get ready', init: g => { clearGhosts(); if (!hoardeOn) hoardeT = Math.min(hoardeT, 75); }, p: () => hoardeOn ? '' : Math.ceil(hoardeT) + 's · build more, or slice zombies for scrap', done: () => hoardeOn },
+  { t: () => 'The Horde is coming from the ' + compass(Math.cos(hoardeDir || 0), Math.sin(hoardeDir || 0)) + '! Get ready', init: g => { clearGhosts(); if (!hoardeOn) hoardeT = Math.min(hoardeT, 75); }, p: () => hoardeOn ? '' : Math.ceil(hoardeT) + 's · build more, or slice zombies for scrap', done: () => hoardeOn },
   { t: () => 'Survive! Keep zombies off your crystal', p: () => hoardeLeft + ' left', done: () => !hoardeOn },
   { t: () => 'You did it! Keep feeding your crystal to unlock more', init: g => { g.t = 6; SFX.levelUp(); }, done: g => g.t <= 0 }
 ];
@@ -2173,7 +2173,7 @@ const CARD_INFO = {
   titan: [TITAN, 'Titanium walls', 'Up to 5 walls zombies can never break.', 'Use them for the most important part of your maze.'],
   [COMPILER]: [COMPILER, 'Scrap Compiler', 'A second upgrade menu for power-ups: rolls, spins, guns and more.', 'Place it, then stand next to it and feed it scrap to earn Compiler upgrades.'],
   [SHED]: [SHED, 'Workshop', 'Unlocks vehicles, pets and gear.', 'Place it, then stand next to it and feed it scrap. Each level gives a new unlock.'],
-  [BELL]: [BELL, 'Peace bell', 'Ring it (300 scrap) to stop zombies coming for a while.', 'Save it for when the Hoarde is too much, or you need time to build.']
+  [BELL]: [BELL, 'Peace bell', 'Ring it (300 scrap) to stop zombies coming for a while.', 'Save it for when the Horde is too much, or you need time to build.']
 };
 function unlockCard(key) {
   const c = CARD_INFO[key]; if (!c || attract) return; let seen; try { seen = new Set(JSON.parse(localStorage.getItem('hoarderCards') || '[]')); } catch (e) { seen = new Set(); }
@@ -2307,11 +2307,11 @@ function damageWall(n, d) {
   }
 }
 function endHoarde() {
-  if (boss && !boss.dead && hoardeOn) { hoardeWait = true; banner('BOSS', 'Defeat the boss to end the Hoarde', 2.4); return; } hoardeWait = false;
+  if (boss && !boss.dead && hoardeOn) { hoardeWait = true; banner('BOSS', 'Defeat the boss to end the Horde', 2.4); return; } hoardeWait = false;
   spawnOff = spawnOff.map(o => Math.max(-16, Math.min(16, o + Math.round((Math.random() - 0.5) * 18)))); flowDirty = true;
   hoardeOn = false; if (!guide || guide.s > 9) hoardeDir = null; const bonus = Math.round((25 + 8 * level) * lootK()); scrap += bonus; charge += need(level) * 0.3;
   crystal.hp = Math.min(crystal.max, crystal.hp + crystal.max * 0.2);
-  banner('Hoarde survived!', '+' + bonus + ' scrap · crystal charged and healed', 3); SFX.hoardeWin(); setTimeout(() => SFX.coins(8), 700);
+  banner('Horde survived!', '+' + bonus + ' scrap · crystal charged and healed', 3); SFX.hoardeWin(); setTimeout(() => SFX.coins(8), 700);
   graceT = 25; surgeT = 90; if (peaceT <= 0) { peaceT = bossPeace ? 210 : Math.min(180, 70 + Math.round(hoardeCount * 1.2)); bossPeace = false; peaceFree = true; toSpawn = 0; spawnBias = null; }
   if (levelCd <= 0 && charge >= need(level)) levelUp(); else if (levelCd > 0) charge = Math.min(charge, need(level));
   setTimeout(announceUnlock, 2500);
@@ -2749,7 +2749,7 @@ function gameOver(why) {
   if (level > bestLevel || (level === bestLevel && liveTime > bestTime)) { bestLevel = level; bestTime = liveTime; try { localStorage.setItem('hoarder.bestLevel', bestLevel); localStorage.setItem('hoarder.bestTime', bestTime); } catch (e) {} }
   const runs = readRuns(), me = { lv: level, t: Math.round(liveTime), k: kills, h: hoardes }; runs.push(me); runs.sort((a, b) => b.lv - a.lv || b.t - a.t); const top = runs.slice(0, 5), isBest = top[0] === me && runs.length > 1;
   if (netRole !== 'guest') try { localStorage.setItem('hoarder.runs', JSON.stringify(top)); } catch (e) { }
-  $('overSum').innerHTML = (isBest ? '<div class="newbest" style="grid-column:1/3">New best!</div>' : '') + '<span><b>' + fmtT(liveTime) + '</b>survived</span><span><b>' + kills + '</b>kills</span><span><b>' + hoardes + '</b>hoardes</span><span><b>' + level + '</b>crystal level</span>';
+  $('overSum').innerHTML = (isBest ? '<div class="newbest" style="grid-column:1/3">New best!</div>' : '') + '<span><b>' + fmtT(liveTime) + '</b>survived</span><span><b>' + kills + '</b>kills</span><span><b>' + hoardes + '</b>hordes</span><span><b>' + level + '</b>crystal level</span>';
   drawRuns();
   $('overWhy').textContent = why; $('overRound').textContent = 'Level ' + level; $('overBest').textContent = 'Best ever: Lv ' + bestLevel;
   $('menuBest').textContent = 'Lv ' + bestLevel + ' · ' + fmtT(bestTime);
@@ -4254,7 +4254,7 @@ function finishSite(st) {
 }
 function rigStation(st) {
   if (decoy || st.blown) return; st.blown = true; const g = new THREE.Group(), gem = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.5, 8), M(0xc0392b)); gem.position.y = 0.4; g.add(gem); g.position.set(st.x, 0, st.z); scene.add(g);
-  decoy = { i: tt(st.x), j: tt(st.z), hp: 99999, max: 99999, planted: true, decoy: true, mesh: g, gem, t: 25, hitT: 0, boom: st }; computeFlow(); banner('Station rigged!', 'The hoarde is drawn in. Get clear!', 2.6); SFX.surge();
+  decoy = { i: tt(st.x), j: tt(st.z), hp: 99999, max: 99999, planted: true, decoy: true, mesh: g, gem, t: 25, hitT: 0, boom: st }; computeFlow(); banner('Station rigged!', 'The horde is drawn in. Get clear!', 2.6); SFX.surge();
 }
 function stationBoom(st) {
   shake = 1.3; SFX.boom(); setTimeout(() => SFX.boom(), 200); burst(st.x, 1, st.z, mat.barrel, 40, 9); burst(st.x, 1.5, st.z, mat.hat, 30, 8); let n = 0;
@@ -4730,7 +4730,7 @@ function updateLure(dt) {
 }
 function lureBtn() {
   const b = $('bLure'); if (!b) return; b.hidden = shedAt < 0; if (shedAt < 0) return;
-  b.disabled = lureT > 0 || lureCd > 0 || scrap < 300; { const t = lureT > 0 ? 'Lure Hoarde on · ' + fmtT(Math.ceil(lureT)) : lureCd > 0 ? 'Lure Hoarde · ready in ' + fmtT(Math.ceil(lureCd)) : 'Lure Hoarde · 300 scrap · from ' + compass(Math.cos(lureSide()), Math.sin(lureSide())); if ($('lureTxt').textContent !== t) $('lureTxt').textContent = t; }
+  b.disabled = lureT > 0 || lureCd > 0 || scrap < 300; { const t = lureT > 0 ? 'Lure Horde on · ' + fmtT(Math.ceil(lureT)) : lureCd > 0 ? 'Lure Horde · ready in ' + fmtT(Math.ceil(lureCd)) : 'Lure Horde · 300 scrap · from ' + compass(Math.cos(lureSide()), Math.sin(lureSide())); if ($('lureTxt').textContent !== t) $('lureTxt').textContent = t; }
 }
 let padNodes = null;
 function pauseFx(on) {
@@ -4748,7 +4748,7 @@ function pauseFx(on) {
     padNodes = { iv: setInterval(tick, B * 4 * 1000) }; tick(); }
   else if (padNodes) { clearInterval(padNodes.iv); padNodes = null; [[784, 0], [1047, 0.07]].forEach(([f, d]) => tone({ type: SQ, f, t: 0.06, v: 0.05, delay: d })); }
 }
-// ---------- music: alternating procedural tracks for Hoarde / boss / raid / events
+// ---------- music: alternating procedural tracks for Horde / boss / raid / events
 let musBus = null, musGain = null, musMode = 'none', musNext = 0, musBar = 0, musVar = 0, musEventT = 0, musFade = 0;
 function mnote(at, f, t, v, type, f2) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, at); if (f2) o.frequency.exponentialRampToValueAtTime(f2, at + t); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(v, at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, at + t); o.connect(g); g.connect(musGain); o.start(at); o.stop(at + t + 0.02); }
 let _nb = null; function mhit(at, t, v, f, type) { if (!_nb) { _nb = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate); const d = _nb.getChannelData(0); for (let q = 0; q < d.length; q++) d[q] = Math.random() * 2 - 1; } const s2 = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s2.buffer = _nb; fl.type = type || 'highpass'; fl.frequency.value = f; g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(0.0001, at + t); s2.connect(fl); fl.connect(g); g.connect(musGain); s2.start(at); s2.stop(at + t + 0.02); }
@@ -4807,7 +4807,7 @@ function updatePeaceUI() {
   lureBtn();
   { const qb = $('bQuake'); if (qb) { qb.disabled = quakeCd > 0 || scrap < 500; const t = quakeCd > 0 ? 'Earthquake · ready in ' + fmtT(Math.ceil(quakeCd)) : 'Earthquake · 500 scrap'; if ($('quakeTxt').textContent !== t) $('quakeTxt').textContent = t; } }
   const b = $('bPeace'); if (!b) return; const ok = peaceT <= 0 && peaceCd <= 0 && !hoardeOn && !(boss && !boss.dead) && !surgeOn() && scrap >= PEACE_COST;
-  b.disabled = !ok; $('peaceTxt').textContent = peaceT > 0 ? 'Peaceful ' + fmtT(Math.ceil(peaceT)) : peaceCd > 0 ? 'Peace ' + PEACE_COST + ' · ' + fmtT(Math.ceil(peaceCd)) : hoardeOn ? 'Not during a Hoarde' : boss && !boss.dead ? 'Not with a boss' : surgeOn() ? 'Not during a surge' : 'Peace ' + fmtT(peaceLen) + ' · ' + PEACE_COST;
+  b.disabled = !ok; $('peaceTxt').textContent = peaceT > 0 ? 'Peaceful ' + fmtT(Math.ceil(peaceT)) : peaceCd > 0 ? 'Peace ' + PEACE_COST + ' · ' + fmtT(Math.ceil(peaceCd)) : hoardeOn ? 'Not during a Horde' : boss && !boss.dead ? 'Not with a boss' : surgeOn() ? 'Not during a surge' : 'Peace ' + fmtT(peaceLen) + ' · ' + PEACE_COST;
   setHidden('peacePill', !(peaceT > 0) || phase !== 'live'); if (peaceT > 0) setText('peaceN', fmtT(Math.ceil(peaceT)));
 }
 function npcHurt(n, d) {
@@ -5513,7 +5513,7 @@ function updateExtras(dt) {
     if ((stallMarkT -= dt) <= 0) { stallMarkT = 2; for (const z of zombies) if (!z.dead && z.hoarde) tempMark(z.x, z.z, '#ff5a4a', 'skull', 2.1); }
     if (hoardeStall > 45) { for (const z of zombies) z.hoarde = false; hoardeLeft = 0; endHoarde(); } } else hoardeStall = 0; updateGlobs(dt); updatePathVis(dt);
   if (boss && boss.dead) boss = null; setHidden('bossBar', !boss || phase !== 'live'); if (boss) $('bossFill').style.width = (Math.max(0, boss.hp / boss.maxHp) * 100).toFixed(1) + '%';
- if (safGate) { safGate.mesh.userData.disc.rotation.z += dt * 2; const sOpen = stage === 'night' && !hoardeOn; safGate.mesh.userData.disc.material.opacity = sOpen ? 0.55 + Math.sin(time * 4) * 0.2 : 0.12; safGate.mesh.userData.sign.position.y = 4.4 + Math.sin(time * 2) * 0.08; if (safCd > 0) safCd -= dt; else if (!P.dead && !P.mount && phase === 'live' && Math.hypot(P.x - safGate.x, P.z - safGate.z) < 0.9) { if (!sOpen) { if (gate('safclosed', 2500)) floater(safGate.x, safGate.z, hoardeOn ? 'Closed during the hoarde' : 'Opens at night', '#ffd166'); } else if (scrap < 50) { if (gate('safpoor', 2500)) { floater(safGate.x, safGate.z, 'Entry costs 50 scrap', '#ffd166'); SFX.bonk(); } } else { scrap -= 50; floater(safGate.x, safGate.z, '-50', '#ffd166'); startSafari(); } } }
+ if (safGate) { safGate.mesh.userData.disc.rotation.z += dt * 2; const sOpen = stage === 'night' && !hoardeOn; safGate.mesh.userData.disc.material.opacity = sOpen ? 0.55 + Math.sin(time * 4) * 0.2 : 0.12; safGate.mesh.userData.sign.position.y = 4.4 + Math.sin(time * 2) * 0.08; if (safCd > 0) safCd -= dt; else if (!P.dead && !P.mount && phase === 'live' && Math.hypot(P.x - safGate.x, P.z - safGate.z) < 0.9) { if (!sOpen) { if (gate('safclosed', 2500)) floater(safGate.x, safGate.z, hoardeOn ? 'Closed during the horde' : 'Opens at night', '#ffd166'); } else if (scrap < 50) { if (gate('safpoor', 2500)) { floater(safGate.x, safGate.z, 'Entry costs 50 scrap', '#ffd166'); SFX.bonk(); } } else { scrap -= 50; floater(safGate.x, safGate.z, '-50', '#ffd166'); startSafari(); } } }
   if (gateway) { gateway.t -= dt; gateway.mesh.userData.disc.rotation.z += dt * 3; gateway.mesh.userData.disc.material.opacity = 0.55 + Math.sin(time * 4) * 0.2; if (gateway.t <= 0) { scene.remove(gateway.mesh); gateway = null; } else if (!P.dead && !P.mount && phase === 'live' && Math.hypot(P.x - gateway.x, P.z - gateway.z) < 0.9) { const gs = liveGuests().filter(G => G.hp > 0), here = gs.filter(G => Math.hypot(G.x - gateway.x, G.z - gateway.z) < 2.4).length; if (here === gs.length) startBonus(); else if (gate('gwwait', 1500)) floater(gateway.x, gateway.z, 'Everyone to the gateway (' + (here + 1) + '/' + (gs.length + 1) + ')', '#e2b8ff'); } } updateCopter(dt); if ((goalT -= dt) <= 0) { goalT = 0.25; updateGoals(); } if (phase === 'live') updateTraps(dt, netRole === 'guest'); updateMarkers(); updateNests(dt); if (phase === 'live' && (saveT -= dt) <= 0) { saveT = 20; saveGame(); } for (let q = animLm.length - 1; q >= 0; q--) { const a = animLm[q]; if (!inScene(a.obj)) { animLm.splice(q, 1); continue; } if (a.kind === 'spin') a.obj.rotation.z += dt * 1.2; else if ((a.t -= dt) <= 0 && Math.hypot(a.x - P.x, a.z - P.z) < 30) { a.t = 0.3; puff(a.x, a.y, a.z, a.col); } } updatePuffs(dt); for (const g of lootCrates) { const gl = g.getObjectByName('glint'); if (!g.parent) { lootCrates.delete(g); continue; } gl.rotation.y += dt * 2; gl.position.y = 0.85 + Math.sin(time * 3 + g.id) * 0.06; }
   for (const v of vehicles) if (v.kind === 'heli' && v.mesh) heliUpdate(v, dt);
   for (const v of vehicles) if (v.kind === 'hover' && v.fixed) { const u = v.mesh.userData; if (u.fan) u.fan.rotation.z += dt * 20; if (v !== P.mount) { if (hoverDrone && crystal.planted && phase === 'live') { droneUpdate(v, dt); if (v.drone) autoGun(v, v.x, 0.9, v.z, 8, 0.25, 16 + level * 1.5, dt); } v.mesh.position.y = 0.12 + Math.sin(time * 3 + v.x) * 0.05; } else v.mesh.position.y = 0.15 + Math.sin(time * 3) * 0.05; }
@@ -6057,7 +6057,7 @@ function step(dt) {
     if (!hoardeOn && !peaceful && !decoy) {
       hoardeT -= dt;
       if (hoardeT <= 10 && hoardeT > 0) { const sec = Math.ceil(hoardeT); if (sec !== lastTick) { lastTick = sec; SFX.tick(sec <= 3); } }
-      if (hoardeT <= 60 && !hoardeWarned && phase === 'live' && !attract) { hoardeWarned = true; if (hoardeDir === null) hoardeDir = Math.random() * Math.PI * 2 - Math.PI; banner('Hoarde in 60s', 'From the ' + compass(Math.cos(hoardeDir), Math.sin(hoardeDir)), 3.4); SFX.dusk(); const b = $('bBuild'); if (b) { b.classList.add('newb'); setTimeout(() => b.classList.remove('newb'), 10000); } }
+      if (hoardeT <= 60 && !hoardeWarned && phase === 'live' && !attract) { hoardeWarned = true; if (hoardeDir === null) hoardeDir = Math.random() * Math.PI * 2 - Math.PI; banner('Horde in 60s', 'From the ' + compass(Math.cos(hoardeDir), Math.sin(hoardeDir)), 3.4); SFX.dusk(); const b = $('bBuild'); if (b) { b.classList.add('newb'); setTimeout(() => b.classList.remove('newb'), 10000); } }
       if (hoardeT <= 10 && hoardeT > 0 && !hoardeWarn10 && !attract) { hoardeWarn10 = true; banner('Here they come!', 'Protect your crystal', 2); }
       if (hoardeT <= 0) startHoarde();
     }
@@ -6100,7 +6100,7 @@ let qAcc = 0, qN = 0, qLvl = 0, qHold = 0, frozenDrawn = false, hitStopT = 0;
 let attract = false, attractExtra = [], attShot = 0, attT = 0, attSpawnT = 0, attHeliT = 0;
 // Menu demo: a computer hero builds a pit corridor with short captions, the hoarde falls in, then a fade to the base view.
 let attPhase = false, demo = null;
-const DEMO_CAP = [[0, 'Plant your crystal'], [4.5, 'Scythe zombies'], [13, 'Collect scrap'], [17, 'Feed your crystal'], [22, 'Place pits'], [28, 'Build walls'], [37, 'Survive the Hoarde']];
+const DEMO_CAP = [[0, 'Plant your crystal'], [4.5, 'Scythe zombies'], [13, 'Collect scrap'], [17, 'Feed your crystal'], [22, 'Place pits'], [28, 'Build walls'], [37, 'Survive the Horde']];
 const DEMO_BAD = new Set([WATER, CANYON, CLIFF, QSAND, LMK, BRIDGE, RUIN]);
 function demoSpot() {
   let best = null, bs = -1;

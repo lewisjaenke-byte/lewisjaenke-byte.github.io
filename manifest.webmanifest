@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Hoarde(r)",
-  "short_name": "Hoarde(r)",
+  "name": "Horder: Zombie Base Defence",
+  "short_name": "Horder",
   "description": "Saint Scyther must defend the crystal. Build a maze, funnel the horde, survive.",
   "start_url": "./",
   "scope": "./",
