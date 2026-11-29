@@ -283,6 +283,26 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 #onceBar .cbtn small{display:none}
 .hb.once{border:2px solid #f2b632!important;background:linear-gradient(160deg,#4a3a2a,#2a1f18)!important;color:#ffe9a8}
 body.attract .hud,body.attract #onceBar,body.attract #floaters,body.attract #marks,body.attract #banner,body.attract .goals,body.attract #loot,body.attract #pcAct{visibility:hidden!important}
+#guide{position:fixed;left:50%;width:max-content;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(-50%);z-index:62;display:flex;align-items:center;gap:10px;background:rgba(30,22,40,.94);color:#fff;border:2px solid var(--amber);border-radius:16px;padding:9px 12px 9px 14px;font:800 15px/1.3 Nunito,sans-serif;max-width:min(90vw,440px);box-shadow:0 6px 22px rgba(0,0,0,.45);pointer-events:auto}
+#guide[hidden],#gHand[hidden],#uCard[hidden],#hArr[hidden]{display:none}
+#guide{flex-direction:row!important;text-align:left!important;flex-wrap:nowrap!important}#guide.top{top:auto;bottom:calc(env(safe-area-inset-bottom) + 14px)}
+#guide .gn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--amber);color:#2a1d10;display:grid;place-items:center;font-size:14px}
+#guide .gp{display:block;font-size:12px;opacity:.75;margin-top:2px}
+#guide button{flex:none;background:none;border:0;color:rgba(255,255,255,.55);font:800 12px Nunito,sans-serif;padding:4px;cursor:pointer}
+#gHand{display:block;position:fixed;z-index:63;width:46px;height:46px;margin:-4px 0 0 -14px;pointer-events:none;animation:gbob .8s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+@keyframes gbob{0%,100%{transform:translateY(6px)}50%{transform:translateY(-2px)}}
+#edgeRed{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;box-shadow:inset 0 0 90px 30px rgba(255,30,30,.9)}
+.cpill.hit{animation:chit .5s ease-in-out infinite;background:rgba(170,20,20,.85)!important}
+@keyframes chit{50%{background:rgba(255,60,60,.95)}}
+#hArr{position:fixed;left:0;top:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);animation:apulse 1s ease-in-out infinite}
+#hArr b{font:900 12px Nunito,sans-serif;color:#fff;background:#b3261e;border-radius:8px;padding:2px 7px;margin-top:2px;white-space:nowrap}
+#uCard{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(10,6,16,.6)}
+#uCard .uc{width:min(86vw,360px);background:#2a1d3a;border:2px solid var(--amber);border-radius:20px;padding:18px 18px 14px;color:#fff;text-align:center;font-family:Nunito,sans-serif}
+#uCard .uk{font:900 12px Nunito,sans-serif;letter-spacing:.08em;color:var(--amber);text-transform:uppercase}
+#uCard h3{margin:4px 0 8px;font:900 24px/1.1 Nunito,sans-serif}
+#uCard p{margin:0 0 8px;font:700 15px/1.35 Nunito,sans-serif}
+#uCard p.how{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;font-size:14px}
+#uCard .ub{display:flex;gap:10px;justify-content:center;margin-top:12px}
 #lowhp{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(200,20,20,.55) 100%)}
 #lowhp.on{opacity:1;animation:lowpulse 1.1s ease-in-out infinite}
 @keyframes lowpulse{50%{opacity:.55}}
@@ -401,6 +421,11 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
   <div class="pcspin" id="pcSpin" hidden>R · Spin attack ready</div>
   <div class="trade" id="trade" hidden><div class="thd"><b>Trader</b><button id="bTradeX" aria-label="Close">✕</button></div><div id="tradeList"></div></div>
   <div class="goals" id="goals"></div>
+  <div id="guide" hidden><span class="gn" id="gN">1</span><span><span id="gT"></span><span class="gp" id="gP"></span></span><button id="gSkip">Skip</button></div>
+  <div id="gHand" hidden><svg viewBox="0 0 24 24" width="46" height="46"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4a1.5 1.5 0 0 1 3 0v6m0-1a1.5 1.5 0 0 1 3 0v4.5c0 4-2.5 7-6.5 7S6 18 4.6 15.4L3 12.6a1.5 1.5 0 0 1 2.4-1.7L7 13V7.5a1.5 1.5 0 0 1 3 0" fill="#fff" stroke="#2a1d10" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+  <div id="edgeRed"></div>
+  <div id="hArr" hidden><svg viewBox="0 0 48 48" width="46" height="46"><path d="M6 24 H34 M24 10 L40 24 L24 38" stroke="#ff5a4a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Hoarde</b></div>
+  <div id="uCard" hidden><div class="uc"><div class="uk">Unlocked</div><h3 id="ucT"></h3><p id="ucW"></p><p class="how" id="ucH"></p><div class="ub"><button class="btn dark" id="ucOk">Got it</button><button class="btn cyan" id="ucTry">Try it</button></div></div></div>
   <div class="mg" id="petBox" hidden><div class="mgp"><button class="mgx" id="petX">✕</button><h3>Your pets</h3><p id="petSub"></p><div id="petList" style="display:grid;gap:6px;max-height:50vh;overflow:auto"></div></div></div>
   <div class="mg" id="mg" hidden><div class="mgp"><button class="mgx" id="mgX">✕</button><h3 id="mgT"></h3><p id="mgH"></p><canvas id="mgC" width="480" height="300"></canvas></div></div>
   <div class="tune" id="tune" hidden><div class="tbar"><i id="tuneZone"></i><b id="tuneNeedle"></b></div><div class="tdots"><i></i><i></i><i></i></div></div>
@@ -516,7 +541,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.90</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.91</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -784,7 +809,7 @@ const P = { extend: 0, wasRolling: false, x: 0, z: 0, y: 0, vx: 0, vz: 0, ax: 0,
 let zombies = [], gibs = [], floaters = [], bullets = [], barrels = [], spawnTiles = [], spawnStrips = [];
 let phase = 'menu', timer = 0, toSpawn = 0, spawnT = 0, scrap = 0, buildMode = 0, lastPaint = -1, drawId = null;
 let level = 1, charge = 0, liveTime = 0, graceT = 0, surgeT = 90, trickleT = 2, feedT = 0, feeding = false, scy = 1, regen = 0, wallTough = 100, barrelUnlocked = false;
-let hoardeT = 600, hoardeLeft = 0, hoardeOn = false, hoardeCount = 0, hoardes = 0, stage = 'day';
+let hoardeDir = null, hoardeWarned = false, hoardeWarn10 = false, hoardeT = 600, hoardeLeft = 0, hoardeOn = false, hoardeCount = 0, hoardes = 0, stage = 'day';
 const STAGE_NAME = { day: 'Day', dusk: 'Dusk', night: 'Night' };
 let bestLevel = 0, bestTime = 0, kills = 0, overTimer = 0, flowDirty = false, raidPendT = -1;
 function readRuns() { try { return JSON.parse(localStorage.getItem('hoarder.runs') || '[]'); } catch (e) { return []; } }
@@ -812,7 +837,7 @@ function tip(text, key) {
   if (/scrap/i.test(text) && !key) { const sp = $('scrap').closest('.pill'); if (sp) { sp.classList.remove('nope'); void sp.offsetWidth; sp.classList.add('nope'); } }
 }
 let bannerTimer = 0;
-const BANNER_OK = /^(.* incoming!|Tank disabled|Sentry knocked out|THE HOARDE|Level \d|Surge|Raiders|Cavern|Hoarde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out)/;
+const BANNER_OK = /^(Hoarde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HOARDE|Level \d|Surge|Raiders|Cavern|Hoarde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out)/;
 function banner(text, sub, len) { if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; $('bannerT').textContent = text; $('bannerS').textContent = ''; $('banner').classList.add('show'); bannerTimer = Math.min(2.2, len || 1.4); }
 function floater(x, z, text, color) {
   const el = document.createElement('div'); el.className = 'floater'; el.textContent = text;
@@ -1851,7 +1876,7 @@ function renderTree() {
       links += '<line x1="' + prev[0] + '%" y1="' + prev[1] + '%" x2="' + x + '%" y2="' + y + '%" stroke="' + (st === 'own' ? BR_COL[br.name] : 'rgba(255,255,255,.18)') + '" stroke-width="' + (st === 'own' ? 4 : 2) + '" stroke-dasharray="' + (st === 'own' ? '0' : '5 5') + '"/>';
       const sel = selNode && selNode[0] === bi && selNode[1] === ni ? ' sel' : '';
       if (teaser) nodes += '<div class="nd tease" style="left:' + x + '%;top:' + y + '%">?</div>';
-      else nodes += '<button class="nd ' + st + (st === 'can' && nodePoor(bi, ni) ? ' poor' : '') + sel + '" style="--c:' + BR_COL[br.name] + ';left:' + x + '%;top:' + y + '%" data-b="' + bi + '" data-n="' + ni + '"><svg viewBox="0 0 24 24">' + BR_ICON[br.name] + '</svg>' + (st === 'ride' ? '<i class="req">!</i>' : '') + (sel ? '<span class="lbl">' + br.nodes[ni][1] + '</span>' : '') + '</button>';
+      else nodes += '<button class="nd ' + st + (st === 'can' && nodePoor(bi, ni) ? ' poor' : '') + sel + '" style="--c:' + BR_COL[br.name] + ';left:' + x + '%;top:' + y + '%" data-b="' + bi + '" data-n="' + ni + '"' + (br.nodes[ni][0] === 'walls' ? ' data-wall' : '') + '><svg viewBox="0 0 24 24">' + BR_ICON[br.name] + '</svg>' + (st === 'ride' ? '<i class="req">!</i>' : '') + (sel ? '<span class="lbl">' + br.nodes[ni][1] + '</span>' : '') + '</button>';
       prev = [x, y];
     }
   });
@@ -1898,10 +1923,10 @@ function renderDetail() {
 }
 function buyNode(bi, ni) {
   if (nodeState(bi, ni) !== 'can') return;
-  if (netRole === 'guest') { if (menuPts() <= 0) { SFX.bonk(); return; } netSend({ t: 'node', bi, ni }); SFX.buy(); selNode = ni + 1 < UPG[bi].nodes.length ? [bi, ni + 1] : null; return; }
+  if (netRole === 'guest') { if (menuPts() <= 0) { SFX.bonk(); return; } netSend({ t: 'node', bi, ni }); SFX.buy(); unlockCard(UPG[bi].nodes[ni][0]); selNode = ni + 1 < UPG[bi].nodes.length ? [bi, ni + 1] : null; return; }
   const tab = TAB_OF[UPG[bi].name], key = tab === 2 ? 'w' : tab === 0 ? 'c' : null;
   if (key ? SL[key].pts <= 0 : points <= 0) { SFX.bonk(); return; }
-  const nd = UPG[bi].nodes[ni]; if (key) SL[key].pts--; else points--; owned.add(nd[0]); nd[3](); if (!guestCtx) SFX.buy(); updateBuildButtons(); 
+  const nd = UPG[bi].nodes[ni]; if (key) SL[key].pts--; else points--; owned.add(nd[0]); nd[3](); if (!guestCtx) { SFX.buy(); unlockCard(nd[0]); } updateBuildButtons(); 
   if (!guestCtx) selNode = ni + 1 < UPG[bi].nodes.length ? [bi, ni + 1] : null; if (treeOpen) renderTree(); if (netRole === 'host') netActNow();
 }
 function openTree(open, mode) {
@@ -1942,7 +1967,7 @@ function setTowerLook() {
 function refreshPits() { for (let n = 0; n < N * N; n++) if (grid[n] === PIT) setPitVisual(n); version++; computeFlow(); }
 const UNLOCK_LV = { [COMPILER]: 3, [SHED]: 4, [BELL]: 5 };
 const UNLOCK_TXT = { [COMPILER]: ['Compiler unlocked', 'Place it free. Feed it scrap for power upgrades', 'bComp'], [SHED]: ['Workshop unlocked', 'Place it free. Feed it scrap for vehicles, pets & gear', 'bShed'], [BELL]: ['Peace bell unlocked', 'Place it free. Ring it to hold off the Hoarde', 'bBell'] };
-function announceUnlock() { for (const t of [COMPILER, SHED, BELL]) if (level === UNLOCK_LV[t] && (t === COMPILER ? compAt : t === SHED ? shedAt : bellAt) < 0) { const [h, sub, id] = UNLOCK_TXT[t]; setTimeout(() => { banner(h, sub, 3.4); SFX.surge(); const b = $(id); if (b) { b.classList.add('newb'); setTimeout(() => b.classList.remove('newb'), 9000); } }, 3600); } }
+function announceUnlock() { for (const t of [COMPILER, SHED, BELL]) if (level === UNLOCK_LV[t] && (t === COMPILER ? compAt : t === SHED ? shedAt : bellAt) < 0) { const [h, sub, id] = UNLOCK_TXT[t]; setTimeout(() => { banner(h, sub, 3.4); SFX.surge(); unlockCard(t); const b = $(id); if (b) { b.classList.add('newb'); setTimeout(() => b.classList.remove('newb'), 9000); } }, 3600); } }
 function levelUp() {
   charge -= need(level); level++;
   crystal.max += 60; crystal.hp = Math.min(crystal.max, crystal.hp + crystal.max * 0.27);
@@ -2003,7 +2028,7 @@ function startHoarde() {
   let count = Math.round(14 + 6 * level + 3 * hoardes + Math.min(30, defence));
   if (crystal.hp < crystal.max * 0.5) count = Math.round(count * 0.8);
   hoardeCount = count; hoardeLeft = count; hoardeOn = true; toSpawn += count; hoardeT = 600;
-  spawnBias = null; banner('THE HOARDE', '', 2.2); SFX.hoarde(); shake = 0.5;
+  spawnBias = null; hoardeWarned = false; hoardeWarn10 = false; if (hoardeDir === null) hoardeDir = Math.random() * Math.PI * 2 - Math.PI; if (guide && hoardes === 1) count = Math.round(count * 0.6), hoardeCount = hoardeLeft = count, toSpawn = Math.max(0, toSpawn - Math.round(count / 0.6 * 0.4)); banner('THE HOARDE', '', 2.2); SFX.hoarde(); shake = 0.5;
   if (hoardes % 3 === 0 || (hoardes === 1 && level >= 8)) setTimeout(spawnBoss, 8000);
 }
 let hoardeStall = 0, stallMarkT = 0, goldenT = 0, priceT = 0, lastPK = -1;
@@ -2017,14 +2042,105 @@ function bruteLine(x0, z0, x1, z1) {
 }
 const GEM_BLUE = new THREE.Color(), GEM_GREEN = new THREE.Color(0x3ddc6e); let gemBase = null;
 const upSign = new THREE.Group(); { const gm = new THREE.MeshBasicMaterial({ color: 0x5fe08a }), head = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.42, 4), gm), stem = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.36, 0.2), gm); head.position.y = 0.3; stem.position.y = -0.05; head.rotation.y = Math.PI / 4; upSign.add(head, stem); upSign.scale.setScalar(1.5); upSign.visible = false; crystal.g.add(upSign); }
-let awayHp = null, crysAlertT = 0; const _cv = new THREE.Vector3(), _pv = new THREE.Vector3();
+let awayHp = null, crysAlertT = 0, lastCHp = null, crysHitT = 0; const _cv = new THREE.Vector3(), _pv = new THREE.Vector3();
+function updateHoardeArrow(live) {
+  const el = $('hArr'), show = live && !attract && !treeOpen && hoardeDir !== null && (hoardeOn ? hoardeLeft > hoardeCount * 0.5 : (hoardeT <= 60 || (guide && guide.s >= 4 && guide.s <= 7)));
+  if (!show) { if (!el.hidden) el.hidden = true; return; }
+  const wx = tc(crystal.i) + Math.cos(hoardeDir) * 20, wz = tc(crystal.j) + Math.sin(hoardeDir) * 20; _pv.set(wx, 0.5, wz).project(camera);
+  let x = (_pv.x + 1) / 2 * innerWidth, y = (1 - _pv.y) / 2 * innerHeight; const mx = innerWidth / 2, my = innerHeight / 2, dx = x - mx, dy = y - my, k = Math.min(1, (mx - 40) / Math.abs(dx || 1e-6), (my - 90) / Math.abs(dy || 1e-6));
+  x = mx + dx * k; y = my + dy * k; el.hidden = false; el.style.left = x.toFixed(0) + 'px'; el.style.top = y.toFixed(0) + 'px'; el.querySelector('svg').style.transform = 'rotate(' + Math.atan2(dy, dx).toFixed(2) + 'rad)';
+}
+/* ---------- guided first run ---------- */
+let guide = null, ghosts = [], cardOpen = false, cardQ = [], cardTry = null;
+const GUIDE_KEY = 'hoarderGuide', GHOST_M = new THREE.MeshBasicMaterial({ color: 0x7dffa0, transparent: true, opacity: 0.45, depthWrite: false });
+function guideStart() { guide = null; try { if (localStorage.getItem(GUIDE_KEY) === 'done') return; } catch (e) { } if (attract || netRole === 'guest') return; guide = { s: 0, base: 0, t: 0, init: -1 }; }
+function guideEnd(save) { guide = null; clearGhosts(); $('guide').hidden = true; $('gHand').hidden = true; if (save) try { localStorage.setItem(GUIDE_KEY, 'done'); } catch (e) { } }
+function clearGhosts() { for (const g of ghosts) scene.remove(g.m); ghosts = []; }
+function addGhost(n) { if (n < 0 || grid[n] !== EMPTY || ghosts.some(g => g.n === n)) return; const m = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.06, 0.92), GHOST_M); m.position.set(tc(n % N), 0.05, tc((n / N) | 0)); scene.add(m); ghosts.push({ n, m }); }
+function guidePath() {
+  // pit tile: follow the zombie path in from the hoarde side until ~5 tiles from the crystal
+  if (hoardeDir === null) { let best = 0, bs = -1; for (let q = 0; q < 8; q++) { const a = q / 8 * Math.PI * 2 - Math.PI; let open = 0; for (let r = 4; r < 18; r++) { const i = Math.round(crystal.i + Math.cos(a) * r), j = Math.round(crystal.j + Math.sin(a) * r); if (inb(i, j) && grid[idx(i, j)] === EMPTY && dist[idx(i, j)] > 0) open++; } if (open > bs) { bs = open; best = a; } } hoardeDir = best; }
+  let n = -1; for (let r = 18; r >= 8 && n < 0; r--) { const i = Math.round(crystal.i + Math.cos(hoardeDir) * r), j = Math.round(crystal.j + Math.sin(hoardeDir) * r); if (inb(i, j) && dist[idx(i, j)] > 0) n = idx(i, j); }
+  if (n < 0) return null; let pit = n;
+  for (let k = 0; k < 60 && nextT[pit] >= 0 && dist[pit] > 5; k++) pit = nextT[pit];
+  if (grid[pit] !== EMPTY) { for (const [di, dj] of D8) { const m = idx(pit % N + di, ((pit / N) | 0) + dj); if (grid[m] === EMPTY && dist[m] > 3) { pit = m; break; } } }
+  const pi = pit % N, pj = (pit / N) | 0, bx = Math.cos(hoardeDir), bz = Math.sin(hoardeDir), wl = [];
+  for (let k = 1; k <= 3; k++) for (const sg of [-1, 1]) { const i = Math.round(pi + bx * k * 0.9 - bz * sg * (k + 0.6)), j = Math.round(pj + bz * k * 0.9 + bx * sg * (k + 0.6)); if (inb(i, j) && grid[idx(i, j)] === EMPTY) wl.push(idx(i, j)); }
+  return { pit, walls: wl };
+}
+const tapWord = () => lastInput === 'touch' ? 'Tap' : 'Click';
+const GSTEPS = [
+  { t: () => 'Pick an open spot and plant your crystal', h: () => phase === 'placing' ? 'bPlant' : null, done: () => phase === 'live' && crystal.planted },
+  { t: () => (lastInput === 'touch' ? 'Tap Swing' : 'Click') + ' to slice zombies. They drop scrap', h: () => lastInput === 'touch' ? 'bAct' : null, init: g => g.base = kills, p: g => Math.min(3, kills - g.base) + ' / 3 zombies', done: g => kills - g.base >= 3 },
+  { t: () => 'Head back to your crystal and ' + (lastInput === 'touch' ? 'tap the hand above it' : 'press E'), h: () => !$('pcAct').hidden && pcActLbl === 'Crystal' ? 'pcAct' : { x: tc(crystal.i), z: tc(crystal.j + 1) }, done: () => treeOpen && treeMode === 'crystal' },
+  { t: () => 'Spend your upgrade point: pick Walls', skip: () => points <= 0 && !owned.has('walls'), h: () => { if (!treeOpen) return { x: tc(crystal.i), z: tc(crystal.j + 1) }; if (selNode && UPG[selNode[0]].nodes[selNode[1]][0] === 'walls') return 'bBuy'; return '.nd[data-wall]'; }, done: () => owned.has('walls') },
+  { t: () => treeOpen ? 'Close the menu' : 'Dig a pit on the glowing tile, right in the zombies\' path', init: g => { const gp = guidePath(); g.gp = gp; clearGhosts(); if (gp) addGhost(gp.pit); g.base = counts[PIT] || 0; }, h: g => treeOpen ? 'bTreeClose' : buildMode === PIT ? (g.gp ? { x: tc(g.gp.pit % N), z: tc((g.gp.pit / N) | 0) } : null) : $('tray').hidden ? 'bBuild' : 'bPit', done: g => (counts[PIT] || 0) > g.base, skip: () => !pitsOn },
+  { t: () => treeOpen ? 'Close the menu' : 'Build walls on the glowing tiles to steer zombies into your pit', init: g => { clearGhosts(); const gp = g.gp || guidePath(); g.gp = gp; if (gp) gp.walls.forEach(addGhost); g.base = counts[WALL] || 0; }, h: g => treeOpen ? 'bTreeClose' : buildMode === WALL ? (ghosts[0] ? { x: ghosts[0].m.position.x, z: ghosts[0].m.position.z } : null) : $('tray').hidden ? 'bBuild' : 'bWall', p: g => Math.min(3, (counts[WALL] || 0) - g.base) + ' / 3 walls', done: g => (counts[WALL] || 0) - g.base >= 3, skip: () => !wallsOn },
+  { t: () => !treeOpen ? 'Now feed your crystal scrap to level it up. Go back to it' : scrap <= 0 ? 'Out of scrap! Close this and slice more zombies' : 'Press and hold the crystal in the middle to feed it', h: () => treeOpen ? (scrap > 0 ? 'treeCore' : 'bTreeClose') : !$('pcAct').hidden && pcActLbl === 'Crystal' ? 'pcAct' : { x: tc(crystal.i), z: tc(crystal.j + 1) }, p: () => levelCd > 0 ? '' : Math.floor(charge) + ' / ' + need(level) + ' power', skip: () => level >= 2, done: () => level >= 2 },
+  { t: () => 'The Hoarde is coming from the ' + compass(Math.cos(hoardeDir || 0), Math.sin(hoardeDir || 0)) + '! Get ready', init: g => { clearGhosts(); if (!hoardeOn) hoardeT = Math.min(hoardeT, 75); }, p: () => hoardeOn ? '' : Math.ceil(hoardeT) + 's · build more, or slice zombies for scrap', done: () => hoardeOn },
+  { t: () => 'Survive! Keep zombies off your crystal', p: () => hoardeLeft + ' left', done: () => !hoardeOn },
+  { t: () => 'You did it! Keep feeding your crystal to unlock more', init: g => { g.t = 6; SFX.levelUp(); }, done: g => g.t <= 0 }
+];
+function guideHand(h) {
+  const el = $('gHand'); if (!h) { el.hidden = true; return; }
+  let x, y; if (typeof h === 'string') { const t = h[0] === '.' ? document.querySelector(h) : $(h); if (!t || t.hidden || !t.offsetParent && t.id !== 'pcAct') { el.hidden = true; return; } const r = t.getBoundingClientRect(); if (!r.width) { el.hidden = true; return; } x = r.left + r.width / 2; y = r.top + r.height * 0.6; }
+  else { _mv.set(h.x, 0.3, h.z).project(camera); if (Math.abs(_mv.x) > 1 || Math.abs(_mv.y) > 1) { el.hidden = true; return; } x = (_mv.x + 1) / 2 * innerWidth; y = (1 - _mv.y) / 2 * innerHeight; }
+  el.hidden = false; el.style.left = x.toFixed(0) + 'px'; el.style.top = y.toFixed(0) + 'px';
+}
+function updateGuide(dt) {
+  for (const g of ghosts) { g.m.material.opacity = 0.3 + Math.abs(Math.sin(time * 3)) * 0.35; if (grid[g.n] !== EMPTY) g.m.visible = false; }
+  const box = $('guide');
+  if (!guide || attract || phase === 'menu' || phase === 'over' || inBonus || cardOpen) { if (!box.hidden) box.hidden = true; $('gHand').hidden = true; if (guide && phase === 'over') guideEnd(false); return; }
+  let st = GSTEPS[guide.s]; if (!st) { guideEnd(true); return; }
+  if (guide.init !== guide.s) { if (st.skip && st.skip(guide)) { guide.s++; return; } guide.init = guide.s; st.init && st.init(guide); }
+  guide.t -= dt;
+  if (st.done(guide)) { guide.s++; if (guide.s < GSTEPS.length) SFX.click(); return; }
+  if (treeOpen) $('hArr').hidden = true;
+  box.hidden = guide.s === 0; box.classList.toggle('top', treeOpen);
+  { const ob = $('hint'), tp = !treeOpen && ob && !ob.hidden && ob.offsetHeight && getComputedStyle(ob).opacity > 0.1 ? Math.round(ob.getBoundingClientRect().bottom + 10) + 'px' : ''; if (box.style.top !== tp) box.style.top = tp; }
+  setText('gN', String(guide.s + 1)); setText('gT', st.t(guide)); setText('gP', st.p ? st.p(guide) : '');
+  guideHand(st.h ? st.h(guide) : null);
+}
+const CARD_INFO = {
+  walls: [WALL, 'Walls', 'Zombies can\'t walk through walls. They chew through them slowly.', 'Line walls up so zombies walk the long way round, or straight into your pits.'],
+  wire: [WIRE, 'Barbed wire', 'Cheap fence that slows zombies to a crawl.', 'Put it in front of pits and walls so zombies are easy to slice.'],
+  barrels: [BARREL, 'Barrels', 'Explosives that blow up when zombies bash them.', 'Place them where zombies bunch up, like the mouth of a funnel.'],
+  tar: [TAR, 'Tar traps', 'Sticky tiles that slow zombies (and you).', 'Put tar on the paths zombies take toward your crystal.'],
+  sentry: [SENTRY, 'Sentry gun', 'An auto-turret that shoots zombies near it.', 'Place it close to your crystal so it guards the last stretch.'],
+  shield: [SHIELD, 'Shield pylon', 'Makes a dome zombies cannot enter.', 'Put it next to your crystal to keep zombies off it.'],
+  scare: [SCARE, 'Scarecrow', 'Draws zombies within 9 tiles to it, and more of the horde comes from its side.', 'Put it away from your crystal, near pits or traps.'],
+  totem: [TOTEM, 'Freeze totem', 'Freezes zombies that get close.', 'Place it on a busy path so frozen zombies pile up for you.'],
+  jump: [JUMPPAD, 'Jump pads', 'Launch you over walls the way you run.', 'Use them to get in and out of your walled base quickly.'],
+  grav: [GRAVPAD, 'Gravity pads', 'Fling zombies (and you) 6 tiles.', 'Aim them so zombies get flung away from your crystal or into pits.'],
+  moat: [MOAT, 'Moat', 'Water that slows zombies to a crawl and blocks you.', 'Ring your base with it, then add a drawbridge so you can get out.'],
+  bear: [BEAR, 'Bear traps', 'Snap shut and hold a zombie in place.', 'Put them on paths so you can slice trapped zombies.'],
+  road: [ROAD, 'Zombie highway', 'Zombies get pulled onto roads and follow them.', 'Lay a road that leads zombies past traps or into pits.'],
+  spinner: [SPINNER, 'Blade spinner', 'A spinning blade that shreds anything close.', 'Put it where zombies are forced to walk past.'],
+  kennel: [KENNEL, 'Kennel', 'Home for pets you tame with bones and fish.', 'Give a dog a bone or a cat a fish, and it will help guard your base.'],
+  silo: [SILO, 'Silo', 'Lets you plant wheat farms around it.', 'Farms grow wheat you can bake into bread later.'],
+  titan: [TITAN, 'Titanium walls', 'Up to 5 walls zombies can never break.', 'Use them for the most important part of your maze.'],
+  [COMPILER]: [COMPILER, 'Scrap Compiler', 'A second upgrade menu for power-ups: rolls, spins, guns and more.', 'Place it, then stand next to it and feed it scrap to earn Compiler upgrades.'],
+  [SHED]: [SHED, 'Workshop', 'Unlocks vehicles, pets and gear.', 'Place it, then stand next to it and feed it scrap. Each level gives a new unlock.'],
+  [BELL]: [BELL, 'Peace bell', 'Ring it (300 scrap) to stop zombies coming for a while.', 'Save it for when the Hoarde is too much, or you need time to build.']
+};
+function unlockCard(key) {
+  const c = CARD_INFO[key]; if (!c || attract) return; let seen; try { seen = new Set(JSON.parse(localStorage.getItem('hoarderCards') || '[]')); } catch (e) { seen = new Set(); }
+  if (seen.has(String(key))) return; if (guide && (key === 'walls' || key === 'pits')) return; seen.add(String(key)); try { localStorage.setItem('hoarderCards', JSON.stringify([...seen])); } catch (e) { }
+  cardQ.push(c); if (!cardOpen) nextCard();
+}
+function nextCard() { const c = cardQ.shift(); if (!c) { cardOpen = false; $('uCard').hidden = true; return; } cardOpen = true; cardTry = c[0]; setText('ucT', c[1]); setText('ucW', c[2]); setText('ucH', c[3]); $('uCard').hidden = false; SFX.click(); }
 function updateCrysNav(dt) {
   const live = phase === 'live' && crystal.planted && !inBonus, cx = tc(crystal.i), cz = tc(crystal.j), dist = Math.hypot(P.x - cx, P.z - cz);
   setHidden('cUp', !(points > 0 && live));
   const arr = $('cArr'); if (live && dist > 7) { arr.hidden = false; const a = Math.atan2(cz - P.z, cx - P.x); arr.style.transform = 'rotate(' + a.toFixed(2) + 'rad)'; } else arr.hidden = true;
+  if (live) { if (lastCHp !== null && crystal.hp < lastCHp - 0.05) { if (crysHitT <= 0 && dist > 6 && gate('cryhit', 9000)) { SFX.raid(); buzz(80); } crysHitT = 1.4; } lastCHp = crystal.hp; } else lastCHp = null;
+  crysHitT = Math.max(0, crysHitT - dt);
+  { const er = $('edgeRed'), on = crysHitT > 0 && live, o = on ? ((0.28 + 0.6 * (1 - crystal.hp / crystal.max)) * (0.65 + 0.35 * Math.sin(time * 9))).toFixed(2) : '0'; if (er.style.opacity !== o) er.style.opacity = o; const cp = $('cPill'); if (cp.classList.contains('hit') !== on) cp.classList.toggle('hit', on); }
+  updateHoardeArrow(live);
   const away = live && regionAt(tt(P.x), tt(P.z)) !== 4;
   if (!away) { awayHp = null; crysAlertT = 0; } else { if (awayHp === null || crystal.hp > awayHp) awayHp = crystal.hp; if (awayHp - crystal.hp >= crystal.max * 0.15) { crysAlertT = 14; awayHp = crystal.hp; SFX.raid(); buzz(120); } if (crysAlertT > 0) crysAlertT -= dt; }
-  const el = $('crysAlert'); if (!(away && crysAlertT > 0) || dist < 9) { el.hidden = true; return; }
+  _cv.set(cx, 0.6, cz).project(camera); const offS = Math.abs(_cv.x) > 0.9 || Math.abs(_cv.y) > 0.85;
+  const el = $('crysAlert'); if (!((away && crysAlertT > 0) || (crysHitT > 0 && offS)) || (dist < 9 && !offS)) { el.hidden = true; return; }
   const mx = innerWidth / 2, my = innerHeight / 2, dd = Math.hypot(cx - P.x, cz - P.z) || 1, dx = (cx - P.x) / dd * 1000, dy = (cz - P.z) / dd * 1000, m = 44, k = Math.min((mx - m) / Math.abs(dx || 1e-6), (my - m - 40) / Math.abs(dy || 1e-6), 1);
   el.hidden = false; el.style.left = (mx + dx * k).toFixed(0) + 'px'; el.style.top = (my + dy * k).toFixed(0) + 'px'; el.querySelector('svg').style.transform = 'rotate(' + Math.atan2(dy, dx).toFixed(2) + 'rad)';
 }
@@ -2085,6 +2201,7 @@ let spawnOff = [0, 0, 0, 0];
 function winTile() { const W = SPAWN_W * 2 + 1, ns = Math.max(1, (spawnTiles.length / W) | 0), sd = (Math.random() * ns) | 0, k = Math.max(0, Math.min(W - 1, SPAWN_W + spawnOff[sd] + Math.round((Math.random() - 0.5) * 34))); return spawnTiles[sd * W + k]; }
 function pickBiased(bias) { for (let t = 0; t < 40; t++) { const s2 = spawnTiles[(Math.random() * spawnTiles.length) | 0], a = Math.atan2((s2 / N | 0) - crystal.j, s2 % N - crystal.i); let d = Math.abs(a - bias); if (d > Math.PI) d = 2 * Math.PI - d; if (d < 0.6) return s2; } return winTile(); }
 function pickSpawnTile() {
+  if (lureT <= 0 && spawnBias === null && hoardeDir !== null && crystal.planted && (hoardeOn ? Math.random() < 0.7 : guide && guide.s >= 4 && Math.random() < 0.8)) return pickBiased(hoardeDir);
   const bias = lureT > 0 ? lureDir : spawnBias;
   if (bias === null) { if (scares.size && crystal.planted && Math.random() < 0.15) { const ks = [...scares.keys()], sn = ks[(Math.random() * ks.length) | 0]; return pickBiased(Math.atan2(((sn / N) | 0) - crystal.j, sn % N - crystal.i)); } return winTile(); }
   const tol = lureT > 0 ? 0.4 : 0.6;
@@ -2140,7 +2257,7 @@ function damageWall(n, d) {
 function endHoarde() {
   if (boss && !boss.dead && hoardeOn) { hoardeWait = true; banner('BOSS', 'Defeat the boss to end the Hoarde', 2.4); return; } hoardeWait = false;
   spawnOff = spawnOff.map(o => Math.max(-16, Math.min(16, o + Math.round((Math.random() - 0.5) * 18)))); flowDirty = true;
-  hoardeOn = false; const bonus = Math.round((25 + 8 * level) * lootK()); scrap += bonus; charge += need(level) * 0.3;
+  hoardeOn = false; if (!guide || guide.s > 8) hoardeDir = null; const bonus = Math.round((25 + 8 * level) * lootK()); scrap += bonus; charge += need(level) * 0.3;
   crystal.hp = Math.min(crystal.max, crystal.hp + crystal.max * 0.2);
   banner('Hoarde survived!', '+' + bonus + ' scrap · crystal charged and healed', 3); SFX.hoardeWin(); setTimeout(() => SFX.coins(8), 700);
   graceT = 25; surgeT = 90; if (peaceT <= 0) { peaceT = bossPeace ? 210 : Math.min(180, 70 + Math.round(hoardeCount * 1.2)); bossPeace = false; peaceFree = true; toSpawn = 0; spawnBias = null; }
@@ -2455,6 +2572,10 @@ function hold(id, down, up) {
   if (up) { el.addEventListener('pointerup', up); el.addEventListener('pointerleave', up); el.addEventListener('pointercancel', up); }
 }
 let touchAct = false;
+for (const id of ['guide', 'gHand', 'uCard', 'hArr', 'edgeRed']) document.body.appendChild($(id));
+$('gSkip').addEventListener('click', e => { e.stopPropagation(); guideEnd(true); });
+$('ucOk').addEventListener('click', e => { e.stopPropagation(); nextCard(); });
+$('ucTry').addEventListener('click', e => { e.stopPropagation(); const t = cardTry; cardQ = []; nextCard(); if (treeOpen) openTree(false); if (phase === 'live' && t) setTimeout(() => setBuild(t), 50); });
 hold('pcAct', () => { iconAct = true; });
 hold('bAct', () => { touchAct = true; P.buffer = 0.15; }, () => { touchAct = false; });
 hold('bDodge', dodge);
@@ -2550,13 +2671,13 @@ function newGame(opts) {
   Object.assign(P, { x: 0.5, z: 2.5, y: 0, vx: 0, vz: 0, hp: 100, hurtT: 9, dodgeT: 0, dodgeCd: 0, swingCd: 0, swingT: 0, buffer: 0, ax: 0, az: 1, onWall: false });
   crystal.planted = false; crystal.hp = crystal.max; zone.visible = true; glow.visible = false; plinth.visible = false;
   kills = 0; goals = []; for (const k in cnt) cnt[k] = 0; level = 1; charge = 0; toSpawn = 0; scy = 1; regen = 0; wallTough = 100; barrelUnlocked = false; CAP = 5; crystal.max = 400; crystal.hp = 400; feeding = false;
-  hoardeOn = false; hoardeLeft = 0; hoardes = 0; hoardeT = 600; stage = 'day';
+  hoardeOn = false; hoardeLeft = 0; hoardes = 0; hoardeT = 600; stage = 'day'; hoardeDir = null; hoardeWarned = hoardeWarn10 = false; guide = null; clearGhosts();
   for (const n of shields) { const o = tileObj[n]; if (o && o.userData.dome) scene.remove(o.userData.dome); }
   wallsOn = false; pitsOn = false; climbOn = false; longScy = false; wallSwap = false; wireOn = false; electric = false; points = 0; owned = new Set(); rode = new Set(); levelCd = 0; openTree(false); runSpeed = 5.2; wallSpeed = 3.6; rollSpeed = 12.5; rollCd = 0.6; wallRunner = false;
   sentryMax = 0; sentryRate = 0.55; shieldMax = 0; climbTime = 0; pulseOn = false; pulseT = 8; spikedWalls = false; sentries = []; shields = [];
   player.blade.material = mat.blade; updateBuildButtons(); setTowerLook(); wallHp.fill(0); wallMax.fill(0);
   scrap = 60; buildMode = 0; setBuild(0); phase = 'placing'; timer = 60; computeFlow(); recount();
-  $('menu').hidden = true; $('over').hidden = true; $('bPlant').hidden = false;
+  $('menu').hidden = true; $('over').hidden = true; $('bPlant').hidden = false; guideStart();
   camTarget.set(P.x, 0, P.z);
   seenTips.clear(); tip('Carry the crystal somewhere good. Plant it.');
 }
@@ -2937,7 +3058,7 @@ function buildSave() {
     const fogA = new Uint8Array(N * N); for (let q = 0; q < N * N; q++) fogA[q] = fogData[q * 4 + 3];
     const mv = P.mount;
     const d = {
-      v: SAVE_VER, gv: genVer, cb: cactusBag, sz: [...seenZ], seed: worldSeed, swaps, level, charge, points, owned: [...owned], scrap, hp: P.hp, px: P.x, pz: P.z,
+      v: SAVE_VER, gv: genVer, cb: cactusBag, gd: guide ? guide.s : -1, hd: hoardeDir, sz: [...seenZ], seed: worldSeed, swaps, level, charge, points, owned: [...owned], scrap, hp: P.hp, px: P.x, pz: P.z,
       cr: [crystal.i, crystal.j, crystal.hp, crystal.max], bm: bloodMoon ? 1 : 0, tt: tradeTax, pd: [...padDir], rd: [...rode], qc: Math.round(quakeCd), sh: [...structHp].map(([n, st]) => [n, Math.round(st.hp), st.off ? 1 : 0]), sr: scyRare, sl: shedLv, sw: [SL.w.lv, +SL.w.ch.toFixed(1), SL.w.pts, Math.round(SL.w.cd)], sc: [SL.c.lv, +SL.c.ch.toFixed(1), SL.c.pts, Math.round(SL.c.cd)], pb: bellAt, cp: compAt, jp: jetOn ? 1 : 0, cc: cosmic ? [+cosmic.x.toFixed(2), +cosmic.z.toFixed(2), Math.round(cosmic.t)] : null, peaceCd: Math.round(peaceCd + (peaceT > 0 ? 300 : 0)), scares: [...scares].map(([n, sc]) => [n, Math.round(sc.hp)]), levelCd, hoardeT: hoardeOn ? 4 : hoardeT, hoardes: hoardeOn ? hoardes - 1 : hoardes, liveTime, kills, nights, gear, fish, bones, wheat, bread, repu, spinCharges, gunAmmo, bowOwned, fuel: Math.round(fuel), molotovs, nestNextLv, best: [bestLevel, bestTime],
       diff, fills, walls, fog: b64(fogA), visited: [...visited], farms: [...farms].map(([n, f]) => [n, +f.g.toFixed(2)]),
       veh: vehicles.map(v => [v.kind, +v.x.toFixed(2), +v.z.toFixed(2), +(v.face || 0).toFixed(2), v.fixed ? 1 : 0]),
@@ -3004,7 +3125,7 @@ function loadGame(given) {
     level = d.level; charge = d.charge; points = d.points; scrap = d.scrap; P.hp = d.hp; P.x = d.px; P.z = d.pz; crystal.max = d.cr[3] || crystal.max; crystal.hp = Math.min(d.cr[2], crystal.max); bloodMoon = !!d.bm;
     levelCd = d.levelCd; hoardeT = d.hoardeT; hoardes = d.hoardes; liveTime = d.liveTime; kills = d.kills || 0; nights = d.nights || 0; peaceCd = d.peaceCd || 0; tradeTax = d.tt || 0; padDir = new Map(d.pd || []); rode = new Set(d.rd || []); quakeCd = d.qc || 0; setTimeout(refreshPads, 0); structHp = new Map((d.sh || []).map(([n, hp, off]) => [n, { hp, max: 220, off: !!off }])); scyRare = d.sr || 0; setBladeLook(); if (d.pb !== undefined && d.pb >= 0 && grid[d.pb] === BELL) bellAt = d.pb; if (d.cp !== undefined && d.cp >= 0 && grid[d.cp] === COMPILER) compAt = d.cp; if (d.sw) { [SL.w.lv, SL.w.ch, SL.w.pts, SL.w.cd] = d.sw; SL.w.cd = SL.w.cd || 0; } else { SL.w.lv = d.sl || 1; SL.w.ch = 0; SL.w.pts = 0; } if (d.sc) { [SL.c.lv, SL.c.ch, SL.c.pts, SL.c.cd] = d.sc; SL.c.cd = SL.c.cd || 0; } else { SL.c.lv = 1; SL.c.ch = 0; SL.c.pts = 1; } shedLv = Math.min(6, SL.w.lv); jetOn = !!d.jp; setJetLook(); refreshShed(); if (d.cc) placeCosmic(d.cc[0], d.cc[1], Math.max(0.01, d.cc[2])); for (const [n, hp] of d.scares || []) { const sc = scares.get(n); if (sc) sc.hp = hp; } gear = d.gear || { head: 0, chest: 0, legs: 0, feet: 0 }; applyGear(); fish = d.fish || 0; bones = d.bones || 0; wheat = d.wheat || 0; bread = d.bread || 0; repu = d.repu || 0; spinCharges = d.spinCharges || 0; gunAmmo = d.gunAmmo || 0; bowOwned = !!d.bowOwned; fuel = d.fuel || 0; molotovs = d.molotovs || 0; nestNextLv = d.nestNextLv || 3;
     if (d.mys) { const { g, q } = makePresent(); g.position.set(d.mys[0], 0, d.mys[1]); scene.add(g); mystery = { x: d.mys[0], z: d.mys[1], mesh: g, q, sp: 0 }; } mysteryT = d.mysteryT || 0;
-    if (d.wg) placeWendyGrave(d.wg[0], d.wg[1]); cactusBag = d.cb || 0; seenZ = new Set(d.sz || (d.level > 2 ? Object.keys(ZNEW) : []));
+    if (d.wg) placeWendyGrave(d.wg[0], d.wg[1]); cactusBag = d.cb || 0; hoardeDir = d.hd ?? null; if (d.gd >= 0 && netRole !== 'guest') guide = { s: d.gd, base: 0, t: 0, init: -1 }; seenZ = new Set(d.sz || (d.level > 2 ? Object.keys(ZNEW) : []));
     if (radio && d.radio) { radio.fixed = !!d.radio[0]; radio.cd = d.radio[1]; radio.used = !!d.radio[2] || radio.fixed; }
     for (const [k, x, z, dn, fu, bl, br] of d.ms || []) { const st = sites.find(o => o.kind === k && Math.abs(o.x * 10 - x) < 2 && Math.abs(o.z * 10 - z) < 2); if (st) { st.done = new Set(dn); st.fueled = !!fu; st.blown = !!bl; st.bread = br || 0; } }
     for (const [x, z] of d.lt || []) placeLight(x, z, false); lightStock = d.ls || 0; jetFound = !!d.jf; millOn = !!d.mo; millT = d.mt || 0; rocketBoost = d.rb || 0; if (d.fs) farmSpeed = d.fs;
@@ -5810,7 +5931,8 @@ function step(dt) {
     if (!hoardeOn && !peaceful && !decoy) {
       hoardeT -= dt;
       if (hoardeT <= 10 && hoardeT > 0) { const sec = Math.ceil(hoardeT); if (sec !== lastTick) { lastTick = sec; SFX.tick(sec <= 3); } }
-      if (hoardeT <= 60 && hoardeT > 59.9) tip('The Hoarde arrives in 1 minute!');
+      if (hoardeT <= 60 && !hoardeWarned && phase === 'live' && !attract) { hoardeWarned = true; if (hoardeDir === null) hoardeDir = Math.random() * Math.PI * 2 - Math.PI; banner('Hoarde in 60s', 'From the ' + compass(Math.cos(hoardeDir), Math.sin(hoardeDir)) + ' · build your defences!', 3.4); SFX.dusk(); const b = $('bBuild'); if (b) { b.classList.add('newb'); setTimeout(() => b.classList.remove('newb'), 10000); } }
+      if (hoardeT <= 10 && hoardeT > 0 && !hoardeWarn10 && !attract) { hoardeWarn10 = true; banner('Here they come!', 'Protect your crystal', 2); }
       if (hoardeT <= 0) startHoarde();
     }
     if (graceT > 0) graceT -= dt;
@@ -5901,7 +6023,8 @@ function frame(now) {
   const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; time += dt; if (raw < 1) adaptQuality(raw);
   if (spinAim && (spinAimT += dt) > 4) setSpinAim(false);
   { const mh = $('menu').hidden; if (hudCache.mm !== mh) { hudCache.mm = mh; $('bMusic').hidden = mh; } }
-  if (!((quitPause || mg) && !hostHasGuests() && netRole !== 'guest')) step(spinAim && !hostHasGuests() ? dt * 0.2 : dt); else if (mg) mgTick(dt); renderer.render(scene, camera); frozenDrawn = treeOpen; requestAnimationFrame(frame);
+  updateGuide(dt);
+  if (!((quitPause || mg || cardOpen) && !hostHasGuests() && netRole !== 'guest')) step(spinAim && !hostHasGuests() ? dt * 0.2 : dt); else if (mg) mgTick(dt); renderer.render(scene, camera); frozenDrawn = treeOpen; requestAnimationFrame(frame);
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 window.__game = { GRAVPAD, JUMPPAD, setBuild, get buildModeV() { return buildMode; }, get MUS() { return [musGain && musGain.gain.value, musNext, musBar, musVar, muted]; }, get AC() { return ac; }, get MASTER() { return master; }, get rode() { return [...rode]; }, set gunTier(v) { gunTier = v; }, get gunTier() { return gunTier; }, W_ICON, get spawnOff() { return spawnOff; }, set chainOn(v) { chainOn = v; }, startSafari, get safGate() { return safGate && [safGate.i, safGate.j]; }, get BLt() { return BL && BL.t; }, hitZombie, get zl() { return zombies.map(z=>[+z.x.toFixed(1),+z.z.toFixed(1)]); }, get phase() { return phase; }, get level() { return level; }, get vehicles() { return vehicles; }, get npcs() { return npcs; }, get carried() { return !!carried; }, set gravOn(v) { gravOn = v; }, get quakeCd() { return quakeCd; }, menuDone, get frenzyT2() { return frenzyT; }, get attract() { return attract; }, set touchActV(v) { touchAct = v; }, get musMode() { return musMode; }, set musEventT(v) { musEventT = v; }, hitStruct, get structOff() { return [shedAt, compAt, siloAt].map(isOff); }, set uziOn(v) { uziOn = v; }, get SL() { return SL; }, set shedLvV(v) { shedLv = v; refreshShed(); }, get fades() { return fadeSet.size; }, COMPILER, BELL, get bellAt() { return bellAt; }, get compAt() { return compAt; }, set crysHp(v) { crystal.hp = v; }, get crysHp() { return crystal.hp; }, get navDbg() { return [awayHp, crysAlertT, regionAt(tt(P.x), tt(P.z)), Math.round(P.x), Math.round(P.z), crystal.max]; }, startShip, get ship() { return !!ship; }, startJet, set jetCharge(v) { jetCharge = v; }, get jetT() { return jetT; }, set jetOn(v) { jetOn = v; setJetLook(); }, get shedLv() { return shedLv; }, upgradeShed, get samKills() { return samKills; }, spitBlock, placeCosmic, openCosmic, get cosmic() { return cosmic && Math.round(cosmic.t); }, get BL() { return BL; }, sendFishing, spawnGearItem, get scyRare() { return scyRare; }, get sam() { return !!sam; }, set samT(v) { samT = v; }, get killTimes() { return killTimes.length; }, dodge, TITAN, set titanOn(v) { titanOn = v; updateBuildButtons(); }, set vetOn(v) { vetOn = v; }, petHurt, npcHurt, SHED, get shedAt() { return shedAt; }, get treeMode() { return treeMode; }, set mechWolf(v) { mechWolf = v; }, set heliGun(v) { heliGun = v; }, set skyOn(v) { skyOn = v; }, get regionBiome2() { return regionBiome; }, addVehicle, useVehicle, dismount, addPet, get zraw() { return zombies; }, get roadNextArr() { return roadNext; }, set roadOn(v) { roadOn = v; updateBuildButtons(); }, set reaperBlades(v) { reaperBlades = v; }, set spinnerMax(v) { spinnerMax = v; }, ROAD, SPINNER, get gearDrops() { return gearDrops.map(d => [d.sl, d.t]); }, equipFirst: () => gearDrops[0] && equipDrop(gearDrops[0]), get sabCamps() { return sabCamps; }, plantDecoy, get decoy() { return decoy && Math.round(decoy.t); }, get tradeTax() { return tradeTax; }, set hoardeLeftV(v) { hoardeLeft = v; }, get hoardeStall() { return hoardeStall; }, startHoarde, killBoss: () => boss && killZombie(boss, "scythe"), startPeace, spawnBoss, get boss() { return boss && Math.round(boss.hp); }, get pathLen() { return pathPts.length; }, set pathShowT(v) { pathShowT = v; }, get globs() { return globs.length; }, get buildMode() { return buildMode; }, hurtPlayer, set droneOn(v) { droneOn = v; }, get crystalIJ() { return [crystal.i, crystal.j]; }, startLure, startFrenzy, get lureT() { return lureT; }, get frenzyT() { return frenzyT; }, set frenzyCharge(v) { frenzyCharge = v; }, set lureOn(v) { lureOn = v; }, set frenzyOn(v) { frenzyOn = v; }, get peaceT() { return peaceT; }, endHoarde, get baseR() { return baseR; }, openGateway, startBonus, endBonus, get inBonus() { return inBonus; }, get gateway() { return gateway; }, get mazeF() { return mazeF; }, get goals() { return goals.map(g => g.t); }, addHero, get scares() { return [...scares.values()].map(s2 => Math.round(s2.hp)); }, set weapon(v) { weapon = v; }, get weapon() { return weapon; }, set bowOwned(v) { bowOwned = v; }, set fuel(v) { fuel = v; }, set molotovs(v) { molotovs = v; }, get net() { return net; }, get netRole() { return netRole; }, set netRole(v) { netRole = v; }, hostRecv, guestRecv, buildSave, sendWorld, saveGame, loadGame, readSave, get worldSeed() { return worldSeed; }, openCavern, get nests() { return nests; }, placeMystery, get mystery() { return mystery; }, compass, get radio() { return radio; }, spawnWanderer, useRadio, get heliOn() { return heli.t >= 0; }, addNpc, openTrade, maybeRaid, set repu(v) { repu = v; }, set wheat(v) { wheat = v; }, get wheat() { return wheat; }, set bread(v) { bread = v; }, get bread() { return bread; }, get farms() { return farms; }, SILO, FARM, get repu() { return repu; }, set level(v) { level = v; }, get pets() { return pets; }, get junks() { return junks.length; }, set fish(v) { fish = v; }, set bones(v) { bones = v; }, set spinCharges(v) { spinCharges = v; }, get spinCharges() { return spinCharges; }, get combo() { return combo; }, setSpinAim, spinAddPoint, spinRelease, get spinning() { return !!P.spin; }, set scy(v) { scy = v; }, get bones() { return bones; }, showLoot, toggleBag, get fish() { return fish; }, get gear() { return gear; }, get fishing() { return fishing && { t: fishing.t, wait: fishing.wait, bite: fishing.bite }; }, dropGear, getInteract, useVehicle, crystalDrop, startHeli, TAR, JUMPPAD, TOTEM, QSAND, WATER, get regionBiome() { return regionBiome; }, swapBiome, get pickups() { return pickups.length; }, WIRE, get points() { return points; }, set points(v) { points = v; }, buyNode, openTree, set levelCd(v) { levelCd = v; }, get levelCd() { return levelCd; }, SENTRY, SHIELD, get owned() { return owned; }, get charge() { return charge; }, set charge(v) { charge = v; }, set hoardeT(v) { hoardeT = v; }, get hoardeOn() { return hoardeOn; }, get hoardeLeft() { return hoardeLeft; }, set graceT(v) { graceT = v; }, levelUp, spawnZombie, feedCrystal, get wallHp() { return wallHp; }, get zombies() { return zombies.length; }, get scrap() { return scrap; }, set scrap(v) { scrap = v; },
