@@ -283,13 +283,13 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 #onceBar .cbtn small{display:none}
 .hb.once{border:2px solid #f2b632!important;background:linear-gradient(160deg,#4a3a2a,#2a1f18)!important;color:#ffe9a8}
 body.attract .hud,body.attract #onceBar,body.attract #floaters,body.attract #marks,body.attract #banner,body.attract .goals,body.attract #loot,body.attract #pcAct{visibility:hidden!important}
-#guide{position:fixed;left:50%;width:max-content;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(-50%);z-index:62;display:flex;align-items:center;gap:10px;background:rgba(30,22,40,.94);color:#fff;border:2px solid var(--amber);border-radius:16px;padding:9px 12px 9px 14px;font:800 15px/1.3 Nunito,sans-serif;max-width:min(90vw,440px);box-shadow:0 6px 22px rgba(0,0,0,.45);pointer-events:auto}
+#guide{position:fixed;left:50%;width:max-content;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(-50%);z-index:62;display:flex;align-items:center;gap:8px;background:rgba(30,22,40,.9);color:#fff;border:2px solid var(--amber);border-radius:13px;padding:6px 8px 6px 9px;font:800 13px/1.25 Nunito,sans-serif;max-width:min(76vw,380px);box-shadow:0 6px 22px rgba(0,0,0,.45);pointer-events:auto}
 #guide[hidden],#gHand[hidden],#uCard[hidden],#hArr[hidden]{display:none}
 #guide{flex-direction:row!important;text-align:left!important;flex-wrap:nowrap!important}#guide.top{top:auto;bottom:calc(env(safe-area-inset-bottom) + 14px)}
-#guide .gn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--amber);color:#2a1d10;display:grid;place-items:center;font-size:14px}
-#guide .gp{display:block;font-size:12px;opacity:.75;margin-top:2px}
-#guide button{flex:none;background:none;border:0;color:rgba(255,255,255,.55);font:800 12px Nunito,sans-serif;padding:4px;cursor:pointer}
-#gHand{display:block;position:fixed;z-index:63;width:46px;height:46px;margin:-4px 0 0 -14px;pointer-events:none;animation:gbob .8s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+#guide .gn{flex:none;width:21px;height:21px;font-size:12px!important;border-radius:50%;background:var(--amber);color:#2a1d10;display:grid;place-items:center;font-size:14px}
+#guide .gp{display:block;font-size:11px;opacity:.75;margin-top:2px}
+#guide button{flex:none;background:none;border:0;color:rgba(255,255,255,.5);font:800 11px Nunito,sans-serif;padding:4px;cursor:pointer}
+#gHand{display:block;position:fixed;z-index:63;width:38px;height:38px;margin:-4px 0 0 -14px;pointer-events:none;animation:gbob .8s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
 @keyframes gbob{0%,100%{transform:translateY(6px)}50%{transform:translateY(-2px)}}
 #edgeRed{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;box-shadow:inset 0 0 90px 30px rgba(255,30,30,.9)}
 .cpill.hit{animation:chit .5s ease-in-out infinite;background:rgba(170,20,20,.85)!important}
@@ -303,6 +303,10 @@ body.attract .hud,body.attract #onceBar,body.attract #floaters,body.attract #mar
 #uCard p{margin:0 0 8px;font:700 15px/1.35 Nunito,sans-serif}
 #uCard p.how{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;font-size:14px}
 #uCard .ub{display:flex;gap:10px;justify-content:center;margin-top:12px}
+#demoCap{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 13vh);transform:translateX(-50%);z-index:9;pointer-events:none;font:900 clamp(22px,5.2vw,38px)/1.15 Nunito,sans-serif;color:#fff;text-align:center;width:max-content;max-width:88vw;text-shadow:0 3px 0 #2a1d10,0 0 18px rgba(0,0,0,.6)}
+#demoCap[hidden]{display:none}#demoCap.in{animation:capin .45s ease-out}
+@keyframes capin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (min-aspect-ratio:1/1){#demoCap{left:auto;right:5vw;top:38vh;transform:none;max-width:44vw;text-align:right}@keyframes capin{from{opacity:0}to{opacity:1}}}
 #lowhp{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(200,20,20,.55) 100%)}
 #lowhp.on{opacity:1;animation:lowpulse 1.1s ease-in-out infinite}
 @keyframes lowpulse{50%{opacity:.55}}
@@ -422,8 +426,9 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
   <div class="trade" id="trade" hidden><div class="thd"><b>Trader</b><button id="bTradeX" aria-label="Close">✕</button></div><div id="tradeList"></div></div>
   <div class="goals" id="goals"></div>
   <div id="guide" hidden><span class="gn" id="gN">1</span><span><span id="gT"></span><span class="gp" id="gP"></span></span><button id="gSkip">Skip</button></div>
-  <div id="gHand" hidden><svg viewBox="0 0 24 24" width="46" height="46"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4a1.5 1.5 0 0 1 3 0v6m0-1a1.5 1.5 0 0 1 3 0v4.5c0 4-2.5 7-6.5 7S6 18 4.6 15.4L3 12.6a1.5 1.5 0 0 1 2.4-1.7L7 13V7.5a1.5 1.5 0 0 1 3 0" fill="#fff" stroke="#2a1d10" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+  <div id="gHand" hidden><svg viewBox="0 0 24 24" width="38" height="38"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4a1.5 1.5 0 0 1 3 0v6m0-1a1.5 1.5 0 0 1 3 0v4.5c0 4-2.5 7-6.5 7S6 18 4.6 15.4L3 12.6a1.5 1.5 0 0 1 2.4-1.7L7 13V7.5a1.5 1.5 0 0 1 3 0" fill="#fff" stroke="#2a1d10" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
   <div id="edgeRed"></div>
+  <div id="demoCap" hidden></div>
   <div id="hArr" hidden><svg viewBox="0 0 48 48" width="46" height="46"><path d="M6 24 H34 M24 10 L40 24 L24 38" stroke="#ff5a4a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Hoarde</b></div>
   <div id="uCard" hidden><div class="uc"><div class="uk">Unlocked</div><h3 id="ucT"></h3><p id="ucW"></p><p class="how" id="ucH"></p><div class="ub"><button class="btn dark" id="ucOk">Got it</button><button class="btn cyan" id="ucTry">Try it</button></div></div></div>
   <div class="mg" id="petBox" hidden><div class="mgp"><button class="mgx" id="petX">✕</button><h3>Your pets</h3><p id="petSub"></p><div id="petList" style="display:grid;gap:6px;max-height:50vh;overflow:auto"></div></div></div>
@@ -541,7 +546,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.91</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v0.92</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -2090,14 +2095,17 @@ function guideHand(h) {
 function updateGuide(dt) {
   for (const g of ghosts) { g.m.material.opacity = 0.3 + Math.abs(Math.sin(time * 3)) * 0.35; if (grid[g.n] !== EMPTY) g.m.visible = false; }
   const box = $('guide');
-  if (!guide || attract || phase === 'menu' || phase === 'over' || inBonus || cardOpen) { if (!box.hidden) box.hidden = true; $('gHand').hidden = true; if (guide && phase === 'over') guideEnd(false); return; }
+  const overlay = quitPause || mg || !$('menu').hidden || ['quitBox', 'petBox', 'setBox', 'lobby', 'newAsk', 'trade'].some(id => { const e = $(id); return e && !e.hidden; });
+  if (!guide || attract || phase === 'menu' || phase === 'over' || inBonus || cardOpen || overlay) { if (!box.hidden) box.hidden = true; $('gHand').hidden = true; if (guide && phase === 'over') guideEnd(false); return; }
   let st = GSTEPS[guide.s]; if (!st) { guideEnd(true); return; }
   if (guide.init !== guide.s) { if (st.skip && st.skip(guide)) { guide.s++; return; } guide.init = guide.s; st.init && st.init(guide); }
   guide.t -= dt;
   if (st.done(guide)) { guide.s++; if (guide.s < GSTEPS.length) SFX.click(); return; }
   if (treeOpen) $('hArr').hidden = true;
   box.hidden = guide.s === 0; box.classList.toggle('top', treeOpen);
-  { const ob = $('hint'), tp = !treeOpen && ob && !ob.hidden && ob.offsetHeight && getComputedStyle(ob).opacity > 0.1 ? Math.round(ob.getBoundingClientRect().bottom + 10) + 'px' : ''; if (box.style.top !== tp) box.style.top = tp; }
+  if ((guide.posT = (guide.posT || 0) - dt) <= 0) { guide.posT = 0.5; let b = 0; for (const e of document.querySelectorAll('.hud .pill, .hud button, #hint')) { if (e.hidden || !e.offsetParent) continue; const r = e.getBoundingClientRect(); if (r.height && r.top < innerHeight * 0.35 && r.left < innerWidth * 0.75 && r.right > innerWidth * 0.25 && getComputedStyle(e).opacity > 0.1) b = Math.max(b, r.bottom); } guide.top = b ? Math.round(b + 8) + 'px' : ''; }
+  if (!treeOpen && box.style.top !== guide.top) box.style.top = guide.top; else if (treeOpen && box.style.top) box.style.top = '';
+  if (false) { const ob = $('hint'), tp = !treeOpen && ob && !ob.hidden && ob.offsetHeight && getComputedStyle(ob).opacity > 0.1 ? Math.round(ob.getBoundingClientRect().bottom + 10) + 'px' : ''; if (box.style.top !== tp) box.style.top = tp; }
   setText('gN', String(guide.s + 1)); setText('gT', st.t(guide)); setText('gP', st.p ? st.p(guide) : '');
   guideHand(st.h ? st.h(guide) : null);
 }
@@ -2572,7 +2580,7 @@ function hold(id, down, up) {
   if (up) { el.addEventListener('pointerup', up); el.addEventListener('pointerleave', up); el.addEventListener('pointercancel', up); }
 }
 let touchAct = false;
-for (const id of ['guide', 'gHand', 'uCard', 'hArr', 'edgeRed']) document.body.appendChild($(id));
+for (const id of ['guide', 'gHand', 'uCard', 'hArr', 'edgeRed', 'demoCap']) document.body.appendChild($(id));
 $('gSkip').addEventListener('click', e => { e.stopPropagation(); guideEnd(true); });
 $('ucOk').addEventListener('click', e => { e.stopPropagation(); nextCard(); });
 $('ucTry').addEventListener('click', e => { e.stopPropagation(); const t = cardTry; cardQ = []; nextCard(); if (treeOpen) openTree(false); if (phase === 'live' && t) setTimeout(() => setBuild(t), 50); });
@@ -2648,7 +2656,7 @@ function clearBoard() {
   grid.fill(0); fill.fill(0); spawnMask.fill(0); built.fill(0); for (const pk of pickups) scene.remove(pk.m); pickups = []; version++; sealCache.clear();
 }
 function newGame(opts) {
-  if (attract) { attract = false; document.body.classList.remove('attract'); player.g.visible = true; for (const h of attractExtra) scene.remove(h); attractExtra = []; }
+  if (attract) { attract = false; demo = null; $('demoCap').hidden = true; document.body.classList.remove('attract'); player.g.visible = true; for (const h of attractExtra) scene.remove(h); attractExtra = []; }
   clearTimeout(overTimer); $('over').hidden = true; raidPendT = -1;
   if (netRole === 'guest' && !(opts && opts.seed !== undefined)) leaveRoom();
   clearBoard(); resetExtras();
@@ -5972,39 +5980,68 @@ function step(dt) {
 let last = performance.now(), spinAimT = 0;
 let qAcc = 0, qN = 0, qLvl = 0, qHold = 0, frozenDrawn = false;
 let attract = false, attractExtra = [], attShot = 0, attT = 0, attSpawnT = 0, attHeliT = 0;
+// Menu demo: a computer hero builds a small base with captions, then the hoarde rolls in.
+let attPhase = false, demo = null;
+const DEMO_CAP = [[0, 'Plant your crystal'], [6, 'Slice zombies for scrap'], [18, 'Feed scrap to your crystal to unlock upgrades'], [25, 'Dig pits in the zombies\' path'], [31, 'Build walls to steer them in'], [40, 'The Hoarde is coming!'], [45, 'Defend your crystal'], [66, 'Level up. Unlock more. Survive.']];
 function startAttract() {
-  newGame(); attract = true; document.body.classList.add('attract'); const ci = HALF, cj = HALF;
-  let pi = ci, pj = cj; for (let r = 0; r < 12 && grid[idx(pi, pj)] !== EMPTY; r++) { pi = ci + r; }
-  plantAt(pi, pj); phase = 'live'; graceT = 9999; hoardeT = 9999; peaceT = 0;
-  wallsOn = pitsOn = true; scrap = 99999; level = 6; droneOn = true; buggyGun = true;
-  const C = crystal; const P0 = [C.i, C.j];
-  for (let k = -6; k <= 6; k++) { if (Math.abs(k) > 1) { place(P0[0] + k, P0[1] - 5, WALL); place(P0[0] + k, P0[1] + 5, WALL); } }
-  for (let k = -4; k <= 4; k++) { if (Math.abs(k) > 1) { place(P0[0] - 6, P0[1] + k, WALL); place(P0[0] + 6, P0[1] + k, WALL); } }
-  for (const [a, b] of [[-1, -7], [0, -7], [1, -7], [-1, 7], [0, 7], [1, 7], [-8, -1], [-8, 0], [-8, 1], [8, -1], [8, 0], [8, 1]]) place(P0[0] + a, P0[1] + b, PIT);
-  const cx = tc(C.i), cz = tc(C.j);
-  { const v = addVehicle('buggy', cx + 3, cz + 9); v.fixed = true; scene.remove(v.mesh); v.mesh = vehMesh('buggy', true); scene.add(v.mesh); }
-  for (let q = 0; q < 24; q++) { const a = Math.random() * 6.28, d = 16 + Math.random() * 12; spawnZombie(Math.random() < 0.12 ? 'runner' : undefined, cx + Math.cos(a) * d, cz + Math.sin(a) * d); }
-  attHeliT = 6; heli.next = 1e9;
-  reveal(cx, cz, 60); points = 0; SL.w.pts = 0; SL.c.pts = 0; P.x = cx; P.z = cz + 30; player.g.visible = false; P.hp = 1e9;
-  phase = 'menu'; attPhase = true; $('menu').hidden = false; $('bPlant').hidden = true; camTarget.set(cx, 0, cz);
+  newGame(); guide = null; attract = true; document.body.classList.add('attract'); const ci = HALF, cj = HALF;
+  let pi = ci, pj = cj; for (let r = 0; r < 14 && !(grid[idx(pi, pj)] === EMPTY && grid[idx(pi, pj + 1)] === EMPTY); r++) { pi = ci + r; }
+  graceT = 9999; hoardeT = 9999; peaceT = 0; wallsOn = pitsOn = true; scrap = 99999; level = 2; points = 0; SL.w.pts = 0; SL.c.pts = 0;
+  const cx = tc(pi), cz = tc(pj); reveal(cx, cz, 60); heli.next = 1e9;
+  P.x = cx - 9; P.z = cz + 6; P.y = 0; P.face = 1.6; P.ax = 1; P.az = 0; P.hp = 1e9; P.dead = false; P.swingT = 0; player.g.visible = true;
+  demo = { t: 0, pi, pj, cx, cz, gp: null, built: 0, swingT: 0, cap: -1, wave: false, fed: 0 }; hoardeDir = null;
+  phase = 'menu'; attPhase = true; $('menu').hidden = false; $('bPlant').hidden = true; camTarget.set(cx - 3, 0, cz + 2);
 }
-let attPhase = false;
+function demoMove(tx, tz, dt, sp) {
+  const dx = tx - P.x, dz = tz - P.z, d = Math.hypot(dx, dz); if (d < 0.15) return true;
+  const st = Math.min(d, (sp || 4.4) * dt); P.x += dx / d * st; P.z += dz / d * st; P.ax = dx / d; P.az = dz / d; P.face = angLerp(P.face, Math.atan2(dx, dz), 1 - Math.exp(-dt * 14)); demo.walk = true; return false;
+}
+function demoFight(dt, near) {
+  let best = null, bd = near || 9; for (const z of zombies) { if (z.dead || z.inPit) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < bd) { bd = d; best = z; } }
+  if (!best) return false;
+  if (bd > 1.25) demoMove(best.x, best.z, dt, 4.8);
+  else { P.ax = (best.x - P.x) / bd; P.az = (best.z - P.z) / bd; P.face = angLerp(P.face, Math.atan2(P.ax, P.az), 1 - Math.exp(-dt * 18)); if ((demo.swingT -= dt) <= 0) { demo.swingT = 0.42; try { doSwing(); } catch (e) { } } }
+  return true;
+}
 function attractStep(dt) {
-  // run the live simulation quietly behind the menu
-  phase = 'live'; crystal.hp = crystal.max; P.hp = 1e9; P.dead = false; player.g.visible = false; levelCd = 1;
-  if ((attHeliT -= dt) <= 0 && heli.t < 0) { attHeliT = 22 + Math.random() * 14; const cx2 = tc(crystal.i), cz2 = tc(crystal.j); startHeli(cx2 + (Math.random() - 0.5) * 10, cz2 + (Math.random() - 0.5) * 10); heli.dropped = true; heliMesh.visible = false; }
-  { const cx3 = tc(crystal.i), cz3 = tc(crystal.j); let pile = 0; for (const z of zombies) if (!z.dead && Math.hypot(z.x - cx3, z.z - cz3) < 3) pile++; if (pile >= 5) { for (const z of zombies) { const d = Math.hypot(z.x - cx3, z.z - cz3); if (!z.dead && d < 4.5) { burst(z.x, 0.5, z.z, mat.gem, 4, 3); killZombie(z, 'boom'); } } pulseRing.position.set(cx3, 0.3, cz3); pulseRing.scale.setScalar(0.3); pulseRing.material.opacity = 0.9; pulseRing.visible = true; } }
-  if ((attSpawnT -= dt) <= 0) { attSpawnT = 1.1; if (zombies.length < 30) { const cx = tc(crystal.i), cz = tc(crystal.j); const a0 = (attT * 0.05) % 6.28; for (let q = 0; q < 2; q++) { const a = a0 + (Math.random() - 0.5) * 1.2 + (q ? Math.PI : 0), d = 22 + Math.random() * 6; spawnZombie(Math.random() < 0.12 ? 'runner' : undefined, cx + Math.cos(a) * d, cz + Math.sin(a) * d); } } }
-  try { updateZombies(dt); updateNpcs(dt); updatePets(dt); updateFx(dt); updateBase(dt); updateExtras(dt); } catch (e) { }
+  phase = 'live'; crystal.hp = crystal.max; P.hp = 1e9; P.dead = false; levelCd = 1; const D = demo; if (!D) { phase = 'menu'; return; }
+  D.t += dt; D.walk = false; const t = D.t, cx = D.cx, cz = D.cz;
+  if (t < 3) demoMove(cx - 1.2, cz + 1.2, dt);
+  else if (!crystal.planted) { plantAt(D.pi, D.pj); graceT = 9999; hoardeT = 9999; burst(cx, 1, cz, mat.gem, 26, 5); D.gp = guidePath(); }
+  if (crystal.planted && t >= 5 && t < 18) {
+    if (!D.w1) { D.w1 = true; for (let q = 0; q < 4; q++) { const a = (hoardeDir || 0) + (q - 1.5) * 0.5, d = 11 + q; spawnZombie('walker', cx + Math.cos(a) * d, cz + Math.sin(a) * d); } }
+    if (!demoFight(dt, 14)) demoMove(cx + 1.5, cz + 2, dt);
+  }
+  if (t >= 18 && t < 25) { if (demoMove(cx, cz + 1.3, dt)) { P.face = angLerp(P.face, Math.PI, 1 - Math.exp(-dt * 8)); if ((D.fed -= dt) <= 0) { D.fed = 0.12; burst(P.x, 0.9, P.z - 0.4, mat.gem, 1, 1.4); } } if (t > 23.5 && !D.lv) { D.lv = true; burst(cx, 1.4, cz, mat.gem, 30, 6); pulseRing.position.set(cx, 0.3, cz); pulseRing.scale.setScalar(0.3); pulseRing.material.opacity = 0.9; pulseRing.visible = true; } }
+  const gp = D.gp;
+  if (gp && t >= 25 && t < 31) { const pi = gp.pit % N, pj = (gp.pit / N) | 0, tx = tc(pi) - Math.cos(hoardeDir) * 1.4, tz = tc(pj) - Math.sin(hoardeDir) * 1.4; if (demoMove(tx, tz, dt) && !D.p1) { D.p1 = true; place(pi, pj, PIT); burst(tc(pi), 0.3, tc(pj), mat.dirt || mat.wood, 12, 3); }
+    if (D.p1 && !D.p2 && t > 28) { D.p2 = true; const n2 = nextT[gp.pit] >= 0 ? nextT[gp.pit] : -1; if (n2 >= 0 && grid[n2] === EMPTY) place(n2 % N, (n2 / N) | 0, PIT); } }
+  if (gp && t >= 31 && t < 40) { const k = Math.min(gp.walls.length, Math.floor((t - 31) / 1.2) + 1); while (D.built < k) { const n = gp.walls[D.built++]; if (grid[n] === EMPTY) { place(n % N, (n / N) | 0, WALL); burst(tc(n % N), 0.6, tc((n / N) | 0), mat.wood, 6, 2); } }
+    const n = gp.walls[Math.min(gp.walls.length - 1, D.built)]; if (n !== undefined) demoMove(tc(n % N) - Math.cos(hoardeDir) * 1.3, tc((n / N) | 0) - Math.sin(hoardeDir) * 1.3, dt); }
+  if (t >= 40 && t < 66) {
+    if (!D.wave && t >= 42) { D.wave = true; for (let q = 0; q < 26; q++) setTimeout(() => { if (!attract || !demo) return; const a = hoardeDir + (Math.random() - 0.5) * 0.7, d = 22 + Math.random() * 5; spawnZombie(Math.random() < 0.12 ? 'runner' : 'walker', cx + Math.cos(a) * d, cz + Math.sin(a) * d); }, q * 380); }
+    if (!demoFight(dt, 6)) demoMove(cx + Math.cos(hoardeDir) * 2.2, cz + Math.sin(hoardeDir) * 2.2, dt);
+    { let pile = 0; for (const z of zombies) if (!z.dead && Math.hypot(z.x - cx, z.z - cz) < 2.6) pile++; if (pile >= 4) for (const z of zombies) if (!z.dead && Math.hypot(z.x - cx, z.z - cz) < 4) { burst(z.x, 0.5, z.z, mat.gem, 4, 3); killZombie(z, 'boom'); } }
+  }
+  if (t >= 66) { demoFight(dt, 5); if (!D.lv2) { D.lv2 = true; burst(cx, 1.6, cz, mat.gem, 40, 7); pulseRing.position.set(cx, 0.3, cz); pulseRing.scale.setScalar(0.3); pulseRing.material.opacity = 0.9; pulseRing.visible = true; } }
+  if (t > 74) { for (const z of zombies) z.dead = true; try { startAttract(); } catch (e) { } return; }
+  try { updateZombies(dt); updateNpcs(dt); updatePets(dt); updateFx(dt); updateBase(dt); updateExtras(dt); updateBeams(dt); } catch (e) { }
   phase = 'menu';
-  attT += dt; const cx = tc(crystal.i), cz = tc(crystal.j), shot = Math.floor(attT / 11) % 4, k = (attT % 11) / 11;
-  const ph = innerWidth < innerHeight ? 1.35 : 1; let tx = cx, tz = cz, h = 22, back = 16;
-  if (shot === 0) { const a = attT * 0.08; tx = cx + Math.cos(a) * 3; tz = cz + Math.sin(a) * 3; h = 24; back = 17; }
-  else if (shot === 1) { tx = cx - 9 + k * 18; tz = cz + 3; h = 15; back = 12; }
-  else if (shot === 2) { const zz = zombies.find(z => !z.dead && Math.hypot(z.x - cx, z.z - cz) > 12) || boss; if (zz) { tx = (zz.x + cx) / 2; tz = (zz.z + cz) / 2; } h = 18; back = 13; }
-  else { tx = cx + 4 - k * 8; tz = cz - 2; h = 30; back = 20; }
-  h *= ph; back *= ph; tz += innerWidth < innerHeight ? 5 : 0;
-  camTarget.lerp(tmpV.set(tx, 0, tz), 1 - Math.exp(-dt * 0.8)); camera.position.lerp(tmpV.set(camTarget.x + Math.sin(attT * 0.1) * 3, h, camTarget.z + back), 1 - Math.exp(-dt * 0.9)); camera.lookAt(camTarget.x, 0, camTarget.z);
+  // hero visuals
+  const g = player.g; g.position.set(P.x, 0, P.z); g.rotation.y = P.face; P.swingT -= dt;
+  player.roll.position.y = 0.5 + (D.walk ? Math.abs(Math.sin(time * 14)) * 0.06 : 0); player.roll.rotation.x = 0; player.inner.rotation.x = D.walk ? 0.12 : 0;
+  const sw = P.swingT > 0 ? P.swingT / 0.17 : 0; player.pivot.rotation.y = P.swingT > 0 ? -1.4 + sw * 2.8 : player.pivot.rotation.y + (0.25 - player.pivot.rotation.y) * (1 - Math.exp(-dt * 12));
+  trailMesh.material.opacity = Math.max(0, trailMesh.material.opacity - dt * 5); player.gun.visible = false; player.scythe.visible = true;
+  // captions
+  let ci = -1; for (let q = 0; q < DEMO_CAP.length; q++) if (t >= DEMO_CAP[q][0]) ci = q;
+  const cap = $('demoCap'), showC = !$('menu').hidden && ci >= 0;
+  if (ci !== D.cap) { D.cap = ci; if (ci >= 0) { cap.textContent = DEMO_CAP[ci][1]; cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in'); } }
+  if (cap.hidden === showC) cap.hidden = !showC;
+  // camera: follow the action, framed so the menu card doesn't cover it
+  const port = innerWidth < innerHeight, hd = hoardeDir || 0; let tx = (P.x + cx) / 2, tz = (P.z + cz) / 2, h = 17, back = 13;
+  if (t >= 42 && t < 66) { tx = cx + Math.cos(hd) * 6; tz = cz + Math.sin(hd) * 6; h = 22; back = 16; }
+  if (port) { h *= 1.3; back *= 1.3; tz += 5; } else tx -= 5;
+  camTarget.lerp(tmpV.set(tx, 0, tz), 1 - Math.exp(-dt * 1.2)); camera.position.lerp(tmpV.set(camTarget.x + Math.sin(D.t * 0.12) * 3, h, camTarget.z + back), 1 - Math.exp(-dt * 1.1)); camera.lookAt(camTarget.x, 0, camTarget.z);
   sun.position.set(camTarget.x + 12, 26, camTarget.z + 9); sun.target.position.copy(camTarget);
 }
 function adaptQuality(raw) {
