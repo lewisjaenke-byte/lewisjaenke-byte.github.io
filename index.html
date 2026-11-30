@@ -627,7 +627,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.15</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.16</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -1908,13 +1908,15 @@ function pickBiome(avoid) {
     if (b === 'mountain' && hasMtn) continue; if (b === 'airstrip' && avoid === 'airstrip') continue; if (b !== avoid) return b;
   }
 }
+let genBiomes = null, forceBiomes = null;
 let genVer = 8, SITE_P = 0.65, worldSeed = 1, swaps = [], genGrid = new Uint8Array(N * N), loadingSave = false;
 function seeded(seed, fn) { let a = seed >>> 0; const orig = Math.random; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; try { return fn(); } finally { Math.random = orig; } }
 function snapGen() { for (let n = 0; n < N * N; n++) genGrid[n] = built[n] ? 0 : grid[n]; }
 function clearBridgeEnds() { for (let n = 0; n < N * N; n++) { if (grid[n] !== BRIDGE) continue; const ci = n % N, cj = (n / N) | 0; for (const [a, b] of D4) for (let k = 1; k <= 2; k++) { const i = ci + a * k, j = cj + b * k; if (!inb(i, j)) break; const m = idx(i, j), g = grid[m]; if (g === BRIDGE || g === CANYON || g === WATER) break; if (g !== EMPTY && !built[m] && !pzMask[m] && PROP_TYPES.has(g)) { if (tileObj[m]) { scene.remove(tileObj[m]); tileObj[m] = null; } grid[m] = EMPTY; } } } }
 function generateWorld() {
   wseed = [Math.random() * 9, Math.random() * 9, Math.random() * 9, Math.random() * 9]; road.fill(0); deep.fill(0);
-  for (let r = 0; r < 9; r++) regionBiome[r] = r === 4 ? 'home' : pickBiome();
+  for (let r = 0; r < 9; r++) { regionBiome[r] = r === 4 ? 'home' : pickBiome(); if (forceBiomes && typeof forceBiomes[r] === 'string') regionBiome[r] = forceBiomes[r]; }
+  genBiomes = [...regionBiome];
   { const outer = [0, 1, 2, 3, 5, 6, 7, 8].filter(q => regionBiome[q] !== 'lake').sort(() => Math.random() - 0.5); const rr = outer.filter(q => regionBiome[q] !== 'town'); radioRegion = Math.random() < 0.45 ? rr[0] ?? -1 : -1; campRegion = outer.filter(q => q !== radioRegion)[0] ?? -1; radio = null; subRegion = waterRegion = -1; sites = []; if (genVer >= 6) { const o2 = outer.filter(q => q !== radioRegion && q !== campRegion && regionBiome[q] !== 'town'); subRegion = o2[0] ?? -1; waterRegion = o2[1] ?? -1; } }
   for (const r of [0, 1, 2, 3, 5, 6, 7, 8].filter(q => regionBiome[q] === 'town').concat([0, 1, 2, 3, 4, 5, 6, 7, 8].filter(q => regionBiome[q] !== 'town'))) genRegion(r);
   clearBridgeEnds(); paintWorld();
@@ -2736,7 +2738,7 @@ function buildThunk(t) {
 let chainN = 0, chainLast = 0;
 function explode(n) {
   const x = tc(n % N), z = tc((n / N) | 0); removeTile(n); computeFlow();
-  burst(x, 0.5, z, mat.barrel, 14, 5); burst(x, 0.5, z, mat.hat, 8, 4); shake = 0.55; SFX.boom();
+  burst(x, 0.5, z, mat.barrel, 14, 5); burst(x, 0.5, z, mat.hat, 8, 4); shake = 0.55; SFX.boom(); if (netRole === 'host') netSend({ t: 'bm', x, z });
   { const now = performance.now(); chainN = now - chainLast < 800 ? chainN + 1 : 1; chainLast = now; if (chainN >= 2) { floater(x, z, 'Chain x' + chainN + '!', '#ffb347'); tone({ type: SQ, f: semi(523, Math.min(24, chainN * 3)), t: 0.14, v: 0.07, delay: 0.05 }); shake = Math.min(1, 0.55 + chainN * 0.08); } }
   damageNestsNear(x, z, 2.4, 220);
   for (const zb of zombies) { const d = Math.hypot(zb.x - x, zb.z - z); if (d < 2.4) hitZombie(zb, 160, (zb.x - x) / (d || 1), (zb.z - z) / (d || 1), 'boom'); }
@@ -2807,7 +2809,8 @@ function hitBridge(n) {
 function guestSwingFx() {
   if (reaperT > 0) reaperFx(P.x, P.z, P.ax, P.az, SCY.r[scy] * [1, 1.45, 1.8][scyRare]);
   if (inBonus) return; const pi = tt(P.x), pj = tt(P.z); let hit = false;
-  for (let i = pi - 2; i <= pi + 2; i++) for (let j = pj - 2; j <= pj + 2; j++) { if (!inb(i, j)) continue; const n = idx(i, j), g = grid[n]; if (g !== SCRAPPILE && g !== TREE && g !== CHEST && g !== CRATE && g !== ORE && !(g === CACTUS && !landOn) && !(g === PIT && fill[n] > 0)) continue;
+  for (let i = pi - 2; i <= pi + 2; i++) for (let j = pj - 2; j <= pj + 2; j++) { if (!inb(i, j)) continue; const n = idx(i, j), g = grid[n]; if (g === BARREL) { const dx = tc(i) - P.x, dz = tc(j) - P.z, d = Math.hypot(dx, dz); if (d < 1.7 && (d < 0.9 || (dx * P.ax + dz * P.az) / d > 0.3)) { (net.swH = net.swH || []).push(n, g); SFX.fuse(); burst(tc(i), 0.7, tc(j), mat.hat, 4, 2); } continue; }
+    if (g !== SCRAPPILE && g !== TREE && g !== CHEST && g !== CRATE && g !== ORE && !(g === CACTUS && !landOn) && !(g === PIT && fill[n] > 0)) continue;
     const dx = tc(i) - P.x, dz = tc(j) - P.z, d = Math.hypot(dx, dz); if (!(d < 1.7 && (d < 0.9 || (dx * P.ax + dz * P.az) / d > 0.3))) continue;
     (net.swH = net.swH || []).push(n, g); burst(tc(i), g === PIT ? 0.2 : 0.4, tc(j), g === SCRAPPILE ? mat.metal : g === TREE ? mat.leaf : g === CACTUS ? mat.cactus : g === ORE ? mat.gem : g === CHEST ? mat.sandMound : g === PIT ? mat.filled : mat.crate, 5, 2); if (g !== PIT) wobble(tileObj[n]); hit = true; }
   if (hit) SFX.clank();
@@ -2815,7 +2818,7 @@ function guestSwingFx() {
 function doSwing() {
   if (netRole === 'guest') { P.swingCd = 0.3; P.swingT = 0.17; P.buffer = 0; SFX.swing(); trail.position.set(P.x, 0, P.z); trail.rotation.y = -Math.atan2(P.az, P.ax); trailMesh.material.opacity = 0.85; trail.scale.setScalar(SCY.r[scy] / 1.8); net.swH = []; guestSwingFx(); netSend({ t: 'sw', x: P.x, z: P.z, ax: P.ax, az: P.az, h: net.swH }); return; }
   P.swingCd = 0.3; P.swingT = 0.17; P.buffer = 0; SFX.swing(); swingJunk();
-  const sR = SCY.r[scy] * [1, 1.45, 1.8][scyRare], sC = scyRare ? Math.min(SCY.cos[scy], scyRare === 2 ? -0.25 : 0.05) : SCY.cos[scy], sD = SCY.dmg[scy] * [1, 1.25, 1.6][scyRare];
+  const sR = SCY.r[scy] * [1, 1.45, 1.8][scyRare] * (guestCtx ? 1.18 : 1), sC = scyRare ? Math.min(SCY.cos[scy], scyRare === 2 ? -0.25 : 0.05) : SCY.cos[scy], sD = SCY.dmg[scy] * [1, 1.25, 1.6][scyRare];
   trail.position.set(P.x, 0, P.z); trail.rotation.y = -Math.atan2(P.az, P.ax); trailMesh.material.opacity = 0.85; trail.scale.setScalar(sR / 1.8);
   if (scyRare === 2) { const gc = guestCtx; if (gc) { if ((gc.ancCd || 0) < time) { gc.ancCd = time + 0.9; const gx = P.x, gz = P.z; setTimeout(() => { if (net.guests && [...net.guests.values()].includes(gc) && gc.hp > 0) asGuestFull(gc, () => { P.x = gx; P.z = gz; ancientSweep(sR, sD); }, true); }, 170); } } else if ((P.ancCd || 0) < time) { P.ancCd = time + 0.9; setTimeout(() => ancientSweep(sR, sD), 170); } }
   trailMesh.material.color.setHex(scy >= 4 ? 0xffb347 : 0xfff4d6);
@@ -3151,6 +3154,7 @@ function clearBoard() {
   grid.fill(0); fill.fill(0); spawnMask.fill(0); built.fill(0); for (const pk of pickups) scene.remove(pk.m); pickups = []; version++; sealCache.clear();
 }
 function newGame(opts) {
+  adoptedWorld = false;
   mazeF = 1; canyonFill.clear(); gameMode = (opts && opts.mode) || 'normal'; shieldT = 0; if (shieldMesh) shieldMesh.visible = false;
   cardQ = []; if (cardOpen) { cardOpen = false; $('uCard').hidden = true; }
   if (attract) { attract = false; demo = null; $('demoCap').hidden = true; $('demoFade').classList.remove('on'); document.body.classList.remove('attract'); player.g.visible = true; for (const h of attractExtra) scene.remove(h); attractExtra = []; }
@@ -3173,7 +3177,7 @@ function newGame(opts) {
     const off = SPAWN_R; strip.position.set(s === 2 ? tc(HALF - off) : s === 3 ? tc(HALF + off) : 0.5, 0.008, s === 0 ? tc(HALF - off) : s === 1 ? tc(HALF + off) : 0.5);
     strip.position.y = 2.32; strip.renderOrder = 6; strip.material.fog = false; scene.add(strip); spawnStrips.push(strip);
   }
-  seeded(worldSeed, generateWorld); if (fromSave) for (const [r, nb, key] of opts.swaps || []) { doSwap(r, nb, key); swaps.push([r, nb, key]); } snapGen(); resetFog();
+  forceBiomes = fromSave && Array.isArray(opts.gbm) && opts.gbm.length === 9 ? opts.gbm : null; try { seeded(worldSeed, generateWorld); } finally { forceBiomes = null; } if (fromSave) for (const [r, nb, key] of opts.swaps || []) { doSwap(r, nb, key); swaps.push([r, nb, key]); } snapGen(); resetFog();
   Object.assign(P, { x: 0.5, z: 2.5, y: 0, vx: 0, vz: 0, hp: 100, hurtT: 9, dodgeT: 0, dodgeCd: 0, swingCd: 0, swingT: 0, buffer: 0, ax: 0, az: 1, onWall: false });
   crystal.planted = false; crystal.hp = crystal.max; zone.visible = true; glow.visible = false; plinth.visible = false;
   kills = 0; goals = []; for (const k in cnt) cnt[k] = 0; level = 1; charge = 0; toSpawn = 0; scy = 1; regen = 0; wallTough = 100; barrelUnlocked = false; CAP = 5; crystal.max = 400; crystal.hp = 400; feeding = false;
@@ -3316,7 +3320,7 @@ function handover() {
   const code = net.code, lob = (net.bkLobby || net.lobby || []).filter(x => x > 0), me = net.slot, bk = net.backup;
   if (!bk || !code || !lob.length) return false;
   const succ = Math.min(...lob), nc = nextCode(code); net.handing = true; leaveRoom('');
-  if (me === succ) { const mine = invGet(); banner('The host left', 'You are the new host · room ' + nc, 4); hostGame(nc, () => { const hp = P.hp; loadGame(bk); invSet(mine); P.hp = hp || 100; P.dead = false; player.g.visible = true; net.handing = false; netRole = 'host'; hideLobby(); roomPill(); camTarget.set(P.x, 0, P.z); net.prevGrid = new Uint8Array(grid); net.prevFill = new Uint8Array(fill); if (net.guests.size) sendWorld(); }); setTimeout(() => { if (net.handing && netRole !== 'host') { net.handing = false; gameOver('The host left'); } }, 12000); }
+  if (me === succ) { const mine = invGet(); banner('The host left', 'You are the new host · room ' + nc, 4); hostGame(nc, () => { const hp = P.hp; loadGame(bk); adoptedWorld = true; invSet(mine); P.hp = hp || 100; P.dead = false; player.g.visible = true; net.handing = false; netRole = 'host'; hideLobby(); roomPill(); camTarget.set(P.x, 0, P.z); net.prevGrid = new Uint8Array(grid); net.prevFill = new Uint8Array(fill); if (net.guests.size) sendWorld(); }); setTimeout(() => { if (net.handing && netRole !== 'host') { net.handing = false; gameOver('The host left'); } }, 12000); }
   else { banner('The host left', 'Reconnecting to the new host...', 4); const tryJoin = k => { joinGame(nc); setTimeout(() => { if (netRole === 'guest' || !net.handing) return; if (k < 3) tryJoin(k + 1); else { net.handing = false; gameOver('The host left'); } }, 7000); }; setTimeout(() => tryJoin(0), 3500); }
   return true;
 }
@@ -3361,7 +3365,8 @@ const invGet = () => ({ fish, bones, wheat, bread, gunAmmo, bowOwned, fuel, molo
 function invSet(o) { fish = o.fish; bones = o.bones; wheat = o.wheat; bread = o.bread; gunAmmo = o.gunAmmo; bowOwned = o.bowOwned; fuel = o.fuel; molotovs = o.molotovs; weapon = o.weapon; scyRare = o.scyRare; jetOn = o.jetOn; cactusBag = o.cactusBag; reaperT = o.reaperT || 0; harvestT = o.harvestT || 0; gear = o.gear; }
 function asGuestFull(G, fn, quiet) {
   if (!G.inv) G.inv = newInv(); const mine = invGet(), mount = P.mount, hp = P.hp, dead = P.dead, prev = guestCtx; if (!prev) net.hm = mount; invSet(G.inv); guestCtx = G; P.mount = null; P.hp = G.hp; P.dead = G.hp <= 0;
-  try { asGuest(G, fn); } finally { G.inv = invGet(); invSet(mine); guestCtx = prev; G.hp = Math.min(100, Math.max(G.hp, P.hp)); P.hp = hp; P.mount = mount; P.dead = dead; }
+  const far = Math.hypot(G.x - P.x, G.z - P.z) > 14, wasM = muted; if (far) muted = true;
+  try { asGuest(G, fn); } finally { muted = wasM; G.inv = invGet(); invSet(mine); guestCtx = prev; G.hp = Math.min(100, Math.max(G.hp, P.hp)); P.hp = hp; P.mount = mount; P.dead = dead; }
   if (!quiet) try { G.conn.send({ t: 'inv', inv: G.inv }); } catch (e) { }
 }
 function sendTrade(G, n) { try { G.conn.send({ t: 'trade', st: n.stock.map(st => [OFFERS.indexOf(st.o), st.left, st.o.give, st.o.get, st.o.txt]), x: n.x, z: n.z, tax: tradeTax }); } catch (e) { } }
@@ -3458,6 +3463,7 @@ function guestRecv(m) {
   if (m.t === 'full') { leaveRoom('That room is full (5 players max).'); return; }
   if (m.t === 'ia') { net.ia = m.l; return; }
   if (m.t === 'fl') { floater(m.x, m.z, m.s, m.c || undefined); return; }
+  if (m.t === 'bm') { burst(m.x, 0.5, m.z, mat.barrel, 14, 5); burst(m.x, 0.5, m.z, mat.hat, 8, 4); const d = Math.hypot(m.x - P.x, m.z - P.z); if (d < 30) { shake = Math.max(shake, 0.55 * Math.max(0.2, 1 - d / 30)); SFX.boom(); } return; }
   if (m.t === 'pzd' || m.t === 'pzl' || m.t === 'pzb') { const q = puzzles.find(o => o.id === m.id); if (!q) return; if (m.t === 'pzd') q.solved = true; if (m.t === 'pzl') { q.lit = m.lit || []; q.solved = !!m.s; } if (m.t === 'pzb' && !q.rolling) { q.rolling = { o: tileObj[q.boulder], t: 0, vis: true }; tileObj[q.boulder] = null; } pzLamps(q); return; }
   if (m.t === 'gl') { net.gl = m.g; return; }
   if (m.t === 'loot') { showLoot(...m.a); return; }
@@ -3600,13 +3606,13 @@ $('bJoin').addEventListener('click', () => { audioInit(); if (!navigator.onLine)
 $('joinCode').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') joinGame($('joinCode').value); });
 
 /* ---------- v0.22 save / continue ---------- */
-const SAVE_KEY = 'hoarder.save', SAVE_VER = 1;
+const SAVE_KEY = 'hoarder.save', SAVE_VER = 1; let adoptedWorld = false;
 let saveT = 20;
 const b64 = u8 => { let s2 = ''; for (let q = 0; q < u8.length; q += 8192) s2 += String.fromCharCode.apply(null, u8.subarray(q, q + 8192)); return btoa(s2); };
 const unb64 = str => { const s2 = atob(str), u = new Uint8Array(s2.length); for (let q = 0; q < s2.length; q++) u[q] = s2.charCodeAt(q); return u; };
 function saveGame() {
   if (attract) return;
-  if (phase !== 'live' || !crystal.planted || netRole === 'guest' || P.dead || inBonus || net.handing) return;
+  if (phase !== 'live' || !crystal.planted || netRole === 'guest' || P.dead || inBonus || net.handing || adoptedWorld) return;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(buildSave())); } catch (e) { }
 }
 function buildSave() {
@@ -3616,7 +3622,7 @@ function buildSave() {
     const fogA = new Uint8Array(N * N); for (let q = 0; q < N * N; q++) fogA[q] = fogData[q * 4 + 3];
     const mv = P.mount;
     const d = {
-      v: SAVE_VER, gv: genVer, cb: cactusBag, ua: [...unlockAnn], gd: guide ? guide.s : -1, hd: hoardeDir, sz: [...seenZ], seed: worldSeed, swaps, level, charge, points, owned: [...owned], scrap, hp: P.hp, px: P.x, pz: P.z,
+      v: SAVE_VER, gv: genVer, gbm: genBiomes, cb: cactusBag, ua: [...unlockAnn], gd: guide ? guide.s : -1, hd: hoardeDir, sz: [...seenZ], seed: worldSeed, swaps, level, charge, points, owned: [...owned], scrap, hp: P.hp, px: P.x, pz: P.z,
       wp: weapon, ast: airStock, sbu: sabCamps.map((c, q) => c.used ? q : -1).filter(q => q >= 0), frt: Math.round(forcedRaidT), pzs: puzzles.filter(q => q.save && q.solved).map(q => q.id), bh: (() => { const a = []; for (let n = 0; n < N * N; n++) if (grid[n] === HAY && built[n]) a.push(n); return a; })(), cr: [crystal.i, crystal.j, crystal.hp, crystal.max], bm: bloodMoon ? 1 : 0, tt: tradeTax, pd: [...padDir], rd: [...rode], qc: Math.round(quakeCd), sh: [...structHp].map(([n, st]) => [n, Math.round(st.hp), st.off ? 1 : 0]), sr: scyRare, sl: shedLv, sw: [SL.w.lv, +SL.w.ch.toFixed(1), SL.w.pts, Math.round(SL.w.cd)], sc: [SL.c.lv, +SL.c.ch.toFixed(1), SL.c.pts, Math.round(SL.c.cd)], pb: bellAt, cp: compAt, jp: jetOn ? 1 : 0, cc: cosmic ? [+cosmic.x.toFixed(2), +cosmic.z.toFixed(2), Math.round(cosmic.t)] : null, peaceCd: Math.round(peaceCd + (peaceT > 0 ? 300 : 0)), scares: [...scares].map(([n, sc]) => [n, Math.round(sc.hp)]), levelCd, hoardeT: hoardeOn ? 10.5 : hoardeT, hoardes: hoardeOn ? hoardes - 1 : hoardes, liveTime, kills, nights, gear, fish, bones, wheat, bread, repu, spinCharges, gunAmmo, bowOwned, fuel: Math.round(fuel), molotovs, nestNextLv, best: [bestLevel, bestTime],
       diff, fills, walls, fog: b64(fogA), visited: [...visited], farms: [...farms].map(([n, f]) => [n, +f.g.toFixed(2)]),
       veh: vehicles.map(v => [v.kind, +v.x.toFixed(2), +v.z.toFixed(2), +(v.face || 0).toFixed(2), v.fixed ? 1 : 0]),
@@ -3633,7 +3639,7 @@ function buildSave() {
   } finally { }
 }
 function readSave() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return d && d.v === SAVE_VER ? d : null; } catch (e) { return null; } }
-function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } refreshMenu(); }
+function clearSave() { if (adoptedWorld) { refreshMenu(); return; } try { localStorage.removeItem(SAVE_KEY); } catch (e) { } refreshMenu(); }
 function refreshMenu() { applyUpdate(); const d = readSave(); $('bContinue').hidden = false; $('bContinue').disabled = !d; $('contLv').innerHTML = d ? 'Lv ' + d.level : '<small>No saved game</small>'; }
 function wipeDynamic() {
   for (const v of vehicles) scene.remove(v.mesh); vehicles = [];
@@ -3647,7 +3653,7 @@ function loadGame(given) {
   const d = given || readSave(); if (!d) return;
   const wasMuted = muted; muted = true;
   try {
-    newGame({ seed: d.seed, swaps: d.swaps, gv: d.gv });
+    newGame({ seed: d.seed, swaps: d.swaps, gv: d.gv, gbm: d.gbm });
     wipeDynamic();
     P.x = d.cr[0] - HALF + 0.5; P.z = d.cr[1] - HALF + 2.5; plantAt(d.cr[0], d.cr[1]); wipeDynamic();
     d.veh = d.veh || []; d.pets = d.pets || []; d.npcs = d.npcs || []; d.junks = d.junks || []; d.pick = d.pick || []; d.diff = d.diff || []; d.fills = d.fills || []; d.walls = d.walls || []; d.farms = d.farms || []; d.nests = d.nests || []; d.owned = d.owned || []; d.visited = d.visited || [];
@@ -5421,9 +5427,10 @@ function updateNpcs(dt) {
     if (n.pack > 0) n.pack -= dt;
     { const fh = Math.hypot(n.x - n.hx, n.z - n.hz); if (fh >= (n.campR ? (n.pack > 0 ? 30 : 24) : 30)) n.goHome = true; else if (n.goHome && fh < 3) n.goHome = false; }
     if (n.alerted && !n.goHome) n.chaseT = (n.chaseT || 0) + dt; else n.chaseT = 0;
-    if (n.hostile && phase === 'live' && !n.goHome && !(P.mount && P.mount.fly) && dp < (n.pack > 0 ? 16 : night ? 11 : 8) * (n.alerted ? 1.8 : 1)) {
-      tx = P.x; tz = P.z; spd = n.campR ? 4.1 : n.kind === 'raider' ? 3.7 : 3.2; if (!n.alerted) { n.alerted = true; if (n.kind === 'raider') tip('Raiders! They hit hard.', 'raid'); }
-      if (dp < 0.9 && n.cd <= 0) { n.cd = n.campR ? 0.9 : 1.1; hurtPlayer(n.campR ? 15 : n.kind === 'raider' ? 12 : 8); n.pm.inner.rotation.x = 0.5; }
+    let hT = null, hd = P.mount && P.mount.fly ? 999 : dp; if (n.hostile && netRole === 'host') for (const G of liveGuests()) { if (G.hp <= 0 || (G.ride && G.ride.fly)) continue; const d = Math.hypot(G.x - n.x, G.z - n.z); if (d < hd) { hd = d; hT = G; } }
+    if (n.hostile && phase === 'live' && !n.goHome && hd < (n.pack > 0 ? 16 : night ? 11 : 8) * (n.alerted ? 1.8 : 1)) {
+      tx = hT ? hT.x : P.x; tz = hT ? hT.z : P.z; spd = n.campR ? 4.1 : n.kind === 'raider' ? 3.7 : 3.2; if (!n.alerted) { n.alerted = true; if (n.kind === 'raider') tip('Raiders! They hit hard.', 'raid'); }
+      if (hd < 0.9 && n.cd <= 0) { n.cd = n.campR ? 0.9 : 1.1; const dmg = n.campR ? 15 : n.kind === 'raider' ? 12 : 8; if (hT) remoteHurt(hT, dmg); else hurtPlayer(dmg); n.pm.inner.rotation.x = 0.5; }
     } else {
       n.alerted = false; if (n.goHome) { n.tx = n.hx; n.tz = n.hz; n.wanderT = 1; spd = 3.4; } else if ((n.wanderT -= dt) <= 0) { n.wanderT = 2 + Math.random() * 4; const a = Math.random() * 6.28, r = Math.random() * 4; n.tx = n.hx + Math.cos(a) * r; n.tz = n.hz + Math.sin(a) * r; } tx = n.tx; tz = n.tz;
       if (n.hp < (n.campR ? n.mhp : n.kind === 'trader' ? 80 : 120)) n.hp += dt * (n.campR ? 10 : 4);
