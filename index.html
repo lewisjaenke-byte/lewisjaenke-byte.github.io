@@ -190,7 +190,7 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 .mute svg{width:20px;height:20px}
 .tip{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 152px);transform:translateX(-50%);background:var(--glass);border:1.5px solid var(--amber);border-radius:12px;padding:8px 14px;width:max-content;max-width:calc(100vw - 32px);text-align:center;opacity:0;transition:opacity .3s}
 .tip.show{opacity:1}
-.banner{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 196px);text-align:center;font:clamp(28px,7.5vw,48px)/1 'Lilita One',sans-serif;color:var(--ink);text-shadow:0 4px 0 rgba(0,0,0,.25);opacity:0;transform:scale(.8);transition:opacity .35s,transform .35s}
+.banner{position:absolute;left:0;right:0;top:max(calc(env(safe-area-inset-top) + 196px), calc(var(--stackC, 0px) + 10px));text-align:center;font:clamp(28px,7.5vw,48px)/1 'Lilita One',sans-serif;color:var(--ink);text-shadow:0 4px 0 rgba(0,0,0,.25);opacity:0;transform:scale(.8);transition:opacity .35s,transform .35s}
 .banner.show{opacity:1;transform:scale(1)}
 .inmenu .hud>*:not(.screen),.inmenu .touch,.inmenu .pc-build,.inmenu .hint{visibility:hidden}
 #quitBox{pointer-events:auto}body.qmenu .hud>*:not(#quitBox),body.qmenu>*:not(#hud):not(canvas):not(svg):not(script){visibility:hidden!important}
@@ -358,13 +358,15 @@ body.attract .hud,body.attract #onceBar,body.attract #floaters,body.attract #mar
 #bBuild small{font-size:10px;max-width:56px;overflow:hidden;white-space:nowrap}
 .tray{position:absolute;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 160px);display:grid;grid-template-columns:repeat(3,58px);gap:8px;padding:9px;border-radius:18px;background:rgba(32,20,40,.86);max-height:calc(100dvh - env(safe-area-inset-bottom) - 160px - 190px);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;z-index:3;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .tray[hidden]{display:none}
-#tray .cbtn{position:relative;right:auto;bottom:auto;width:58px;height:58px;font-size:12px}
+#tray .cbtn{position:relative;right:auto;bottom:auto;width:var(--ts,58px);height:var(--ts,58px);font-size:var(--tf,12px)}
+#tray .cbtn small{font-size:calc(var(--tf,12px) - 1px)}
+.tray .gs{grid-column-start:1}
+.tray{grid-template-columns:repeat(var(--tc,3),var(--ts,58px))!important;gap:7px!important}
 .lefty .tray{right:auto;left:calc(env(safe-area-inset-left) + 16px)}
 @media (orientation:landscape) and (max-height:520px){
 #onceBar{flex-direction:row;bottom:calc(env(safe-area-inset-bottom) + 12px);left:calc(env(safe-area-inset-left) + 12px)}#onceBar .cbtn{width:54px;height:54px}
   .tray{bottom:calc(env(safe-area-inset-bottom) + 12px);right:calc(env(safe-area-inset-right) + 250px);grid-template-columns:repeat(4,56px);max-height:calc(100dvh - 150px)}
   .lefty .tray{right:auto;left:calc(env(safe-area-inset-left) + 250px)}
-  #tray .cbtn{width:56px;height:56px}
   .top{flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;gap:6px;top:calc(env(safe-area-inset-top) + 6px)}
   .top .row{display:contents}
   .top .pill{padding:3px 9px;font-size:14px;min-height:0}
@@ -380,6 +382,10 @@ body.attract .hud,body.attract #onceBar,body.attract #floaters,body.attract #mar
   .top .row:has(#hoarde) .nestp.pill{padding:2px 9px;font-size:11px;gap:4px}
   .top .row:has(#hoarde) #mazePill.pill svg{flex:none}
   .tree{grid-template-columns:minmax(0,1fr) min(40vw,360px);grid-template-rows:auto auto minmax(0,1fr);column-gap:16px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 60px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 12px)}
+  .bag{top:calc(env(safe-area-inset-top) + 8px)!important;right:calc(env(safe-area-inset-right) + 84px)!important;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);overflow-y:auto;overscroll-behavior:contain}
+  .loot{left:calc(env(safe-area-inset-left) + 12px);top:calc(var(--hudB, 50px) + 10px);transform:translate(0,10px) scale(.9);transform-origin:left top;max-width:min(36vw,300px)}
+  .loot.show{transform:translate(0,0) scale(1)}
+  .banner{top:calc(var(--stackC, 50px) + 6px)!important;font-size:30px}
   .tree .thead{grid-column:2;grid-row:1}.tree h2{font-size:20px}
   .tree .ttabs{grid-column:2;grid-row:2}
   .tree .tmid{grid-column:1;grid-row:1/span 3;height:100%}
@@ -610,7 +616,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.08</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.09</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -889,6 +895,7 @@ let seenZ = new Set(), scaredCats = [], peaceT = 0, peaceCd = 0, peaceFree = fal
 let runSpeed = 5.2, wallSpeed = 3.6, rollSpeed = 12.5, rollCd = 0.6, wallRunner = false, sentryMax = 0, sentryRate = 0.55, shieldMax = 0, climbTime = 0, pulseOn = false, pulseT = 8, spikedWalls = false;
 let sentries = [], shields = [];
 const levelCdFor = L => Math.round((30 + 10 * (L - 2)) * 1.25);
+const heroHid = n => !!n.hero && !n.hired && !n.free && gameMode === 'normal' && level < 5;
 const danPits = () => npcs.some(n => n.heroType === 'dan' && n.hired && !n.dead) ? 3 : 0;
 const limitFor = t => t === HAY ? (siloOn ? 4 : 0) : t === WALL ? Math.min(80, 15 + 8 * (level - 1)) : t === PIT ? Math.min(30, 3 + 2 * (level - 1)) + danPits() : t === WIRE ? Math.min(20, 5 + 2 * (level - 1)) : t === TAR ? Math.min(8, 4 + (level - 1)) : t === JUMPPAD ? (jumpOn ? jumpMax : 0) : t === GRAVPAD ? (gravOn ? 4 : 0) : t === TOTEM ? totemMax : t === SILO ? (siloOn ? 1 : 0) : t === BEAR ? (bearOn ? 6 + 2 * Math.floor(level / 3) : 0) : t === SPINNER ? spinnerMax : t === MOAT ? (moatOn ? (deepMoat ? 25 : 15) : 0) : t === DRAWB ? (drawOn ? (deepMoat ? 3 : 2) : 0) : t === KENNEL ? (kennelOn ? 1 : 0) : t === SCARE ? (scareLv ? 2 + scareLv : 0) : t === ROAD ? (roadOn ? 30 + 3 * level : 0) : t === SHED || t === COMPILER || t === BELL ? 1 : t === CACTUS ? (landOn ? 24 : 0) : t === TITAN ? (titanOn ? 5 : 0) : t === FARM ? (siloOn ? 6 + 2 * Math.floor(level / 3) : 0) : t === SENTRY ? sentryMax : t === SHIELD ? shieldMax : 999;
 const counts = {};
@@ -908,8 +915,8 @@ function tip(text, key) {
   if (/scrap/i.test(text) && !key) { const sp = $('scrap').closest('.pill'); if (sp) { sp.classList.remove('nope'); void sp.offsetWidth; sp.classList.add('nope'); } }
 }
 let bannerTimer = 0;
-const BANNER_OK = /^(The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out)/;
-function banner(text, sub, len) { if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; $('bannerT').textContent = text; $('bannerS').textContent = /^(Horde in|The host left)/.test(text) ? (sub || '') : ''; $('banner').classList.add('show'); bannerTimer = Math.min(2.2, len || 1.4); }
+const BANNER_OK = /^(The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Protect your crystal|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out)/;
+function banner(text, sub, len) { if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; $('bannerT').textContent = text; $('bannerS').textContent = /^(Horde in|The host left|Protect your crystal|Safari|Stealth|All quiet)/.test(text) ? (sub || '') : ''; $('banner').classList.add('show'); bannerTimer = Math.min(2.2, len || 1.4); }
 function floater(x, z, text, color) {
   const el = document.createElement('div'); el.className = 'floater'; el.textContent = text;
   if (color) el.style.color = color;
@@ -1098,7 +1105,7 @@ function goalPool() {
   if (visited.size < 9) out.push({ k: 'explore', t: 'Explore new areas', need: 1, get: () => visited.size });
   if (nests.length) out.push({ k: 'caves', t: 'Destroy a cavern', need: 1, get: () => cnt.caves });
   if (npcs.some(n => n.kind === 'trader' && !n.hostile)) out.push({ k: 'trades', t: 'Make a trade', need: 2, get: () => cnt.trades });
-  if (npcs.some(n => n.hero && !n.hired)) out.push({ k: 'hires', t: 'Hire a hero', need: 1, get: () => cnt.hires });
+  if (npcs.some(n => n.hero && !n.hired && !heroHid(n))) out.push({ k: 'hires', t: 'Hire a hero', need: 1, get: () => cnt.hires });
   return out;
 }
 function newGoal() {
@@ -1375,7 +1382,10 @@ function makeBridge(n, axis, water) {
 const inScene = o => { while (o) { if (o === scene) return true; o = o.parent; } return false; };
 const animLm = [], puffs = [], puffGeo = new THREE.IcosahedronGeometry(0.22, 0);
 function puff(x, y, z, col) { if (puffs.length > 60) return; const m = new THREE.Mesh(puffGeo, new THREE.MeshLambertMaterial({ color: col || 0x8a8580, transparent: true, opacity: 0.75, flatShading: true, depthWrite: false })); m.position.set(x + (Math.random() - 0.5) * 0.15, y, z + (Math.random() - 0.5) * 0.15); scene.add(m); puffs.push({ m, t: 0 }); }
-function updatePuffs(dt) { for (const p2 of puffs) { p2.t += dt; p2.m.position.y += dt * 0.9; p2.m.position.x += dt * 0.25; p2.m.scale.setScalar(1 + p2.t * 1.6); p2.m.material.opacity = Math.max(0, 0.75 - p2.t * 0.3); if (p2.t > 2.5 && p2.m.parent) { scene.remove(p2.m); p2.m.material.dispose(); } } if (puffs.length && puffs[0].t > 2.5) { for (let q = puffs.length - 1; q >= 0; q--) if (puffs[q].t > 2.5) puffs.splice(q, 1); } }
+const wobs = [];
+function wobble(o) { if (!o) return; const w = wobs.find(q => q.o === o); if (w) { w.t = 0; return; } wobs.push({ o, t: 0, s0: o.scale.x, r0: o.rotation.z }); }
+function updateWobs(dt) { for (let q = wobs.length - 1; q >= 0; q--) { const w = wobs[q]; w.t += dt; const k = Math.min(1, w.t / 0.22); const b = Math.sin(k * Math.PI); w.o.scale.set(w.s0 * (1 + 0.16 * b), w.s0 * (1 - 0.1 * b), w.s0 * (1 + 0.16 * b)); w.o.rotation.z = w.r0 + Math.sin(k * Math.PI * 3) * 0.14 * (1 - k); if (k >= 1) { w.o.scale.setScalar(w.s0); w.o.rotation.z = w.r0; wobs.splice(q, 1); } } }
+function updatePuffs(dt) { updateWobs(dt); for (const p2 of puffs) { p2.t += dt; p2.m.position.y += dt * 0.9; p2.m.position.x += dt * 0.25; p2.m.scale.setScalar(1 + p2.t * 1.6); p2.m.material.opacity = Math.max(0, 0.75 - p2.t * 0.3); if (p2.t > 2.5 && p2.m.parent) { scene.remove(p2.m); p2.m.material.dispose(); } } if (puffs.length && puffs[0].t > 2.5) { for (let q = puffs.length - 1; q >= 0; q--) if (puffs[q].t > 2.5) puffs.splice(q, 1); } }
 const MAKERS = { [GRAVE]: makeGrave, [QSAND]: makeQsand, [HAY]: makeHay, [SCRAPPILE]: makeScrap, [TREE]: () => { const t = makeTree(); t.userData.hp = 2; return t; }, [ROCK]: makeRock, [BARREL]: makeBarrel, [CACTUS]: makeCactus, [CHEST]: makeChest, [CRATE]: makeCrate, [ORE]: makeOre, [RUIN]: makeRuin, [CLIFF]: makeCliff, [CAR]: makeCar };
 function spawnPickup(i, j, kind) {
   const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), kind === 'seed' ? mat.seed : mat.sap); m.position.set(tc(i), 0.45, tc(j)); scene.add(m);
@@ -2073,12 +2083,17 @@ function feedStruct(k) {
 const shedCost = ni => Math.round((70 + 70 * ni) * priceK()), SHED_UP = [0, 0, 150, 350, 650, 1000], shedUpCost = () => Math.round(SHED_UP[shedLv + 1] * priceK());
 function upgradeShed() { if (shedLv >= 5) return; const c = shedUpCost(); if (scrap < c) { SFX.bonk(); return; } scrap -= c; shedLv++; refreshShed(); SFX.repair(); setTimeout(() => SFX.levelUp(), 150); if (shedAt >= 0) burst(tc(shedAt % N), 1 + shedLv * 0.5, tc((shedAt / N) | 0), mat.wood, 20, 3); renderTree(); }
 let naT = 0;
-function updateNA(dt) { if ((naT -= dt) > 0) return; naT = 0.25; const live = phase === 'live'; if (landOn) { setText('cactN', String(cactusBag)); setText('cactN2', String(cactusBag)); } setText('lightN', String(lightStock)); setText('lightN2', String(lightStock));
+function updateNA(dt) { if ((naT -= dt) > 0) return; naT = 0.25; const live = phase === 'live'; if (landOn) { setText('cactN', String(cactusBag)); setText('cactN2', String(cactusBag)); } if (phase === 'live' && maxedKey() !== maxKey) updateBuildButtons(); setText('lightN', String(lightStock)); setText('lightN2', String(lightStock));
   for (const [bb, pp, t] of PRICE_BTNS) { const na = live && (scrap < costOf(t) || (counts[t] || 0) >= limitFor(t)); for (const id of [bb, pp]) { const el = $(id); if (el && el.classList.contains('na') !== na) el.classList.toggle('na', na); } }
   const tb = $('bTree'); if (tb) { const na = live && !(nearCrystal() || onPad()) && netRole !== 'guest'; if (tb.classList.contains('na') !== na) tb.classList.toggle('na', na); } }
+const isMaxed = t => (counts[t] || 0) >= limitFor(t);
+let BTN_TYPE = null, maxKey = '';
+function maxedKey() { if (!BTN_TYPE) return ''; let k = ''; for (const a in BTN_TYPE) if (isMaxed(BTN_TYPE[a])) k += a; return k + '|' + buildMode; }
 function updateBuildButtons() {
-  setTimeout(() => { const any = [...$('tray').children].some(b => !b.hidden); $('bBuild').hidden = !any; if (!any) $('tray').hidden = true; const anyO = [...$('onceBar').children].some(b => !b.hidden); $('onceBar').hidden = !anyO || phase !== 'live'; }, 0);
-  for (const [a, b, ok] of [['bWall', 'pWall', wallsOn], ['bPit', 'pPit', pitsOn], ['bErase', 'pErase', wallsOn || pitsOn || wireOn], ['bWire', 'pWire', wireOn], ['bTar', 'pTar', tarOn], ['bJump', 'pJump', jumpOn], ['bGrav', 'pGrav', gravOn], ['bTotem', 'pTotem', totemMax > 0], ['bSilo', 'pSilo', siloOn && siloAt < 0], ['bFarm', 'pFarm', siloOn], ['bMoat', 'pMoat', moatOn], ['bDrawb', 'pDrawb', drawOn], ['bBear', 'pBear', bearOn], ['bSpinner', 'pSpinner', spinnerMax > 0], ['bKennel', 'pKennel', kennelOn && kennelAt < 0], ['bScare', 'pScare', scareLv > 0], ['bRoad', 'pRoad', roadOn], ['bShed', 'pShed', crystal.planted && shedAt < 0 && isUnlocked(SHED)], ['bComp', 'pComp', crystal.planted && compAt < 0 && isUnlocked(COMPILER)], ['bBell', 'pBell', crystal.planted && bellAt < 0 && isUnlocked(BELL)], ['bTitan', 'pTitan', titanOn], ['bCact', 'pCact', landOn], ['bLight', 'pLight', lightStock > 0], ['bHay', 'pHay', siloOn], ['bBarrel', 'pBarrel', barrelUnlocked], ['bSentry', 'pSentry', sentryMax > 0], ['bShield', 'pShield', shieldMax > 0]]) { $(a).hidden = !ok; $(b).hidden = !ok; }
+  if (!BTN_TYPE) try { const m = { bHay: HAY }; for (const [a, , t] of PRICE_BTNS) if (t !== SHED && t !== COMPILER && t !== BELL && t !== SILO && t !== KENNEL && t !== CACTUS) m[a] = t; BTN_TYPE = m; } catch (e) { }
+  maxKey = maxedKey();
+  setTimeout(() => { layoutTray(); const any = [...$('tray').children].some(b => !b.hidden); $('bBuild').hidden = !any; if (!any) $('tray').hidden = true; const anyO = [...$('onceBar').children].some(b => !b.hidden); $('onceBar').hidden = !anyO || phase !== 'live'; }, 0);
+  for (const [a, b, ok] of [['bWall', 'pWall', wallsOn], ['bPit', 'pPit', pitsOn], ['bErase', 'pErase', wallsOn || pitsOn || wireOn], ['bWire', 'pWire', wireOn], ['bTar', 'pTar', tarOn], ['bJump', 'pJump', jumpOn], ['bGrav', 'pGrav', gravOn], ['bTotem', 'pTotem', totemMax > 0], ['bSilo', 'pSilo', siloOn && siloAt < 0], ['bFarm', 'pFarm', siloOn], ['bMoat', 'pMoat', moatOn], ['bDrawb', 'pDrawb', drawOn], ['bBear', 'pBear', bearOn], ['bSpinner', 'pSpinner', spinnerMax > 0], ['bKennel', 'pKennel', kennelOn && kennelAt < 0], ['bScare', 'pScare', scareLv > 0], ['bRoad', 'pRoad', roadOn], ['bShed', 'pShed', crystal.planted && shedAt < 0 && isUnlocked(SHED)], ['bComp', 'pComp', crystal.planted && compAt < 0 && isUnlocked(COMPILER)], ['bBell', 'pBell', crystal.planted && bellAt < 0 && isUnlocked(BELL)], ['bTitan', 'pTitan', titanOn], ['bCact', 'pCact', landOn], ['bLight', 'pLight', lightStock > 0], ['bHay', 'pHay', siloOn], ['bBarrel', 'pBarrel', barrelUnlocked], ['bSentry', 'pSentry', sentryMax > 0], ['bShield', 'pShield', shieldMax > 0]]) { const t = BTN_TYPE ? BTN_TYPE[a] : undefined; const show = ok && !(t !== undefined && buildMode !== t && isMaxed(t)); $(a).hidden = !show; $(b).hidden = !show; }
 }
 function setTowerLook() {
   const h = climbTime >= 4 ? 1.9 : climbTime >= 3 ? 1.1 : 0.24;
@@ -2086,7 +2101,8 @@ function setTowerLook() {
 }
 function refreshPits() { for (let n = 0; n < N * N; n++) if (grid[n] === PIT) setPitVisual(n); version++; computeFlow(); }
 const UNLOCK_LV = { [COMPILER]: 3, [SHED]: 4, [BELL]: 5 }; let unlockAnn = new Set(), placedAt = new Map(), undoStack = [];
-function undoReady() { while (undoStack.length) { const n = undoStack[undoStack.length - 1]; if (built[n] && grid[n] !== EMPTY && time - (placedAt.get(n) ?? -99) < 10) return n; undoStack.pop(); } return -1; }
+const UNDO_T = 5;
+function undoReady() { while (undoStack.length) { const n = undoStack[undoStack.length - 1]; if (built[n] && grid[n] !== EMPTY && time - (placedAt.get(n) ?? -99) < UNDO_T) return n; undoStack.pop(); } return -1; }
 function undoBuild() { const n = undoReady(); if (n < 0) { SFX.bonk(); return; } const keep = buildMode; const ok = place(n % N, (n / N) | 0, ERASE) !== false && (netRole === 'guest' || grid[n] === EMPTY); buildMode = keep; if (!ok) { if (gate('undofar', 500)) floater(tc(n % N), tc((n / N) | 0), 'Get closer to undo', '#ffd166'); return; } undoStack.pop(); floater(tc(n % N), tc((n / N) | 0), 'Undone · refunded', '#7be08a'); }
 const isUnlocked = t => t === BELL ? level >= 5 : t === SHED ? (hoardes >= 1 && !hoardeOn) || hoardes >= 2 || level >= 7 : (hoardes >= 2 && !hoardeOn) || hoardes >= 3 || level >= 8;
 const UNLOCK_TXT = { [COMPILER]: ['Compiler unlocked', 'Place it free. Feed it scrap for power upgrades', 'bComp'], [SHED]: ['Workshop unlocked', 'Place it free. Feed it scrap for vehicles, pets & gear', 'bShed'], [BELL]: ['Peace bell unlocked', 'Place it free. Ring it to hold off the Horde', 'bBell'] };
@@ -2217,7 +2233,8 @@ const TSTEPS = [
   GSTEPS[2], GSTEPS[3], GSTEPS[4], GSTEPS[5], GSTEPS[6],
   tInfo('Each pit holds a few zombies. The tally on it counts them. Swing at a full pit to dig it out for scrap', 8),
   GSTEPS[7],
-  { t: () => lastInput === 'touch' ? 'Open your bag (top right)' : 'Press I to open your bag', h: () => lastInput === 'touch' ? 'bBag' : null, done: () => !$('bag').hidden },
+  { t: () => 'Close the menu', h: () => 'bTreeClose', skip: () => !treeOpen, done: () => !treeOpen },
+  { t: () => treeOpen ? 'Close the menu' : lastInput === 'touch' ? 'Open your bag (top right)' : 'Press I to open your bag', h: () => treeOpen ? 'bTreeClose' : lastInput === 'touch' ? 'bBag' : null, done: () => !$('bag').hidden },
   tInfo('Weapons, armour and food live here. Bread heals you', 6),
   tInfo('Out in the world: chests, traders, ruins and glowing gateways to mini-games. Explore between hordes!', 8),
   tInfo('The Workshop (vehicles, pets) unlocks after your first horde, the Compiler (power upgrades) after the second', 8),
@@ -2237,7 +2254,7 @@ function updateGuide(dt) {
   const box = $('guide');
   const overlay = quitPause || mg || !$('menu').hidden || ['quitBox', 'petBox', 'setBox', 'lobby', 'newAsk', 'modeAsk', 'trade'].some(id => { const e = $(id); return e && !e.hidden; });
   if (!guide || attract || phase === 'menu' || phase === 'over' || inBonus || cardOpen || overlay) { if (!box.hidden) box.hidden = true; $('gHand').hidden = true; if (guide && phase === 'over') guideEnd(false); return; }
-  const STEPS = guide.tut ? TSTEPS : GSTEPS; if (guide.tut && guide.s < T_HORDE && !hoardeOn) hoardeT = Math.max(hoardeT, 400);
+  const STEPS = guide.tut ? TSTEPS : GSTEPS; if (guide.tut && guide.s < T_HORDE && !hoardeOn) { hoardeT = Math.max(hoardeT, 400); if (crystal.planted && crystal.hp < crystal.max) { crystal.hp = crystal.max; if (gate('tutCrys', 6000)) { banner('Protect your crystal!', 'A zombie is attacking it. Go slice it', 2.6); tempMark(tc(crystal.i), tc(crystal.j), '#ff6b6b', 'star', 4); } } }
   let st = STEPS[guide.s]; if (!st) { guideEnd(true); return; } setHidden('gSkip', !!guide.tut);
   if (guide.init !== guide.s) { if (st.skip && st.skip(guide)) { guide.s++; return; } guide.init = guide.s; st.init && st.init(guide); }
   guide.t -= dt;
@@ -2507,8 +2524,15 @@ function hitBridge(n) {
   if (netRole === 'host') for (const G of liveGuests()) if (G.hp > 0 && on(G.x, G.z)) { asGuestFull(G, () => dropAllGear(L[0], L[1]), true); G.hp = 0; fell++; }
   if (fell) floater(L[0], L[1], fell + ' fell!', '#ff6b3d');
 }
+function guestSwingFx() {
+  if (inBonus) return; const pi = tt(P.x), pj = tt(P.z); let hit = false;
+  for (let i = pi - 2; i <= pi + 2; i++) for (let j = pj - 2; j <= pj + 2; j++) { if (!inb(i, j)) continue; const n = idx(i, j), g = grid[n]; if (g !== SCRAPPILE && g !== TREE && g !== CHEST && g !== CRATE && g !== ORE && !(g === CACTUS && !landOn) && !(g === PIT && fill[n] > 0)) continue;
+    const dx = tc(i) - P.x, dz = tc(j) - P.z, d = Math.hypot(dx, dz); if (!(d < 1.7 && (d < 0.9 || (dx * P.ax + dz * P.az) / d > 0.3))) continue;
+    burst(tc(i), g === PIT ? 0.2 : 0.4, tc(j), g === SCRAPPILE ? mat.metal : g === TREE ? mat.leaf : g === CACTUS ? mat.cactus : g === ORE ? mat.gem : g === CHEST ? mat.sandMound : g === PIT ? mat.filled : mat.crate, 5, 2); if (g !== PIT) wobble(tileObj[n]); hit = true; }
+  if (hit) SFX.clank();
+}
 function doSwing() {
-  if (netRole === 'guest') { P.swingCd = 0.3; P.swingT = 0.17; P.buffer = 0; SFX.swing(); trail.position.set(P.x, 0, P.z); trail.rotation.y = -Math.atan2(P.az, P.ax); trailMesh.material.opacity = 0.85; trail.scale.setScalar(SCY.r[scy] / 1.8); netSend({ t: 'sw', x: P.x, z: P.z, ax: P.ax, az: P.az }); return; }
+  if (netRole === 'guest') { P.swingCd = 0.3; P.swingT = 0.17; P.buffer = 0; SFX.swing(); trail.position.set(P.x, 0, P.z); trail.rotation.y = -Math.atan2(P.az, P.ax); trailMesh.material.opacity = 0.85; trail.scale.setScalar(SCY.r[scy] / 1.8); netSend({ t: 'sw', x: P.x, z: P.z, ax: P.ax, az: P.az }); guestSwingFx(); return; }
   P.swingCd = 0.3; P.swingT = 0.17; P.buffer = 0; SFX.swing(); swingJunk();
   const sR = SCY.r[scy] * [1, 1.45, 1.8][scyRare], sC = scyRare ? Math.min(SCY.cos[scy], scyRare === 2 ? -0.25 : 0.05) : SCY.cos[scy], sD = SCY.dmg[scy] * [1, 1.25, 1.6][scyRare];
   trail.position.set(P.x, 0, P.z); trail.rotation.y = -Math.atan2(P.az, P.ax); trailMesh.material.opacity = 0.85; trail.scale.setScalar(sR / 1.8);
@@ -2540,13 +2564,13 @@ function doSwing() {
       floater(tc(i), tc(j), '+' + got); burst(tc(i), 0.2, tc(j), mat.filled, 4); SFX.coins(1);
     } else if (g === SCRAPPILE) {
       const o = tileObj[n]; o.userData.hp--; scrap += 4; floater(tc(i), tc(j), '+4'); burst(tc(i), 0.3, tc(j), mat.metal, 5); SFX.clank(); SFX.coin();
-      o.scale.setScalar(0.6 + 0.13 * o.userData.hp); tip('Scrap piles give scrap. Keep swinging.', 'scrappile');
+      o.scale.setScalar(0.6 + 0.13 * o.userData.hp); { const w = wobs.find(q => q.o === o); if (w) w.s0 = o.scale.x; } wobble(o); tip('Scrap piles give scrap. Keep swinging.', 'scrappile');
       if (o.userData.hp <= 0) { removeTile(n); computeFlow(); }
     } else if (g === TREE || g === CACTUS || g === CHEST || g === CRATE || g === ORE) {
       const o = tileObj[n]; if (!o) continue; o.userData.hp = (o.userData.hp || 1) - 1; const x = tc(i), z = tc(j);
       const hitGain = g === TREE ? 2 : g === CHEST ? 3 : g === ORE ? 4 : g === CACTUS ? 2 : 0;
       if (hitGain) { scrap += hitGain; floater(x, z, '+' + hitGain); SFX.coin(); }
-      burst(x, 0.5, z, g === TREE ? mat.leaf : g === CACTUS ? mat.cactus : g === ORE ? mat.gem : g === CHEST ? mat.sandMound : mat.crate, 5, 2); SFX.clank();
+      burst(x, 0.5, z, g === TREE ? mat.leaf : g === CACTUS ? mat.cactus : g === ORE ? mat.gem : g === CHEST ? mat.sandMound : mat.crate, 5, 2); SFX.clank(); wobble(o);
       if (o.userData.hp <= 0) {
         if (g === CHEST) { scrap += 25; floater(x, z, '+25 chest!', '#ffe066'); SFX.coins(6); }
         if (g === CRATE) { const sup = o.userData.supply || o.userData.rich, v = o.userData.rich ? 40 : sup ? 30 : 15 + (Math.random() * 16 | 0); scrap += v; showLoot('scrap', '+' + v + ' scrap', o.userData.rich ? 'Hidden stash' : sup ? 'Supply crate' : 'Loot crate'); SFX.coins(4); if (Math.random() < (o.userData.rich ? 0.7 : sup ? 0.45 : 0.15)) setTimeout(() => dropGear(x, z, sup ? 1 : 0), 300); if (o.userData.supply) heli.crate = -1; cnt.crates++; }
@@ -2578,7 +2602,7 @@ function dodge() {
   if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
   const l = Math.hypot(mx, mz);
   P.dx = l > 0.1 ? mx / l : P.ax; P.dz = l > 0.1 ? mz / l : P.az;
-  P.rollId = (P.rollId || 0) + 1; P.dodgeT = 0.22; P.dodgeCd = rollCd * (1 - 0.1 * gear.feet); SFX.roll(); { const ok = time - (P.lastSafe ?? -9) >= 0.9; if (ok) P.lastSafe = time; P.safeT = ok ? 0.22 + 0.25 : 0; P.safeOk = ok; }
+  P.rollId = (P.rollId || 0) + 1; P.dodgeT = 0.22; P.glide = 0; P.rk = 1; if (!(P.rollPh > 0)) P.rollPh = 0; P.dodgeCd = rollCd * (1 - 0.1 * gear.feet); SFX.roll(); { const ok = time - (P.lastSafe ?? -9) >= 0.9; if (ok) P.lastSafe = time; P.safeT = ok ? 0.22 + 0.25 : 0; P.safeOk = ok; }
   if (dashOn) { P.chain = time - (P.lastRoll || -9) < 1.3 ? (P.chain || 0) + 1 : 1; P.lastRoll = time; if (P.chain >= 3) { P.chain = 0; P.dash = 3; P.dodgeT = 0.34; P.dodgeCd = rollCd; if (P.safeOk) P.safeT = 0.34 + 0.25; burst(P.x, 0.4, P.z, mat.gem, 12, 4); tone({ type: SQ, f: 300, f2: 1400, t: 0.25, v: 0.07 }); shake = 0.3; } }
 }
 function knockOffWall(z) { const i = tt(P.x), j = tt(P.z); let best = null, bd = -1; for (const [a, b] of D4) { if (solid(i + a, j + b, true)) continue; const d = Math.hypot(tc(i + a) - z.x, tc(j + b) - z.z); if (d > bd) { bd = d; best = [i + a, j + b]; } } if (!best) return; P.onWall = false; P.x = tc(best[0]); P.z = tc(best[1]); P.vx = P.vz = 0; SFX.drop(); shake = Math.max(shake, 0.35); floater(P.x, P.z, 'Knocked off!', '#ff8a7a'); }
@@ -2757,7 +2781,14 @@ hold('bJump', () => { SFX.click(); setBuild(JUMPPAD); }); hold('pJump', () => se
 hold('bTotem', () => { SFX.click(); setBuild(TOTEM); }); hold('bSilo', () => { SFX.click(); setBuild(SILO); }); for (const [bt, pt, ty] of [['bCact', 'pCact', CACTUS], ['bMoat', 'pMoat', MOAT], ['bDrawb', 'pDrawb', DRAWB], ['bBear', 'pBear', BEAR], ['bSpinner', 'pSpinner', SPINNER], ['bKennel', 'pKennel', KENNEL], ['bScare', 'pScare', SCARE], ['bRoad', 'pRoad', ROAD], ['bCact', 'pCact', CACTUS], ['bShed', 'pShed', SHED], ['bTitan', 'pTitan', TITAN], ['bComp', 'pComp', COMPILER], ['bBell', 'pBell', BELL]]) { hold(bt, () => { SFX.click(); setBuild(ty); }); hold(pt, () => setBuild(ty)); } hold('pSilo', () => setBuild(SILO)); hold('bFarm', () => { SFX.click(); setBuild(FARM); }); hold('pFarm', () => setBuild(FARM)); hold('pTotem', () => setBuild(TOTEM)); hold('pShield', () => setBuild(SHIELD));
 hold('bBag', () => toggleBag());
 $('bLight').addEventListener('click', e => { e.stopPropagation(); if (netRole === 'guest') { netSend({ t: 'light' }); SFX.click(); return; } tryPlaceLight(); });
-for (const id of ['bWall', 'bPit', 'bErase', 'bWire', 'bTar', 'bBarrel', 'bJump', 'bGrav', 'bTotem', 'bSentry', 'bShield', 'bMoat', 'bDrawb', 'bBear', 'bSpinner', 'bScare', 'bRoad', 'bTitan', 'bFarm', 'bCact', 'bLight', 'bHay']) if ($(id)) $('tray').appendChild($(id));
+const TRAY_GROUPS = [['bWall', 'bPit', 'bErase'], ['bWire', 'bTar', 'bBarrel', 'bBear', 'bSpinner', 'bTotem'], ['bSentry', 'bShield', 'bTitan', 'bScare', 'bLight'], ['bRoad', 'bJump', 'bGrav', 'bMoat', 'bDrawb'], ['bFarm', 'bHay', 'bCact']];
+for (const id of TRAY_GROUPS.flat()) if ($(id)) $('tray').appendChild($(id));
+function layoutTray() {
+  const tr = $('tray'); let n = 0; for (const grp of TRAY_GROUPS) { let first = true; for (const id of grp) { const b = $(id); if (!b) continue; b.classList.remove('gs'); if (b.hidden) continue; n++; if (first) { b.classList.add('gs'); first = false; } } }
+  const land = innerWidth > innerHeight && innerHeight <= 520, [c, sz] = land ? (n <= 8 ? [4, 56] : n <= 15 ? [5, 50] : [6, 46]) : (n <= 9 ? [3, 58] : n <= 16 ? [4, 52] : [5, 46]);
+  tr.style.setProperty('--tc', c); tr.style.setProperty('--ts', sz + 'px'); tr.style.setProperty('--tf', (sz >= 56 ? 12 : sz >= 50 ? 11 : 10) + 'px');
+}
+addEventListener('resize', () => layoutTray());
 for (const id of ['bShed', 'bComp', 'bBell', 'bKennel', 'bSilo']) if ($(id)) { $(id).classList.add('once'); $('onceBar').appendChild($(id)); }
 for (const id of ['pShed', 'pComp', 'pBell', 'pKennel', 'pSilo']) if ($(id)) $(id).classList.add('once');
 hold('bBuild', () => { SFX.click(); if (buildMode) { setBuild(0); $('tray').hidden = false; } else $('tray').hidden = !$('tray').hidden; });
@@ -2950,7 +2981,7 @@ function leaveRoom(msg) {
   netRole = null; net.code = ''; hideLobby(); roomPill(); if (phase === 'menu') { $('menu').hidden = false; $('coopBox').hidden = false; refreshMenu(); } coopStatus(msg || '');
 }
 function autoPlant() { let bestT = null, bd = 1e9; for (let j = Z0; j < Z1; j++) for (let i = Z0; i < Z1; i++) { if (grid[idx(i, j)] !== EMPTY || spawnMask[idx(i, j)]) continue; const d = (i - HALF) ** 2 + (j - HALF) ** 2; if (d < bd) { bd = d; bestT = [i, j]; } } if (bestT) plantAt(bestT[0], bestT[1]); }
-function startCoop(cont) { if (netRole !== 'host') return; hideLobby(); audioInit(); if (cont && readSave()) loadGame(); else { newGame(); autoPlant(); } sendWorld(); roomPill(); }
+function startCoop(cont) { if (netRole !== 'host') return; hideLobby(); audioInit(); if (cont && readSave()) { loadGame(); if (gameMode !== 'normal') { gameMode = 'normal'; shieldT = 0; if (shieldMesh) shieldMesh.visible = false; if (guide && guide.tut) guideEnd(false); } } else { newGame({ mode: 'normal' }); autoPlant(); } sendWorld(); roomPill(); }
 /* --- host --- */
 async function hostGame(fixed, after) {
   if (typeof RTCPeerConnection === 'undefined' && !LOOP) { coopStatus('This browser blocks co-op. Open lewisjaenke-byte.github.io instead.'); return; }
@@ -3053,7 +3084,7 @@ function hostTick(dt) {
   const gs = liveGuests();
   if ((net.bkT = (net.bkT === undefined ? 2 : net.bkT) - dt) <= 0) { net.bkT = 40; sendBackup(); }
   for (const v of vehicles) { const G = v.riderG; if (!G) continue; if (!gs.includes(G) || G.hp <= 0) { v.riderG = null; if (G) G.ride = null; continue; }
-    const sp = Math.hypot(G.x - v.x, G.z - v.z) / Math.max(dt, 0.001); v.face = G.face || 0; v.x = G.x; v.z = G.z; v.mesh.position.set(v.x, 0, v.z); v.mesh.rotation.y = v.face;
+    const sp = Math.hypot(G.x - v.x, G.z - v.z) / Math.max(dt, 0.001); v.face = G.face || 0; v.x = G.x; v.z = G.z; { const ap = G.av.g.position; v.mesh.position.set(ap.x, 0, ap.z); v.mesh.rotation.y = G.av.g.rotation.y; }
     if (VEH[v.kind] && VEH[v.kind].ram && sp > 4) for (const z of zombies) { if (z.dead || (z.ramCd = (z.ramCd || 0) - dt) > 0) continue; const d = Math.hypot(z.x - v.x, z.z - v.z); if (d < 0.95) { z.ramCd = 0.5; hitZombie(z, 45, (z.x - v.x) / (d || 1), (z.z - v.z) / (d || 1), 'ram'); } } }
   if ((net.iaT = (net.iaT || 0) - dt) <= 0) { net.iaT = 0.25; for (const G of gs) { let l = ''; if (G.hp > 0 && phase === 'live' && !G.seat) asGuestFull(G, () => { const it = getInteract(); l = it && it.act ? it.label : ''; }, true); if (l !== G.ia) { G.ia = l; try { G.conn.send({ t: 'ia', l }); } catch (e) { } } if (G.trade && (G.trade.dead || Math.hypot(G.trade.x - G.x, G.trade.z - G.z) > 3.5)) { G.trade = null; try { G.conn.send({ t: 'tradeX' }); } catch (e) { } } } }
   for (const G of gs) {
@@ -3077,9 +3108,9 @@ function hostTick(dt) {
   if ((net.gridT -= dt) <= 0) { net.gridT = 0.25; flushGrid(); }
   if ((net.actT -= dt) <= 0) {
     net.actT = 0.2;
-    netSend({ t: 'a', npcs: npcs.filter(n => !n.dead).map(n => [n.hero ? 'hero:' + n.heroType : n.kind, +n.x.toFixed(2), +n.z.toFixed(2), +n.face.toFixed(2), n.hostile ? 1 : 0]),
+    netSend({ t: 'a', npcs: npcs.filter(n => !n.dead && !heroHid(n)).map(n => [n.hero ? 'hero:' + n.heroType : n.kind, +n.x.toFixed(2), +n.z.toFixed(2), +n.face.toFixed(2), n.hostile ? 1 : 0]),
       pets: pets.map(pt => [pt.kind, +pt.x.toFixed(2), +pt.z.toFixed(2), +(pt.face || 0).toFixed(2)]),
-      veh: vehicles.map(v => [v.kind, +v.x.toFixed(2), +v.z.toFixed(2), +(v.face || 0).toFixed(2), v.fixed ? 1 : 0]),
+      veh: vehicles.map(v => [v.kind, +v.x.toFixed(2), +v.z.toFixed(2), +(v.face || 0).toFixed(2), v.fixed ? 1 : 0, P.mount === v ? 0 : v.riderG ? v.riderG.slot : -1]),
       bg: inBonus && BL && BL.got ? BL.got : null, sd: sites.map(st => [st.kind, +st.x.toFixed(2), +st.z.toFixed(2), [...st.done]]), bc: inBonus && BL && BL.chests ? BL.chests.map(c => c.open ? 1 : 0) : null, gw: gateway && !inBonus ? [+gateway.x.toFixed(2), +gateway.z.toFixed(2)] : null, nests: nests.filter(nt => !nt.dead).map(nt => [nt.tiles[0], Math.round(nt.hp), nt.max]), mys: mystery ? [mystery.x, mystery.z] : null, up: [...owned], c2: crystal2.planted ? [crystal2.i, crystal2.j, Math.round(crystal2.hp), crystal2.max] : null, c1: [crystal.i, crystal.j] });
   }
 }
@@ -3174,7 +3205,7 @@ function guestActors(m) {
   reconcile(pets, m.pets, d => { addPet(d[0], d[1], d[2]); return pets.pop(); }, pt => scene.remove(pt.mesh), pt => pt.kind);
   m.pets.forEach((d, q) => { const pt = pets[q]; pt.gx = d[1]; pt.gz2 = d[2]; pt.face = d[3]; });
   reconcile(vehicles, m.veh, d => { const v = addVehicle(d[0], d[1], d[2]); vehicles.pop(); return v; }, v => scene.remove(v.mesh), v => v.kind);
-  m.veh.forEach((d, q) => { const v = vehicles[q]; v.gx = d[1]; v.gz2 = d[2]; v.face = d[3]; if (!!d[4] !== !!v.fixed) { v.fixed = !!d[4]; scene.remove(v.mesh); v.mesh = vehMesh(v.kind, v.fixed); scene.add(v.mesh); } });
+  m.veh.forEach((d, q) => { const v = vehicles[q]; v.gx = d[1]; v.gz2 = d[2]; v.face = d[3]; v.rider = d[5] ?? -1; if (!!d[4] !== !!v.fixed) { v.fixed = !!d[4]; scene.remove(v.mesh); v.mesh = vehMesh(v.kind, v.fixed); scene.add(v.mesh); } });
   const want = new Set(m.nests.map(d => d[0]));
   for (const nt of nests) if (!want.has(nt.tiles[0])) { scene.remove(nt.mesh); burst(nt.x, 0.8, nt.z, mat.rock, 14, 4); nt.dead = true; }
   nests = nests.filter(nt => !nt.dead);
@@ -3196,7 +3227,7 @@ function guestStep(dt) {
   for (const o of net.others.values()) { const h = o.st, a = o.av; if (!h) continue; a.g.visible = !!h[8]; smoothTo(o, a, h[1], h[2], dt); a.g.position.y = h[7]; nameTag(a, nameOf(h[0])); avTick(a, dt); if (h[9] !== undefined) avGear(a, h[9]); a.g.rotation.y = h[6] ? a.g.rotation.y + dt * 38 : h[3]; a.inner.rotation.x = h[5] ? a.inner.rotation.x + dt * 20 : 0; a.roll.position.y = 0.5 + (h[5] ? 0 : Math.abs(Math.sin(time * 9)) * 0.04); }
   for (const n of npcs) if (n.gx !== undefined) { n.x += (n.gx - n.x) * k; n.z += (n.gz2 - n.z) * k; n.pm.g.position.set(n.x, 0, n.z); n.pm.g.rotation.y = n.face; if (n.pm.coin) n.pm.coin.rotation.z += dt * 3; }
   for (const pt of pets) if (pt.gx !== undefined) { pt.x += (pt.gx - pt.x) * k; pt.z += (pt.gz2 - pt.z) * k; pt.mesh.position.set(pt.x, 0, pt.z); pt.mesh.rotation.y = pt.face; }
-  for (const v of vehicles) if (v.gx !== undefined && v !== P.mount) { v.x += (v.gx - v.x) * k; v.z += (v.gz2 - v.z) * k; v.mesh.position.set(v.x, 0, v.z); v.mesh.rotation.y = v.face; }
+  for (const v of vehicles) if (v.gx !== undefined && v !== P.mount) { const ro = v.rider >= 0 && v.rider !== net.slot ? net.others.get(v.rider) : null; if (ro && ro.av.g.visible) { const ap = ro.av.g.position; v.x = ap.x; v.z = ap.z; v.mesh.position.set(ap.x, 0, ap.z); v.mesh.rotation.y = ro.av.g.rotation.y; continue; } v.x += (v.gx - v.x) * k; v.z += (v.gz2 - v.z) * k; v.mesh.position.set(v.x, 0, v.z); v.mesh.rotation.y = v.face; }
   for (const nt of nests) { const u = nt.mesh.userData; u.hpFg.scale.x = Math.max(0.01, nt.hp / nt.max); u.hpFg.position.x = -0.8 * (1 - u.hpFg.scale.x); }
   if (mystery) { mystery.q.position.y = 1.35 + Math.sin(time * 3) * 0.1; mystery.q.rotation.y += dt * 2; }
   if (inBonus && BL && BL.chests) { for (const c of BL.chests) if (c.mesh && !c.open) c.mesh.rotation.y += dt * 0.6; if (BL.exitRing) BL.exitRing.rotation.z += dt * 2; }
@@ -3601,7 +3632,7 @@ function bonusStep(dt) {
       const r = Math.random(), kind = BL.t > 150 && r < 0.06 ? 'brute' : r < 0.2 + Math.min(0.35, BL.t / 600) ? 'runner' : 'walker'; spawnZombie(kind, x, z); const z2 = zombies[zombies.length - 1]; if (z2) { z2.hoarde = false; z2.speed *= 1 + Math.min(0.5, BL.t / 500); } got++; } } }
   else { BL.t -= dt; setText('bonusN', fmtT(Math.max(0, Math.ceil(BL.t)))); if (BL.t <= 0) { endBonus(false); return; } }
   if (!P.dead) updatePlayer(dt);
-  for (const n of npcs) if (n.bonus && n.hero && !n.dead && !(n.hired && n.mode !== 'follow')) { try { heroAI(n, dt, Math.hypot(P.x - n.x, P.z - n.z)); } catch (e) { } }
+  for (const n of npcs) if (n.bonus && n.hero && !n.dead && !heroHid(n) && !(n.hired && n.mode !== 'follow')) { try { heroAI(n, dt, Math.hypot(P.x - n.x, P.z - n.z)); } catch (e) { } }
   if ((!BL.safari || BL.done) && [P, ...(netRole === 'host' ? liveGuests() : [])].some(q => q.hp !== 0 && Math.hypot(q.x - BL.exitRing.position.x, q.z - BL.exitRing.position.z) < 0.9)) { endBonus(true); return; }
   BL.exitRing.rotation.z += dt * 2;
   for (let a = 0; a < zombies.length; a++) {
@@ -4323,7 +4354,7 @@ function updateMarkers() {
   if (cosmic && cosmic.t <= 0 && !inBonus) list.push(['cosmic', cosmic.x, cosmic.z, '#c86bff', 'star']);
   if (heli.crate >= 0 && grid[heli.crate] === CRATE) list.push(['drop', tc(heli.crate % N), tc((heli.crate / N) | 0), '#8fd36a', 'scrap']);
   for (const n of npcs) if (n.wanderer && !n.dead && !n.hostile) list.push(['w' + n.hx, n.x, n.z, n.sling ? '#ff9f43' : '#ffd166', 'coin']);
-  for (const n of npcs) if (n.hero && !n.hired && !n.dead && Math.hypot(n.x - P.x, n.z - P.z) < 13) list.push(['h' + n.heroType + n.hx, n.x, n.z, '#ffd166', 'star']);
+  for (const n of npcs) if (n.hero && !n.hired && !n.dead && !heroHid(n) && Math.hypot(n.x - P.x, n.z - P.z) < 13) list.push(['h' + n.heroType + n.hx, n.x, n.z, '#ffd166', 'star']);
   if (inBonus && BL) { list.length = 0; if (!BL.safari || BL.done) list.push(['exit', BL.exitRing.position.x, BL.exitRing.position.z, '#c86bff', 'gate']); }
   else if (gateway) list.push(['gate', gateway.x, gateway.z, '#c86bff', 'gate']);
   if (!inBonus && safGate && !hoardeOn && stage === 'night' && Math.hypot(safGate.x - P.x, safGate.z - P.z) < 34) list.push(['safari', safGate.x, safGate.z, '#7f95ff', 'gate']);
@@ -4988,6 +5019,7 @@ function updateNpcs(dt) {
   const night = stage !== 'day';
   for (const n of npcs) {
     if (n.dead) continue;
+    if (heroHid(n)) { n.pm.g.visible = false; n.hidH = true; continue; } else if (n.hidH) { n.hidH = false; n.pm.g.visible = true; }
     if (!n.raid && !n.wanderer && n.kind !== 'recruit') { const far = Math.hypot(n.x - P.x, n.z - P.z) > 40; n.pm.g.visible = !far; if (far && farTick % 4) continue; }
     n.cd -= dt; n.hitCd -= dt; if (n.flash > 0 && (n.flash -= dt) <= 0) n.pm.body.material = n.baseMat ? n.baseMat : n.kind === 'trader' ? NPCM.sage : n.kind === 'recruit' ? NPCM.blue : NPCM.dark;
     const dp = P.dead ? 999 : Math.hypot(P.x - n.x, P.z - n.z); let tx = n.tx, tz = n.tz, spd = 1.4;
@@ -5166,7 +5198,7 @@ const lootQ = [];
 function showLoot(icon, name, sub, col) { if (guestCtx) { try { guestCtx.conn.send({ t: 'loot', a: [icon, name, sub, col] }); } catch (e) { } return; } lootQ.push([icon, name, sub, col]); if (lootQ.length > 3) lootQ.shift(); }
 function updateLoot(dt) {
   lootT -= dt;
-  if (lootT <= 0 && lootQ.length) {
+  if (lootT <= 0 && lootQ.length && bannerTimer <= 0) {
     const [icon, name, sub, col] = lootQ.shift(), el = $('loot');
     $('lootIcon').innerHTML = '<svg viewBox="0 0 24 24">' + ICON[icon] + '</svg>'; $('lootName').textContent = name; $('lootSub').textContent = sub || ''; el.style.setProperty('--c', col || '#ffe066');
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); lootT = 1.9;
@@ -5521,7 +5553,7 @@ function getInteract() {
   siteInteract(consider);
   if (kennelAt >= 0 && !guestCtx && pets.some(pt => pt.tamed)) consider(tc(kennelAt % N), tc((kennelAt / N) | 0) + 0.9, { label: 'Pets (' + tamedCount() + ')', act: openPets });
   if (siloAt >= 0 && bakeOn) consider(tc(siloAt % N), tc((siloAt / N) | 0), { label: 'Bake', act: bake });
-  for (const n of npcs) if (n.hero && !n.dead && !(n.down > 0)) { const H = HEROES[n.heroType]; consider(n.x, n.z, n.free ? { label: 'Rejoin ' + H.name, act: () => { n.free = false; n.fishing = false; n.hired = true; n.mode = 'guard'; if (n.rod) n.rod.visible = false; hearts(n.x, n.z); sendHome(n); SFX.levelUp(); showLoot('heart', H.full + ' is back at base', '', '#ffd166'); } } : !n.hired ? { label: 'Hire ' + H.name + ' ' + Math.round(H.cost * priceK()), act: () => hireHero(n) } : n.mode === 'follow' && (n.owner || null) !== guestCtx ? { label: H.name + ': follow me', act: () => { n.owner = guestCtx; SFX.click(); hearts(n.x, n.z); } } : { label: n.mode === 'follow' ? H.name + ': send to base' : H.name + ': follow me', act: () => { n.mode = n.mode === 'follow' ? 'guard' : 'follow'; n.owner = guestCtx; SFX.click(); hearts(n.x, n.z); if (n.mode === 'guard') sendHome(n); } }); }
+  for (const n of npcs) if (n.hero && !n.dead && !(n.down > 0) && !heroHid(n)) { const H = HEROES[n.heroType]; consider(n.x, n.z, n.free ? { label: 'Rejoin ' + H.name, act: () => { n.free = false; n.fishing = false; n.hired = true; n.mode = 'guard'; if (n.rod) n.rod.visible = false; hearts(n.x, n.z); sendHome(n); SFX.levelUp(); showLoot('heart', H.full + ' is back at base', '', '#ffd166'); } } : !n.hired ? { label: 'Hire ' + H.name + ' ' + Math.round(H.cost * priceK()), act: () => hireHero(n) } : n.mode === 'follow' && (n.owner || null) !== guestCtx ? { label: H.name + ': follow me', act: () => { n.owner = guestCtx; SFX.click(); hearts(n.x, n.z); } } : { label: n.mode === 'follow' ? H.name + ': send to base' : H.name + ': follow me', act: () => { n.mode = n.mode === 'follow' ? 'guard' : 'follow'; n.owner = guestCtx; SFX.click(); hearts(n.x, n.z); if (n.mode === 'guard') sendHome(n); } }); }
   { const bd0 = bd; bd = Math.max(bd, 2.3); let tb = null; for (const n of npcs) if (!n.hostile && !n.dead && (n.kind === 'trader' || (n.sling && n.stock))) { const d = Math.hypot(n.x - P.x, n.z - P.z); if (d < bd) { bd = d; tb = n; } } if (tb) best = { label: 'Trade', x: tb.x, z: tb.z, act: () => tradeWith === tb ? closeTrade() : openTrade(tb) }; else bd = bd0; }
   if (!best && nearWater(2.2)) best = { label: 'Fish', act: startFishing };
   return best;
@@ -5590,7 +5622,7 @@ function finishMoveVisual(dt, spd) {
 function updateQuicksand(dt) {
   const on = inb(tt(P.x), tt(P.z)) && grid[idx(tt(P.x), tt(P.z))] === QSAND;
   if (on && !P.stuck && P.dodgeT <= 0 && !P.qsImmune && !P.onWall) { P.stuck = true; P.qsRolls = 0; tip('Quicksand! Spam roll to escape.'); SFX.hurt(); }
-  $('bDodge').classList.toggle('mash', !!P.stuck); { const u = !!buildMode && buildMode !== ERASE && phase === 'live' && undoReady() >= 0; if (hudCache.undo !== u) { hudCache.undo = u; $('bErase').classList.toggle('undo', u); $('bErase').textContent = u ? 'Undo' : 'Erase'; $('pErase').classList.toggle('undo', u); $('pErase').querySelector('.nm').textContent = u ? 'Undo' : 'Erase'; } }
+  $('bDodge').classList.toggle('mash', !!P.stuck); { const un = buildMode !== ERASE && phase === 'live' ? undoReady() : -1, u = un >= 0, sec = u ? Math.max(1, Math.ceil(UNDO_T - (time - (placedAt.get(un) ?? time)))) : 0, key = u ? 'u' + sec : 'e'; if (hudCache.undo !== key) { hudCache.undo = key; $('bErase').classList.toggle('undo', u); $('bErase').innerHTML = u ? 'Undo<small>' + sec + 's</small>' : 'Erase'; $('pErase').classList.toggle('undo', u); $('pErase').querySelector('.nm').textContent = u ? 'Undo ' + sec + 's' : 'Erase'; } }
   { const blk = !!P.air || !!P.spin || (P.dodgeCd > 0.15 && P.dodgeT <= 0); if (hudCache.rblk !== blk) { hudCache.rblk = blk; $('bDodge').classList.toggle('blk', blk); } const lb = P.mount || P.seatK !== undefined ? 'Get off' : 'Roll'; if (hudCache.rlb !== lb) { hudCache.rlb = lb; $('bDodge').textContent = lb; } }
   if (P.stuck) { P.y = -0.3 - Math.sin(time * 4) * 0.03; player.g.position.y = P.y; if (!on) P.stuck = false; }
 }
@@ -5789,7 +5821,7 @@ function updatePlayer(dt) {
   if (frenzyT > 0) { frenzyT -= dt; if (P.dodgeT <= 0 && !P.onWall && !P.mount) { P.dodgeCd = 0; dodge(); { let bx = 0, bz = 0, bs = 0; for (const z of zombies) { if (z.dead) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz); if (d < 0.3 || d > 7) continue; let c = 0; for (const o of zombies) if (!o.dead && Math.hypot(o.x - z.x, o.z - z.z) < 1.6) c++; const sc = c / (1 + d * 0.35); if (sc > bs) { bs = sc; bx = dx / d; bz = dz / d; } } if (bs > 0) { P.dx = bx; P.dz = bz; P.ax = bx; P.az = bz; } } if (Math.random() < 0.6) puff(P.x, 0.3, P.z, 0xe0507a); } if (frenzyT <= 0) frenzyT = 0; }
   const SPEED = (inBonus && bTile(P.x, P.z) === 2 ? 0.5 : inBonus && BL && BL.type === 'stealth' && !BL.alarm ? 0.75 : 1) * (copterT > 0 ? 1.35 : 1) * (P.onWall ? wallSpeed : runSpeed * [1, 1.08, 1.16, 1.25][spdTier]) * (1 + 0.07 * gear.legs) * (P.stuck ? 0.06 : 1) * (!inBonus && !P.onWall && inb(tt(P.x), tt(P.z)) && grid[idx(tt(P.x), tt(P.z))] === TAR ? 0.4 : 1) * (!P.onWall && inb(tt(P.x), tt(P.z)) && grid[idx(tt(P.x), tt(P.z))] === HAY ? 0.45 : 1);
   if (P.safeT > 0) P.safeT -= dt;
-  if (P.dodgeT > 0) { P.dodgeT -= dt; const ti = tt(P.x), tj = tt(P.z), gn = inb(ti, tj) ? idx(ti, tj) : -1, gap = gn >= 0 && ((grid[gn] === PIT && fill[gn] < CAP) || grid[gn] === MOAT), dk = (P.dash ? 1.15 : 1) * (gap ? 0.35 : 1); if (gap) { P.dodgeT += dt * 0.55; rollFunnel(ti, tj, dt); } P.vx = P.dx * rollSpeed * dk * (1 + 0.05 * gear.feet); P.vz = P.dz * rollSpeed * dk * (1 + 0.05 * gear.feet);
+  if (P.dodgeT > 0) { P.dodgeT -= dt; const ti = tt(P.x), tj = tt(P.z), gn = inb(ti, tj) ? idx(ti, tj) : -1, gap = gn >= 0 && ((grid[gn] === PIT && fill[gn] < CAP) || grid[gn] === MOAT), rkT = gap ? 0.6 : 1; P.rk = (P.rk ?? 1) + (rkT - (P.rk ?? 1)) * (1 - Math.exp(-dt * 12)); const dk = (P.dash ? 1.15 : 1) * P.rk; if (gap) { if ((P.glide = (P.glide || 0) + dt) < 1.4) P.dodgeT += dt; rollFunnel(ti, tj, dt); } P.vx = P.dx * rollSpeed * dk * (1 + 0.05 * gear.feet); P.vz = P.dz * rollSpeed * dk * (1 + 0.05 * gear.feet);
     if (P.dash) { puff(P.x, 0.3, P.z, 0x8fe3ff); for (const z of zombies) { if (P.dash <= 0) break; if (z.dead || z.dashed === P.rollId) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < 0.95 + z.r) { z.dashed = P.rollId; P.dash--; if (z.boss) hitZombie(z, 300, P.dx, P.dz, 'roll'); else if (z.kind === 'brute') hitZombie(z, 260, P.dx, P.dz, 'roll'); else { hitZombie(z, 9999, P.dx, P.dz, 'roll'); } burst(z.x, 0.6, z.z, mat.gem, 6, 3); } } if (P.dodgeT <= 0) P.dash = 0; }
     const rh = frenzyT > 0 ? 3 : rollHit;
     if (rh && netRole !== 'guest') for (const z of zombies) { if (z.dead || z.rollId === P.rollId) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz); if (d > 0.62 + z.r) continue;
@@ -5849,12 +5881,12 @@ function updatePlayer(dt) {
 
   // visuals
   const g = player.g; g.position.set(P.x, P.y, P.z); g.rotation.y = P.face; if (P.sweepT > 0) { P.sweepT -= dt; g.rotation.y += (1 - P.sweepT / 0.35) * Math.PI * 2; }
-  player.gun.visible = false; if (P.onWall && !longScy && !P.mount) player.scythe.visible = false;
+  player.gun.visible = false; if (P.onWall && !longScy && !P.mount) player.scythe.visible = false; else if (netRole === 'guest' && !P.mount && !P.spin) player.scythe.visible = weapon === 'scythe' || !weapon;
   const sp = Math.hypot(P.vx, P.vz) / SPEED;
   player.roll.position.y = 0.5 + Math.abs(Math.sin(time * 14)) * 0.06 * Math.min(1, sp);
   const fwd = (P.vx * Math.sin(P.face) + P.vz * Math.cos(P.face)) / SPEED, side = (P.vx * Math.cos(P.face) - P.vz * Math.sin(P.face)) / SPEED;
   player.inner.rotation.x = P.dodgeT > 0 ? 0 : fwd * 0.18; player.inner.rotation.z = -side * 0.14;
-  player.roll.rotation.x = P.dodgeT > 0 ? (1 - P.dodgeT / 0.22) * Math.PI * 2 : 0;
+  { const T2 = Math.PI * 2, rate = T2 / 0.22; if (P.dodgeT > 0) P.rollPh = (P.rollPh || 0) + dt * rate * Math.max(0.5, P.rk ?? 1); else if (P.rollPh > 0) { const nx = P.rollPh + dt * rate; P.rollPh = Math.floor(nx / T2) > Math.floor(P.rollPh / T2) ? 0 : nx; } if (P.onWall) P.rollPh = 0; player.roll.rotation.x = (P.rollPh || 0) % T2; }
   const s = P.swingT > 0 ? P.swingT / 0.17 : 0;
   player.pivot.rotation.y = P.swingT > 0 ? -1.4 + s * 2.8 : player.pivot.rotation.y + (0.25 - player.pivot.rotation.y) * (1 - Math.exp(-dt * 12));
   trailMesh.material.opacity = Math.max(0, trailMesh.material.opacity - dt * 5);
@@ -5917,7 +5949,7 @@ function updateZombies(dt) {
       if (z.hunt > 0) { z.hunt -= dt; if (!T.onWall && dp < 11 && dp > 0.01) { tx = dpx / dp; tz = dpz / dp; } }
       if (shieldT > 0 && !T.onWall && dp > 0.01 && dp < 12 && !z.boss) { tx = dpx / dp; tz = dpz / dp; }
       if (!T.onWall && dp < 1.8 && dp > 0.01) { const w = 0.6; tx = tx * (1 - w) + dpx / dp * w; tz = tz * (1 - w) + dpz / dp * w; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; }
-      if (npcs.length && (z.npcT = (z.npcT || 0) - dt) <= 0) { z.npcT = 0.5; z.npc = null; let nb = Math.min(2, dp); for (const nn of npcs) { if (nn.dead || nn.down > 0 || nn.jump || nn.seat) continue; const d = Math.hypot(nn.x - z.x, nn.z - z.z) - (nn.heroType === 'henry' && nn.hired ? 4 : 0); if (d < nb) { nb = d; z.npc = nn; } } }
+      if (npcs.length && (z.npcT = (z.npcT || 0) - dt) <= 0) { z.npcT = 0.5; z.npc = null; let nb = Math.min(2, dp); for (const nn of npcs) { if (nn.dead || nn.down > 0 || nn.jump || nn.seat || heroHid(nn)) continue; const d = Math.hypot(nn.x - z.x, nn.z - z.z) - (nn.heroType === 'henry' && nn.hired ? 4 : 0); if (d < nb) { nb = d; z.npc = nn; } } }
       if (z.npc && !z.npc.dead) { const nx = z.npc.x - z.x, nz = z.npc.z - z.z, nd = Math.hypot(nx, nz) || 1; tx = nx / nd; tz = nz / nd; if (nd < 0.8 && z.hitCd <= 0) { z.hitCd = 0.9; npcHurt(z.npc, z.dmg); if (z.npc.heroType === 'ian') { z.frozen = 5; burst(z.x, 0.7, z.z, mat.ice, 6, 2); } } }
       else if (dp < 0.72 + (z.kind === 'brute' ? 0.2 : 0) && z.hitCd <= 0 && !T.onWall && !(T === P && P.mount && P.mount.fly)) { z.hitCd = 0.9; if (T === P) hurtPlayer(z.dmg); else remoteHurt(T, z.dmg); }
       if (T === P && P.onWall && dp < 1.35) { if (z.hitCd <= 0 && !P.dead) { z.hitCd = 0.9; hurtPlayer(z.dmg * 0.5, true); if (z.kind === 'brute') { knockOffWall(z); continue; } } damageWall(idx(tt(P.x), tt(P.z)), (z.kind === 'brute' ? 30 : 7) * dt); if (spikedWalls) { z.hp -= 18 * dt; if (z.hp <= 0) killZombie(z, 'spike'); } tip("They're chewing your wall! Move or repair.", 'chew'); }
@@ -6195,7 +6227,7 @@ function updateHud(dt) {
   if (phase === 'placing') { ph = 'Plant in ' + Math.ceil(timer) + 's'; setHidden('bPlant', !plantTile()); }
   else if (phase === 'live') ph = hoardeOn ? 'Hold the line!' : '';
   setText('phase', ph); setHidden('phase', !ph);
-  { const tap = lastInput === 'mouse' ? 'Click' : 'Tap'; const hp = phase === 'placing' && netRole !== 'guest' && !attract ? 'Choose your home base: plant your Crystal inside the glowing area' : phase === 'live' && HINT_ONE[buildMode] ? tap + ' the tile where you want your ' + HINT_ONE[buildMode] : phase === 'live' && buildMode === GRAVPAD ? 'Pads fling the way you face: turn to aim the purple arrow, then ' + tap.toLowerCase() + ' a tile' : phase === 'live' && BUILD_DESC[buildMode] ? BUILD_DESC[buildMode] : ''; if (hudCache.hint !== hp) { hudCache.hint = hp; $('hintPop').textContent = hp; setHidden('hintPop', !hp); } }
+  { const tap = lastInput === 'mouse' ? 'Click' : 'Tap'; const hp = phase === 'placing' && netRole !== 'guest' && !attract ? 'Choose your home base: plant your Crystal inside the glowing area' : phase === 'live' && HINT_ONE[buildMode] ? tap + ' the tile where you want your ' + HINT_ONE[buildMode] : phase === 'live' && buildMode === GRAVPAD ? 'Pads fling the way you face: turn to aim the purple arrow, then ' + tap.toLowerCase() + ' a tile' : phase === 'live' && BUILD_DESC[buildMode] ? BUILD_DESC[buildMode] : ''; if (hudCache.hint !== hp) { hudCache.hint = hp; $('hintPop').textContent = hp; } setHidden('hintPop', !hp || !$('guide').hidden); }
   if ((tipTimer -= dt) <= 0) $('tip').classList.remove('show');
   if ((bannerTimer -= dt) <= 0) $('banner').classList.remove('show');
 }
