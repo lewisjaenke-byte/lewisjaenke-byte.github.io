@@ -623,7 +623,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.13</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.14</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -5792,12 +5792,13 @@ function droneUpdate(v, dt) {
   if (!v.drone) { if (Math.hypot(v.x - cx, v.z - cz) < baseR + 10) { v.drone = true; v.wd = 1; v.stk = 0; v.wa = Math.atan2(v.z - cz, v.x - cx); tip('Drone on patrol!', 'drone'); } else return; }
   const R = baseR, myA = Math.atan2(v.z - cz, v.x - cx);
   let tgt = null, bd = 5; for (const z of zombies) { if (z.dead) continue; const dc = Math.hypot(z.x - cx, z.z - cz); if (dc < R - 1.5 || dc > R + 9) continue; const d = Math.hypot(z.x - v.x, z.z - v.z); if (d < bd) { bd = d; tgt = z; } }
+  if (time < (v.noTgt || 0)) tgt = null; if ((v.dmg || 0) >= 55 && !v.ret) { v.ret = true; floater(v.x, v.z, 'Drone backing off to repair', '#ffb347'); } else if ((v.dmg || 0) < 25) v.ret = false; if (v.ret) tgt = null;
   let tx, tz; if (tgt) { tx = tgt.x; tz = tgt.z; } else { const a = myA + v.wd * 0.35; tx = cx + Math.cos(a) * R; tz = cz + Math.sin(a) * R; }
   let dx = tx - v.x, dz = tz - v.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d;
   if ((v.escT || 0) > 0) { v.escT -= dt; dx = Math.cos(v.escA); dz = Math.sin(v.escA); }
-  if ((v.chkT = (v.chkT ?? 1.5) - dt) <= 0) { const prog = Math.hypot(v.x - (v.cx0 ?? v.x + 9), v.z - (v.cz0 ?? v.z + 9)); v.chkT = 1.5; v.cx0 = v.x; v.cz0 = v.z;
-    if (prog < 0.6 && !(tgt && bd < 1.2)) { v.esc = (v.esc || 0) + 1; v.wd = -(v.wd || 1); v.escT = 0.9; v.escA = Math.atan2(-dz, -dx) + (Math.random() - 0.5) * 1.6; if (v.esc >= 3) { v.esc = 0; v.stk = 3.1; } } else v.esc = 0; }
-  const spd = tgt ? 4.2 : 2.8; let moved = false;
+  if ((v.chkT = (v.chkT ?? 1.1) - dt) <= 0) { const prog = Math.hypot(v.x - (v.cx0 ?? v.x + 9), v.z - (v.cz0 ?? v.z + 9)); v.chkT = 1.1; v.cx0 = v.x; v.cz0 = v.z;
+    if (prog < 0.6 && !(tgt && bd < 1.2)) { v.esc = (v.esc || 0) + 1; v.wd = -(v.wd || 1); v.escT = 0.9; v.noTgt = time + 4; v.escA = Math.atan2(-dz, -dx) + (Math.random() - 0.5) * 1.6; if (v.esc >= 2) { v.esc = 0; v.stk = 3.1; } } else v.esc = 0; }
+  const spd = tgt || v.ret ? 4.2 : 2.8; let moved = false;
   for (const off of [0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6]) { const c = Math.cos(off), s2 = Math.sin(off), ux = dx * c - dz * s2, uz = dx * s2 + dz * c, nx = v.x + ux * spd * dt, nz = v.z + uz * spd * dt;
     if (!vehBlocked(nx, nz, false, false, v.kind)) { v.vx = ux * spd; v.vz = uz * spd; v.x = nx; v.z = nz; moved = true; break; } }
   if (!moved || v.stk > 3) { v.vx = v.vz = 0; v.stk = (v.stk || 0) + dt; if (v.stk > 0.8) v.wd = -(v.wd || 1); if (v.stk > 3) { for (let t = 0; t < 24; t++) { const a = myA + (t % 2 ? 1 : -1) * Math.ceil(t / 2) * 0.25, rr = R + (t % 3), nx = cx + Math.cos(a) * rr, nz = cz + Math.sin(a) * rr; if (!vehBlocked(nx, nz, false)) { puff(v.x, 0.4, v.z, 0x8a8478); v.x = nx; v.z = nz; puff(nx, 0.4, nz, 0x8a8478); break; } } v.stk = 0; } } else v.stk = Math.max(0, (v.stk || 0) - dt);
@@ -5990,7 +5991,7 @@ function updateSpecialMove(dt, mx, mz, ml) {
     if (v.kind === 'tank') { const ti = tt(P.x + Math.sin(v.face) * 0.6), tj = tt(P.z + Math.cos(v.face) * 0.6); if (inb(ti, tj)) { const n = idx(ti, tj), g = grid[n]; if (built[n] && (g === WALL || g === WIRE || g === HAY || g === TAR || g === SCARE || g === TOTEM)) { burst(tc(ti), 0.4, tc(tj), mat.wall, 12, 4); SFX.crumble(); shake = Math.max(shake, 0.3); removeTile(n); recount(); flowDirty = true; } } }
     const spd = Math.hypot(P.vx, P.vz); if (spd > 0.3) v.face = angLerp(v.face, Math.atan2(P.vx, P.vz), 1 - Math.exp(-dt * 8));
     rampCheck(v, dt, spd); padHop(v, spd); wheelie(v, dt, spd); if (v.kind === 'hover' && spd > 2 && Math.random() < dt * 14 && inb(tt(P.x), tt(P.z))) { const hg = grid[idx(tt(P.x), tt(P.z))]; if (hg === MOAT || hg === WATER || hg === DRAWB) puff(P.x - Math.sin(v.face) * 0.6, 0.08, P.z - Math.cos(v.face) * 0.6, 0xd6ecf7); } P.face = v.face; v.x = P.x; v.z = P.z; P.y = v.seat + (v.jy || 0); if (v.kind === 'truck') truckUpdate(v, dt, spd);
-    if (v.ram || v.kind === 'wolf') for (const z of zombies) { if (z.dead || (z.ramCd = (z.ramCd || 0) - dt) > 0) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < 0.95 && (v.kind === 'wolf' || spd > 4)) { z.ramCd = 0.5; hitZombie(z, v.kind === 'wolf' ? 35 : 60, (z.x - P.x) / (d || 1), (z.z - P.z) / (d || 1), 'ram'); if (v.kind !== 'wolf' && netRole !== 'guest') v.dmg = (v.dmg || 0) + (z.boss ? 10 : z.kind === 'brute' ? 6 : 2.5) * (VEH_K[v.kind] ?? 1); } }
+    if (v.ram || v.kind === 'wolf') for (const z of zombies) { if (z.dead || (z.ramCd = (z.ramCd || 0) - dt) > 0) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < 0.95 && (v.kind === 'wolf' || spd > 4)) { z.ramCd = 0.5; hitZombie(z, v.kind === 'wolf' ? 35 : 60, (z.x - P.x) / (d || 1), (z.z - P.z) / (d || 1), 'ram'); if (v.kind !== 'wolf' && netRole !== 'guest' && (v === P.mount || v.riderG)) v.dmg = (v.dmg || 0) + (z.boss ? 10 : z.kind === 'brute' ? 6 : 2.5) * (VEH_K[v.kind] ?? 1); } }
     if (v.mesh) { v.mesh.position.set(P.x, v.fly ? 1.3 + Math.sin(time * 2) * 0.08 : water ? Math.sin(time * 3) * 0.03 : (v.jy || 0), P.z); v.mesh.rotation.order = 'YXZ'; v.mesh.rotation.y = v.face; v.mesh.rotation.x = v.wheelT > 0 ? -0.42 * Math.min(1, v.wheelT * 3, (1.4 - v.wheelT) * 4 + 0.2) : (v.jumpT > 0 ? -0.2 : 0); }
     if (v.mech && (v.lz = (v.lz || 0) - dt) <= 0) { let tg = null, tb = 8; for (const zb of zombies) { if (zb.dead) continue; const dd = Math.hypot(zb.x - P.x, zb.z - P.z); if (dd < tb) { tb = dd; tg = zb; } } if (tg) { v.lz = 0.9; laser(P.x, P.z, tg.x, tg.z); } }
     if (mountGun(v) && v.kind !== 'tank') { vehAim(v); const hd = v.mesh && v.mesh.userData.head; if (hd) hd.rotation.y = Math.atan2(v.aimV[0], v.aimV[1]) - v.face; }
@@ -6103,10 +6104,10 @@ function vehDamage(dt) {
   vehSmoke(dt); if (netRole === 'guest' || phase !== 'live' || inBonus) return;
   for (const v of vehicles) { if (!v.fixed || v.fly || v.water || v.kind === 'wolf' || v.kind === 'heli') continue; const ridden = v === P.mount || !!v.riderG;
     if (!ridden && !v.drone) { if (v.dmg) v.dmg = Math.max(0, v.dmg - dt); continue; }
-    const vx = v === P.mount ? P.x : v.x, vz = v === P.mount ? P.z : v.z, K = VEH_K[v.kind] ?? 1; let hit = 0;
+    const vx = v === P.mount ? P.x : v.x, vz = v === P.mount ? P.z : v.z, dr = !ridden, K = (VEH_K[v.kind] ?? 1) * (dr ? 0.35 : 1); let hit = 0;
     for (const z of zombies) { if (z.dead || z.inPit || z.under || z.fly || z.held > 0) continue; if (Math.abs(z.x - vx) > 1.4 || Math.abs(z.z - vz) > 1.4) continue; if (Math.hypot(z.x - vx, z.z - vz) < 0.85 + (z.r || 0.3)) hit += z.boss ? 5 : z.kind === 'brute' ? 2.2 : z.kind === 'runner' ? 0.8 : 1; }
     if (hit) { v.dmg = (v.dmg || 0) + hit * 7 * K * dt; v.qt = time; if (gate('vscrape', 380)) { noise({ t: 0.06, v: 0.04, f: 3000 + Math.random() * 1500, type: 'bandpass', q: 4 }); tone({ type: TR, f: 140, f2: 90, t: 0.06, v: 0.06 }); } }
-    else if (time - (v.qt || 0) > 5 && v.dmg) v.dmg = Math.max(0, v.dmg - dt * 1.5);
+    else if (time - (v.qt || 0) > (dr ? 3 : 5) && v.dmg) v.dmg = Math.max(0, v.dmg - dt * (dr ? 3 : 1.5));
     const nm = v.drone && !ridden ? 'Drone ' + (v.name || v.kind) : (v.name || 'Vehicle');
     if (v.dmg >= 50 && !v.w1) { v.w1 = true; floater(vx, vz, nm + ' is smoking!', '#ffb347'); } else if (v.dmg < 40) v.w1 = false;
     if (v.dmg >= 80 && !v.w2) { v.w2 = true; floater(vx, vz, nm + ' is about to break down!', '#ff8a7a'); SFX.bonk(); } else if (v.dmg < 70) v.w2 = false;
