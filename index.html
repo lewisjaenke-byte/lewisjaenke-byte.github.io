@@ -451,6 +451,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
 .coop[hidden]{display:none}
 .joinrow{display:flex;gap:8px}
 .joinrow input{width:120px;font:24px/1 'Lilita One',sans-serif;text-align:center;letter-spacing:.2em;text-transform:uppercase;border-radius:14px;border:2px solid var(--amber);background:rgba(0,0,0,.3);color:#fff8ec;padding:8px}
+.bkrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}.bksm{font-size:13px!important;padding:7px 12px!important;min-width:0!important;width:auto!important;margin:0!important}#bkTxt{width:100%;box-sizing:border-box;font:600 11px/1.3 monospace;border-radius:8px;border:1.5px solid #bba;padding:6px;resize:none;word-break:break-all}.bkhint{font:700 12px/1.3 Nunito,sans-serif;margin:6px 0 2px;opacity:.85}
 .setrow{display:flex;align-items:center;gap:10px;font:800 15px/1 Nunito,sans-serif}
 .setrow input[type=range]{width:150px;accent-color:#f2b632}
 .setrow input[type=checkbox]{width:20px;height:20px;accent-color:#f2b632}
@@ -482,7 +483,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <div id="onceBar" hidden></div><div id="lowhp"></div><div id="crysAlert" hidden><div class="glow"></div><svg viewBox="0 0 48 48" width="64" height="64"><path d="M6 24 H34 M24 10 L40 24 L24 38" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 24 H34 M24 10 L40 24 L24 38" stroke="#ff4a4a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div id="reveal" hidden><div class="rays"></div><div class="rcard"><div id="revIcon"></div><b id="revName"></b><span id="revRar"></span></div></div><div class="pill phase nestp" id="bonusPill" hidden style="color:#e2b8ff"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M5 21 V9 A7 7 0 0 1 19 9 V21" stroke="#e2b8ff" stroke-width="3" fill="none"/></svg><span id="bonusN"></span></div><div class="pill phase nestp" id="shieldPill" hidden style="color:#5fe0ff"><span id="shieldN"></span></div><div class="pill phase nestp" id="pwPill" hidden style="color:#ffd166"><span id="pwN"></span></div><div class="pill phase nestp" id="mazePill" hidden style="color:#ffe9a8"><span id="mazeN"></span><svg viewBox="0 0 24 24" width="14" height="14" style="margin-left:3px"><path d="M12 2 L20.5 7 V17 L12 22 L3.5 17 V7 Z" fill="#c9ccd2"/><circle cx="12" cy="12" r="3.6" fill="#7b818a"/></svg></div><div id="mazeTip" hidden>Longer zombie path = more scrap per kill<br><span style="color:#fff8ec;font-weight:600">Green arrows show their route</span></div><div id="bossBar" hidden style="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 178px);transform:translateX(-50%);width:min(70vw,320px);height:14px;border-radius:8px;background:rgba(0,0,0,.55);border:2px solid #ffd166;overflow:hidden;z-index:6;pointer-events:none"><div id="bossFill" style="height:100%;width:100%;background:linear-gradient(90deg,#c0392b,#ff6b3d)"></div><svg viewBox="0 0 24 24" width="22" height="22" style="position:absolute;left:-2px;top:-5px"><path d="M3 18 L5 7 L9 12 L12 5 L15 12 L19 7 L21 18 Z" fill="#ffd166"/></svg></div><div class="pill phase nestp" id="goldPill" hidden style="color:#ffd166"><b>×3</b><span id="goldN"></span></div><div class="pill phase nestp" id="decoyPill" hidden style="color:#d9b3ff"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 2 L18 12 L12 22 L6 12 Z" fill="#d9b3ff"/></svg><span id="decoyN"></span></div><div class="pill phase nestp" id="lurePill" hidden style="color:#ffb0a0"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M3 10 H7 L15 4 V20 L7 14 H3 Z" fill="#ffb0a0"/></svg><span id="lureN"></span></div><div class="pill phase nestp" id="peacePill" hidden style="color:#bdf5c8"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 3 Q18 4 18 12 V16 L20 18 H4 L6 16 V12 Q6 4 12 3 Z" fill="#bdf5c8"/></svg><span id="peaceN"></span></div><div class="pill phase nestp" id="ammoPill" hidden style="color:#ffd166"><span id="ammoI" style="display:flex"></span><span id="ammoN">0</span></div><div class="pill phase nestp" id="nestPill" hidden><svg viewBox="0 0 24 24" width="18" height="18"><path d="M2 20 Q12 2 22 20 Z" fill="#6b5240"/><ellipse cx="12" cy="17" rx="4" ry="3" fill="#120a08"/><circle cx="10.5" cy="16.5" r=".9" fill="#9bff5a"/><circle cx="13.5" cy="16.5" r=".9" fill="#9bff5a"/></svg><span id="nestN">1</span></div><div class="pill phase hoarde" id="hoarde" hidden><svg class="sky" viewBox="0 0 48 27"><g id="skyBody" transform="translate(24 13.5)"><g id="skyRays" stroke="#ffd166" stroke-width="1.6" stroke-linecap="round"><line x1="0" y1="-9" x2="0" y2="-11.5"/><line x1="0" y1="9" x2="0" y2="11.5"/><line x1="-9" y1="0" x2="-11.5" y2="0"/><line x1="9" y1="0" x2="11.5" y2="0"/><line x1="6.4" y1="6.4" x2="8.1" y2="8.1"/><line x1="-6.4" y1="6.4" x2="-8.1" y2="8.1"/><line x1="6.4" y1="-6.4" x2="8.1" y2="-8.1"/><line x1="-6.4" y1="-6.4" x2="-8.1" y2="-8.1"/></g><circle id="skySun" r="4.6" fill="#ffd166"/><g id="skyMoon" style="display:none"><mask id="moonMask" maskUnits="userSpaceOnUse" x="-8" y="-8" width="16" height="16"><circle r="5.6" fill="#fff"/><circle r="5" id="moonDark" fill="#000"/></mask><circle r="5.6" fill="#e9eeff" opacity=".12"/><circle r="5.6" id="moonLit" fill="#e9eeff" mask="url(#moonMask)"/></g></g></svg><span id="hoardeT"></span></div>
     </div>
   </div>
-  <button class="btn dark mute" id="bHome" aria-label="Pause and menu" style="right:auto;left:calc(env(safe-area-inset-left) + 4px);top:calc(env(safe-area-inset-top) + 8px);width:38px;height:38px;border:2px solid rgba(255,255,255,.35)"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="#fff8ec"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#fff8ec"/></svg></button><div class="screen" id="quitBox" hidden><div class="card qcard"><h2 id="quitTitle">Paused</h2><div class="room qroom" id="quitRoom" hidden><i></i><span id="quitRoomT"></span></div><button class="btn" id="bQuitNo">Keep playing</button><button class="btn dark" id="bQuitYes">Save &amp; main menu</button><div class="qset"><label class="setrow">Volume <input type="range" id="qVol" min="0" max="100" value="80"></label><div class="mtogs"><label class="sw"><input type="checkbox" id="qAuto"><i></i>Auto-attack</label><label class="sw"><input type="checkbox" id="qShake"><i></i>Screen shake</label><label class="sw"><input type="checkbox" id="qLefty"><i></i>Left-handed</label><label class="sw"><input type="checkbox" id="qGoals"><i></i>Goal list</label></div></div></div></div>
+  <button class="btn dark mute" id="bHome" aria-label="Pause and menu" style="right:auto;left:calc(env(safe-area-inset-left) + 4px);top:calc(env(safe-area-inset-top) + 8px);width:38px;height:38px;border:2px solid rgba(255,255,255,.35)"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="#fff8ec"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#fff8ec"/></svg></button><div class="screen" id="quitBox" hidden><div class="card qcard"><h2 id="quitTitle">Paused</h2><div class="room qroom" id="quitRoom" hidden><i></i><span id="quitRoomT"></span></div><button class="btn" id="bQuitNo">Keep playing</button><button class="btn dark" id="bQuitYes">Save &amp; main menu</button><div class="qset"><label class="setrow">Volume <input type="range" id="qVol" min="0" max="100" value="80"></label><div class="mtogs"><label class="sw"><input type="checkbox" id="qAuto"><i></i>Auto-attack</label><label class="sw"><input type="checkbox" id="qShake"><i></i>Screen shake</label><label class="sw"><input type="checkbox" id="qLefty"><i></i>Left-handed</label><label class="sw"><input type="checkbox" id="qGoals"><i></i>Goal list</label><label class="sw"><input type="checkbox" id="qLow"><i></i>Low graphics</label></div></div></div></div>
   <button class="btn" id="bAir" hidden aria-label="Air strike"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 9 H21 M12 9 V5 M8 13 H16 L14 18 H10 Z" stroke="#2a1d10" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><small>Air</small></button>
   <button class="btn dark mute bagbtn" id="bBag" aria-label="Inventory"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 V4.5 a2.5 2.5 0 0 1 5 0 V5.5" fill="none" stroke="#e8c48a" stroke-width="1.8"/><rect x="5" y="5.5" width="14" height="16" rx="4.5" fill="#c99a5b"/><rect x="7.5" y="13" width="9" height="6" rx="2" fill="#a97a43"/><path d="M7.5 15.5 H16.5" stroke="#6b4a2b" stroke-width="1.2"/><rect x="5" y="9" width="14" height="1.6" fill="#a97a43"/></svg><i class="bagdot" id="bagDot" hidden></i></button>
   <div class="bag" id="bag" hidden><button class="bagx" id="bBagX" aria-label="Close">✕</button>
@@ -615,6 +616,9 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <label class="setrow">Volume <input type="range" id="sVol" min="0" max="100" value="80"></label>
       <label class="setrow"><input type="checkbox" id="sShake" checked> Screen shake</label>
       <label class="setrow"><input type="checkbox" id="sLefty"> Left-handed controls</label>
+      <label class="setrow"><input type="checkbox" id="sLow"> Low graphics (smoother on older phones)</label>
+      <div class="bkrow"><button class="btn dark bksm" id="bBack">Back up save</button><button class="btn dark bksm" id="bRest">Restore save</button></div>
+      <div id="bkBox" hidden><p class="bkhint" id="bkHint"></p><textarea id="bkTxt" rows="3" spellcheck="false" autocomplete="off"></textarea><div class="bkrow"><button class="btn bksm" id="bkCopy">Copy</button><button class="btn dark bksm" id="bkFile">Download</button><button class="btn bksm" id="bkLoad">Load</button></div><p class="bkhint" id="bkMsg"></p></div>
     </div>
     <div class="coop" id="coopBox" hidden>
       <p class="chint">Host to get a room code for friends, or type a friend's code to join.</p>
@@ -623,7 +627,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.14</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.15</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -932,6 +936,7 @@ function floater(x, z, text, color) {
   $('floaters').appendChild(el); floaters.push({ el, x, y: 1.4, z, t: 0 });
 }
 function burst(x, y, z, m, n, power = 3) {
+  if (lowOn) n = Math.ceil(n / 2);
   for (let k = 0; k < n; k++) {
     if (gibs.length > 180) break;
     const mesh = new THREE.Mesh(geo.gib, m); mesh.position.set(x, y, z); scene.add(mesh);
@@ -943,10 +948,12 @@ function burst(x, y, z, m, n, power = 3) {
 /* ---------- sound (all synthesised live, no files) ---------- */
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31];
 let ac = null, master = null, noiseBuf = null, muted = false;
-const SET = { vol: 0.8, shake: true, lefty: false, music: true, auto: null, goals: false };
+const SET = { vol: 0.8, shake: true, lefty: false, music: true, auto: null, goals: false, low: false };
 try { Object.assign(SET, JSON.parse(localStorage.getItem('hoarder.set') || '{}')); } catch (e) { }
 const autoSwingOn = () => SET.auto === null || SET.auto === undefined ? matchMedia('(pointer:coarse)').matches : !!SET.auto;
-function applySet() { if (master) master.gain.value = muted ? 0 : 0.75 * SET.vol; document.body.classList.toggle('lefty', !!SET.lefty); document.body.classList.toggle('nogoals', !SET.goals); try { localStorage.setItem('hoarder.set', JSON.stringify(SET)); } catch (e) { } }
+const BASE_PR = Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.5 : 2); let lowOn = null;
+function applyLow() { const lo = !!SET.low; if (lo === lowOn) return; lowOn = lo; renderer.setPixelRatio(lo ? Math.min(BASE_PR, 1) : BASE_PR); renderer.setSize(innerWidth, innerHeight); sun.castShadow = !lo; try { qLvl = 0; qHold = 5; } catch (e) { } }
+function applySet() { applyLow(); if (master) master.gain.value = muted ? 0 : 0.75 * SET.vol; document.body.classList.toggle('lefty', !!SET.lefty); document.body.classList.toggle('nogoals', !SET.goals); try { localStorage.setItem('hoarder.set', JSON.stringify(SET)); } catch (e) { } }
 try { localStorage.removeItem('hoarder.muted'); } catch (e) {}
 const _unlockA = e => { audioInit(); iosPlayback(); if (ac && ac.state === 'running') for (const ev of ['pointerdown', 'touchend', 'keydown', 'click']) removeEventListener(ev, _unlockA, true); };
 for (const ev of ['pointerdown', 'touchend', 'keydown', 'click']) addEventListener(ev, _unlockA, true);
@@ -1402,7 +1409,7 @@ function makeBridge(n, axis, water) {
 }
 const inScene = o => { while (o) { if (o === scene) return true; o = o.parent; } return false; };
 const animLm = [], puffs = [], puffGeo = new THREE.IcosahedronGeometry(0.22, 0);
-function puff(x, y, z, col) { if (puffs.length > 60) return; const m = new THREE.Mesh(puffGeo, new THREE.MeshLambertMaterial({ color: col || 0x8a8580, transparent: true, opacity: 0.75, flatShading: true, depthWrite: false })); m.position.set(x + (Math.random() - 0.5) * 0.15, y, z + (Math.random() - 0.5) * 0.15); scene.add(m); puffs.push({ m, t: 0 }); }
+function puff(x, y, z, col) { if (puffs.length > (lowOn ? 25 : 60) || (lowOn && Math.random() < 0.5)) return; const m = new THREE.Mesh(puffGeo, new THREE.MeshLambertMaterial({ color: col || 0x8a8580, transparent: true, opacity: 0.75, flatShading: true, depthWrite: false })); m.position.set(x + (Math.random() - 0.5) * 0.15, y, z + (Math.random() - 0.5) * 0.15); scene.add(m); puffs.push({ m, t: 0 }); }
 const wobs = [];
 function wobble(o) { if (!o) return; const w = wobs.find(q => q.o === o); if (w) { w.t = 0; return; } wobs.push({ o, t: 0, s0: o.scale.x, r0: o.rotation.z }); }
 function updateWobs(dt) { for (let q = wobs.length - 1; q >= 0; q--) { const w = wobs[q]; w.t += dt; const k = Math.min(1, w.t / 0.22); const b = Math.sin(k * Math.PI); w.o.scale.set(w.s0 * (1 + 0.16 * b), w.s0 * (1 - 0.1 * b), w.s0 * (1 + 0.16 * b)); w.o.rotation.z = w.r0 + Math.sin(k * Math.PI * 3) * 0.14 * (1 - k); if (k >= 1) { w.o.scale.setScalar(w.s0); w.o.rotation.z = w.r0; wobs.splice(q, 1); } } }
@@ -1752,7 +1759,7 @@ function genRegion(r) {
   if (genVer >= 8 && (bm === 'desert' || bm === 'tundra' || bm === 'forest' || bm === 'mountain' || bm === 'graveyard' || bm === 'army' || bm === 'airstrip' || bm === 'groundzero') && Math.random() < 0.5) genPuzzle(r, bm, { site: pzSite, keep, richCrate, rp });
   if (genVer >= 8 && bm === 'mountain' && Math.random() < 0.35) genPuzzle(r, 'biketrail', { site: pzSite, keep, richCrate, rp });
   if (bm === 'tundra') { grove(10, ROCK, 9); grove(8, ROCK, 7); for (let q = 0; q < 4; q++) { const [i, j] = rp(); put([[i, j]], ORE); } for (let q = 0; q < 3; q++) { const [i, j] = rp(); put([[i, j]], CRATE); } }
-  { const ht = { mountain: 'wizard', lake: 'merman', town: 'pat', desert: 'anubis', forest: 'caleb', tundra: 'ian', graveyard: 'wendy', army: 'ryan', groundzero: 'sandra' }[bm] || (home ? 'harry' : null), hc = ht === 'caleb' ? 0.2 : ht === 'ian' ? 0.05 : ht === 'wendy' ? 0.35 : ht === 'ryan' ? 0.5 : ht === 'sandra' ? 0.25 : 0.1;
+  { const ht = { mountain: 'wizard', lake: 'merman', town: 'pat', desert: 'anubis', forest: 'caleb', tundra: 'ian', graveyard: 'wendy', army: 'ryan', groundzero: 'sandra', grass: genVer >= 8 ? 'nina' : undefined }[bm] || (home ? 'harry' : null), hc = ht === 'caleb' ? 0.2 : ht === 'ian' ? 0.05 : ht === 'wendy' ? 0.35 : ht === 'ryan' ? 0.5 : ht === 'sandra' ? 0.25 : ht === 'nina' ? 0.3 : 0.1;
     if (ht === 'ian' && Math.random() < hc) { const st = site(3, 3); if (st) { const [i, j] = st, n2 = idx(i + 1, j + 1); grid[n2] = LMK; addObj(n2, makeIgloo()); addHero('ian', tc(i + 1), tc(j + 3)); } }
     else if (ht && ht !== 'ian' && Math.random() < hc) { let f = null; if (home) { for (let t = 0; t < 40 && !f; t++) { const a = Math.random() * 6.28, d = 14 + Math.random() * 16, i = Math.round(HALF + Math.cos(a) * d), j = Math.round(HALF + Math.sin(a) * d); if (ok(i, j)) f = [i, j]; } } else f = freeSpot(); if (f) addHero(ht, tc(f[0]), tc(f[1])); } }
   if (bm === 'town' && Math.random() < 0.5) { const f = freeSpot(); if (f) addPet('cat', tc(f[0]), tc(f[1])); }
@@ -3559,13 +3566,25 @@ $('sVol').addEventListener('change', () => { audioInit(); SFX.coin(); });
 $('sShake').addEventListener('change', () => { SET.shake = $('sShake').checked; applySet(); });
 $('sLefty').addEventListener('change', () => { SET.lefty = $('sLefty').checked; applySet(); });
 $('mAuto').checked = autoSwingOn(); $('mAuto').addEventListener('change', () => { SET.auto = $('mAuto').checked; applySet(); SFX.click(); });
-const syncSetUI = () => { $('sVol').value = $('qVol').value = Math.round(SET.vol * 100); $('sShake').checked = $('qShake').checked = !!SET.shake; $('sLefty').checked = $('qLefty').checked = !!SET.lefty; $('mAuto').checked = $('qAuto').checked = autoSwingOn(); $('mGoals').checked = $('qGoals').checked = !!SET.goals; };
+const syncSetUI = () => { $('sVol').value = $('qVol').value = Math.round(SET.vol * 100); $('sShake').checked = $('qShake').checked = !!SET.shake; $('sLefty').checked = $('qLefty').checked = !!SET.lefty; $('mAuto').checked = $('qAuto').checked = autoSwingOn(); $('mGoals').checked = $('qGoals').checked = !!SET.goals; $('sLow').checked = $('qLow').checked = !!SET.low; };
 $('qVol').addEventListener('input', () => { SET.vol = $('qVol').value / 100; applySet(); syncSetUI(); }); $('qVol').addEventListener('change', () => SFX.coin());
-for (const [id, k] of [['qShake', 'shake'], ['qLefty', 'lefty'], ['qAuto', 'auto'], ['qGoals', 'goals']]) $(id).addEventListener('change', () => { SET[k] = $(id).checked; applySet(); syncSetUI(); SFX.click(); });
+for (const [id, k] of [['qShake', 'shake'], ['qLefty', 'lefty'], ['qAuto', 'auto'], ['qGoals', 'goals'], ['qLow', 'low'], ['sLow', 'low']]) $(id).addEventListener('change', () => { SET[k] = $(id).checked; applySet(); syncSetUI(); SFX.click(); });
 { const mo = new MutationObserver(() => { document.body.classList.toggle('qmenu', !$('quitBox').hidden); if (!$('quitBox').hidden) syncSetUI(); }); mo.observe($('quitBox'), { attributes: true, attributeFilter: ['hidden'] }); }
 new MutationObserver(() => { if (!$('menu').hidden) syncSetUI(); }).observe($('menu'), { attributes: true, attributeFilter: ['hidden'] });
 $('mGoals').checked = !!SET.goals; $('mGoals').addEventListener('change', () => { SET.goals = $('mGoals').checked; applySet(); SFX.click(); });
 setTimeout(drawRuns, 0);
+{ const PFX = 'HORDER1:', box = $('bkBox'), txt = $('bkTxt'), msg = $('bkMsg'), hint = $('bkHint'); let armed = 0;
+  const enc = str => PFX + btoa(unescape(encodeURIComponent(str))), dec = c => { c = c.trim().replace(/\s+/g, ''); if (c.startsWith(PFX)) c = c.slice(PFX.length); return decodeURIComponent(escape(atob(c))); };
+  const open = mode => { box.hidden = false; box.dataset.m = mode; msg.textContent = ''; armed = 0; $('bkCopy').hidden = $('bkFile').hidden = mode !== 'out'; $('bkLoad').hidden = mode !== 'in'; };
+  $('bBack').addEventListener('click', () => { SFX.click(); if (phase === 'live') saveGame(); let raw = null; try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { } open('out'); if (!raw) { hint.textContent = 'No save to back up yet. Start a game first.'; txt.value = ''; return; } hint.textContent = 'Your save code. Copy it somewhere safe (notes, email to yourself).'; txt.value = enc(raw); txt.readOnly = true; });
+  $('bRest').addEventListener('click', () => { SFX.click(); open('in'); hint.textContent = 'Paste a save code here, then tap Load.'; txt.value = ''; txt.readOnly = false; txt.focus(); });
+  $('bkCopy').addEventListener('click', async () => { txt.select(); let ok = false; try { await navigator.clipboard.writeText(txt.value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) { } } msg.textContent = ok ? 'Copied!' : 'Select the code and copy it yourself.'; SFX.coin(); });
+  $('bkFile').addEventListener('click', () => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt.value], { type: 'text/plain' })); a.download = 'horder-save-' + new Date().toISOString().slice(0, 10) + '.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); msg.textContent = 'Downloading… if nothing happens, use Copy instead.'; } catch (e) { msg.textContent = 'Download not supported here, use Copy instead.'; } });
+  $('bkLoad').addEventListener('click', () => { let raw, d; try { raw = dec(txt.value); d = JSON.parse(raw); } catch (e) { msg.textContent = "That code doesn't look right. Check you copied all of it."; SFX.bonk(); return; }
+    if (!d || d.v !== SAVE_VER) { msg.textContent = 'That save is from a different version and can\'t be loaded.'; SFX.bonk(); return; }
+    if (readSave() && armed < 1) { armed = 1; msg.textContent = 'This replaces your current save. Tap Load again to confirm.'; SFX.bonk(); return; }
+    try { localStorage.setItem(SAVE_KEY, raw); } catch (e) { msg.textContent = 'Could not store the save.'; return; } armed = 0; msg.textContent = 'Save restored! Tap Continue.'; SFX.levelUp(); refreshMenu(); });
+}
 let updReady = false;
 const applyUpdate = () => { if (updReady && phase === 'menu' && !net.peer && !attractBusy()) location.reload(); };
 function attractBusy() { return !$('newAsk').hidden || !$('setBox').hidden || !$('coopBox').hidden; }
@@ -4013,7 +4032,8 @@ const HEROES = {
   henry: { name: 'Henry', full: 'Hopeless Henry', cost: 20, hp: 90, speed: 4.3, col: 0xd9c24a },
   dan: { name: 'Dan', full: 'Digger Dan', cost: 70, hp: 210, speed: 3.3, col: 0x6b7a3a },
   ryan: { name: 'Ryan', full: 'Recruit Ryan', cost: 90, hp: 260, speed: 3.8, col: 0x5a6b3a },
-  sandra: { name: 'Sandra', full: 'Scientist Sandra', cost: 160, hp: 150, speed: 4.6, col: 0xeef2f4 }
+  sandra: { name: 'Sandra', full: 'Scientist Sandra', cost: 160, hp: 150, speed: 4.6, col: 0xeef2f4 },
+  nina: { name: 'Nina', full: 'Nurse Nina', cost: 140, hp: 220, speed: 4.2, col: 0x7fc8d8 }
 };
 const HM = c => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
 function makeHeroMesh(type) {
@@ -4064,6 +4084,10 @@ function makeHeroMesh(type) {
   } else if (type === 'ryan') {
     add(new THREE.SphereGeometry(0.23, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), HM(0x4a5a2e), 0, 0.4, 0); add(new THREE.BoxGeometry(0.4, 0.32, 0.06), HM(0x3a4a26), 0, 0.02, 0.22);
     pm.fx = add(new THREE.BoxGeometry(0.08, 0.1, 0.6), mat.metalDark, 0.3, 0.05, 0.4); add(new THREE.BoxGeometry(0.06, 0.16, 0.08), mat.metalDark, 0.3, -0.07, 0.28);
+  } else if (type === 'nina') {
+    add(new THREE.ConeGeometry(0.3, 0.5, 12), HM(0x7fc8d8), 0, -0.18, 0); add(new THREE.BoxGeometry(0.26, 0.1, 0.2), HM(0xffffff), 0, 0.56, 0); add(new THREE.BoxGeometry(0.03, 0.08, 0.02), HM(0xe2483d), 0, 0.57, 0.11); add(new THREE.BoxGeometry(0.08, 0.03, 0.02), HM(0xe2483d), 0, 0.57, 0.11);
+    add(new THREE.SphereGeometry(0.21, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), HM(0x3a2a1e), 0, 0.42, -0.03);
+    pm.fx = add(new THREE.BoxGeometry(0.22, 0.16, 0.1), HM(0xffffff), 0.32, -0.02, 0.18); add(new THREE.BoxGeometry(0.04, 0.1, 0.11), HM(0xe2483d), 0.32, -0.02, 0.18); add(new THREE.BoxGeometry(0.1, 0.04, 0.11), HM(0xe2483d), 0.32, -0.02, 0.18);
   } else if (type === 'sandra') {
     add(new THREE.ConeGeometry(0.3, 0.5, 12), HM(0xf4f6f8), 0, -0.18, 0); add(new THREE.BoxGeometry(0.22, 0.06, 0.04), HM(0x7fd6ff), 0, 0.4, 0.19); add(new THREE.SphereGeometry(0.21, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), HM(0x8a5a33), 0, 0.42, -0.03);
     pm.fx = add(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 8).rotateX(Math.PI / 2), B(0x5fe08a), 0.3, 0.05, 0.3); add(new THREE.ConeGeometry(0.012, 0.1, 4).rotateX(Math.PI / 2), mat.metal, 0.3, 0.05, 0.45);
@@ -4245,6 +4269,8 @@ function heroAI(n, dt, dp) {
   if (n.hired && phase === 'live') heroFx(n, dt, n.heroType === 'wendy' ? !!(wendyGrave && wendyGrave.cd <= 0) : n.heroType === 'harry' ? !!n.hulk && n.cd <= 0.6 : n.cd <= 0.6);
   heroScale(n);
 }
+const HEAL_M = new THREE.MeshBasicMaterial({ color: 0x7dff9a }), TEA_M = new THREE.MeshBasicMaterial({ color: 0xe8c48a });
+function heroHealTargets(n, r) { const out = []; if (!P.dead && P.hp < 100 && Math.hypot(P.x - n.x, P.z - n.z) < r) out.push(P); if (netRole === 'host') for (const G of liveGuests()) if (G.hp > 0 && G.hp < 100 && Math.hypot(G.x - n.x, G.z - n.z) < r) out.push(G); return out; }
 const ABIL_COL = { wizard: 0x8fe3ff, anubis: 0xffd166, harry: 0x7ddc5a, sandra: 0x5fe08a, wendy: 0xc9f2ff };
 function heroFx(n, dt, ready) {
   const col = ABIL_COL[n.heroType]; if (col === undefined) return;
@@ -4272,7 +4298,11 @@ function heroMelee(n, dt, cx, cz, seek, reach, dmg, cdT, H) {
 function fleeFrom(n, r) { let fx = 0, fz = 0, c = 0; for (const zb of zombies) { if (zb.dead) continue; const d = Math.hypot(zb.x - n.x, zb.z - n.z); if (d < r) { fx += (n.x - zb.x) / (d || 1); fz += (n.z - zb.z) / (d || 1); c++; } } if (!c) return null; const l = Math.hypot(fx, fz) || 1; return [n.x + fx / l * 4, n.z + fz / l * 4]; }
 const HERO_AI = {
   cameron: (n, dt, cx, cz, H) => heroMelee(n, dt, cx, cz, n.mode === 'guard' ? 7 : 5, 1.1, 34 + 2 * level, 0.8, H),
-  sally: (n, dt, cx, cz, H) => heroMelee(n, dt, cx, cz, n.mode === 'guard' ? 5 : 3.5, 1.05, 22 + 2 * level, 1.05, H),
+  sally: (n, dt, cx, cz, H) => { if ((n.tea = (n.tea ?? 6) - dt) <= 0) { const q = heroHealTargets(n, 5).sort((a, b) => a.hp - b.hp)[0]; if (q) { n.tea = 12; q.hp = Math.min(100, q.hp + 15); floater(q.x, q.z, 'Cuppa tea! +15', '#e8c48a'); burst(q.x, 0.9, q.z, TEA_M, 6, 1.5); tone({ type: 'sine', f: 2349, t: 0.05, v: 0.04 }); tone({ type: 'sine', f: 2794, t: 0.08, v: 0.03, delay: 0.07 }); noise({ t: 0.3, v: 0.03, f: 900, f2: 400, type: 'bandpass', delay: 0.2 }); hearts(n.x, n.z); } else n.tea = 1; } return heroMelee(n, dt, cx, cz, n.mode === 'guard' ? 5 : 3.5, 1.05, 22 + 2 * level, 1.05, H); },
+  nina: (n, dt, cx, cz, H) => { const ts = heroHealTargets(n, 3.5); for (const q of ts) q.hp = Math.min(100, q.hp + 6 * dt);
+    if (ts.length && (n.hfx = (n.hfx || 0) - dt) <= 0) { n.hfx = 0.22; for (const q of ts) { const k = Math.random(); puff(n.x + (q.x - n.x) * k, 0.7, n.z + (q.z - n.z) * k, 0x7dff9a); burst(q.x, 0.9, q.z, HEAL_M, 1, 1); } if (gate('ninahum', 900)) tone({ type: 'sine', f: semi(880, PENTA[(Math.random() * 5) | 0]), t: 0.12, v: 0.02 }); }
+    n.cd2 = (n.cd2 || 0) - dt; if (n.cd2 <= 0) { const low = heroHealTargets(n, 4).find(q => q.hp < 50); if (low) { n.cd2 = 20; low.hp = Math.min(100, low.hp + 25); floater(low.x, low.z, 'First aid! +25', '#7dff9a'); burst(low.x, 0.9, low.z, HEAL_M, 12, 2.5); arp([0, 4, 7, 12], 784, 0.06, 0.1, 'sine', 0.05); if (n.pm.fx) n.pm.fx.rotation.x = -1; } }
+    if (n.pm.fx) n.pm.fx.rotation.x *= 0.9; return ts.length && n.mode === 'follow' ? null : heroMelee(n, dt, cx, cz, n.mode === 'guard' ? 5 : 3, 1.0, 12 + level, 1.1, H); },
   ryan: (n, dt, cx, cz, H) => { const tg = heroTarget(n, 8.5); if (tg && n.cd <= 0) { const ax = tg.x - n.x, az = tg.z - n.z, al = Math.hypot(ax, az) || 1, sp = (Math.random() - 0.5) * 0.08, c = Math.cos(sp), s2 = Math.sin(sp), dx = ax / al, dz = az / al; n.face = Math.atan2(ax, az); n.cd = 0.22; bulletPl = false; fireBullet(n.x + dx * 0.6, 0.6, n.z + dz * 0.6, dx * c - dz * s2, dx * s2 + dz * c, 24 + level, true); bulletPl = true; if (gate('ryang', 90)) SFX.gun(); } return tg && Math.hypot(tg.x - n.x, tg.z - n.z) < 3 ? fleeFrom(n, 3) : null; },
   henry: (n, dt, cx, cz, H) => { let threat = hoardeOn; if (!threat) for (const zb of zombies) if (!zb.dead && Math.hypot(zb.x - cx, zb.z - cz) < 14) { threat = true; break; } if (!threat) return null; n.ang = (n.ang || 0) + dt * 0.9; if ((n.yellT = (n.yellT || 0) - dt) <= 0) { n.yellT = 2 + Math.random() * 2; floater(n.x, n.z, ['Aaah!', 'Help!', 'Not me!', 'Why me?!'][(Math.random() * 4) | 0], '#ffe066'); } return [cx + Math.cos(n.ang) * 6, cz + Math.sin(n.ang) * 6, H.speed]; },
   dan: (n, dt, cx, cz, H) => { if (!n.pit || fill[n.pit] <= 0 || grid[n.pit] !== PIT) { n.pit = 0; if ((n.pitT = (n.pitT || 0) - dt) <= 0) { n.pitT = 1.5; let bd = 1e9; for (const q of pitCache) if (fill[q] > 0) { const d = Math.hypot(tc(q % N) - cx, tc((q / N) | 0) - cz); if (d < 18 && d < bd) { bd = d; n.pit = q; } } } if (!n.pit) return heroMelee(n, dt, cx, cz, 3, 1.1, 20 + level, 1, H); }
@@ -6463,16 +6493,16 @@ function reaperBeam(sR, sD) {
   const ax = P.ax, az = P.az, L = sR + 4.6; let hits = 0;
   for (const z of zombies) { if (z.dead) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz); if (d < sR * 0.8 || d > L || (dx * ax + dz * az) / (d || 1) < 0.2) continue; hitZombie(z, sD * 1.4, dx / (d || 1), dz / (d || 1), 'scythe'); burst(z.x, 0.6, z.z, REAPER_M.spark, 3, 3); hits++; }
   if (netRole !== 'guest') for (const n of npcs) { if (n.dead || !n.hostile) continue; const dx = n.x - P.x, dz = n.z - P.z, d = Math.hypot(dx, dz); if (d > sR * 0.8 && d < L && (dx * ax + dz * az) / (d || 1) > 0.2) hitNpc(n, sD, dx / (d || 1), dz / (d || 1)); }
-  if (hits >= 3) { shake = Math.max(shake, 0.25); hitStopT = Math.max(hitStopT, 0.05); }
-  reaperFx(P.x, P.z, ax, az, sR);
+  if (hits >= 3 && !guestCtx) { shake = Math.max(shake, 0.25); hitStopT = Math.max(hitStopT, 0.05); }
+  reaperFx(P.x, P.z, ax, az, sR, !!guestCtx);
 }
 const REAPER_M = { spark: new THREE.MeshBasicMaterial({ color: 0xffe680 }) };
-function reaperFx(x, z, ax, az, sR) {
+function reaperFx(x, z, ax, az, sR, quiet) {
   sR = sR || 1.8; const L = sR + 4.6, th = Math.atan2(-az, ax), mk = (r0, r1, col, op) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 28, 1, th - 1.35, 2.7), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.55, z); scene.add(m); return m; };
   const body = mk(sR * 0.85, L, 0xffc23a, 0.55), edge = mk(L - 0.35, L, 0xfff4c0, 0.95), t0 = time;
   const fade = () => { const k = (time - t0) / 0.32; for (const m of [body, edge]) { m.material.opacity = (m === edge ? 0.95 : 0.55) * Math.max(0, 1 - k); m.scale.setScalar(1 + k * 0.12); m.position.y = 0.55 + k * 0.25; } if (k < 1) requestAnimationFrame(fade); else for (const m of [body, edge]) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); } }; fade();
   for (let q = 0; q < 6; q++) { const a = th - 1.2 + q * 0.48; puff(x + Math.cos(a) * L, 0.6, z - Math.sin(a) * L, 0xffe680); }
-  const nt = [0, 3, 5, 7, 10][reaperN++ % 5], f = semi(440, nt);
+  if (quiet) return; const nt = [0, 3, 5, 7, 10][reaperN++ % 5], f = semi(440, nt);
   noise({ t: 0.28, v: 0.1, f: 500, f2: 4200, type: 'bandpass', q: 1.5 }); tone({ type: 'sine', f: f * 2, f2: f * 2.5, t: 0.32, v: 0.04, vib: 9 }); tone({ type: 'sine', f: f * 3, t: 0.22, v: 0.02, delay: 0.05 }); tone({ type: TR, f: 110, f2: 50, t: 0.22, v: 0.16 }); noise({ t: 0.12, v: 0.05, f: 7000, type: 'highpass', delay: 0.18 });
 }
 let aura = null, auraSnd = 0;
