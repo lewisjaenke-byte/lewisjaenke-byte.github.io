@@ -629,7 +629,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.19</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.20</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -5077,14 +5077,14 @@ const aimBeam = (() => { const c = document.createElement('canvas'); c.width = 4
 function aimRange() { if (weapon === 'minigun') return 11; if (weapon === 'bow') return gunTier ? GUNS[gunTier].life * 20 : 10; return 0; }
 const wRange = () => weapon === 'flamer' ? 3.4 : aimRange();
 const zPct = z => netRole === 'guest' ? (z.hpP ?? 1) : z.hp / (z.maxHp || z.hp0 || z.hp || 1);
-const zLive = z => z && !z.dead && !z.inPit && !z.under && (netRole !== 'guest' || net.gz.get(z.gid) === z);
+const zLive = z => !!z && !z.dead && !z.inPit && !z.under && (netRole !== 'guest' || net.gz.get(z.gid) === z);
 function pickLock(rg) {
   let near = null, nd = 1.5; for (const z of autoZ()) { if (!zLive(z)) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < nd) { nd = d; near = z; } }
   if (near) lockZ = near; else if (!zLive(lockZ) || Math.hypot(lockZ.x - P.x, lockZ.z - P.z) > rg) { lockZ = null; let minP = 9; const c = []; for (const z of autoZ()) { if (!zLive(z)) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d > rg) continue; const p = zPct(z); c.push([z, d, p]); if (p < minP) minP = p; } let bd = 1e9; for (const [z, d, p] of c) if (p <= minP + 0.05 && d < bd) { bd = d; lockZ = z; } }
   return lockZ;
 }
-function updLockRing() { if (!lockRing) { lockRing = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.68, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4a3a, transparent: true, opacity: 0.85, depthWrite: false })); lockRing.renderOrder = 5; scene.add(lockRing); }
-  const on = zLive(lockZ) && weapon !== 'scythe' && weapon !== 'molotov' && aimOn() && phase === 'live' && !P.dead && Math.hypot(lockZ.x - P.x, lockZ.z - P.z) <= wRange(); lockRing.visible = on; if (on) { lockRing.position.set(lockZ.x, 0.07, lockZ.z); lockRing.rotation.y = time * 2; lockRing.scale.setScalar(1 + Math.sin(time * 8) * 0.06); } }
+function updLockRing() { if (!lockRing) { lockRing = new THREE.Group(); const lm = new THREE.MeshBasicMaterial({ color: 0xff7a6a, transparent: true, opacity: 0.4, depthWrite: false }); for (let q = 0; q < 4; q++) { const arc = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.55, 8, 1, q * Math.PI / 2 + 0.35, Math.PI / 2 - 0.7).rotateX(-Math.PI / 2), lm); arc.renderOrder = 5; lockRing.add(arc); } lockRing.visible = false; scene.add(lockRing); }
+  const on = !!zLive(lockZ) && weapon !== 'scythe' && weapon !== 'molotov' && aimOn() && phase === 'live' && !P.dead && Math.hypot(lockZ.x - P.x, lockZ.z - P.z) <= wRange(); lockRing.visible = on; if (on) { lockRing.position.set(lockZ.x, 0.07, lockZ.z); lockRing.rotation.y = time * 0.6; } }
 function fireGun() { const G = GUNS[gunTier]; gunT = G.rate; for (let q = 0; q < G.k; q++) { const sp = (RND() - 0.5) * G.sp, c = Math.cos(sp), s2 = Math.sin(sp); fireBullet(P.x + P.ax * 0.6, 0.55, P.z + P.az * 0.6, P.ax * c - P.az * s2, P.ax * s2 + P.az * c, G.dmg * (1 + 0.04 * level), true); const b = bullets[bullets.length - 1]; b.life = G.life * (G.k > 1 ? 0.85 + RND() * 0.15 : 1); if (G.pierce) { b.pierce = G.pierce; b.hits = new Set(); } if (G.boom) { b.boom = G.boom; b.m.scale.setScalar(2); } } if (G.boom) { noise({ t: 0.2, v: 0.18, f: 400, type: 'lowpass' }); shake = Math.max(shake, 0.15); }
   if (gunTier === 2) { noise({ t: 0.18, v: 0.2, f: 500, type: 'lowpass' }); shake = Math.max(shake, 0.18); } else if (gate('pew', 60)) SFX.gun(); }
 function fireArrow() {
