@@ -629,7 +629,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.18</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.19</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -956,6 +956,7 @@ let ac = null, master = null, noiseBuf = null, muted = false;
 const SET = { vol: 0.8, shake: true, lefty: false, music: true, auto: null, goals: false, low: false };
 try { Object.assign(SET, JSON.parse(localStorage.getItem('hoarder.set') || '{}')); } catch (e) { }
 const aimOn = () => SET.aim === null || SET.aim === undefined ? matchMedia('(pointer:coarse)').matches : !!SET.aim;
+let lockZ = null, lockRing = null;
 const autoSwingOn = () => SET.auto === null || SET.auto === undefined ? matchMedia('(pointer:coarse)').matches : !!SET.auto;
 const BASE_PR = Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.5 : 2); let lowOn = null;
 function applyLow() { const lo = !!SET.low; if (lo === lowOn) return; lowOn = lo; renderer.setPixelRatio(lo ? Math.min(BASE_PR, 1) : BASE_PR); renderer.setSize(innerWidth, innerHeight); sun.castShadow = !lo; try { qLvl = 0; qHold = 5; } catch (e) { } }
@@ -1440,7 +1441,7 @@ const OM = { stone: M(0x6b665f), stone2: M(0x55514c), dark: M(0x3b3835), wood: M
   lampOff: M(0x2a2420), lampOn: new THREE.MeshBasicMaterial({ color: 0xff9a3a }), floor: M(0x4a443e), yard: M(0x5a4a3a), rug: M(0x6b1717), grate: M(0x24211f) };
 let orcR = -1, castle = null, orcClock = 0;
 const orcState = { horns: [0, 0, 0], gate: 0, lamps: null, door: 0, king: 'alive' };
-function orcReset() { for (const a of orcArrows) scene.remove(a.m); orcArrows = []; orcR = -1; castle = null; orcClock = 0; Object.assign(orcState, { horns: [0, 0, 0], gate: 0, lamps: null, door: 0, king: 'alive' }); }
+function orcReset() { for (const a of orcArrows) scene.remove(a.m); for (const n of npcs) if (n.slam) { scene.remove(n.slam.ring); n.slam = null; } lockZ = null; if (lockRing) lockRing.visible = false; orcArrows = []; orcR = -1; castle = null; orcClock = 0; Object.assign(orcState, { horns: [0, 0, 0], gate: 0, lamps: null, door: 0, king: 'alive' }); }
 function orcWallMesh(h, cren, mt) { const g = new THREE.Group(); box(g, mt || OM.stone, 1, h, 1, 0, h / 2, 0); box(g, OM.stone2, 1.02, 0.12, 1.02, 0, h * 0.55, 0); if (cren) { box(g, OM.stone2, 0.36, 0.34, 1, -0.31, h + 0.17, 0); box(g, OM.stone2, 0.36, 0.34, 1, 0.31, h + 0.17, 0); } return g; }
 function orcTorch(g, y) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 6), OM.fire); f.position.y = y + 0.2; g.add(f); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.14, 0.18, 8), OM.iron); b.position.y = y; g.add(b); return f; }
 function genOrc(r, h) {
@@ -5075,7 +5076,6 @@ const aimBeam = (() => { const c = document.createElement('canvas'); c.width = 4
   const dot = new THREE.Mesh(new THREE.CircleGeometry(0.13, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff5a3c, transparent: true, opacity: 0.85, depthWrite: false })); dot.position.z = 1; m.add(dot); m.userData.dot = dot; return m; })();
 function aimRange() { if (weapon === 'minigun') return 11; if (weapon === 'bow') return gunTier ? GUNS[gunTier].life * 20 : 10; return 0; }
 const wRange = () => weapon === 'flamer' ? 3.4 : aimRange();
-let lockZ = null, lockRing = null;
 const zPct = z => netRole === 'guest' ? (z.hpP ?? 1) : z.hp / (z.maxHp || z.hp0 || z.hp || 1);
 const zLive = z => z && !z.dead && !z.inPit && !z.under && (netRole !== 'guest' || net.gz.get(z.gid) === z);
 function pickLock(rg) {
@@ -6655,7 +6655,7 @@ function updateExtras(dt) {
   for (const n of totems) { const o = tileObj[n]; if (!o) continue; const u = o.userData; u.ice.rotation.y += dt; u.cd -= dt;
     if (u.cd <= 0) { u.cd = 9; let hitAny = false; const tx = tc(n % N), tz = tc((n / N) | 0); for (const z of zombies) if (!z.dead && Math.hypot(z.x - tx, z.z - tz) < 3.5) { z.frozen = 2.5; hitAny = true; } u.ring.scale.setScalar(0.2); u.ring.material.opacity = 0.8; if (hitAny) tone({ type: TR, f: 1800, f2: 900, t: 0.2, v: 0.08 }); }
     if (u.ring.material.opacity > 0) { u.ring.scale.multiplyScalar(1 + dt * 8); u.ring.material.opacity -= dt * 1.5; if (u.ring.scale.x > 3.5) u.ring.material.opacity = 0; } }
-  if (phase !== 'live') return;
+  updLockRing(); if (phase !== 'live') return;
   if ((pitCacheT -= dt) <= 0) { pitCacheT = 1; pitCache = []; for (let n = 0; n < N * N; n++) if (grid[n] === PIT) pitCache.push(n); }
   if (lavaPits && (lavaT -= dt) <= 0) { lavaT = 2.5; for (const n of pitCache) if (fill[n] > 0) { fill[n]--; setPitVisual(n); burst(tc(n % N), 0.1, tc((n / N) | 0), mat.lava, 3, 1); if (fill[n] === CAP - 1) { version++; computeFlow(); } } }
   if ((dropT -= dt) <= 0) { dropT = 300; crystalDrop(); }
@@ -6665,7 +6665,7 @@ function updateExtras(dt) {
   updateSites(dt); updatePets(dt); updateNpcs(dt); updateAllies(dt); updateGraveyard(dt); updateStragglers(dt); updateFarms(dt); updateBreads(dt); updateRadio(dt);
   if (stage === 'day' && !hoardeOn && (wandT -= dt) <= 0) { wandT = 900 + RND() * 600; spawnWanderer(); }
   if (!hoardeOn && (slingT -= dt) <= 0) { slingT = 600 + RND() * 400; if (RND() < 0.3) spawnGunslinger(); }
-  updateGun(dt); updLockRing();
+  updateGun(dt);
 }
 let farTick = 0, carried = null, dogT = 1;
 function petHurt(pt, d) {
