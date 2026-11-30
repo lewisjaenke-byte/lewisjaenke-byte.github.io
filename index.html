@@ -623,7 +623,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.12</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.13</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -1212,7 +1212,7 @@ function rollFunnel(ti, tj, dt) {
 }
 function moveEnt(e, dx, dz, r, fp) {
   { const L = Math.max(Math.abs(dx), Math.abs(dz)); if (L > 0.22) { const n = Math.min(12, Math.ceil(L / 0.22)); for (let k = 0; k < n; k++) moveEnt(e, dx / n, dz / n, r, fp); return; } }
-  if (fp && !inBonus) { const mi = tt(e.x), mj = tt(e.z); if (inb(mi, mj) && grid[idx(mi, mj)] === MOAT) { dx *= 0.35; dz *= 0.35; if (e === P && gate('moatwade', 3000)) floater(P.x, P.z, 'Wading… use a drawbridge', '#8fd3f0'); } }
+  if (fp && !inBonus) { const mi = tt(e.x), mj = tt(e.z); if (inb(mi, mj) && grid[idx(mi, mj)] === MOAT) { dx *= 0.35; dz *= 0.35; if (e === P && gate('moatwade', 3000)) { let mw = 0; try { mw = +(localStorage.getItem('hoarderMoatTip') || 0); if (mw < 3) localStorage.setItem('hoarderMoatTip', String(mw + 1)); } catch (x) { mw = 3; } if (mw < 3) floater(P.x, P.z, 'Wading… use a drawbridge', '#8fd3f0'); } } }
   // Player stuck over a pit/moat (e.g. a roll ended mid-gap): let them walk off it, but never through walls.
   if (e === P && fp !== false && blocked(e.x, e.z, r, fp) && !blocked(e.x, e.z, r, false)) {
     const ci = tt(e.x), cj = tt(e.z); let best = null, bs = -9;
@@ -2689,7 +2689,7 @@ function endHoarde() {
   setTimeout(announceUnlock, 2500);
 }
 function killZombie(z, how) {
-  if (z.dead) return; z.dead = true; scene.remove(z.g); kills++; if (teslaOn) killTimes.push(time);
+  if (z.dead) return; if (z.gold && !GOLD_SRC.has(how || 'scythe')) { z.hp = Math.max(1, z.hp); return; } z.dead = true; scene.remove(z.g); kills++; if (teslaOn) killTimes.push(time);
   if (z.kind === 'boomer' && how !== 'sink' && how !== 'pit') zBoom(z);
   if (z.boss) bossDown(z); if (z.gold) goldDrop(z);
   if (z.hoarde && hoardeOn) { hoardeLeft--; if (hoardeLeft <= 0 && toSpawn === 0) endHoarde(); }
@@ -2702,11 +2702,13 @@ function killZombie(z, how) {
   SFX.coin();
 }
 const kbK = z => z.boss || z.gold ? 0 : z.kind === 'brute' ? 0.4 : z.kind === 'jumper' ? 0.8 : z.kind === 'runner' ? 1.3 : 1;
+const GOLD_SRC = new Set(['scythe', 'spin', 'roll', 'swing', 'gun', 'ram']);
 function hitZombie(z, dmg, nx, nz, how) {
+  if (z.gold && !GOLD_SRC.has(how || 'scythe')) return;
   if (lights.length && dazzled(z)) dmg *= 1.25;
   if (z.boss && z.maxHp) dmg = Math.min(dmg * 0.6, z.maxHp * 0.03);
   if (z.dead) return;
-  z.hp -= dmg; z.flash = 0.08; z.climb = 0; if (how !== 'boom') SFX.hit(); z.body.material = mat.white; if (harvestT > 0 && (!how || how === 'scythe' || how === 'spin' || how === 'roll') && !(cbG && !guestCtx)) P.hp = Math.min(100, P.hp + Math.min(6, dmg * 0.08)); { const kb = 6 * kbK(z); z.vx += nx * kb; z.vz += nz * kb; } shake = Math.max(shake, 0.12);
+  z.hp -= dmg; z.flash = 0.08; z.climb = 0; if (how !== 'boom') SFX.hit(); z.body.material = mat.white; if (harvestT > 0 && (!how || how === 'scythe' || how === 'spin' || how === 'roll') && !(cbG && !guestCtx)) { P.hp = Math.min(100, P.hp + Math.min(6, dmg * 0.08)); if (!guestCtx && gate('hvfx', 160)) { burst(P.x, 0.9, P.z, mat.leaf, 3, 1.5); tone({ type: 'sine', f: semi(1047, PENTA[(Math.random() * 5) | 0] || 0), t: 0.07, v: 0.03 }); } } { const kb = 6 * kbK(z); z.vx += nx * kb; z.vz += nz * kb; } shake = Math.max(shake, 0.12);
   if (z.hp <= 0) killZombie(z, how || 'scythe');
   else if ((!how || how === 'scythe' || how === 'roll' || how === 'ram') && (z.cut || 0) < 2 && !z.gold) {
     z.cut = (z.cut || 0) + 1; z.speed *= 0.55; z.dmg *= 0.75; z.inner.scale.set(1, 1 - 0.27 * z.cut, 1); z.inner.rotation.x += 0.3; z.inner.position.y = -0.12 * z.cut;
@@ -2796,7 +2798,7 @@ function hitBridge(n) {
   if (fell) floater(L[0], L[1], fell + ' fell!', '#ff6b3d');
 }
 function guestSwingFx() {
-  if (reaperT > 0) reaperFx(P.x, P.z, P.ax, P.az);
+  if (reaperT > 0) reaperFx(P.x, P.z, P.ax, P.az, SCY.r[scy] * [1, 1.45, 1.8][scyRare]);
   if (inBonus) return; const pi = tt(P.x), pj = tt(P.z); let hit = false;
   for (let i = pi - 2; i <= pi + 2; i++) for (let j = pj - 2; j <= pj + 2; j++) { if (!inb(i, j)) continue; const n = idx(i, j), g = grid[n]; if (g !== SCRAPPILE && g !== TREE && g !== CHEST && g !== CRATE && g !== ORE && !(g === CACTUS && !landOn) && !(g === PIT && fill[n] > 0)) continue;
     const dx = tc(i) - P.x, dz = tc(j) - P.z, d = Math.hypot(dx, dz); if (!(d < 1.7 && (d < 0.9 || (dx * P.ax + dz * P.az) / d > 0.3))) continue;
@@ -2861,9 +2863,10 @@ function doSwing() {
   }
 }
 const BULLET_CORE = new THREE.MeshBasicMaterial({ color: 0xffd98a }), BULLET_EDGE = new THREE.MeshBasicMaterial({ color: 0x5a3418, side: THREE.BackSide, transparent: true, opacity: 0.45 });
+let bulletPl = true;
 function fireBullet(x, y, z, dx, dz, dmg, quiet) {
   const m = new THREE.Mesh(geo.bullet, BULLET_CORE); m.position.set(x, y, z); { const e = new THREE.Mesh(geo.bullet, BULLET_EDGE); e.scale.setScalar(1.3); m.add(e); } scene.add(m);
-  bullets.push({ m, x, z, vx: dx * 20, vz: dz * 20, t: 0, dmg }); if (quiet) { if (gate('spew', 90)) tone({ type: SQ, f: 1900, f2: 600, t: 0.05, v: 0.035, a: 0.001 }); } else SFX.pew();
+  bullets.push({ m, x, z, vx: dx * 20, vz: dz * 20, t: 0, dmg, pl: bulletPl }); if (quiet) { if (gate('spew', 90)) tone({ type: SQ, f: 1900, f2: 600, t: 0.05, v: 0.035, a: 0.001 }); } else SFX.pew();
 }
 const mountGun = v => !!v && ((v.kind === 'bike' && uziOn) || (v.kind === 'buggy' && buggyGun) || v.kind === 'tank');
 function dodge() {
@@ -3411,7 +3414,7 @@ function hostTick(dt) {
     net.actT = 0.2;
     netSend({ t: 'a', npcs: npcs.filter(n => !n.dead && !heroHid(n)).map(n => [n.hero ? 'hero:' + n.heroType : n.kind, +n.x.toFixed(2), +n.z.toFixed(2), +n.face.toFixed(2), n.hostile ? 1 : 0]),
       pets: pets.map(pt => [pt.kind, +pt.x.toFixed(2), +pt.z.toFixed(2), +(pt.face || 0).toFixed(2)]),
-      veh: vehicles.map(v => [v.kind, +v.x.toFixed(2), +v.z.toFixed(2), +(v.face || 0).toFixed(2), v.fixed ? 1 : 0, P.mount === v ? 0 : v.riderG ? v.riderG.slot : -1]),
+      veh: vehicles.map(v => [v.kind, +v.x.toFixed(2), +v.z.toFixed(2), +(v.face || 0).toFixed(2), v.fixed ? 1 : 0, P.mount === v ? 0 : v.riderG ? v.riderG.slot : -1, Math.round(v.dmg || 0)]),
       ai: Math.ceil(airT), as: airStock, jk: junks.map(jk => Math.round(jk.x * 10) + ',' + Math.round(jk.z * 10)).join(';'), pk: pickups.filter(pk => !pk.dead).map(pk => [pk.kind, +pk.x.toFixed(2), +pk.z.toFixed(2)]), bg: inBonus && BL && BL.got ? BL.got : null, sd: sites.map(st => [st.kind, +st.x.toFixed(2), +st.z.toFixed(2), [...st.done]]), bc: inBonus && BL && BL.chests ? BL.chests.map(c => c.open ? 1 : 0) : null, gw: gateway && !inBonus ? [+gateway.x.toFixed(2), +gateway.z.toFixed(2)] : null, nests: nests.filter(nt => !nt.dead).map(nt => [nt.tiles[0], Math.round(nt.hp), nt.max]), mys: mystery ? [mystery.x, mystery.z] : null, up: [...owned], c2: crystal2.planted ? [crystal2.i, crystal2.j, Math.round(crystal2.hp), crystal2.max] : null, c1: [crystal.i, crystal.j] });
   }
 }
@@ -3518,7 +3521,7 @@ function guestActors(m) {
   reconcile(pets, m.pets, d => { addPet(d[0], d[1], d[2]); return pets.pop(); }, pt => scene.remove(pt.mesh), pt => pt.kind);
   m.pets.forEach((d, q) => { const pt = pets[q]; pt.gx = d[1]; pt.gz2 = d[2]; pt.face = d[3]; });
   reconcile(vehicles, m.veh, d => { const v = addVehicle(d[0], d[1], d[2]); vehicles.pop(); return v; }, v => scene.remove(v.mesh), v => v.kind);
-  m.veh.forEach((d, q) => { const v = vehicles[q]; v.gx = d[1]; v.gz2 = d[2]; v.face = d[3]; v.rider = d[5] ?? -1; if (!!d[4] !== !!v.fixed) { v.fixed = !!d[4]; scene.remove(v.mesh); v.mesh = vehMesh(v.kind, v.fixed); scene.add(v.mesh); } });
+  m.veh.forEach((d, q) => { const v = vehicles[q]; v.gx = d[1]; v.gz2 = d[2]; v.face = d[3]; v.rider = d[5] ?? -1; v.dmg = d[6] || 0; if (!d[4] && v.fixed && P.mount === v) { P.mount = null; P.y = 0; P.vx = P.vz = 0; floater(P.x, P.z, 'Wrecked by zombies!', '#ff8a7a'); SFX.boom(); } if (!!d[4] !== !!v.fixed) { v.fixed = !!d[4]; scene.remove(v.mesh); v.mesh = vehMesh(v.kind, v.fixed); scene.add(v.mesh); } });
   const want = new Set(m.nests.map(d => d[0]));
   for (const nt of nests) if (!want.has(nt.tiles[0])) { scene.remove(nt.mesh); burst(nt.x, 0.8, nt.z, mat.rock, 14, 4); nt.dead = true; }
   nests = nests.filter(nt => !nt.dead);
@@ -3545,7 +3548,7 @@ function guestStep(dt) {
   if (mystery) { mystery.q.position.y = 1.35 + Math.sin(time * 3) * 0.1; mystery.q.rotation.y += dt * 2; }
   if (inBonus && BL && BL.chests) { for (const c of BL.chests) if (c.mesh && !c.open) c.mesh.rotation.y += dt * 0.6; if (BL.exitRing) BL.exitRing.rotation.z += dt * 2; }
   if (P.dead) { P.deadT -= dt; const el = $('respawn'); el.hidden = false; el.style.setProperty('--p', ((respawnT - P.deadT) / respawnT * 100).toFixed(1)); $('respawnN').textContent = Math.max(0, Math.ceil(P.deadT)); } else $('respawn').hidden = true;
-  updatePuzzles(dt); updateAir(dt); if (reaperT > 0) reaperT -= dt; if (harvestT > 0) harvestT -= dt; updateCopter(dt); updateJet(dt); updateTraps(dt, true); updateComboHud(); updateSpinFx(dt); updateFx(dt); updateFog(); updateLight(dt); updateCamera(dt); updateHud(dt); updatePuffs(dt);
+  updatePuzzles(dt); vehSmoke(dt); updateAir(dt); if (reaperT > 0) reaperT -= dt; if (harvestT > 0) harvestT -= dt; updateCopter(dt); updateJet(dt); updateTraps(dt, true); updateComboHud(); updateSpinFx(dt); updateFx(dt); updateFog(); updateLight(dt); updateCamera(dt); updateHud(dt); updatePuffs(dt);
   if ((net.posT -= dt) <= 0 && net.conn && net.conn.open) { net.posT = 0.05; netSend({ t: 'p', x: +P.x.toFixed(2), z: +P.z.toFixed(2), f: +P.face.toFixed(2), ax: +P.ax.toFixed(2), az: +P.az.toFixed(2), w: P.onWall ? 1 : 0, r: P.dodgeT > 0 ? 1 : 0, d: P.dash > 0 && P.dodgeT > 0 ? 1 : 0, s: P.spin ? 1 : 0, y: +(P.y || 0).toFixed(2), sf: spinAim || quitPause || treeOpen || mg || !$('trade').hidden ? 1 : 0 }); }
 }
 $('bCoop').addEventListener('click', () => { $('coopBox').hidden = !$('coopBox').hidden; $('setBox').hidden = true; });
@@ -4231,7 +4234,7 @@ function heroAI(n, dt, dp) {
         const ax = (tg.x - n.x), az = (tg.z - n.z), al = Math.hypot(ax, az) || 1; n.face = Math.atan2(ax, az);
         if (t === 'aaron') { n.cd = 0.16; spaceShot(n.x + ax / al * 0.5, n.z + az / al * 0.5, tg); }
         else if (t === 'wizard') { n.cd = 3.5; heroBoom(n); heroBolt(tg.x, tg.z); }
-        else if (t === 'pat') { n.cd = 0.11; const sp = (Math.random() - 0.5) * 0.15, c = Math.cos(sp), s2 = Math.sin(sp), dx = ax / al, dz = az / al; fireBullet(n.x + dx * 0.6, 0.6, n.z + dz * 0.6, dx * c - dz * s2, dx * s2 + dz * c, 14, true); n.pm.fx.rotation.z += 1.1; if (gate('patgun', 70)) SFX.gun(); }
+        else if (t === 'pat') { n.cd = 0.11; const sp = (Math.random() - 0.5) * 0.15, c = Math.cos(sp), s2 = Math.sin(sp), dx = ax / al, dz = az / al; bulletPl = false; fireBullet(n.x + dx * 0.6, 0.6, n.z + dz * 0.6, dx * c - dz * s2, dx * s2 + dz * c, 14, true); bulletPl = true; n.pm.fx.rotation.z += 1.1; if (gate('patgun', 70)) SFX.gun(); }
         else if (t === 'merman') { n.cd = 1.8; const dx = ax / al, dz = az / al, m = new THREE.Mesh(TRIDENT_GEO, mat.gold); m.position.set(n.x, 0.6, n.z); m.rotation.y = Math.atan2(dx, dz); scene.add(m); bullets.push({ m, x: n.x, z: n.z, vx: dx * 18, vz: dz * 18, t: -0.4, dmg: 75, pierce: 4, hits: new Set() }); SFX.swing(); }
         else if (t === 'anubis') { n.cd = 5.5; heroBoom(n); let c2 = 0; for (const zb of zombies) { if (zb.dead || zb.sinkT > 0) continue; if (Math.hypot(zb.x - tg.x, zb.z - tg.z) < 2.8) { if (zb.kind === 'brute') hitZombie(zb, 220, 0, 0, 'npc'); else { zb.sinkT = 1.1; c2++; } } } for (let q = 0; q < 10; q++) { const a = q * 0.63; puff(tg.x + Math.cos(a) * 2, 0.1, tg.z + Math.sin(a) * 2, 0xc9a227); } noise({ t: 0.7, v: 0.16, f: 300, type: 'lowpass' }); if (n.pm.fx) n.pm.fx.rotation.y += 2; }
       }
@@ -4270,7 +4273,7 @@ function fleeFrom(n, r) { let fx = 0, fz = 0, c = 0; for (const zb of zombies) {
 const HERO_AI = {
   cameron: (n, dt, cx, cz, H) => heroMelee(n, dt, cx, cz, n.mode === 'guard' ? 7 : 5, 1.1, 34 + 2 * level, 0.8, H),
   sally: (n, dt, cx, cz, H) => heroMelee(n, dt, cx, cz, n.mode === 'guard' ? 5 : 3.5, 1.05, 22 + 2 * level, 1.05, H),
-  ryan: (n, dt, cx, cz, H) => { const tg = heroTarget(n, 8.5); if (tg && n.cd <= 0) { const ax = tg.x - n.x, az = tg.z - n.z, al = Math.hypot(ax, az) || 1, sp = (Math.random() - 0.5) * 0.08, c = Math.cos(sp), s2 = Math.sin(sp), dx = ax / al, dz = az / al; n.face = Math.atan2(ax, az); n.cd = 0.22; fireBullet(n.x + dx * 0.6, 0.6, n.z + dz * 0.6, dx * c - dz * s2, dx * s2 + dz * c, 24 + level, true); if (gate('ryang', 90)) SFX.gun(); } return tg && Math.hypot(tg.x - n.x, tg.z - n.z) < 3 ? fleeFrom(n, 3) : null; },
+  ryan: (n, dt, cx, cz, H) => { const tg = heroTarget(n, 8.5); if (tg && n.cd <= 0) { const ax = tg.x - n.x, az = tg.z - n.z, al = Math.hypot(ax, az) || 1, sp = (Math.random() - 0.5) * 0.08, c = Math.cos(sp), s2 = Math.sin(sp), dx = ax / al, dz = az / al; n.face = Math.atan2(ax, az); n.cd = 0.22; bulletPl = false; fireBullet(n.x + dx * 0.6, 0.6, n.z + dz * 0.6, dx * c - dz * s2, dx * s2 + dz * c, 24 + level, true); bulletPl = true; if (gate('ryang', 90)) SFX.gun(); } return tg && Math.hypot(tg.x - n.x, tg.z - n.z) < 3 ? fleeFrom(n, 3) : null; },
   henry: (n, dt, cx, cz, H) => { let threat = hoardeOn; if (!threat) for (const zb of zombies) if (!zb.dead && Math.hypot(zb.x - cx, zb.z - cz) < 14) { threat = true; break; } if (!threat) return null; n.ang = (n.ang || 0) + dt * 0.9; if ((n.yellT = (n.yellT || 0) - dt) <= 0) { n.yellT = 2 + Math.random() * 2; floater(n.x, n.z, ['Aaah!', 'Help!', 'Not me!', 'Why me?!'][(Math.random() * 4) | 0], '#ffe066'); } return [cx + Math.cos(n.ang) * 6, cz + Math.sin(n.ang) * 6, H.speed]; },
   dan: (n, dt, cx, cz, H) => { if (!n.pit || fill[n.pit] <= 0 || grid[n.pit] !== PIT) { n.pit = 0; if ((n.pitT = (n.pitT || 0) - dt) <= 0) { n.pitT = 1.5; let bd = 1e9; for (const q of pitCache) if (fill[q] > 0) { const d = Math.hypot(tc(q % N) - cx, tc((q / N) | 0) - cz); if (d < 18 && d < bd) { bd = d; n.pit = q; } } } if (!n.pit) return heroMelee(n, dt, cx, cz, 3, 1.1, 20 + level, 1, H); }
     const px = tc(n.pit % N), pz = tc((n.pit / N) | 0), d = Math.hypot(px - n.x, pz - n.z); if (d > 1.2) return [px, pz]; n.face = Math.atan2(px - n.x, pz - n.z); if (n.pm.fx) n.pm.fx.rotation.x = Math.sin(time * 6) * 0.6;
@@ -4553,11 +4556,11 @@ function bearUse(n) { const o = tileObj[n]; if (o && o.userData.jaws) o.userData
 function updateTraps(dt, visualOnly) {
   for (const n of spinners) { const o = tileObj[n]; if (!o) continue; o.userData.hub.rotation.y += dt * (spinFast ? 14 : 8);
     if (!visualOnly && !P.dead && !P.onWall && !P.air && !P.mount && !inBonus) { const x = tc(n % N), z = tc((n / N) | 0), pd = Math.hypot(P.x - x, P.z - z); if (pd < 1.3) { const nx = (P.x - x) / (pd || 1), nz = (P.z - z) / (pd || 1); P.kb = { x: nx * 11, z: nz * 11, t: 0.22 }; if (gate('spinkb', 400)) { SFX.hit(); shake = Math.max(shake, 0.2); burst(P.x, 0.5, P.z, mat.white, 4, 2); } } }
-    if (!visualOnly) { const x = tc(n % N), z = tc((n / N) | 0); for (const zb of zombies) { if (zb.dead) continue; const d = Math.hypot(zb.x - x, zb.z - z); if (d < 1.35) { zb.hp -= (zb.boss ? (reaperBlades ? 200 : 0) * dt : 0) + (zb.boss ? 0 : (reaperBlades ? 140 + 18 * level : spinFast ? 70 + 9 * level : 40 + 6 * level) * dt); zb.flash = 0.05; zb.body.material = mat.white; if ((zb.spinT = (zb.spinT || 0) - dt) <= 0) { zb.spinT = 0.4; burst(zb.x, 0.4, zb.z, zb.baseMat, 2, 2); SFX.hit(); } if (zb.hp <= 0) killZombie(zb, 'trap'); } } } }
+    if (!visualOnly) { const x = tc(n % N), z = tc((n / N) | 0); for (const zb of zombies) { if (zb.dead || zb.gold) continue; const d = Math.hypot(zb.x - x, zb.z - z); if (d < 1.35) { zb.hp -= (zb.boss ? (reaperBlades ? 200 : 0) * dt : 0) + (zb.boss ? 0 : (reaperBlades ? 140 + 18 * level : spinFast ? 70 + 9 * level : 40 + 6 * level) * dt); zb.flash = 0.05; zb.body.material = mat.white; if ((zb.spinT = (zb.spinT || 0) - dt) <= 0) { zb.spinT = 0.4; burst(zb.x, 0.4, zb.z, zb.baseMat, 2, 2); SFX.hit(); } if (zb.hp <= 0) killZombie(zb, 'trap'); } } } }
   for (const n of drawbs) { const o = tileObj[n]; if (!o) continue; const down = drawDown(n), dk = o.userData.deck; dk.userData.k += ((down ? 1 : 0) - dk.userData.k) * Math.min(1, dt * 6); dk.rotation.x = -1.25 * (1 - dk.userData.k); if (down !== dk.userData.was) { dk.userData.was = down; version++; SFX.clank(); } }
   if (visualOnly) return;
   for (const zb of zombies) {
-    if (zb.dead) continue; if (zb.held > 0) { zb.held -= dt; zb.vx = zb.vz = 0; continue; }
+    if (zb.dead || zb.gold) continue; if (zb.held > 0) { zb.held -= dt; zb.vx = zb.vz = 0; continue; }
     const n = idx(tt(zb.x), tt(zb.z)), g = grid[n];
     if (g === BEAR && zb.kind !== 'jumper' && (zb.x - tc(n % N)) ** 2 + (zb.z - tc((n / N) | 0)) ** 2 < 0.1) {
       zb.held = zb.kind === 'brute' ? 1.6 : 3.5; zb.hp -= 30; zb.flash = 0.1; zb.body.material = mat.white; SFX.clank(); burst(zb.x, 0.2, zb.z, zb.baseMat, 4, 2); bearUse(n);
@@ -5730,7 +5733,7 @@ function buggyGunUpdate(v, dt) {
   const head = v.mesh.userData.head; if (!head) return; v.gcd = (v.gcd || 0) - dt;
   let best = null, bd = 8; for (const z of zombies) { if (z.dead) continue; const d = Math.hypot(z.x - v.x, z.z - v.z); if (d < bd) { bd = d; best = z; } }
   if (!best || bd < 0.02) return; const ax = (best.x - v.x) / bd, az = (best.z - v.z) / bd; head.rotation.y = Math.atan2(ax, az) - v.face;
-  if (v.gcd <= 0) { v.gcd = 0.3; fireBullet(v.x + ax * 0.6, 0.95, v.z + az * 0.6, ax, az, 22, true); }
+  if (v.gcd <= 0) { v.gcd = 0.3; bulletPl = false; fireBullet(v.x + ax * 0.6, 0.95, v.z + az * 0.6, ax, az, 22, true); bulletPl = true; }
 }
 let pathMesh = null, pathPts = [], pathT = 0, pathShowT = 0, pathVer = -1;
 function calcPath() {
@@ -5769,7 +5772,7 @@ function laser(x, z, tx, tz) {
 function updateBeams(dt) { for (const b of beams) { b.t -= dt; if (b.grow) b.m.scale.setScalar(1 + (0.6 - b.t) * b.grow); b.m.material.opacity = Math.max(0, b.t / (b.grow ? 0.6 : 0.18)); if (b.t <= 0) scene.remove(b.m); } beams = beams.filter(b => b.t > 0); }
 function autoGun(v, x, y, z, range, rate, dmg, dt) {
   v.ag = (v.ag || 0) - dt; if (v.ag > 0) return; let best = null, bd = range; for (const zb of zombies) { if (zb.dead) continue; const d = Math.hypot(zb.x - x, zb.z - z); if (d < bd) { bd = d; best = zb; } }
-  if (!best || bd < 0.05) return; v.ag = rate; const ax = (best.x - x) / bd, az = (best.z - z) / bd; fireBullet(x + ax * 0.5, y, z + az * 0.5, ax, az, dmg, true); if (gate('agun', 90)) SFX.gun();
+  if (!best || bd < 0.05) return; v.ag = rate; const ax = (best.x - x) / bd, az = (best.z - z) / bd; bulletPl = v === P.mount || !!v.riderG; fireBullet(x + ax * 0.5, y, z + az * 0.5, ax, az, dmg, true); bulletPl = true; if (gate('agun', 90)) SFX.gun();
 }
 function heliUpdate(v, dt) {
   const u = v.mesh.userData, flying = P.mount === v || v.sky; if (u.rotor) { u.rotor.rotation.y += dt * (flying ? 32 : v.fixed ? 2 : 0); u.trot.rotation.x += dt * (flying ? 40 : 0); }
@@ -5987,7 +5990,7 @@ function updateSpecialMove(dt, mx, mz, ml) {
     if (v.kind === 'tank') { const ti = tt(P.x + Math.sin(v.face) * 0.6), tj = tt(P.z + Math.cos(v.face) * 0.6); if (inb(ti, tj)) { const n = idx(ti, tj), g = grid[n]; if (built[n] && (g === WALL || g === WIRE || g === HAY || g === TAR || g === SCARE || g === TOTEM)) { burst(tc(ti), 0.4, tc(tj), mat.wall, 12, 4); SFX.crumble(); shake = Math.max(shake, 0.3); removeTile(n); recount(); flowDirty = true; } } }
     const spd = Math.hypot(P.vx, P.vz); if (spd > 0.3) v.face = angLerp(v.face, Math.atan2(P.vx, P.vz), 1 - Math.exp(-dt * 8));
     rampCheck(v, dt, spd); padHop(v, spd); wheelie(v, dt, spd); if (v.kind === 'hover' && spd > 2 && Math.random() < dt * 14 && inb(tt(P.x), tt(P.z))) { const hg = grid[idx(tt(P.x), tt(P.z))]; if (hg === MOAT || hg === WATER || hg === DRAWB) puff(P.x - Math.sin(v.face) * 0.6, 0.08, P.z - Math.cos(v.face) * 0.6, 0xd6ecf7); } P.face = v.face; v.x = P.x; v.z = P.z; P.y = v.seat + (v.jy || 0); if (v.kind === 'truck') truckUpdate(v, dt, spd);
-    if (v.ram || v.kind === 'wolf') for (const z of zombies) { if (z.dead || (z.ramCd = (z.ramCd || 0) - dt) > 0) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < 0.95 && (v.kind === 'wolf' || spd > 4)) { z.ramCd = 0.5; hitZombie(z, v.kind === 'wolf' ? 35 : 60, (z.x - P.x) / (d || 1), (z.z - P.z) / (d || 1), 'ram'); } }
+    if (v.ram || v.kind === 'wolf') for (const z of zombies) { if (z.dead || (z.ramCd = (z.ramCd || 0) - dt) > 0) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < 0.95 && (v.kind === 'wolf' || spd > 4)) { z.ramCd = 0.5; hitZombie(z, v.kind === 'wolf' ? 35 : 60, (z.x - P.x) / (d || 1), (z.z - P.z) / (d || 1), 'ram'); if (v.kind !== 'wolf' && netRole !== 'guest') v.dmg = (v.dmg || 0) + (z.boss ? 10 : z.kind === 'brute' ? 6 : 2.5) * (VEH_K[v.kind] ?? 1); } }
     if (v.mesh) { v.mesh.position.set(P.x, v.fly ? 1.3 + Math.sin(time * 2) * 0.08 : water ? Math.sin(time * 3) * 0.03 : (v.jy || 0), P.z); v.mesh.rotation.order = 'YXZ'; v.mesh.rotation.y = v.face; v.mesh.rotation.x = v.wheelT > 0 ? -0.42 * Math.min(1, v.wheelT * 3, (1.4 - v.wheelT) * 4 + 0.2) : (v.jumpT > 0 ? -0.2 : 0); }
     if (v.mech && (v.lz = (v.lz || 0) - dt) <= 0) { let tg = null, tb = 8; for (const zb of zombies) { if (zb.dead) continue; const dd = Math.hypot(zb.x - P.x, zb.z - P.z); if (dd < tb) { tb = dd; tg = zb; } } if (tg) { v.lz = 0.9; laser(P.x, P.z, tg.x, tg.z); } }
     if (mountGun(v) && v.kind !== 'tank') { vehAim(v); const hd = v.mesh && v.mesh.userData.head; if (hd) hd.rotation.y = Math.atan2(v.aimV[0], v.aimV[1]) - v.face; }
@@ -6094,6 +6097,22 @@ function updateHeli(dt) {
   }
   if (heli.crate >= 0 && grid[heli.crate] === CRATE) { heli.smokeT -= dt; if (heli.smokeT <= 0 && Math.random() < dt * 5) puff(tc(heli.crate % N), 0.8, tc((heli.crate / N) | 0), 0x8fd36a); }
 }
+const VEH_K = { tank: 0.2, truck: 0.7, bike: 1.3, hover: 1, buggy: 1 };
+function vehSmoke(dt) { for (const v of vehicles) { if (!v.fixed || (v.dmg || 0) < 50) continue; const x = v === P.mount ? P.x : v.x, z = v === P.mount ? P.z : v.z; if (Math.random() < dt * (v.dmg >= 80 ? 10 : 4)) puff(x + rnd(-0.2, 0.2), 0.7, z + rnd(-0.2, 0.2), v.dmg >= 80 ? 0x3a3a3a : 0x6a6a6a); } }
+function vehDamage(dt) {
+  vehSmoke(dt); if (netRole === 'guest' || phase !== 'live' || inBonus) return;
+  for (const v of vehicles) { if (!v.fixed || v.fly || v.water || v.kind === 'wolf' || v.kind === 'heli') continue; const ridden = v === P.mount || !!v.riderG;
+    if (!ridden && !v.drone) { if (v.dmg) v.dmg = Math.max(0, v.dmg - dt); continue; }
+    const vx = v === P.mount ? P.x : v.x, vz = v === P.mount ? P.z : v.z, K = VEH_K[v.kind] ?? 1; let hit = 0;
+    for (const z of zombies) { if (z.dead || z.inPit || z.under || z.fly || z.held > 0) continue; if (Math.abs(z.x - vx) > 1.4 || Math.abs(z.z - vz) > 1.4) continue; if (Math.hypot(z.x - vx, z.z - vz) < 0.85 + (z.r || 0.3)) hit += z.boss ? 5 : z.kind === 'brute' ? 2.2 : z.kind === 'runner' ? 0.8 : 1; }
+    if (hit) { v.dmg = (v.dmg || 0) + hit * 7 * K * dt; v.qt = time; if (gate('vscrape', 380)) { noise({ t: 0.06, v: 0.04, f: 3000 + Math.random() * 1500, type: 'bandpass', q: 4 }); tone({ type: TR, f: 140, f2: 90, t: 0.06, v: 0.06 }); } }
+    else if (time - (v.qt || 0) > 5 && v.dmg) v.dmg = Math.max(0, v.dmg - dt * 1.5);
+    const nm = v.drone && !ridden ? 'Drone ' + (v.name || v.kind) : (v.name || 'Vehicle');
+    if (v.dmg >= 50 && !v.w1) { v.w1 = true; floater(vx, vz, nm + ' is smoking!', '#ffb347'); } else if (v.dmg < 40) v.w1 = false;
+    if (v.dmg >= 80 && !v.w2) { v.w2 = true; floater(vx, vz, nm + ' is about to break down!', '#ff8a7a'); SFX.bonk(); } else if (v.dmg < 70) v.w2 = false;
+    if (v.dmg >= 100) { v.dmg = 0; v.w1 = v.w2 = false; if (v === P.mount) { dismount(); P.vx = P.vz = 0; } if (v.riderG) { const G = v.riderG; v.riderG = null; G.ride = null; v.x = G.x; v.z = G.z; } v.drone = false; burst(v.x, 0.6, v.z, mat.metal, 14, 4); SFX.boom(); vehWreck(v, 'wrecked by zombies'); }
+  }
+}
 function updateExtras(dt) {
   comboT -= dt; if (comboT <= 0 && combo) { combo = 0; } updateComboHud(); updateSpinFx(dt);
   if (fishing) {
@@ -6113,6 +6132,7 @@ function updateExtras(dt) {
   if (gateway) { gateway.t -= dt; gateway.mesh.userData.disc.rotation.z += dt * 3; gateway.mesh.userData.disc.material.opacity = 0.55 + Math.sin(time * 4) * 0.2; if (gateway.t <= 0) { scene.remove(gateway.mesh); gateway = null; } else if (!P.dead && !P.mount && phase === 'live' && Math.hypot(P.x - gateway.x, P.z - gateway.z) < 0.9) { const gs = liveGuests().filter(G => G.hp > 0), here = gs.filter(G => Math.hypot(G.x - gateway.x, G.z - gateway.z) < 2.4).length; if (here === gs.length) startBonus(); else if (gate('gwwait', 1500)) floater(gateway.x, gateway.z, 'Everyone to the gateway (' + (here + 1) + '/' + (gs.length + 1) + ')', '#e2b8ff'); } } updateCopter(dt); if ((goalT -= dt) <= 0) { goalT = 0.25; updateGoals(); } if (phase === 'live') updateTraps(dt, netRole === 'guest'); updateMarkers(); updateNests(dt); updatePuzzles(dt); updateAir(dt); if (reaperT > 0) reaperT -= dt; if (harvestT > 0) harvestT -= dt; if (goldCd > 0) goldCd -= dt; if (phase === 'live' && (saveT -= dt) <= 0) { saveT = 20; saveGame(); } for (let q = animLm.length - 1; q >= 0; q--) { const a = animLm[q]; if (!inScene(a.obj)) { animLm.splice(q, 1); continue; } if (a.kind === 'spin') a.obj.rotation.z += dt * 1.2; else if ((a.t -= dt) <= 0 && Math.hypot(a.x - P.x, a.z - P.z) < 30) { a.t = a.every || 0.3; puff(a.x, a.y, a.z, a.col); } } updatePuffs(dt); for (const g of lootCrates) { const gl = g.getObjectByName('glint'); if (!g.parent) { lootCrates.delete(g); continue; } gl.rotation.y += dt * 2; gl.position.y = 0.85 + Math.sin(time * 3 + g.id) * 0.06; }
   for (const v of vehicles) if (v.kind === 'heli' && v.mesh) heliUpdate(v, dt);
   for (const v of vehicles) if (v.kind === 'hover' && v.fixed) { const u = v.mesh.userData; if (u.fan) u.fan.rotation.z += dt * 20; if (v !== P.mount) { if (hoverDrone && crystal.planted && phase === 'live') { droneUpdate(v, dt); if (v.drone) autoGun(v, v.x, 0.9, v.z, 8, 0.25, 16 + level * 1.5, dt); } v.mesh.position.y = 0.12 + Math.sin(time * 3 + v.x) * 0.05; } else v.mesh.position.y = 0.15 + Math.sin(time * 3) * 0.05; }
+  vehDamage(dt);
   for (const v of vehicles) if (v.kind === 'buggy' && v.fixed && phase === 'live') { if (v !== P.mount && droneOn && crystal.planted) droneUpdate(v, dt); else v.drone = false; if (buggyGun && v !== P.mount && v.drone) buggyGunUpdate(v, dt); }
   for (const v of vehicles) if (v !== P.mount && v.water) v.mesh.position.y = Math.sin(time * 2 + v.x) * 0.03;
   for (const jk of junks) { jk.mesh.position.y = Math.sin(time * 1.6 + jk.seed) * 0.04; jk.mesh.rotation.y += dt * 0.1; }
@@ -6291,7 +6311,7 @@ function ambTick(dt) {
     else if (bm === 'graveyard' || (night && bm === 'forest')) { for (let q = 0; q < 2; q++) tone({ type: SQ, f: 560, f2: 400, t: 0.17, v: 0.012, delay: q * 0.28 }); } }
 }
 function updatePlayer(dt) {
-  engTick(dt); ambTick(dt);
+  engTick(dt); ambTick(dt); powerAura(dt);
   if (P.dead) { if (P.seatK !== undefined) { P.seatK = undefined; P.y = 0; netSend({ t: 'unseat' }); } setAct('Swing', false); return; }
   if (P.seatK !== undefined) { const v = vehicles.find(q => q.kind === 'truck'); if (!v) { P.seatK = undefined; P.y = 0; } else { const [x, z] = seatPos(v, P.seatK); P.x = x; P.z = z; P.y = 0.72; P.face = v.face + Math.PI; P.vx = P.vz = 0; const g = player.g; g.position.set(P.x, P.y, P.z); g.rotation.y = P.face; setAct('Riding', false); return; } }
   let mx = 0, mz = 0;
@@ -6388,16 +6408,23 @@ function spawnGold() {
   if (netRole === 'guest' || !crystal.planted || inBonus || zombies.some(z => z.gold && !z.dead) || goldCd > 0) return; goldCd = 90;
   const cx = tc(crystal.i), cz = tc(crystal.j), ps = [P, ...liveGuests()].filter(q => !q.dead && q.hp !== 0); let ax = 0, az = 0; for (const q of ps) { ax += q.x - cx; az += q.z - cz; }
   const base = (ax || az) ? Math.atan2(az, ax) + Math.PI : Math.random() * 6.28;
-  for (let t = 0; t < 40; t++) { const a = base + (Math.random() - 0.5) * 1.4, d = 18 + Math.random() * 4, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, i = tt(x), j = tt(z); if (!inb(i, j) || solid(i, j, false) || spawnMask[idx(i, j)] || grid[idx(i, j)] === WATER || ps.some(q => Math.hypot(q.x - x, q.z - z) < 9)) continue;
+  for (let t = 0; t < 40; t++) { const a = base + (Math.random() - 0.5) * 1.4, d = Math.max(16, baseR + 9) + Math.random() * 3, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, i = tt(x), j = tt(z); if (!inb(i, j) || solid(i, j, false) || spawnMask[idx(i, j)] || grid[idx(i, j)] === WATER || ps.some(q => Math.hypot(q.x - x, q.z - z) < 9)) continue;
     const g = spawnZombie('runner', x, z); if (!g) return; g.gold = true; g.hoarde = false; g.hp = g.maxHp = 150 + level * 14; g.speed = 7.4; g.dmg = 0; g.dps = 0; g.ga = a; g.gd = Math.random() < 0.5 ? 1 : -1; g.gt = 0; g.baseMat = GOLD_Z; g.body.material = GOLD_Z;
     banner('A golden zombie!', 'Catch it before it escapes', 2.6); SFX.levelUp(); return; }
 }
 function goldStep(z, dt, cx, cz) {
-  z.gt += dt; const run = z.gt > 24; let tx, tzz;
-  if (!run) { z.ga += dt * 0.38 * z.gd; const rr = 12 + Math.sin(z.gt * 1.3) * 3; tx = cx + Math.cos(z.ga) * rr; tzz = cz + Math.sin(z.ga) * rr; }
-  else { if (z.esc === undefined) { let bd = 1e9; for (const s2 of spawnTiles) { const d = Math.hypot(tc(s2 % N) - z.x, tc((s2 / N) | 0) - z.z); if (d < bd) { bd = d; z.esc = s2; } } } tx = tc(z.esc % N); tzz = tc((z.esc / N) | 0); }
+  z.gt += dt; const run = z.gt > 24, R = Math.max(16, baseR + 9), cl = v => Math.max(3, Math.min(N - 4, v));
+  if (z.hop) { const h = z.hop; h.t += dt / 0.45; const k = Math.min(1, h.t); z.x = h.x0 + (h.x1 - h.x0) * k; z.z = h.z0 + (h.z1 - h.z0) * k; z.g.position.set(z.x, Math.sin(k * Math.PI) * 1.6, z.z); if (Math.random() < 0.5) puff(z.x, 0.6 + z.g.position.y, z.z, 0xffe680); if (k >= 1) { z.hop = null; puff(z.x, 0.1, z.z, 0xffe680); } return; }
+  let tx, tzz; const dc = Math.hypot(z.x - cx, z.z - cz);
+  if (!run) { z.ga += dt * 0.3 * z.gd; const rr = R + Math.sin(z.gt * 1.3) * 2; tx = cl(cx + Math.cos(z.ga) * rr); tzz = cl(cz + Math.sin(z.ga) * rr); if (dc < R - 5) { tx = cl(cx + (z.x - cx) / (dc || 1) * R); tzz = cl(cz + (z.z - cz) / (dc || 1) * R); } }
+  else { if (z.esc === undefined) { let bd = 1e9; for (const s2 of spawnTiles) { const sx = tc(s2 % N), sz = tc((s2 / N) | 0), d = Math.hypot(sx - z.x, sz - z.z); if (Math.hypot(sx - cx, sz - cz) < R - 4) continue; if (d < bd) { bd = d; z.esc = s2; } } if (z.esc === undefined) z.esc = spawnTiles[0]; } tx = tc(z.esc % N); tzz = tc((z.esc / N) | 0); }
   let dx = tx - z.x, dz = tzz - z.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d; const zig = Math.sin(time * 5 + z.seed) * 0.45, vx = (dx - dz * zig) * z.speed, vz = (dz + dx * zig) * z.speed;
-  const ox = z.x, oz = z.z; moveEnt(z, vx * dt, vz * dt, z.r || 0.3, false); if (Math.hypot(z.x - ox, z.z - oz) < z.speed * dt * 0.2) { if ((z.stk = (z.stk || 0) + dt) > 0.8) { z.ga += z.gd * 1.2; z.stk = 0; } } else z.stk = 0;
+  const ox = z.x, oz = z.z; moveEnt(z, vx * dt, vz * dt, z.r || 0.3, false);
+  if (Math.hypot(z.x - ox, z.z - oz) < z.speed * dt * 0.3) { z.stk = (z.stk || 0) + dt; z.stkAll = (z.stkAll || 0) + dt;
+    if (z.stk > 0.3) { z.stk = 0; let ok = false; for (let q = 4; q >= 1.5 && !ok; q -= 0.5) for (const sd of [0, 0.5, -0.5, 1, -1]) { const ax = dx * Math.cos(sd) - dz * Math.sin(sd), az = dx * Math.sin(sd) + dz * Math.cos(sd), ex = z.x + ax * q, ez = z.z + az * q; if (!inb(tt(ex), tt(ez)) || blocked(ex, ez, 0.3) || grid[idx(tt(ex), tt(ez))] === WATER || grid[idx(tt(ex), tt(ez))] === PIT || (!run && Math.hypot(ex - cx, ez - cz) < R - 6)) continue; z.hop = { x0: z.x, z0: z.z, x1: ex, z1: ez, t: 0 }; ok = true; tone({ type: 'sine', f: 500, f2: 1200, t: 0.12, v: 0.04 }); break; }
+      if (!ok) z.ga += z.gd * 0.5; }
+    if (z.stkAll > 3) { z.stkAll = 0; for (let q = 0; q < 12; q++) { const a2 = z.ga + z.gd * (0.3 + q * 0.15), ex = cl(cx + Math.cos(a2) * R), ez = cl(cz + Math.sin(a2) * R); if (inb(tt(ex), tt(ez)) && !blocked(ex, ez, 0.3) && grid[idx(tt(ex), tt(ez))] !== WATER) { burst(z.x, 0.6, z.z, GOLD_Z, 8, 3); z.x = ex; z.z = ez; z.ga = a2; burst(z.x, 0.6, z.z, GOLD_Z, 8, 3); break; } } } }
+  else { z.stk = 0; z.stkAll = Math.max(0, (z.stkAll || 0) - dt); }
   z.face = angLerp(z.face || 0, Math.atan2(vx, vz), 1 - Math.exp(-dt * 10)); z.g.position.set(z.x, Math.abs(Math.sin(time * 16)) * 0.08, z.z); z.g.rotation.y = z.face;
   if (z.flash <= 0) z.body.material = (time * 8 | 0) % 2 ? GOLD_Z : SILVER_Z; if (Math.random() < 0.3) puff(z.x, 0.6, z.z, 0xffe680);
   const n = idx(tt(z.x), tt(z.z)); if (run && (spawnMask[n] || Math.hypot(z.x - tx, z.z - tzz) < 1)) { z.dead = true; scene.remove(z.g); burst(z.x, 0.6, z.z, GOLD_Z, 14, 4); floater(z.x, z.z, 'It escaped!', '#ffd166'); SFX.dusk(); }
@@ -6411,7 +6438,7 @@ function spawnStar(x, z, k) {
 }
 function usePower(k) {
   const [nm, sub, col] = PW_INFO[k]; showLoot(PW_INFO[k][3], nm, sub, '#' + col.toString(16).padStart(6, '0')); SFX.levelUp();
-  if (k === 'pw_reaper') reaperT = 45; else if (k === 'pw_harvest') harvestT = 45; else if (k === 'pw_land') landExchange(); else if (k === 'pw_disc') discountAll();
+  if (k === 'pw_reaper') { reaperT = 45; if (!guestCtx) powerBlast(0xffc23a); } else if (k === 'pw_harvest') { harvestT = 45; if (!guestCtx) powerBlast(0x5dff7a); } else if (k === 'pw_land') landExchange(); else if (k === 'pw_disc') discountAll();
 }
 function landExchange() {
   if (netRole === 'guest') return; const outer = [0, 1, 2, 3, 5, 6, 7, 8], cnt = {}; for (const r of outer) cnt[regionBiome[r]] = (cnt[regionBiome[r]] || 0) + 1;
@@ -6430,11 +6457,44 @@ function discountAll() {
   for (const k of ['w', 'c']) { const S = SL[k], at = k === 'w' ? shedAt : compAt; if (at < 0 || menuDone(k === 'w' ? 2 : 0)) continue; pay += Math.ceil(Math.max(0, needS(S.lv, k) - S.ch) * feedK()); S.ch = 0; S.lv++; S.pts++; S.cd = 0; if (k === 'w') { shedLv = Math.min(6, S.lv); refreshShed(); } }
   pay = Math.round(pay * 0.5); scrap += pay; floater(P.x, P.z, '+' + pay + ' scrap', '#c86bff'); banner('Discount!', 'Every upgrade menu levelled up and paid you ' + pay + ' scrap', 3); if (treeOpen) renderTree();
 }
+let reaperN = 0;
 function reaperBeam(sR, sD) {
-  const ax = P.ax, az = P.az, L = 4.6; for (const z of zombies) { if (z.dead) continue; const dx = z.x - P.x, dz = z.z - P.z, along = dx * ax + dz * az, perp = Math.abs(dx * az - dz * ax); if (along > 0.3 && along < L && perp < 0.75 && Math.hypot(dx, dz) > sR * 0.8) hitZombie(z, sD, ax, az); }
-  reaperFx(P.x, P.z, ax, az);
+  const ax = P.ax, az = P.az, L = sR + 4.6; let hits = 0;
+  for (const z of zombies) { if (z.dead) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz); if (d < sR * 0.8 || d > L || (dx * ax + dz * az) / (d || 1) < 0.2) continue; hitZombie(z, sD * 1.4, dx / (d || 1), dz / (d || 1), 'scythe'); burst(z.x, 0.6, z.z, REAPER_M.spark, 3, 3); hits++; }
+  if (netRole !== 'guest') for (const n of npcs) { if (n.dead || !n.hostile) continue; const dx = n.x - P.x, dz = n.z - P.z, d = Math.hypot(dx, dz); if (d > sR * 0.8 && d < L && (dx * ax + dz * az) / (d || 1) > 0.2) hitNpc(n, sD, dx / (d || 1), dz / (d || 1)); }
+  if (hits >= 3) { shake = Math.max(shake, 0.25); hitStopT = Math.max(hitStopT, 0.05); }
+  reaperFx(P.x, P.z, ax, az, sR);
 }
-function reaperFx(x, z, ax, az) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 4.4), new THREE.MeshBasicMaterial({ color: 0xffe680, transparent: true, opacity: 0.9 })); m.position.set(x + ax * 2.4, 0.6, z + az * 2.4); m.rotation.y = Math.atan2(ax, az); scene.add(m); const t0 = time; const fade = () => { const k = (time - t0) / 0.22; m.material.opacity = 0.9 * (1 - k); m.scale.x = 1 + k * 2; if (k < 1) requestAnimationFrame(fade); else scene.remove(m); }; fade(); }
+const REAPER_M = { spark: new THREE.MeshBasicMaterial({ color: 0xffe680 }) };
+function reaperFx(x, z, ax, az, sR) {
+  sR = sR || 1.8; const L = sR + 4.6, th = Math.atan2(-az, ax), mk = (r0, r1, col, op) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 28, 1, th - 1.35, 2.7), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.55, z); scene.add(m); return m; };
+  const body = mk(sR * 0.85, L, 0xffc23a, 0.55), edge = mk(L - 0.35, L, 0xfff4c0, 0.95), t0 = time;
+  const fade = () => { const k = (time - t0) / 0.32; for (const m of [body, edge]) { m.material.opacity = (m === edge ? 0.95 : 0.55) * Math.max(0, 1 - k); m.scale.setScalar(1 + k * 0.12); m.position.y = 0.55 + k * 0.25; } if (k < 1) requestAnimationFrame(fade); else for (const m of [body, edge]) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); } }; fade();
+  for (let q = 0; q < 6; q++) { const a = th - 1.2 + q * 0.48; puff(x + Math.cos(a) * L, 0.6, z - Math.sin(a) * L, 0xffe680); }
+  const nt = [0, 3, 5, 7, 10][reaperN++ % 5], f = semi(440, nt);
+  noise({ t: 0.28, v: 0.1, f: 500, f2: 4200, type: 'bandpass', q: 1.5 }); tone({ type: 'sine', f: f * 2, f2: f * 2.5, t: 0.32, v: 0.04, vib: 9 }); tone({ type: 'sine', f: f * 3, t: 0.22, v: 0.02, delay: 0.05 }); tone({ type: TR, f: 110, f2: 50, t: 0.22, v: 0.16 }); noise({ t: 0.12, v: 0.05, f: 7000, type: 'highpass', delay: 0.18 });
+}
+let aura = null, auraSnd = 0;
+function powerAura(dt) {
+  const act = []; if (reaperT > 0) act.push(0xffc23a); if (harvestT > 0) act.push(0x5dff7a); if (frenzyT > 0) act.push(0xff4a3a); if (copterT > 0) act.push(0x8fe3ff); if (jetT > 0) act.push(0xffa040);
+  const on = act.length > 0 && !P.dead && phase !== 'menu' && !attract;
+  if (!aura) { if (!on) return; const AM = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); const g = new THREE.Group(), mr = AM(0xffffff), mc = AM(0xffffff), mo = AM(0xffffff);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.78, 32), mr); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.02, 32, 1, 0, 4.4), mr); ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.06;
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.62, 1.7, 16, 1, true), mc); col.position.y = 0.85; mc.opacity = 0.18;
+    const orbs = [0, 1, 2].map(() => { const o = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), mo); g.add(o); return o; }); g.add(ring, ring2, col); scene.add(g); aura = { g, ring, ring2, col, orbs, mr, mc, mo }; }
+  aura.g.visible = on; if (!on) return;
+  const c = act[Math.floor(time * 1.2) % act.length], A = aura; A.mr.color.setHex(c); A.mc.color.setHex(c); A.mo.color.setHex(c);
+  A.g.position.set(P.x, P.mount ? P.y - 0.3 : 0, P.z); const pu = 1 + Math.sin(time * 9) * 0.1; A.ring.scale.setScalar(pu); A.mr.opacity = 0.5 + Math.sin(time * 9) * 0.2; A.ring2.rotation.z += dt * 4; A.col.rotation.y += dt * 2; A.mc.opacity = 0.12 + Math.sin(time * 6) * 0.06;
+  A.orbs.forEach((o, q) => { const a = time * 4 + q * 2.094; o.position.set(Math.cos(a) * 0.75, 0.6 + Math.sin(time * 5 + q) * 0.3, Math.sin(a) * 0.75); o.rotation.y += dt * 6; });
+  if (Math.random() < dt * 30) puff(P.x + rnd(-0.35, 0.35), 0.2 + Math.random() * 0.8, P.z + rnd(-0.35, 0.35), c);
+  if ((auraSnd -= dt) <= 0) { auraSnd = rnd(0.5, 0.9); tone({ type: 'sine', f: rnd(1800, 2600), t: 0.08, v: 0.012 }); }
+}
+function powerBlast(col) {
+  const m = new THREE.Mesh(new THREE.RingGeometry(0.6, 1.1, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(P.x, 0.15, P.z); scene.add(m); const t0 = time;
+  const f = () => { const k = (time - t0) / 0.6; m.scale.setScalar(1 + k * 7); m.material.opacity = 0.9 * Math.max(0, 1 - k); if (k < 1) requestAnimationFrame(f); else { scene.remove(m); m.geometry.dispose(); m.material.dispose(); } }; f();
+  shake = Math.max(shake, 0.45); hitStopT = Math.max(hitStopT, 0.12); buzz(60);
+  tone({ type: SQ, f: 220, f2: 880, t: 0.35, v: 0.06 }); noise({ t: 0.5, v: 0.08, f: 300, f2: 5000, type: 'bandpass' }); tone({ type: TR, f: 90, f2: 45, t: 0.4, v: 0.25 });
+}
 function startAir() {
   if (airStock <= 0 || airT > 0 || phase !== 'live' || !crystal.planted) { SFX.bonk(); return; } if (netRole === 'guest') { netSend({ t: 'air' }); return; }
   airStock--; airT = 120; airF = 0; banner('Air strike', 'The helicopter guards your base for 2 minutes', 2.8); SFX.surge(); tone({ type: SQ, f: 660, f2: 990, t: 0.2, v: 0.08 });
@@ -6468,7 +6528,7 @@ function updateZombies(dt) {
     const z = zombies[a]; if (z.dead) continue;
     if (!isFinite(z.x) || !isFinite(z.z)) { z.dead = true; scene.remove(z.g); if (z.hoarde && hoardeOn) hoardeLeft--; continue; }
     if (z.fly) { const f = z.fly; f.t += dt / 0.9; const k = Math.min(1, f.t); z.x = f.x0 + (f.x1 - f.x0) * k; z.z = f.z0 + (f.z1 - f.z0) * k; z.g.position.set(z.x, Math.sin(k * Math.PI) * 3.2, z.z); z.g.rotation.x += dt * 9; if (k >= 1) { z.fly = null; z.g.rotation.x = 0; { const cn = inb(tt(z.x), tt(z.z)) ? idx(tt(z.x), tt(z.z)) : -1; if (cn >= 0 && grid[cn] === CANYON && !inBonus) { canyonFall(cn); killZombie(z, 'pit'); continue; } if (cn >= 0 && grid[cn] === PIT && fill[cn] >= CAP && !inBonus && (z.bnc || 0) < time) { z.bnc = time + 2; const bx = f.x1 - f.x0, bz = f.z1 - f.z0, bl = Math.hypot(bx, bz) || 1; let ti = -1, tj = -1; for (let q = 3; q >= 1; q--) { const a = tt(z.x + bx / bl * q), b = tt(z.z + bz / bl * q); if (!inb(a, b)) continue; const m = idx(a, b); if (zPass(m) && grid[m] !== JUMPPAD && grid[m] !== GRAVPAD && !(grid[m] === PIT && fill[m] >= CAP)) { ti = a; tj = b; break; } } if (ti >= 0) { z.fly = { x0: z.x, z0: z.z, x1: tc(ti), z1: tc(tj), t: 0 }; tone({ type: 'sine', f: 180, f2: 700, t: 0.14, v: 0.12 }); tone({ type: 'sine', f: 700, f2: 300, t: 0.18, v: 0.08, delay: 0.14 }); if (gate('pitboing', 1500)) floater(z.x, z.z, 'Boing!', '#ffe066'); continue; } } } burst(z.x, 0.2, z.z, mat.dirt || mat.white, 6, 2); let pn = -1; for (let dj = -1; dj <= 1 && pn < 0; dj++) for (let di = -1; di <= 1; di++) { const a = tt(z.x) + di, b = tt(z.z) + dj; if (!inb(a, b)) continue; const m = idx(a, b); if (grid[m] === PIT && fill[m] < CAP && Math.hypot(tc(a) - z.x, tc(b) - z.z) < 1.0) { pn = m; break; } } if (pn >= 0 && z.kind !== 'jumper') { z.x = tc(pn % N); z.z = tc((pn / N) | 0); fill[pn] = Math.min(CAP, fill[pn] + (z.kind === 'brute' ? 2 : 1)); setPitVisual(pn); killZombie(z, 'pit'); SFX.pitFall(fill[pn]); if (fill[pn] >= CAP) { version++; computeFlow(); } } else hitZombie(z, 8 + level, 0, 0, 'boom'); } continue; }
-    if (!z.boss && z.kind !== 'brute') { const gi = tt(z.x), gj = tt(z.z); if (inb(gi, gj)) { const gn = idx(gi, gj), gv = grid[gn] === GRAVPAD; if ((gv || grid[gn] === JUMPPAD) && (z.padCd || 0) < time) { let d; if (gv) d = padDir.get(gn) || [0, 1]; else { const C0 = crystalFor(z.x, z.z), ddx = C0.i - gi, ddj = C0.j - gj, dl = Math.hypot(ddx, ddj) || 1; d = [ddx / dl, ddj / dl]; } const D = gv ? 6 : 4; let ti = gi, tj = gj; for (let q = D; q >= 1; q--) { const a = Math.round(gi + d[0] * q), b = Math.round(gj + d[1] * q); if (inb(a, b) && ((grid[idx(a, b)] === CANYON && z.kind === 'walker') || (zPass(idx(a, b)) && grid[idx(a, b)] !== JUMPPAD && grid[idx(a, b)] !== GRAVPAD))) { ti = a; tj = b; break; } } ti = Math.max(2, Math.min(N - 3, ti)); tj = Math.max(2, Math.min(N - 3, tj)); z.fly = { x0: z.x, z0: z.z, x1: tc(ti), z1: tc(tj), t: 0 }; z.padWise = true; z.padCd = time + 2; if (gate('grav', 120)) tone({ type: SQ, f: 200, f2: 900, t: 0.2, v: 0.06 }); continue; } } }
+    if (!z.boss && !z.gold && z.kind !== 'brute') { const gi = tt(z.x), gj = tt(z.z); if (inb(gi, gj)) { const gn = idx(gi, gj), gv = grid[gn] === GRAVPAD; if ((gv || grid[gn] === JUMPPAD) && (z.padCd || 0) < time) { let d; if (gv) d = padDir.get(gn) || [0, 1]; else { const C0 = crystalFor(z.x, z.z), ddx = C0.i - gi, ddj = C0.j - gj, dl = Math.hypot(ddx, ddj) || 1; d = [ddx / dl, ddj / dl]; } const D = gv ? 6 : 4; let ti = gi, tj = gj; for (let q = D; q >= 1; q--) { const a = Math.round(gi + d[0] * q), b = Math.round(gj + d[1] * q); if (inb(a, b) && ((grid[idx(a, b)] === CANYON && z.kind === 'walker') || (zPass(idx(a, b)) && grid[idx(a, b)] !== JUMPPAD && grid[idx(a, b)] !== GRAVPAD))) { ti = a; tj = b; break; } } ti = Math.max(2, Math.min(N - 3, ti)); tj = Math.max(2, Math.min(N - 3, tj)); z.fly = { x0: z.x, z0: z.z, x1: tc(ti), z1: tc(tj), t: 0 }; z.padWise = true; z.padCd = time + 2; if (gate('grav', 120)) tone({ type: SQ, f: 200, f2: 900, t: 0.2, v: 0.06 }); continue; } } }
     if (phase === 'live' && !inBonus && !z.boss && !z.gold && !(z.held > 0) && !z.inPit && !z.under && !z.frozen && (z.stkC = (z.stkC ?? 3) - dt) <= 0) { z.stkC = 3; const mv = Math.hypot(z.x - (z.stX ?? 1e9), z.z - (z.stZ ?? 1e9)); z.stX = z.x; z.stZ = z.z; const zi = tt(z.x), zj = tt(z.z); let chew = false; for (const [di, dj] of D8) { const a = zi + di, b = zj + dj; if (inb(a, b) && built[idx(a, b)] && SOLID_Z[grid[idx(a, b)]]) { chew = true; break; } } const C1 = crystalFor(z.x, z.z);
       if (mv < 0.6 && !chew && Math.hypot(z.x - tc(C1.i), z.z - tc(C1.j)) > 2.5) z.stkT = (z.stkT || 0) + 3; else z.stkT = 0;
       if (z.stkT >= 21) { z.stkT = 0; let best = -1, bd = 1e9; for (let r = 1; r <= 5 && best < 0; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; const a = zi + di, b = zj + dj; if (!inb(a, b)) continue; const m = idx(a, b); if (dist[m] < 0 || !zPass(m) || grid[m] === PIT || grid[m] === MOAT) continue; const dd = di * di + dj * dj; if (dd < bd) { bd = dd; best = m; } } if (best >= 0) { puff(z.x, 0.4, z.z, 0xb8ab95); z.x = tc(best % N); z.z = tc((best / N) | 0); z.g.position.set(z.x, 0, z.z); puff(z.x, 0.4, z.z, 0xb8ab95); } } }
@@ -6599,7 +6659,7 @@ function updateBase(dt) {
     o.userData.cd -= dt;
     if (best) {
       const ax = (best.x - sx) / bd, az = (best.z - sz) / bd; o.userData.head.rotation.y = Math.atan2(ax, az);
-      if (o.userData.cd <= 0) { o.userData.cd = sentryRate; fireBullet(sx + ax * 0.5, 0.6, sz + az * 0.5, ax, az, 22, true); }
+      if (o.userData.cd <= 0) { o.userData.cd = sentryRate; bulletPl = false; fireBullet(sx + ax * 0.5, 0.6, sz + az * 0.5, ax, az, 22, true); bulletPl = true; }
     } else if (netRole !== 'guest') {
       // No zombies in range: shoot hostile raiders, at 40% of the zombie damage.
       let rb = null, rd = 7.5; for (const r of npcs) { if (r.dead || r.kind !== 'raider' || !(r.hostile || r.raid)) continue; const d = Math.hypot(r.x - sx, r.z - sz); if (d < rd) { rd = d; rb = r; } }
@@ -6637,7 +6697,7 @@ function updateFx(dt) {
     b.t += dt; b.x += b.vx * dt; b.z += b.vz * dt; b.m.position.x = b.x; b.m.position.z = b.z;
     if (netRole === 'guest') { if (b.t > (b.life || 0.55)) { scene.remove(b.m); b.dead = true; } continue; }
     const sx = b.vx * dt, sz = b.vz * dt, sl = sx * sx + sz * sz || 1;
-    for (const z of zombies) { if (z.dead || (b.hits && b.hits.has(z))) continue; const u = Math.max(0, Math.min(1, ((z.x - b.x + sx) * sx + (z.z - b.z + sz) * sz) / sl)), dx = z.x - (b.x - sx + sx * u), dz = z.z - (b.z - sz + sz * u); if (dx * dx + dz * dz < 0.16) { hitZombie(z, b.dmg || 30, b.vx / 20, b.vz / 20, 'gun'); if (b.pierce > 0) { b.pierce--; b.hits.add(z); } else { b.dead = true; break; } } }
+    for (const z of zombies) { if (z.dead || (b.hits && b.hits.has(z))) continue; const u = Math.max(0, Math.min(1, ((z.x - b.x + sx) * sx + (z.z - b.z + sz) * sz) / sl)), dx = z.x - (b.x - sx + sx * u), dz = z.z - (b.z - sz + sz * u); if (dx * dx + dz * dz < 0.16) { hitZombie(z, b.dmg || 30, b.vx / 20, b.vz / 20, b.pl === false ? 'auto' : 'gun'); if (b.pierce > 0) { b.pierce--; b.hits.add(z); } else { b.dead = true; break; } } }
     if (!b.dead && !b.foe) for (const n of npcs) { if (n.dead || !n.hostile || (b.hits && b.hits.has(n))) continue; const dx = n.x - b.x, dz = n.z - b.z; if (dx * dx + dz * dz < 0.2) { hitNpc(n, b.dmg || 30, b.vx / 60, b.vz / 60, true); if (b.pierce > 0) { b.pierce--; b.hits.add(n); } else { b.dead = true; break; } } }
     if (!b.dead && !b.foe) for (const nt of nests) { if (nt.dead) continue; if (Math.hypot(nt.x - b.x, nt.z - b.z) < 1.25) { hitNest(nt, (b.dmg || 30) * 0.12); b.dead = true; break; } }
     const i = tt(b.x), j = tt(b.z); if (inb(i, j) && grid[idx(i, j)] === BARREL) { lightFuse(idx(i, j), 0.15); b.dead = true; }
