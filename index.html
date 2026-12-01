@@ -422,9 +422,12 @@ body:not(.is-touch) .pc-build{display:flex}
 body.attract #menu{background:radial-gradient(ellipse at center,rgba(40,28,54,.55) 0%,rgba(40,28,54,.25) 45%,rgba(20,12,28,.15) 100%)}
 body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;padding:18px 22px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
 @media (min-aspect-ratio:1/1){body.attract #menu{justify-items:start;padding-left:6vw}}
-@media (max-aspect-ratio:1/1){body.attract #menu{align-items:end;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}body.attract #menu .card{transform:scale(.86);transform-origin:bottom center}body.attract #menu .card p{display:none}}
+@media (max-aspect-ratio:1/1){body.attract #menu{align-items:end;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}body.attract #menu .card{transform:scale(.86);transform-origin:bottom center;max-height:calc((100dvh - 14vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 34px) / .86)}body.attract #menu .card p{display:none}#demoCap{top:calc(env(safe-area-inset-top) + 3vh)}}
 .screen[hidden]{display:none}
 .card{text-align:center;max-width:360px}
+/* v1.23: menus never run off screen – the card scrolls; opened sections scroll into view */
+.screen .card{max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.gfxrow{white-space:nowrap;gap:8px;max-width:100%}.gfxrow .gfxseg{flex-shrink:1;min-width:0}.gfxrow .gfxseg button{padding:8px 9px;font-size:12.5px}
 .card h1{font:clamp(52px,14vw,76px)/1 'Lilita One',sans-serif;margin:0 0 6px;color:var(--ink);text-shadow:0 5px 0 #2a1d3a}
 .card h1 span{color:var(--amber)}
 @font-face{font-family:Creepster;src:url(creepster.woff2) format('woff2');font-display:block}
@@ -630,7 +633,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.23</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.24</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -959,7 +962,7 @@ let hoardeDir = null, hoardeWarned = false, hoardeWarn10 = false, hoardeT = 600,
 const STAGE_NAME = { day: 'Day', dusk: 'Dusk', night: 'Night' };
 let bestLevel = 0, bestTime = 0, kills = 0, overTimer = 0, flowDirty = false, raidPendT = -1;
 function readRuns() { try { return JSON.parse(localStorage.getItem('hoarder.runs') || '[]'); } catch (e) { return []; } }
-function drawRuns() { const r = readRuns(); $('runs').innerHTML = r.length ? '<b>Top runs</b>' + r.map((x, q) => '<div><span>' + (q + 1) + '. Lv ' + x.lv + '</span><span>' + fmtT(x.t) + ' · ' + x.k + ' kills</span></div>').join('') : ''; }
+function drawRuns() { const r = readRuns(); $('runs').innerHTML = ''; if (r.length && $('menuBest')) $('menuBest').textContent = 'Lv ' + r[0].lv + ' · ' + fmtT(r[0].t) + ' · ' + r[0].k + ' kills'; } // only the very best run (shown in the Best line)
 let seenZ = new Set(), scaredCats = [], peaceT = 0, peaceCd = 0, peaceFree = false, bossPeace = false, lureOn = false, lureT = 0, lureCd = 0, lureDir = 0, frenzyOn = false, frenzyCharge = 0, frenzyT = 0, scareLv = 0, scares = new Map(), kennelOn = false, leashOn = false, petCap = 3, kennelAt = -1, bearOn = false, spinnerMax = 0, spinFast = false, moatOn = false, drawOn = false, deepMoat = false, rollHit = 0, farmSpeed = 1, siloOn = false, bakeOn = false, siloAt = -1, wheat = 0, bread = 0, farms = new Map(), tarOn = false, jumpOn = false, totemMax = 0, lavaPits = false, wallsOn = false, pitsOn = false, climbOn = false, longScy = false, wallSwap = false, wireOn = false, electric = false, points = 0, owned = new Set(), levelCd = 0, treeOpen = false;
 let runSpeed = 5.2, wallSpeed = 3.6, rollSpeed = 12.5, rollCd = 0.6, wallRunner = false, sentryMax = 0, sentryRate = 0.55, shieldMax = 0, climbTime = 0, pulseOn = false, pulseT = 8, spikedWalls = false;
 let sentries = [], shields = [];
@@ -4095,8 +4098,9 @@ function guestStep(dt) {
   updatePuzzles(dt); updateOrc(dt); updateArrows(dt); vehSmoke(dt); updateAir(dt); if (reaperT > 0) reaperT -= dt; if (harvestT > 0) harvestT -= dt; updateCopter(dt); updateJet(dt); updateTraps(dt, true); updateComboHud(); updateSpinFx(dt); updateFx(dt); updateFog(); updateLight(dt); updateCamera(dt); updateHud(dt); updatePuffs(dt);
   if ((net.posT -= dt) <= 0 && net.conn && net.conn.open) { net.posT = 0.05; netSend({ t: 'p', x: +P.x.toFixed(2), z: +P.z.toFixed(2), f: +P.face.toFixed(2), ax: +P.ax.toFixed(2), az: +P.az.toFixed(2), w: P.onWall ? 1 : 0, r: P.dodgeT > 0 ? 1 : 0, d: P.dash > 0 && P.dodgeT > 0 ? 1 : 0, s: P.spin ? 1 : 0, y: +(P.y || 0).toFixed(2), sf: spinAim || quitPause || treeOpen || mg || !$('trade').hidden ? 1 : 0 }); }
 }
-$('bCoop').addEventListener('click', () => { $('coopBox').hidden = !$('coopBox').hidden; $('setBox').hidden = true; });
-$('bSet').addEventListener('click', () => { $('setBox').hidden = !$('setBox').hidden; $('coopBox').hidden = true; });
+const menuShow = id => { const e = $(id); if (!e.hidden) setTimeout(() => { try { e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) { } }, 30); };
+$('bCoop').addEventListener('click', () => { $('coopBox').hidden = !$('coopBox').hidden; $('setBox').hidden = true; menuShow('coopBox'); });
+$('bSet').addEventListener('click', () => { $('setBox').hidden = !$('setBox').hidden; $('coopBox').hidden = true; menuShow('setBox'); });
 $('sVol').value = Math.round(SET.vol * 100); $('sShake').checked = SET.shake; $('sLefty').checked = SET.lefty; applySet();
 $('sVol').addEventListener('input', () => { SET.vol = $('sVol').value / 100; applySet(); });
 $('sVol').addEventListener('change', () => { audioInit(); SFX.coin(); });
