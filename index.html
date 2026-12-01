@@ -630,7 +630,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.21</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.22</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -717,7 +717,7 @@ const mat = {
   player: M(0x3fb8d6), skin: M(0xf2d3b0), hat: M(0xe2c06a), wood: M(0x6b4a2b), blade: M(0xeeeef4), zomb: M(0x7c9a5a),
   eye: B(0xff4a3a), black: M(0x2c2c2a), white: B(0xffffff), plinth: M(0x7d6f8c), wheat: M(0xe2c06a),
   hay: M(0xd9b25a), hayBand: M(0x9a7433), metal: M(0x8d949c), rust: M(0xa9573a), barrel: M(0xc8413a), barrelBand: M(0x5a2a26),
-  bullet: B(0xffd166), lip: M(0x8a6538), lava: new THREE.MeshBasicMaterial({ color: 0xff6a1a }), tar: M(0x1f1b1c), ice: B(0xbfefff), qsand: M(0x9c7a44), qsand2: M(0x86663a), jumper: M(0x8f7ab8), junk: M(0x7a6a58), junk2: M(0x5d6a6e), metalDark: M(0x4a4f55), boatW: M(0xeeeae2), boatR: M(0xc0392b), canoe: M(0xb5763a), dinghy: M(0xe07b39), fur: M(0x8a5a3a), wolf: M(0x80838c), catO: M(0xd98a3a), catB: M(0x3b3638), bob: B(0xff4a3a), heart: B(0xff7aa8), mystery: M(0x6a4fa0), gold: M(0xe2b13a), rust2: M(0x7c6a5e), cactus: M(0x5f8f4a), sandMound: M(0xc9a466), chest: M(0x8a5a2b), crate: M(0xa8763e), ruin: M(0x9b9284), ruinTop: M(0xb3aa9b), cliff: M(0x7f776f), cliffTop: M(0x9a9289), car1: M(0x7a8c86), car2: M(0xa0563a), glass: M(0x3d4a52), seed: B(0xffe066), sap: B(0xffa53a), wire: M(0x6d6a66), wireHot: new THREE.MeshBasicMaterial({ color: 0x9ff0ff }), runner: M(0xa9b84a), brute: M(0x56703c), bladeHot: new THREE.MeshLambertMaterial({ color: 0xffb347, emissive: 0xc2410c, flatShading: true }), trunk: M(0x6b4a2b), leaf: M(0x8a9a4a), leaf2: M(0xb0883a), leaf3: M(0x6f7f3c), rock: M(0x9a9184), rock2: M(0x7f776c), canyon: M(0x3a2a24),
+  bullet: B(0xffd166), lip: M(0x8a6538), lava: new THREE.MeshBasicMaterial({ color: 0xff6a1a }), tar: M(0x1f1b1c), ice: B(0xbfefff), qsand: M(0x9c7a44), qsand2: M(0x86663a), jumper: M(0x8f7ab8), junk: M(0x7a6a58), junk2: M(0x5d6a6e), metalDark: M(0x4a4f55), boatW: M(0xeeeae2), boatR: M(0xc0392b), canoe: M(0xb5763a), dinghy: M(0xe07b39), fur: M(0x8a5a3a), wolf: M(0x80838c), catO: M(0xd98a3a), catB: M(0x3b3638), bob: B(0xff4a3a), heart: B(0xff7aa8), mystery: M(0x6a4fa0), gold: M(0xe2b13a), rust2: M(0x7c6a5e), cactus: M(0x5f8f4a), sandMound: M(0xc9a466), chest: M(0x8a5a2b), crate: M(0xa8763e), ruin: M(0x9b9284), ruinTop: M(0xb3aa9b), cliff: M(0x7f776f), cliffTop: M(0x9a9289), car1: M(0x7a8c86), car2: M(0xa0563a), glass: M(0x3d4a52), seed: B(0xffe066), sap: B(0xffa53a), wire: M(0x6d6a66), wireHot: new THREE.MeshBasicMaterial({ color: 0x9ff0ff }), runner: M(0x9fb0b6), brute: M(0x4f5f30), bladeHot: new THREE.MeshLambertMaterial({ color: 0xffb347, emissive: 0xc2410c, flatShading: true }), trunk: M(0x6b4a2b), leaf: M(0x8a9a4a), leaf2: M(0xb0883a), leaf3: M(0x6f7f3c), rock: M(0x9a9184), rock2: M(0x7f776c), canyon: M(0x3a2a24),
   canyonWall: new THREE.MeshLambertMaterial({ color: 0x5a3e2a, side: THREE.BackSide, flatShading: true }),
   pitWall: new THREE.MeshLambertMaterial({ color: 0x6b4c2c, side: THREE.BackSide, flatShading: true }),
   gem: new THREE.MeshLambertMaterial({ color: 0x43c6ea, emissive: 0x1a7fa5, flatShading: true })
@@ -817,8 +817,22 @@ function mergeGeos(list) {
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); out.setIndex(ind); out.computeBoundingSphere(); return out;
 }
 let ZEYES = null, ZHANDS = null;
+// v1.21: extra shape cues so the green zombies are easy to tell apart (host and guest copies)
+const ZL_SOCK = new THREE.SphereGeometry(0.068, 8, 6), ZL_PUP = new THREE.SphereGeometry(0.02, 6, 4);
+const ZL_M = { eyeY: new THREE.MeshBasicMaterial({ color: 0xffe03a, transparent: true }), sock: new THREE.MeshBasicMaterial({ color: 0x1a1410, transparent: true }) /* transparent + late render order so the see-through-walls tint never covers them */, rag: M(0xb83a2e), pad: M(0x3a3226), bone: M(0xe8dcc0), vein: new THREE.MeshBasicMaterial({ color: 0xc8ff4a }) };
+for (const k of ['rag', 'pad', 'bone', 'vein']) ZL_M[k].transparent = true;
+function zLook(p, kind) { const r = p.roll, add = (g, m, x, y, z, rx = 0, rz = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); o.renderOrder = 6; r.add(o); return o; };
+  if (kind === 'runner') { add(new THREE.TorusGeometry(0.255, 0.035, 5, 14), ZL_M.rag, 0, 0.3, 0, Math.PI / 2 + 0.2); add(new THREE.BoxGeometry(0.06, 0.2, 0.03), ZL_M.rag, 0.05, 0.25, -0.27, 0.5); }
+  else if (kind === 'brute') { for (const sx of [-1, 1]) { add(new THREE.SphereGeometry(0.14, 7, 5), ZL_M.pad, 0.27 * sx, 0.2, -0.02); add(new THREE.ConeGeometry(0.04, 0.14, 4), ZL_M.bone, 0.33 * sx, 0.32, -0.02, 0, -0.5 * sx); } add(new THREE.BoxGeometry(0.26, 0.08, 0.1), ZL_M.pad, 0, 0.05, 0.25); }
+  else if (kind === 'spitter') { for (const [x, y] of [[-0.12, 0.05], [0.1, -0.08], [0.15, 0.12]]) add(new THREE.SphereGeometry(0.045, 5, 4), ZL_M.vein, x, y, 0.25); }
+  else if (kind === 'boomer') { for (const c of r.children) if (c.material === ZEYE_T) { c.material = ZL_M.eyeY; c.scale.setScalar(1.2); c.position.z = 0.035; c.renderOrder = 6; } }
+  else if (kind === 'walker') { add(new THREE.BoxGeometry(0.16, 0.04, 0.04), ZL_M.pad, -0.08, 0.31, 0.25, 0, 0.3); }
+}
 function zParts(p, bm) { if (!ZEYES) { ZEYES = mergeGeos([[geo.eye, -0.09, 0.2, 0.24], [geo.eye, 0.09, 0.2, 0.24]]); ZHANDS = mergeGeos([[geo.hand, -0.2, 0.05, 0.38], [geo.hand, 0.2, 0.05, 0.38]]); }
-  p.roll.add(new THREE.Mesh(ZEYES, mat.eye)); const h = new THREE.Mesh(ZHANDS, bm); p.roll.add(h); p.hands = h; }
+  const ey = new THREE.Mesh(ZEYES, ZEYE_T); ey.renderOrder = 6; p.roll.add(ey); const h = new THREE.Mesh(ZHANDS, zHandMat(bm)); h.renderOrder = 6; p.roll.add(h); p.hands = h; }
+// eyes and hands sit in front of the body, so the red 'seen through walls' tint used to bleed onto them; transparent + late render order keeps them clean
+const ZEYE_T = new THREE.MeshBasicMaterial({ color: 0xff4a3a, transparent: true }), zHandCache = new Map();
+function zHandMat(bm) { let m = zHandCache.get(bm); if (!m) { m = bm.clone(); m.transparent = true; zHandCache.set(bm, m); } return m; }
 const SET = { vol: 0.8, shake: true, lefty: false, music: true, auto: null, goals: false, low: false, gfx: null };
 try { Object.assign(SET, JSON.parse(localStorage.getItem('hoarder.set') || '{}')); } catch (e) { }
 const GFX = () => SET.gfx || (SET.low ? 'low' : matchMedia('(pointer:coarse)').matches ? 'normal' : 'high');
@@ -1048,7 +1062,7 @@ let coinStreak = 0, coinT = 0, buildStreak = 0;
 const SQ = 'square', TR = 'triangle';
 function arp(notes, base, step, len, type = SQ, v = 0.09, delay = 0) { notes.forEach((s, q) => tone({ type, f: semi(base, s), t: len, v, a: 0.002, delay: delay + q * step })); }
 const SFX = {
-  swing() { if (!gate('swing', 60)) return; tone({ type: SQ, f: 420, f2: 1250, t: 0.07, v: 0.06, a: 0.001 }); noise({ t: 0.05, v: 0.06, f: 5000, type: 'highpass', delay: 0.01 }); },
+  swing() { if (!gate('swing', 60)) return; const pv = 0.88 + SYS_RAND() * 0.24; tone({ type: SQ, f: 420 * pv, f2: 1250 * pv, t: 0.07, v: 0.06, a: 0.001 }); noise({ t: 0.05, v: 0.06, f: 5000, type: 'highpass', delay: 0.01 }); },
   hit() { if (!gate('hit', 35)) return; tone({ type: SQ, f: rnd(330, 370), f2: 110, t: 0.08, v: 0.12, a: 0.001 }); noise({ t: 0.04, v: 0.1, f: 2500, type: 'highpass' }); buzz(8); },
   kill() { if (!gate('kill', 40)) return; tone({ type: SQ, f: 880, f2: 220, t: 0.1, v: 0.1, a: 0.001 }); tone({ type: TR, f: 220, f2: 70, t: 0.14, v: 0.3, delay: 0.02 }); buzz(14); },
   coin() {
@@ -1640,7 +1654,7 @@ function updateOrc(dt) {
     if (on && ph < dt + 0.001) { const [wx, wz] = [tc(col.tiles[1] % N), tc((col.tiles[1] / N) | 0)]; if (Math.hypot(wx - P.x, wz - P.z) < 12) noise({ t: 0.5, v: 0.06, f: 700, f2: 300, type: 'lowpass' }); } }
 }
 /* ---------- v1.18 orcs ---------- */
-const ORC_SKIN = M(0x6f8f3f), ORC_ARM = M(0x4a3b2e), ORC_MET = M(0x5c5f66), ORC_EYE = new THREE.MeshBasicMaterial({ color: 0xffd23a }), ORCZ_M = M(0x5d6e3c), BOAR_M = M(0x6a4a32), BOAR_D = M(0x3f2a1c);
+const ORC_SKIN = M(0x6f8f3f), ORC_ARM = M(0x4a3b2e), ORC_MET = M(0x5c5f66), ORC_EYE = new THREE.MeshBasicMaterial({ color: 0xffd23a }), ORCZ_M = M(0x6a7568), BOAR_M = M(0x6a4a32), BOAR_D = M(0x3f2a1c);
 function makeBoarMesh() { const g = new THREE.Group(); box(g, BOAR_M, 0.55, 0.42, 0.95, 0, 0.45, 0); box(g, BOAR_D, 0.12, 0.2, 0.7, 0, 0.72, -0.05); const hd = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.4), BOAR_M); hd.position.set(0, 0.48, 0.6); g.add(hd); box(g, BOAR_D, 0.26, 0.18, 0.12, 0, 0.42, 0.84);
   for (const sx of [-1, 1]) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.22, 5), OM.bone); t.position.set(0.13 * sx, 0.42, 0.86); t.rotation.x = -0.9; g.add(t); const e = new THREE.Mesh(geo.eye, mat.black); e.position.set(0.12 * sx, 0.58, 0.79); g.add(e); }
   const legs = []; for (const [lx, lz] of [[-0.2, 0.32], [0.2, 0.32], [-0.2, -0.32], [0.2, -0.32]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.3, 0.12), BOAR_D); l.position.set(lx, 0.15, lz); g.add(l); legs.push(l); } g.userData.legs = legs; return g; }
@@ -3125,7 +3139,7 @@ function spawnZombie(kind, px, pz) {
   const s = pickSpawnTile(), i = s % N, j = (s / N) | 0;
   const bm = kind === 'zorc' ? ORCZ_M : kind === 'boomer' ? BOOM_M : kind === 'spitter' ? SPIT_M : kind === 'runner' ? mat.runner : kind === 'brute' ? mat.brute : kind === 'jumper' ? mat.jumper : kind === 'digger' ? DIGM : mat.zomb;
   const p = makePerson(bm);
-  zParts(p, bm);
+  zParts(p, bm); zLook(p, kind);
   addSil(p);
   const st = zombieStats();
   const z = Object.assign(p, { id: ++zidSeq, kind, baseMat: bm, hoarde: hoardeOn, x: px !== undefined ? px : tc(i) + (RND() - 0.5) * 0.4, z: pz !== undefined ? pz : tc(j) + (RND() - 0.5) * 0.4, vx: 0, vz: 0,
@@ -3289,17 +3303,23 @@ function guestSwingFx() {
     (net.swH = net.swH || []).push(n, g); burst(tc(i), g === PIT ? 0.2 : 0.4, tc(j), g === SCRAPPILE ? mat.metal : g === TREE ? mat.leaf : g === CACTUS ? mat.cactus : g === ORE ? mat.gem : g === CHEST ? mat.sandMound : g === PIT ? mat.filled : mat.crate, 5, 2); if (g !== PIT) wobble(tileObj[n]); hit = true; }
   if (hit) SFX.clank();
 }
+// v1.21 scythe feel: tiny freeze per hit (more for crowds), phone buzz, flashier arc, rising crunch with combo, small step into the swing
+function swingLunge() { if (P.mount || P.onWall || P.dodgeT > 0 || P.dead) return; moveEnt(P, P.ax * 0.12, P.az * 0.12, 0.3, true); }
+function swingJuice(h, k) { if (!h) return; hitStopT = Math.max(hitStopT, Math.min(0.085, 0.026 + h * 0.012 + k * 0.008)); buzz(k ? 18 + k * 6 : 10);
+  trailMesh.material.color.setHex(0xffffff); trailMesh.material.opacity = 1; trail.scale.multiplyScalar(1.1);
+  tone({ type: TR, f: 150 + Math.min(combo, 20) * 22, f2: 70, t: 0.07, v: 0.07 + Math.min(0.04, h * 0.01) }); if (k >= 2) shake = Math.max(shake, 0.12 + k * 0.03); }
 function doSwing() {
-  if (netRole === 'guest') { P.swingCd = 0.3; P.swingT = 0.17; P.buffer = 0; SFX.swing(); trail.position.set(P.x, 0, P.z); trail.rotation.y = -Math.atan2(P.az, P.ax); trailMesh.material.opacity = 0.85; trail.scale.setScalar(SCY.r[scy] / 1.8); net.swH = []; guestSwingFx(); netSend({ t: 'sw', x: P.x, z: P.z, ax: P.ax, az: P.az, h: net.swH }); return; }
-  P.swingCd = 0.3; P.swingT = 0.17; P.buffer = 0; SFX.swing(); swingJunk();
+  if (netRole === 'guest') { P.swingCd = 0.3; P.swingT = 0.17; P.buffer = 0; SFX.swing(); trail.position.set(P.x, 0, P.z); trail.rotation.y = -Math.atan2(P.az, P.ax); trailMesh.material.opacity = 0.85; trail.scale.setScalar(SCY.r[scy] / 1.8); net.swH = []; guestSwingFx(); netSend({ t: 'sw', x: P.x, z: P.z, ax: P.ax, az: P.az, h: net.swH }); swingLunge(); { const sR = SCY.r[scy] * [1, 1.45, 1.8][scyRare]; let h = 0; for (const e of net.gz.values()) { const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz); if (d < sR && (d < 0.6 || (dx * P.ax + dz * P.az) / d > SCY.cos[scy])) h++; } swingJuice(h, 0); } return; }
+  P.swingCd = 0.3; P.swingT = 0.17; P.buffer = 0; SFX.swing(); swingJunk(); let swHit = 0, swKill = 0; if (!guestCtx) swingLunge();
   const sR = SCY.r[scy] * [1, 1.45, 1.8][scyRare] * (guestCtx ? 1.18 : 1), sC = scyRare ? Math.min(SCY.cos[scy], scyRare === 2 ? -0.25 : 0.05) : SCY.cos[scy], sD = SCY.dmg[scy] * [1, 1.25, 1.6][scyRare] * (orcRage() ? 1.5 : 1);
   trail.position.set(P.x, 0, P.z); trail.rotation.y = -Math.atan2(P.az, P.ax); trailMesh.material.opacity = 0.85; trail.scale.setScalar(sR / 1.8);
   if (scyRare === 2) { const gc = guestCtx; if (gc) { if ((gc.ancCd || 0) < time) { gc.ancCd = time + 0.9; const gx = P.x, gz = P.z; setTimeout(() => { if (net.guests && [...net.guests.values()].includes(gc) && gc.hp > 0) asGuestFull(gc, () => { P.x = gx; P.z = gz; ancientSweep(sR, sD); }, true); }, 170); } } else if ((P.ancCd || 0) < time) { P.ancCd = time + 0.9; setTimeout(() => ancientSweep(sR, sD), 170); } }
   trailMesh.material.color.setHex(scy >= 4 ? 0xffb347 : 0xfff4d6);
   for (const z of zombies) {
     if (z.dead || (!inBonus && !z.fly && !z.climb && solid(tt(z.x), tt(z.z), false))) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz);
-    if (d < sR && (d < 0.6 || (dx * P.ax + dz * P.az) / d > sC)) hitZombie(z, sD, dx / (d || 1), dz / (d || 1));
+    if (d < sR && (d < 0.6 || (dx * P.ax + dz * P.az) / d > sC)) { hitZombie(z, sD, dx / (d || 1), dz / (d || 1)); swHit++; if (z.dead) { swKill++; burst(z.x + P.ax * 0.5, 0.45, z.z + P.az * 0.5, z.baseMat, 5, 4); } else z.tilt = 0.45; }
   }
+  if (!guestCtx) swingJuice(swHit, swKill);
   if (reaperT > 0) reaperBeam(sR, sD);
   mineGemHit(); swingNpcs(SCY.r[scy], SCY.cos[scy], SCY.dmg[scy] * 0.8); for (const nt of nests) { const dx = nt.x - P.x, dz = nt.z - P.z, d = Math.hypot(dx, dz); if (!nt.dead && d < SCY.r[scy] + 1.1 && (d < 1.4 || (dx * P.ax + dz * P.az) / d > SCY.cos[scy])) hitNest(nt, SCY.dmg[scy]); }
   if (landOn && !inBonus) pushRamp();
@@ -3348,9 +3368,22 @@ function doSwing() {
 }
 const BULLET_CORE = new THREE.MeshBasicMaterial({ color: 0xffd98a }), BULLET_EDGE = new THREE.MeshBasicMaterial({ color: 0x5a3418, side: THREE.BackSide, transparent: true, opacity: 0.45 });
 let bulletPl = true;
+// v1.21 death beam: 5 kills with guns/arrows (each within 4 s of the last) charges it; your next shot also fires a straight piercing beam down your aim line
+const RSTREAK = {}, BEAM_LEN = 15;
+function rangedKill(slot) { const s = RSTREAK[slot] || (RSTREAK[slot] = { n: 0, t: -9, ready: false }); if (s.ready) return; if (time - s.t > 4) s.n = 0; s.n++; s.t = time;
+  if (s.n >= 5) { s.ready = true; s.n = 0; const who = slot === 0 ? P : liveGuests().find(G => G.slot === slot); if (who) { floater(who.x, who.z, 'DEATH BEAM READY!', '#ffd166'); burst(who.x, 0.8, who.z, mat.bullet, 10, 3); } if (slot === 0 && netRole !== 'guest') { arp([0, 4, 7, 12], 523, 0.05, 0.1, SQ, 0.06); buzz(25); } } }
+function beamFx(x, z, ax, az, len) { const g = new THREE.Group(), core = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, len), new THREE.MeshBasicMaterial({ color: 0xfffbe6, transparent: true, depthWrite: false })), glow = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, len), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }));
+  core.position.z = glow.position.z = len / 2; g.add(core, glow); g.position.set(x, 0.6, z); g.rotation.y = Math.atan2(ax, az); scene.add(g); const t0 = time;
+  const fade = () => { const k = (time - t0) / 0.4; if (k >= 1) { scene.remove(g); core.geometry.dispose(); glow.geometry.dispose(); return; } core.material.opacity = 1 - k; glow.material.opacity = 0.45 * (1 - k); glow.scale.set(1 + k, 1 + k, 1); requestAnimationFrame(fade); }; fade();
+  for (let q = 0; q < 8; q++) { const d = (q + 0.5) / 8 * len; puff(x + ax * d, 0.6, z + az * d, 0xffd166); } }
+function tryVolley() { const slot = guestCtx ? guestCtx.slot : 0, s = RSTREAK[slot]; if (!s || !s.ready) return; s.ready = false;
+  const base = weapon === 'bow' && gunTier ? GUNS[gunTier].dmg : weapon === 'minigun' ? 28 : 45 + 10 * scy, dmg = Math.max(160, base * 4) * (1 + 0.04 * level), ax = P.ax, az = P.az, x0 = P.x + ax * 0.5, z0 = P.z + az * 0.5;
+  for (const z of zombies) { if (z.dead || z.under) continue; const rx = z.x - x0, rz = z.z - z0, along = rx * ax + rz * az; if (along < 0 || along > BEAM_LEN) continue; if (Math.abs(rx * az - rz * ax) < 0.45 + (z.r || 0.26)) hitZombie(z, dmg, ax, az, 'beam'); }
+  beamFx(x0, z0, ax, az, BEAM_LEN); if (netRole === 'host') netSend({ t: 'beam', a: [+x0.toFixed(2), +z0.toFixed(2), +ax.toFixed(3), +az.toFixed(3)] });
+  if (!guestCtx) { shake = Math.max(shake, 0.35); hitStopT = Math.max(hitStopT, 0.06); tone({ type: 'sawtooth', f: 180, f2: 1400, t: 0.3, v: 0.09 }); noise({ t: 0.3, v: 0.14, f: 1200, type: 'bandpass' }); buzz(40); } }
 function fireBullet(x, y, z, dx, dz, dmg, quiet) {
   const m = new THREE.Mesh(geo.bullet, BULLET_CORE); m.position.set(x, y, z); { const e = new THREE.Mesh(geo.bullet, BULLET_EDGE); e.scale.setScalar(1.3); m.add(e); } scene.add(m);
-  bullets.push({ m, x, z, vx: dx * 20, vz: dz * 20, t: 0, dmg, pl: bulletPl }); if (quiet) { if (gate('spew', 90)) tone({ type: SQ, f: 1900, f2: 600, t: 0.05, v: 0.035, a: 0.001 }); } else SFX.pew();
+  bullets.push({ m, x, z, vx: dx * 20, vz: dz * 20, t: 0, dmg, pl: bulletPl, own: guestCtx ? guestCtx.slot : 0 }); if (quiet) { if (gate('spew', 90)) tone({ type: SQ, f: 1900, f2: 600, t: 0.05, v: 0.035, a: 0.001 }); } else SFX.pew();
 }
 const mountGun = v => !!v && ((v.kind === 'bike' && uziOn) || (v.kind === 'buggy' && buggyGun) || v.kind === 'tank');
 function dodge() {
@@ -3838,7 +3871,7 @@ function hostRecv(G, m) {
   else if (m.t === 'pw' && G.hp > 0) { const pw = G.pw = G.pw || {}, key = { copter: 'cc', frenzy: 'fc', jet: 'jc' }[m.k]; if (key && pw[key]) { pw[key] = 0; pw.k = m.k; pw.t = m.k === 'copter' ? (copterLong ? 7 : 5) : m.k === 'jet' ? 5 : 3; pw.f = 0; } }
   else if (m.t === 'act' && G.hp > 0) asGuestFull(G, () => { const it = getInteract(); if (it && it.act) it.act(); });
   else if (m.t === 'buy' && G.trade && !G.trade.dead && Math.hypot(G.trade.x - G.x, G.trade.z - G.z) < 3.5) asGuestFull(G, () => buyOffer(G.trade, m.q));
-  else if (m.t === 'fire' && G.hp > 0) asGuestFull(G, () => { P.ax = m.ax; P.az = m.az; weapon = m.w; if (!wOwned(weapon)) return; if (weapon === 'bow') { if (gunTier) fireGun(); else fireArrow(); } else if (weapon === 'minigun') { gunAmmo--; fireBullet(P.x + P.ax * 0.6, 0.55, P.z + P.az * 0.6, P.ax, P.az, 28 * (1 + 0.04 * level), true); } else if (weapon === 'molotov') throwMolotov(); else if (weapon === 'flamer') { fuel = Math.max(0, fuel - 1.6); for (const z of zombies) { if (z.dead) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz); if (d < 3.6 && (d < 0.6 || (dx * P.ax + dz * P.az) / d > 0.45)) { z.hp -= (150 + 6 * level) * 0.1; z.burn = 4; if (z.hp <= 0) killZombie(z, 'fire'); } } } }, true);
+  else if (m.t === 'fire' && G.hp > 0) asGuestFull(G, () => { P.ax = m.ax; P.az = m.az; weapon = m.w; if (!wOwned(weapon)) return; if (weapon === 'bow') { if (gunTier) fireGun(); else fireArrow(); tryVolley(); } else if (weapon === 'minigun') { gunAmmo--; fireBullet(P.x + P.ax * 0.6, 0.55, P.z + P.az * 0.6, P.ax, P.az, 28 * (1 + 0.04 * level), true); tryVolley(); } else if (weapon === 'molotov') throwMolotov(); else if (weapon === 'flamer') { fuel = Math.max(0, fuel - 1.6); for (const z of zombies) { if (z.dead) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz); if (d < 3.6 && (d < 0.6 || (dx * P.ax + dz * P.az) / d > 0.45)) { z.hp -= (150 + 6 * level) * 0.1; z.burn = 4; if (z.hp <= 0) killZombie(z, 'fire'); } } } }, true);
   else if (m.t === 'node' && G.hp > 0 && UPG[m.bi] && UPG[m.bi].nodes[m.ni]) asGuestFull(G, () => buyNode(m.bi, m.ni), true);
   else if (m.t === 'qspin' && G.hp > 0) asGuestFull(G, introSweep, true); else if (m.t === 'eat' && G.hp > 0) asGuestFull(G, eatBread); else if (m.t === 'feed' && G.hp > 0) asGuestFull(G, () => { if (m.m === 'shed') feedStruct('w'); else if (m.m === 'comp') feedStruct('c'); else feedCrystal(); }, true);
   else if (m.t === 'tb' && G.hp > 0 && ['bLure', 'bQuake', 'bPeace', 'bShedUp'].includes(m.b)) asGuestFull(G, () => $(m.b).click(), true);
@@ -3960,6 +3993,7 @@ function guestRecv(m) {
   if (m.t === 'kingask') { $('kingBox').hidden = false; SFX.click(); return; }
   if (m.t === 'bm') { burst(m.x, 0.5, m.z, mat.barrel, 14, 5); burst(m.x, 0.5, m.z, mat.hat, 8, 4); const d = Math.hypot(m.x - P.x, m.z - P.z); if (d < 30) { shake = Math.max(shake, 0.55 * Math.max(0.2, 1 - d / 30)); SFX.boom(); } return; }
   if (m.t === 'pzm') { const q = puzzles.find(o => o.id === m.id); if (q && q.mtnB) m.b.forEach(([n, to], k) => { q.mtnB[k].n = n; q.mtnB[k].to = to; if (to >= 0 && !q.mtnUV.has(to)) q.mtnB[k].smashV = 1; }); return; }
+  if (m.t === 'beam') { beamFx(m.a[0], m.a[1], m.a[2], m.a[3], BEAM_LEN); tone({ type: 'sawtooth', f: 180, f2: 1400, t: 0.3, v: 0.07 }); return; }
   if (m.t === 'dlv') { dlvG = m.d; dlvShow(m.d); if (m.d) tempMark(m.d.x, m.d.z, '#ffc23d', 'star', m.d.t); return; }
   if (m.t === 'pzr') { const q = puzzles.find(o => o.id === m.id); if (q && q.rods) { m.r.forEach(([st, by], k) => { q.rods[k].st = st; q.rods[k].by = by; }); if (q.rods.every(r => r.st === 2) && q.locked) radPower(q); } return; }
   if (m.t === 'pzd' || m.t === 'pzl' || m.t === 'pzb') { const q = puzzles.find(o => o.id === m.id); if (!q) return; if (m.t === 'pzd') q.solved = true; if (m.t === 'pzl') { q.lit = m.lit || []; q.solved = !!m.s; } if (m.t === 'pzb' && !q.rolling) { q.rolling = { o: tileObj[q.boulder], t: 0, vis: true }; tileObj[q.boulder] = null; } pzLamps(q); return; }
@@ -3980,7 +4014,7 @@ function guestRecv(m) {
     const seen = new Set(), zs = m.zs;
     for (let q = 0; q < zs.length; q += 6) {
       const id = zs[q]; seen.add(id); let e = net.gz.get(id);
-      if (!e) { const k = zs[q + 1] % 10, bm = ZMAT()[k] || mat.zomb, p = makePerson(bm); zParts(p, bm); p.g.scale.setScalar(ZSC[k] || 1); p.inner.rotation.x = 0.2; addSil(p); e = { p, bm, x: zs[q + 2], z: zs[q + 3], tx: zs[q + 2], tz: zs[q + 3], f: zs[q + 4], seed: RND() * 6 }; net.gz.set(id, e); }
+      if (!e) { const k = zs[q + 1] % 10, bm = ZMAT()[k] || mat.zomb, p = makePerson(bm); zParts(p, bm); zLook(p, ZK[k]); p.g.scale.setScalar(ZSC[k] || 1); p.inner.rotation.x = 0.2; addSil(p); e = { p, bm, x: zs[q + 2], z: zs[q + 3], tx: zs[q + 2], tz: zs[q + 3], f: zs[q + 4], seed: RND() * 6 }; net.gz.set(id, e); }
       e.tx = zs[q + 2]; e.tz = zs[q + 3]; e.f = zs[q + 4]; e.gold = !!(zs[q + 5] & 4); e.p.body.material = zs[q + 5] & 1 ? mat.white : e.gold ? ((time * 8 | 0) % 2 ? GOLD_Z : SILVER_Z) : e.bm; e.inPit = !!(zs[q + 5] & 2); e.hpP = ((zs[q + 5] >> 3) & 31) / 20; e.gid = id;
       const cut = (zs[q + 1] / 10) | 0; if (cut !== (e.cut || 0)) { e.cut = cut; e.p.inner.scale.set(1, 1 - 0.27 * cut, 1); e.p.inner.position.y = -0.12 * cut; e.p.inner.rotation.x = 0.2 + 0.3 * cut; burst(e.x, 0.3, e.z, e.bm, 5, 2); }
     }
@@ -5160,6 +5194,8 @@ function aimRange() { if (weapon === 'minigun') return 11; if (weapon === 'bow')
 const wRange = () => weapon === 'flamer' ? 3.4 : aimRange();
 const zPct = z => netRole === 'guest' ? (z.hpP ?? 1) : z.hp / (z.maxHp || z.hp0 || z.hp || 1);
 const zLive = z => !!z && !z.dead && !z.inPit && !z.under && (netRole !== 'guest' || net.gz.get(z.gid) === z);
+// scythe auto-swing / auto-face: only zombies within ±60° of where you're heading, unless Aim help is set to Lock (then all round)
+function inFront(x, z, d) { if (aimMode() === 'lock') return true; const cx = P.coneX ?? P.ax, cz = P.coneZ ?? P.az, cl = Math.hypot(cx, cz) || 1; return ((x - P.x) * cx + (z - P.z) * cz) / (cl * (d || 1)) >= 0.5; }
 function pickLock(rg) {
   const full = aimMode() === 'lock', cx = P.coneX ?? P.ax, cz = P.coneZ ?? P.az, cl = Math.hypot(cx, cz) || 1, cosTo = (z, d) => ((z.x - P.x) * cx + (z.z - P.z) * cz) / (cl * (d || 1));
   const keepCos = full ? -2 : 0.5, pickCos = full ? -2 : 0.707, nearCos = full ? -2 : 0; // assist: pick inside 90°, keep inside 120°, close threats in the front half
@@ -5173,7 +5209,7 @@ function fireGun() { const G = GUNS[gunTier]; gunT = G.rate; for (let q = 0; q <
   if (gunTier === 2) { noise({ t: 0.18, v: 0.2, f: 500, type: 'lowpass' }); shake = Math.max(shake, 0.18); } else if (gate('pew', 60)) SFX.gun(); }
 function fireArrow() {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.6, 5).rotateX(Math.PI / 2), mat.wood); m.position.set(P.x + P.ax * 0.5, 0.55, P.z + P.az * 0.5); m.rotation.y = Math.atan2(P.ax, P.az); scene.add(m);
-  bullets.push({ m, x: m.position.x, z: m.position.z, vx: P.ax * 26, vz: P.az * 26, t: -0.25, life: 10 / 26 - 0.25, dmg: 45 + 10 * scy, pierce: 2, hits: new Set() }); tone({ type: TR, f: 300, f2: 900, t: 0.08, v: 0.08 });
+  bullets.push({ m, x: m.position.x, z: m.position.z, vx: P.ax * 26, vz: P.az * 26, t: -0.25, life: 10 / 26 - 0.25, own: guestCtx ? guestCtx.slot : 0, dmg: 45 + 10 * scy, pierce: 2, hits: new Set() }); tone({ type: TR, f: 300, f2: 900, t: 0.08, v: 0.08 });
 }
 function throwMolotov() {
   molotovs--; const tx = P.x + P.ax * 4.5, tz = P.z + P.az * 4.5, m = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.16, 3, 6), M(0x5a8f4a)); m.position.set(P.x, 0.8, P.z); scene.add(m);
@@ -5207,8 +5243,8 @@ function updateGun(dt) {
   } else lockZ = null;
   if (netRole === 'guest') { if (!held || weapon === 'scythe' || !wOwned(weapon)) { wPrev = held; return; } const press = !wPrev; wPrev = held; const rate = weapon === 'bow' ? (gunTier ? GUNS[gunTier].rate : 0.55) : weapon === 'minigun' ? 0.07 : weapon === 'flamer' ? 0.1 : 0.6; if (weapon === 'molotov' && !press) return; if (gunT > 0) return; gunT = rate; netSend({ t: 'fire', w: weapon, ax: +P.ax.toFixed(3), az: +P.az.toFixed(3) }); if (weapon === 'flamer') { for (let q = 0; q < 3; q++) puff(P.x + P.ax * (0.7 + RND() * 2.6), 0.45, P.z + P.az * (0.7 + RND() * 2.6), RND() < 0.5 ? 0xff9f43 : 0xffd166); } else if (weapon !== 'molotov') { fireBullet(P.x + P.ax * 0.6, 0.55, P.z + P.az * 0.6, P.ax, P.az, 0, true); bullets[bullets.length - 1].foe = true; } if (gate('gpew', 80)) SFX.gun(); P.swingCd = 0.15; return; } const press = held && !wPrev; wPrev = held;
   if (!held || weapon === 'scythe') return;
-  if (weapon === 'minigun' && gunT <= 0) { gunT = 0.055; gunAmmo--; const ax = P.ax, az = P.az, sp = (RND() - 0.5) * 0.12, c = Math.cos(sp), s2 = Math.sin(sp); fireBullet(P.x + ax * 0.6, 0.55, P.z + az * 0.6, ax * c - az * s2, ax * s2 + az * c, 28 * (1 + 0.04 * level), true); SFX.gun(); gunMesh.userData.brl.rotation.z += 1.2; shake = Math.max(shake, 0.05); }
-  else if (weapon === 'bow' && gunT <= 0) { if (gunTier) fireGun(); else { gunT = 0.55; fireArrow(); } }
+  if (weapon === 'minigun' && gunT <= 0) { gunT = 0.055; gunAmmo--; const ax = P.ax, az = P.az, sp = (RND() - 0.5) * 0.12, c = Math.cos(sp), s2 = Math.sin(sp); fireBullet(P.x + ax * 0.6, 0.55, P.z + az * 0.6, ax * c - az * s2, ax * s2 + az * c, 28 * (1 + 0.04 * level), true); SFX.gun(); gunMesh.userData.brl.rotation.z += 1.2; shake = Math.max(shake, 0.05);  tryVolley(); }
+  else if (weapon === 'bow' && gunT <= 0) { if (gunTier) fireGun(); else { gunT = 0.55; fireArrow(); } tryVolley(); }
   else if (weapon === 'flamer') { fuel = Math.max(0, fuel - 16 * dt); if ((flameT -= dt) <= 0) { flameT = 0.03; puff(P.x + P.ax * (0.7 + RND() * 2.6) + (RND() - 0.5) * 0.6, 0.45, P.z + P.az * (0.7 + RND() * 2.6) + (RND() - 0.5) * 0.6, RND() < 0.5 ? 0xff9f43 : 0xffd166); if (gate('flame', 120)) noise({ t: 0.12, v: 0.08, f: 900, type: 'lowpass' }); }
     for (const nt of nests) { if (nt.dead) continue; const dx = nt.x - P.x, dz = nt.z - P.z, d = Math.hypot(dx, dz); if (d < 4.4 && (dx * P.ax + dz * P.az) / (d || 1) > 0.4) { nt.burnD = (nt.burnD || 0) + 22 * dt; if (nt.burnD >= 8) { hitNest(nt, nt.burnD); nt.burnD = 0; } } }
     for (const z of zombies) { if (z.dead) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz); if (d < 3.6 && (d < 0.6 || (dx * P.ax + dz * P.az) / d > 0.45)) { z.hp -= (150 + 6 * level) * dt; z.burn = 4; z.vx += P.ax * 4 * dt; z.vz += P.az * 4 * dt; z.flash = 0.04; z.body.material = mat.bladeHot; if (z.hp <= 0) killZombie(z, 'fire'); } } }
@@ -6629,7 +6665,7 @@ function finishMoveVisual(dt, spd) {
   setAct(gi && !gi.act ? gi.label : offOnly ? 'Get off' : 'Swing', gi && gi.act ? gi : null, dt);
   if (iconAct) { iconAct = false; if (gi && gi.act) { actUsed(gi.label); gi.act(); } }
   else if (boat && P.swingCd <= 0 && (P.buffer > 0 || touchAct || actHeld)) doSwing();
-  else if (boat && P.swingCd <= 0 && autoSwingOn() && phase === 'live' && !P.dead && !treeOpen) { const R2 = SCY.r[scy] * [1, 1.45, 1.8][scyRare] * 0.85; let tz = null, td = R2; for (const z of autoZ()) { if (z.dead || z.inPit) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < td) { td = d; tz = z; } } if (tz) { P.ax = (tz.x - P.x) / (td || 1); P.az = (tz.z - P.z) / (td || 1); doSwing(); } }
+  else if (boat && P.swingCd <= 0 && autoSwingOn() && phase === 'live' && !P.dead && !treeOpen) { const R2 = SCY.r[scy] * [1, 1.45, 1.8][scyRare] * 0.85; let tz = null, td = R2; for (const z of autoZ()) { if (z.dead || z.inPit) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < td && inFront(z.x, z.z, d)) { td = d; tz = z; } } if (tz) { P.ax = (tz.x - P.x) / (td || 1); P.az = (tz.z - P.z) / (td || 1); doSwing(); } }
   else if (offOnly && touchAct) { touchAct = false; P.buffer = 0; gi.act(); }
 }
 function updateQuicksand(dt) {
@@ -6979,7 +7015,8 @@ function updatePlayer(dt) {
     const dx = hit.x - P.x, dz = hit.z - P.z, l = Math.hypot(dx, dz); if (l > 0.15) { ax = dx / l; az = dz / l; }
   } else {
     let bestD = P.onWall ? 9 : 2.8, tz = null;
-    for (const z of zombies) { if (z.dead) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < bestD) { bestD = d; tz = z; } }
+    if (ml > 0.15) { P.coneX = mx / ml; P.coneZ = mz / ml; }
+    for (const z of autoZ()) { if (z.dead) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < bestD && inFront(z.x, z.z, d)) { bestD = d; tz = z; } }
     if (tz && bestD > 0.02) { ax = (tz.x - P.x) / bestD; az = (tz.z - P.z) / bestD; }
     else if (ml > 0.15) { ax = mx / ml; az = mz / ml; }
   }
@@ -6995,7 +7032,7 @@ function updatePlayer(dt) {
   if (padAct && !P.crysTip) { P.crysTip = true; let seen = false; try { seen = localStorage.getItem('hoarder.crysTip') === '1'; localStorage.setItem('hoarder.crysTip', '1'); } catch (e) { } if (!seen) showLoot('scrap', 'Crystal upgrades', lastInput === 'touch' ? 'Tap your crystal (or the icon above it)' : 'Press E or click your crystal', '#5fd4ff'); }
   const it = phase === 'live' && !onPad() ? getInteract() : null;
   if (iconAct) { iconAct = false; if (it && it.act) { actUsed(it.label); it.act(); } else if (padAct) { actUsed('Crystal'); openTree(true); } }
-  if (weapon === 'scythe' && autoSwingOn() && !wantAct && P.swingCd <= 0 && !P.onWall && !treeOpen && phase === 'live' && !P.dead) { const R2 = SCY.r[scy] * [1, 1.45, 1.8][scyRare] * 0.85; let tz = null, td = R2; for (const z of autoZ()) { if (z.dead || z.inPit) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < td) { td = d; tz = z; } } if (tz) { P.ax = (tz.x - P.x) / (td || 1); P.az = (tz.z - P.z) / (td || 1); P.face = Math.atan2(P.ax, P.az); doSwing(); } }
+  if (weapon === 'scythe' && autoSwingOn() && !wantAct && P.swingCd <= 0 && !P.onWall && !treeOpen && phase === 'live' && !P.dead) { const R2 = SCY.r[scy] * [1, 1.45, 1.8][scyRare] * 0.85; let tz = null, td = R2; for (const z of autoZ()) { if (z.dead || z.inPit) continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < td && inFront(z.x, z.z, d)) { td = d; tz = z; } } if (tz) { P.ax = (tz.x - P.x) / (td || 1); P.az = (tz.z - P.z) / (td || 1); P.face = Math.atan2(P.ax, P.az); doSwing(); } }
   if (!spinOn && spinCharges > 0 && autoSwingOn() && !wantAct && !buildMode && !P.onWall && !treeOpen && !spinAim && phase === 'live' && !P.dead && !P.mount && (P.autoSpinT = (P.autoSpinT || 0) - dt) <= 0) { P.autoSpinT = 0.25; const R3 = SCY.r[scy] * 1.2; let c = 0; for (const z of autoZ()) if (!z.dead && !z.inPit && Math.hypot(z.x - P.x, z.z - P.z) < R3) c++; if (c >= 3) quickSpin(); }
   if (weapon !== 'scythe') { P.buffer = 0; }
   else if (wantAct && P.swingCd <= 0 && !(lastInput === 'mouse' && buildMode)) { if (P.onWall && !longScy) { P.buffer = 0; if (gate('nowallw', 2500)) floater(P.x, P.z, 'Get a gun or the Long scythe', '#ffd166'); } else doSwing(); }
@@ -7247,7 +7284,7 @@ function updateZombies(dt) {
     moveEnt(z, z.vx * dt, z.vz * dt, z.r, false);
     if (Math.hypot(z.vx, z.vz) > 0.2) z.face = angLerp(z.face, Math.atan2(z.vx, z.vz), 1 - Math.exp(-dt * 8));
     z.g.position.set(z.x, 0, z.z); z.g.rotation.y = z.face;
-    z.inner.rotation.z = Math.sin(time * 6 + z.seed) * 0.12;
+    z.inner.rotation.z = Math.sin(time * 6 + z.seed) * 0.12; if (z.tilt > 0.01) { z.tilt *= Math.exp(-dt * 9); z.roll.rotation.x = -z.tilt; } else if (z.tilt) { z.tilt = 0; z.roll.rotation.x = 0; }
     z.roll.position.y = 0.5 + Math.abs(Math.sin(time * (z.kind === 'jumper' ? 9 : 7) + z.seed)) * (z.kind === 'jumper' ? 0.35 : 0.05);
   }
   zombies = zombies.filter(z => !z.dead);
@@ -7315,7 +7352,7 @@ function updateFx(dt) {
     b.t += dt; b.x += b.vx * dt; b.z += b.vz * dt; b.m.position.x = b.x; b.m.position.z = b.z;
     if (netRole === 'guest') { if (b.t > (b.life || 0.55)) { scene.remove(b.m); b.dead = true; } continue; }
     const sx = b.vx * dt, sz = b.vz * dt, sl = sx * sx + sz * sz || 1;
-    for (const z of zombies) { if (z.dead || (b.hits && b.hits.has(z))) continue; const u = Math.max(0, Math.min(1, ((z.x - b.x + sx) * sx + (z.z - b.z + sz) * sz) / sl)), dx = z.x - (b.x - sx + sx * u), dz = z.z - (b.z - sz + sz * u); if (dx * dx + dz * dz < 0.16) { hitZombie(z, b.dmg || 30, b.vx / 20, b.vz / 20, b.pl === false ? 'auto' : 'gun'); if (b.pierce > 0) { b.pierce--; b.hits.add(z); } else { b.dead = true; break; } } }
+    for (const z of zombies) { if (z.dead || (b.hits && b.hits.has(z))) continue; const u = Math.max(0, Math.min(1, ((z.x - b.x + sx) * sx + (z.z - b.z + sz) * sz) / sl)), dx = z.x - (b.x - sx + sx * u), dz = z.z - (b.z - sz + sz * u); if (dx * dx + dz * dz < 0.16) { hitZombie(z, b.dmg || 30, b.vx / 20, b.vz / 20, b.pl === false ? 'auto' : 'gun'); if (z.dead && b.pl !== false && b.own !== undefined && !b.volley) rangedKill(b.own); if (b.pierce > 0) { b.pierce--; b.hits.add(z); } else { b.dead = true; break; } } }
     if (!b.dead && !b.foe) for (const n of npcs) { if (n.dead || !n.hostile || (b.hits && b.hits.has(n))) continue; const dx = n.x - b.x, dz = n.z - b.z; if (dx * dx + dz * dz < 0.2) { hitNpc(n, b.dmg || 30, b.vx / 60, b.vz / 60, true); if (b.pierce > 0) { b.pierce--; b.hits.add(n); } else { b.dead = true; break; } } }
     if (!b.dead && !b.foe) for (const nt of nests) { if (nt.dead) continue; if (Math.hypot(nt.x - b.x, nt.z - b.z) < 1.25) { hitNest(nt, (b.dmg || 30) * 0.12); b.dead = true; break; } }
     const i = tt(b.x), j = tt(b.z); if (inb(i, j) && grid[idx(i, j)] === BARREL) { lightFuse(idx(i, j), 0.15); b.dead = true; }
