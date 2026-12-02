@@ -648,7 +648,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.28</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.29</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -845,7 +845,7 @@ let ZEYES = null, ZHANDS = null;
 const ZL_SOCK = new THREE.SphereGeometry(0.068, 8, 6), ZL_PUP = new THREE.SphereGeometry(0.02, 6, 4);
 const ZL_M = { eyeY: new THREE.MeshBasicMaterial({ color: 0xffe03a, transparent: true }), sock: new THREE.MeshBasicMaterial({ color: 0x1a1410, transparent: true }) /* transparent + late render order so the see-through-walls tint never covers them */, rag: M(0xb83a2e), pad: M(0x3a3226), bone: M(0xe8dcc0), vein: new THREE.MeshBasicMaterial({ color: 0xc8ff4a }) };
 for (const k of ['rag', 'pad', 'bone', 'vein']) ZL_M[k].transparent = true;
-function zLook(p, kind) { if (kind === 'alien') { alienLook(p.roll); return; } const r = p.roll, add = (g, m, x, y, z, rx = 0, rz = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); o.renderOrder = 6; r.add(o); return o; };
+function zLook(p, kind) { if (kind === 'alien') { alienLook(p); return; } const r = p.roll, add = (g, m, x, y, z, rx = 0, rz = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); o.renderOrder = 6; r.add(o); return o; };
   if (kind === 'runner') { add(new THREE.TorusGeometry(0.255, 0.035, 5, 14), ZL_M.rag, 0, 0.3, 0, Math.PI / 2 + 0.2); add(new THREE.BoxGeometry(0.06, 0.2, 0.03), ZL_M.rag, 0.05, 0.25, -0.27, 0.5); }
   else if (kind === 'brute') { for (const sx of [-1, 1]) { add(new THREE.SphereGeometry(0.14, 7, 5), ZL_M.pad, 0.27 * sx, 0.2, -0.02); add(new THREE.ConeGeometry(0.04, 0.14, 4), ZL_M.bone, 0.33 * sx, 0.32, -0.02, 0, -0.5 * sx); } add(new THREE.BoxGeometry(0.26, 0.08, 0.1), ZL_M.pad, 0, 0.05, 0.25); }
   else if (kind === 'spitter') { for (const [x, y] of [[-0.12, 0.05], [0.1, -0.08], [0.15, 0.12]]) add(new THREE.SphereGeometry(0.045, 5, 4), ZL_M.vein, x, y, 0.25); }
@@ -1763,6 +1763,11 @@ function orcAI(n, dt) {
     const a = Math.atan2(n.z - o.z, n.x - o.x) + dt * 0.8; stepNpc(n, o.x + Math.cos(a) * 6, o.z + Math.sin(a) * 6, 3.6, dt, true);
   }
 }
+function orcRespawnTick(dt) {
+  if (!castle || netRole === 'guest' || inBonus || phase !== 'live' || !castle.spawn) return; if ((castle.rsT = (castle.rsT ?? 180) - dt) > 0) return; castle.rsT = 170 + RND() * 40;
+  const sp = castle.spawn, cap = sp.yard.length + sp.gate.length + sp.keep.length + sp.arch.length + 2, live = npcs.filter(n => n.orc && !n.dead && !n.orcRaid && n.kind !== 'orcking' && n.kind !== 'orcboar' && regionAt(tt(n.x), tt(n.z)) === castle.r).length; if (live >= cap) return;
+  const spots = [...sp.yard, ...sp.gate, ...sp.arch].filter(([x, z]) => Math.hypot(x - P.x, z - P.z) > 14 && !liveGuests().some(G => Math.hypot(x - G.x, z - G.z) < 14)); let made = 0;
+  for (let q = 0; q < 2 && live + made < cap && spots.length; q++) { const [x, z] = spots.splice((RND() * spots.length) | 0, 1)[0], n = addNpc(RND() < 0.3 ? 'orcarch' : 'orc', x, z); n.hx = x; n.hz = z; made++; } if (made) orcSync(); }
 function orcPopulate() {
   const pz = castle; if (!pz || netRole === 'guest') return; const sp = pz.spawn, add = (k, [x, z]) => { const n = addNpc(k, x, z); n.hx = x; n.hz = z; return n; };
   { const k = add('orcking', castle.throne); k.hx = castle.throne[0]; k.hz = castle.throne[1]; }
@@ -1819,6 +1824,12 @@ function catapultTick(v, dt) {
   if (!best) { v.ccd = 0.6; return; } v.ccd = 3.4; v.face = Math.atan2(best.x - v.x, best.z - v.z) + Math.PI; v.mesh.rotation.y = v.face; if (u.arm) u.arm.rotation.x = -1.2;
   catapultShot(v.x, v.z, best.x + (best.vx || 0) * 0.6, best.z + (best.vz || 0) * 0.6, false);
 }
+function catapultManual(v, dt) { // riding the catapult: hold Shoot/click to fling a boulder where you aim (mouse) or at the biggest group ahead
+  const u = v.mesh.userData; if (u.arm) u.arm.rotation.x += (0.45 - u.arm.rotation.x) * Math.min(1, dt * 2.5); if (u.rock) u.rock.visible = (v.ccd || 0) < 1.2; if ((v.ccd = (v.ccd || 0) - dt) > 0 || !(actHeld || touchAct)) return;
+  let tx, tz; if (lastInput === 'mouse' && mouse.has && screenGround(mouse.x, mouse.y)) { const dx = hit.x - P.x, dz = hit.z - P.z, d = Math.hypot(dx, dz) || 1, k = Math.max(CATA_R[0], Math.min(CATA_R[1], d)) / d; tx = P.x + dx * k; tz = P.z + dz * k; }
+  else { const ax = Math.sin(v.face), az = Math.cos(v.face); let best = null, bs = 0; for (const z of zombies) { if (z.dead || z.under) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz); if (d < CATA_R[0] || d > CATA_R[1] || (dx * ax + dz * az) / d < 0.5) continue; let c = 0; for (const z2 of zombies) if (!z2.dead && Math.abs(z2.x - z.x) < 2 && Math.abs(z2.z - z.z) < 2) c++; if (c > bs) { bs = c; best = z; } }
+    if (best) { tx = best.x; tz = best.z; } else { tx = P.x + ax * 12; tz = P.z + az * 12; } }
+  v.ccd = 2.2; if (u.arm) u.arm.rotation.x = -1.2; catapultShot(P.x, P.z, tx, tz, false); }
 function catapultShot(x0, z0, x1, z1, vis) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), mat.rock); m.castShadow = true; scene.add(m); const t0 = time, dur = 1.1; noise({ t: 0.25, v: 0.06, f: 300, f2: 900, type: 'bandpass' }); tone({ type: TR, f: 90, f2: 60, t: 0.2, v: 0.1 });
   if (!vis && netRole === 'host') netSend({ t: 'cpf', a: [+x0.toFixed(1), +z0.toFixed(1), +x1.toFixed(1), +z1.toFixed(1)] });
@@ -2980,7 +2991,7 @@ function padIdx() { return crystal.planted && inb(crystal.i, crystal.j + 1) ? id
 function onPad() { return crystal.planted && !P.onWall && phase === 'live' && Math.hypot(P.x - tc(crystal.i), P.z - tc(crystal.j)) < 1.85; }
 function nearCrystal() { return crystal.planted && Math.hypot(P.x - tc(crystal.i), P.z - tc(crystal.j)) < 2.4; }
 function zombieStats() {
-  let hp = 40 + 10.5 * level; if (level > 10) hp *= Math.pow(1.06, level - 10);
+  let hp = 40 + 10.5 * level; if (level > 10) hp *= Math.pow(1.06, Math.min(level, 14) - 10) * Math.pow(1.025, Math.max(0, level - 14)); /* v1.29: gentler after level 14 */
   return { hp, speed: Math.min(2.8, 1.55 + 0.055 * level) };
 }
 function startHoarde() {
@@ -3218,7 +3229,7 @@ function spawnZombie(kind, px, pz) {
     if (hoardeOn && !inBonus && RND() < alienShare()) kind = 'alien';
   }
   const s = pickSpawnTile(), i = s % N, j = (s / N) | 0;
-  const bm = kind === 'alien' ? ALM.skin : kind === 'zorc' ? ORCZ_M : kind === 'boomer' ? BOOM_M : kind === 'spitter' ? SPIT_M : kind === 'runner' ? mat.runner : kind === 'brute' ? mat.brute : kind === 'jumper' ? mat.jumper : kind === 'digger' ? DIGM : mat.zomb;
+  const bm = kind === 'alien' ? ALM.suit : kind === 'zorc' ? ORCZ_M : kind === 'boomer' ? BOOM_M : kind === 'spitter' ? SPIT_M : kind === 'runner' ? mat.runner : kind === 'brute' ? mat.brute : kind === 'jumper' ? mat.jumper : kind === 'digger' ? DIGM : mat.zomb;
   const p = makePerson(bm);
   zParts(p, bm); zLook(p, kind);
   addSil(p);
@@ -3231,10 +3242,10 @@ function spawnZombie(kind, px, pz) {
   else if (kind === 'boomer') { z.hp *= 0.8; z.speed *= 0.85; z.g.scale.set(1.25, 1.05, 1.25); p.inner.rotation.x = 0.05; const sack = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), BOOM_M2); sack.position.set(0, 0.05, -0.16); p.roll.add(sack); z.sack = sack; }
   else if (kind === 'spitter') { z.hp *= 0.7; z.g.scale.setScalar(0.92); p.inner.rotation.x = -0.15; z.spitCd = 1.5; const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), SPIT_M2); jaw.position.set(0, 0.08, 0.27); p.roll.add(jaw); }
   else if (kind === 'zorc') { z.hp *= 2.2; z.speed *= 0.9; z.dps = 34; z.dmg = 18; z.g.scale.setScalar(1.3); z.r = 0.34; p.inner.rotation.x = 0.12; for (const sx of [-1, 1]) { const tk = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.12, 5), OM.bone); tk.position.set(0.07 * sx, 0.3, 0.21); p.roll.add(tk); } const ax = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.2), ORC_MET); ax.position.set(0.32, 0.2, 0.22); p.roll.add(ax); }
-  else if (kind === 'alien') { z.hp *= 0.9; z.speed *= 1.05; z.g.scale.setScalar(0.9); p.inner.rotation.x = 0.05; z.zapCd = 1.2; }
+  else if (kind === 'alien') { z.hp *= 0.9; z.speed *= 1.05; z.g.scale.setScalar(0.95); p.inner.rotation.x = 0; z.zapCd = 1.2; z.alien = true; }
   else if (kind === 'jumper') { z.speed *= 1.2; z.g.scale.setScalar(0.9); p.inner.rotation.x = 0.3; tip('Jumpers climb walls and leap pits!', 'jumper'); }
   else { p.inner.rotation.x = 0.16; p.g.scale.setScalar(0.94 + RND() * 0.14); }
-  const dk = 1 + 0.05 * Math.max(0, level - 1); z.dmg *= dk; z.dps *= dk;
+  const dk = 1 + 0.05 * Math.min(14, Math.max(0, level - 1)) + 0.03 * Math.max(0, level - 15); z.dmg *= dk; z.dps *= dk;
   if (level <= 2 && kind === 'walker' && !z.boss) { z.hp *= 0.85; z.speed *= 0.9; }
   if (ZNEW[kind] && !seenZ.has(kind) && phase === 'live' && !attract && !loadingSave && netRole !== 'guest' && !inBonus) { seenZ.add(kind); setTimeout(() => banner(ZNEW[kind][0], ZNEW[kind][1], 3), 600); }
   z.g.position.set(z.x, 0, z.z); z.hp0 = z.hp; zombies.push(z); if (RND() < 0.1) z.sentryHunt = true;
@@ -4071,7 +4082,7 @@ async function joinGame(code) {
     peer.on('error', e => { if (netRole === 'guest' && phase !== 'menu') return; leaveRoom(e.type === 'browser-incompatible' ? 'This browser blocks co-op. Open lewisjaenke-byte.github.io instead.' : e.type === 'peer-unavailable' ? 'No room ' + code + ' found. Check the code with the host.' : 'Could not connect. Check your internet and try again.'); });
   } catch (e) { coopStatus('Co-op needs an internet connection.'); }
 }
-const ZK = ['walker', 'runner', 'brute', 'jumper', 'digger', 'zorc', 'alien'], ZMAT = () => [mat.zomb, mat.runner, mat.brute, mat.jumper, DIGM, ORCZ_M, ALM.skin], ZSC = [1, 0.85, 1.45, 0.9, 1.05, 1.3, 0.9];
+const ZK = ['walker', 'runner', 'brute', 'jumper', 'digger', 'zorc', 'alien'], ZMAT = () => [mat.zomb, mat.runner, mat.brute, mat.jumper, DIGM, ORCZ_M, ALM.suit], ZSC = [1, 0.85, 1.45, 0.9, 1.05, 1.3, 0.9];
 function handleWorld(d) {
   for (const g of net.gz.values()) scene.remove(g.p.g); net.gz.clear(); for (const a of net.others.values()) a.av.g.visible = false;
   net.handing = false; net.handing = false; hideLobby(); $('coopBox').hidden = true; loadGame(d); netRole = 'guest';
@@ -4123,7 +4134,7 @@ function guestRecv(m) {
       const id = zs[q]; seen.add(id); let e = net.gz.get(id);
       if (!e) { const k = zs[q + 1] % 10, bm = ZMAT()[k] || mat.zomb, p = makePerson(bm); zParts(p, bm); zLook(p, ZK[k]); p.g.scale.setScalar(ZSC[k] || 1); p.inner.rotation.x = 0.2; addSil(p); e = { p, bm, x: zs[q + 2], z: zs[q + 3], tx: zs[q + 2], tz: zs[q + 3], f: zs[q + 4], seed: RND() * 6 }; net.gz.set(id, e); }
       e.tx = zs[q + 2]; e.tz = zs[q + 3]; e.f = zs[q + 4]; e.gold = !!(zs[q + 5] & 4); e.p.body.material = zs[q + 5] & 1 ? mat.white : e.gold ? ((time * 8 | 0) % 2 ? GOLD_Z : SILVER_Z) : e.bm; e.inPit = !!(zs[q + 5] & 2); e.hpP = ((zs[q + 5] >> 3) & 31) / 20; e.burn = zs[q + 5] & 256 ? 1 : 0; e.wet = zs[q + 5] & 512 ? 1 : 0; if (zs[q + 5] & 2048 && e.bm !== GYM.ghost) { e.bm = GYM.ghost; }
-      if (zs[q + 5] & 1024 && e.bm !== ALM.probe) { e.bm = ALM.probe; const ant = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), ALM.glow); ant.position.set(0, 0.55, 0); e.p.roll.add(ant); } e.gid = id;
+      if (zs[q + 5] & 1024 && e.bm !== ALM.probe) { e.bm = ALM.probe; const ant = new THREE.Mesh(alg().probe, ALM.glow); ant.position.set(0, 0.55, 0); e.p.roll.add(ant); } e.gid = id;
       const cut = (zs[q + 1] / 10) | 0; if (cut !== (e.cut || 0)) { e.cut = cut; e.p.inner.scale.set(1, 1 - 0.27 * cut, 1); e.p.inner.position.y = -0.12 * cut; e.p.inner.rotation.x = 0.2 + 0.3 * cut; burst(e.x, 0.3, e.z, e.bm, 5, 2); }
     }
     for (const [id, e] of net.gz) if (!seen.has(id)) { burst(e.x, 0.5, e.z, e.bm, 6, 2); scene.remove(e.p.g); net.gz.delete(id); }
@@ -5108,14 +5119,14 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 const AL = { st: 0, t: 0, t0: 0, r: -1, x: 0, z: 0, ms: null, shadow: null, sx0: 0, sz0: 0, sx1: 0, sz1: 0, saucers: [], sid: 0, saucerT: 25, squadT: 45, netT: 0, forceAaron: false, foot: [] };
 let implant = 0, implOrb = null;
 const ALM = { hull: M(0x9aa4b0), hullD: M(0x5d6670), ring: M(0x3a4048), glow: new THREE.MeshBasicMaterial({ color: 0x7dff9a }), red: new THREE.MeshBasicMaterial({ color: 0xff5a4a }), beam: new THREE.MeshBasicMaterial({ color: 0x9dffb0, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), rbeam: new THREE.MeshBasicMaterial({ color: 0xd59bff, transparent: true, opacity: 0.26, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
-  dome: new THREE.MeshLambertMaterial({ color: 0x8fe8ff, transparent: true, opacity: 0.65 }), rare: new THREE.MeshLambertMaterial({ color: 0xa070e0, emissive: 0x4a1a80 }), skin: M(0x7fd36a), probe: new THREE.MeshLambertMaterial({ color: 0x8fdf7a, emissive: 0x2a8a30 }), shadow: new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false }) };
+  dome: new THREE.MeshLambertMaterial({ color: 0x8fe8ff, transparent: true, opacity: 0.65 }), rare: new THREE.MeshLambertMaterial({ color: 0xa070e0, emissive: 0x4a1a80 }), skin: M(0x8fdf6a), suit: new THREE.MeshLambertMaterial({ color: 0xb8c0cc, emissive: 0x1a2030 }), eye: new THREE.MeshBasicMaterial({ color: 0x05070a }), disc: new THREE.MeshBasicMaterial({ color: 0x7dff9a, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending }), probe: new THREE.MeshLambertMaterial({ color: 0x8fdf7a, emissive: 0x2a8a30 }), shadow: new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false }) };
 const alienHeat = () => AL.st < 2 ? 0 : Math.min(1, 0.2 + (level - 22) * 0.2 + (time - AL.t0) / 1500);
 function motherMesh() { const g = new THREE.Group(), hull = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 4.6, 1.1, 32), ALM.hull), rim = new THREE.Mesh(new THREE.TorusGeometry(6.4, 0.35, 6, 32), ALM.ring), top = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 6.2, 1.2, 28), ALM.hullD), dome = new THREE.Mesh(new THREE.SphereGeometry(2.6, 20, 12, 0, 6.283, 0, 1.4), ALM.dome);
   rim.rotation.x = Math.PI / 2; top.position.y = 1.1; dome.position.y = 1.55; const under = new THREE.Mesh(new THREE.CircleGeometry(3.2, 28).rotateX(Math.PI / 2), ALM.glow); under.position.y = -0.56; hull.castShadow = top.castShadow = true; g.add(hull, rim, top, dome, under);
   const lights = []; for (let q = 0; q < 16; q++) { const a = q / 16 * 6.283, l = new THREE.Mesh(new THREE.SphereGeometry(0.2, 6, 5), q % 2 ? ALM.glow : ALM.red); l.position.set(Math.cos(a) * 6.45, 0, Math.sin(a) * 6.45); g.add(l); lights.push(l); }
   const legs = []; for (let q = 0; q < 4; q++) { const a = q * 1.571 + 0.785, lg = new THREE.Group(), st = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 2.2, 6), ALM.ring), ft = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 0.18, 8), ALM.hullD); st.position.y = -1.1; ft.position.y = -2.2; lg.add(st, ft); lg.position.set(Math.cos(a) * 4, -0.3, Math.sin(a) * 4); lg.scale.y = 0.05; g.add(lg); legs.push(lg); }
   g.userData = { lights, legs, under }; inkAll(g); return g; }
-function saucerMesh(rare) { const g = new THREE.Group(), body = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.55, 0.32, 18), rare ? ALM.rare : ALM.hull), rim = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 5, 18), ALM.ring), dome = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 8, 0, 6.283, 0, 1.5), ALM.dome);
+function saucerMesh(rare) { const SG = ALG && ALG.sc || (alg().sc = { body: new THREE.CylinderGeometry(0.95, 0.55, 0.32, 18), rim: new THREE.TorusGeometry(0.95, 0.08, 5, 18), dome: new THREE.SphereGeometry(0.45, 12, 8, 0, 6.283, 0, 1.5), l: new THREE.SphereGeometry(0.07, 5, 4), beam: new THREE.CylinderGeometry(0.35, 1.05, 1, 16, 1, true) }), g = new THREE.Group(), body = new THREE.Mesh(SG.body, rare ? ALM.rare : ALM.hull), rim = new THREE.Mesh(SG.rim, ALM.ring), dome = new THREE.Mesh(SG.dome, ALM.dome);
   rim.rotation.x = Math.PI / 2; dome.position.y = 0.12; body.castShadow = true; g.add(body, rim, dome); for (let q = 0; q < 6; q++) { const a = q * 1.047, l = new THREE.Mesh(new THREE.SphereGeometry(0.07, 5, 4), rare ? ALM.red : ALM.glow); l.position.set(Math.cos(a) * 0.96, 0, Math.sin(a) * 0.96); g.add(l); }
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 1.05, 1, 16, 1, true), rare ? ALM.rbeam : ALM.beam); beam.visible = false; g.add(beam); g.userData.beam = beam; inkAll(g); return g; }
 function setBeam(s, on) { const b = s.m.userData.beam; b.visible = on; if (on) { b.scale.y = s.y; b.position.y = -s.y / 2; } }
@@ -5145,7 +5156,7 @@ function alienLand(quiet) { // the landed mothership blocks a disc of tiles and 
 function addSaucer(rare) { const s = { id: ++AL.sid, rare: !!rare, x: AL.x + (RND() - 0.5) * 4, z: AL.z + (RND() - 0.5) * 4, y: AL.st >= 4 ? 2.6 : 7.5, mode: 'seek', t: 0, bt: 0, tgt: null, life: rare ? 40 : 75, m: saucerMesh(rare) }; s.m.position.set(s.x, s.y, s.z); scene.add(s.m); AL.saucers.push(s); tone({ type: 'sine', f: 520, f2: 880, t: 0.5, v: 0.05, vib: 9 }); if (rare) banner('A strange purple saucer...', 'It is hunting someone. Keep moving!', 3); return s; }
 function saucerGone(s) { scene.remove(s.m); s.dead = true; if (s.carry && !s.carry.dead) dropProbed(s.carry, s.x, s.z); s.carry = null; }
 function probeZombie(z) { if (z.probed || z.boss || z.anti) return; z.probed = true; z.hp *= 1.6; z.hp0 = (z.hp0 || z.hp) * 1.6; z.speed *= 1.12; z.dmg *= 1.2; z.baseMat = ALM.probe; if (z.body) z.body.material = ALM.probe;
-  const ant = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), ALM.glow); ant.position.set(0, 0.55, 0); z.roll.add(ant); }
+  const ant = new THREE.Mesh(alg().probe, ALM.glow); ant.position.set(0, 0.55, 0); z.roll.add(ant); }
 function dropProbed(z, x, zz) { let px = x, pz = zz; for (let t = 0; t < 12 && blocked(px, pz, 0.3); t++) { px = x + (RND() - 0.5) * 3; pz = zz + (RND() - 0.5) * 3; } z.abd = null; z.x = px; z.z = pz; z.vx = z.vz = 0; z.g.position.set(px, 0, pz); z.g.visible = true; probeZombie(z); burst(px, 0.6, pz, ALM.probe, 8, 2.5); }
 function saucerTick(s, dt) {
   s.t += dt; s.life -= dt; const cx = tc(crystal.i), cz = tc(crystal.j), fly = (tx, tz, sp) => { const dx = tx - s.x, dz = tz - s.z, d = Math.hypot(dx, dz); if (d > 0.05) { const k = Math.min(1, sp * dt / d); s.x += dx * k; s.z += dz * k; } return d; };
@@ -5181,11 +5192,11 @@ function alienFire(z, dt, tgt, cx, cz, CR) { if ((z.zapCd = (z.zapCd === undefin
   let x1, z1; if (tgt) { x1 = tgt.x; z1 = tgt.z; if (tgt === P) hurtPlayer(5 + level * 0.25); else remoteHurt(tgt, 5 + level * 0.25); }
   else { const bw = spitBlock(z.x, z.z, cx, cz); if (bw >= 0) { x1 = tc(bw % N); z1 = tc((bw / N) | 0); if (grid[bw] === WALL) damageWall(bw, 9); } else { x1 = cx; z1 = cz; if (CR.planted !== false) { CR.hp -= 3 + level * 0.35; CR.hitT = 0.2; if (CR.hp <= 0) crystalFell(CR); } } }
   zap(z.x, 0.75, z.z, x1, z1, 0x7dff9a, 0.1); if (netRole === 'host') netSend({ t: 'al', k: 'zap', a: [+z.x.toFixed(2), +z.z.toFixed(2), +x1.toFixed(2), +z1.toFixed(2)] }); if (gate('alz', 90)) tone({ type: 'square', f: 1300, f2: 400, t: 0.08, v: 0.035 }); }
-function alienShare() { return AL.st >= 2 ? 0.03 + 0.1 * alienHeat() : 0; }
-function probeShare() { return AL.st >= 2 ? 0.08 + 0.2 * alienHeat() : 0; }
+function alienShare() { return AL.st >= 2 ? 0.1 + 0.15 * alienHeat() : 0; }
+function probeShare() { return AL.st >= 2 ? 0.16 + 0.24 * alienHeat() : 0; }
 // ---- main tick ----
 function alienTick(dt) {
-  devTick();
+  devTick(); orcRespawnTick(dt);
   if (satT > 0 && (satT -= dt) <= 0 && netRole !== 'guest' && !ship) startShip();
   abductTick(dt); if (implOrb || implant) { if (!implOrb) { implOrb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 5), ALM.glow); implOrb.position.set(0, 0.62, 0); player.roll.add(implOrb); } implOrb.visible = !!implant; }
   if (!AL.st) return; const guest = netRole === 'guest'; AL.t += dt;
@@ -5216,9 +5227,17 @@ function alienGuestRecv(m) {
 function alienReset() { if (AL.ms) scene.remove(AL.ms); if (AL.shadow) scene.remove(AL.shadow); for (const s of AL.saucers) scene.remove(s.m); Object.assign(AL, { st: 0, t: 0, t0: 0, r: -1, ms: null, shadow: null, saucers: [], saucerT: 25, squadT: 45, forceAaron: false, foot: [] }); implant = 0; satT = 0; abdT = 0; P.abd = null; }
 function alienSave() { return AL.st ? { st: AL.st, x: AL.x, z: AL.z, r: AL.r, t0: Math.max(0, time - AL.t0) } : null; }
 function alienLoad(d) { if (!d || !d.st) return; AL.x = d.x; AL.z = d.z; AL.r = d.r; AL.t0 = time - (d.t0 || 0); if (d.st >= 3) { AL.st = 4; alienLand(true); } else { AL.st = 2; AL.t = 0; alienEnsureShip(); } }
-function alienLook(r) { const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 8), ALM.skin); head.scale.set(1, 1.15, 1); head.position.set(0, 0.44, 0.02); r.add(head);
-  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), mat.black); e.scale.set(1, 1.5, 0.6); e.position.set(0.09 * sx, 0.46, 0.22); e.rotation.z = -0.4 * sx; e.renderOrder = 6; r.add(e); }
-  const gun = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.26), ALM.ring), tip = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), ALM.glow); gun.position.set(0.22, 0.05, 0.34); tip.position.set(0.22, 0.05, 0.48); r.add(gun, tip); }
+let ALG = null; const alg = () => ALG || (ALG = { head: new THREE.SphereGeometry(0.27, 12, 10), eye: new THREE.SphereGeometry(0.085, 10, 8), ant: new THREE.CylinderGeometry(0.012, 0.012, 0.22, 4), tip: new THREE.SphereGeometry(0.035, 6, 5), belt: new THREE.TorusGeometry(0.2, 0.03, 5, 14), gun: new THREE.BoxGeometry(0.06, 0.07, 0.28), gtip: new THREE.SphereGeometry(0.045, 6, 5), disc: new THREE.CircleGeometry(0.34, 16).rotateX(-Math.PI / 2), probe: new THREE.SphereGeometry(0.06, 6, 5), plate: new THREE.BoxGeometry(0.9, 0.05, 0.9), spike: new THREE.ConeGeometry(0.08, 0.45, 5), hole: new THREE.BoxGeometry(0.22, 0.22, 0.05) }); /* shared, so hordes of aliens don't leak geometry */
+// alien parts sit in front of the body, so they must be transparent + late render order or the red see-through silhouette tints them
+const AL_T = { head: new THREE.MeshLambertMaterial({ color: 0x8fdf6a, transparent: true }), eye: new THREE.MeshBasicMaterial({ color: 0x05070a, transparent: true }), ring: new THREE.MeshLambertMaterial({ color: 0x3a4048, transparent: true }), glow: new THREE.MeshBasicMaterial({ color: 0x7dff9a, transparent: true }) };
+function alienLook(p) { // v1.29: a proper alien, not a painted zombie: slim silver suit, big green head, huge black eyes, antennae, hover disc
+  const r = p.roll; p.g.traverse(c => { if (c.isMesh && (c.material === ZEYE_T || c.material === mat.skin || c === p.hands || (c.material && c.material.color && c.material.color.getHex() === 0xf2c9a0))) c.visible = false; }); if (p.hands) p.hands.visible = false; if (p.body) { p.body.scale.set(0.72, 0.9, 0.72); p.body.material = ALM.suit; }
+  const head = new THREE.Mesh(alg().head, AL_T.head); head.scale.set(1, 1.2, 0.95); head.position.set(0, 0.47, 0.02); r.add(head);
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(alg().eye, AL_T.eye); e.scale.set(1, 1.55, 0.55); e.position.set(0.1 * sx, 0.5, 0.21); e.rotation.z = -0.45 * sx; e.renderOrder = 6; r.add(e);
+    const ant = new THREE.Mesh(alg().ant, AL_T.ring); ant.position.set(0.09 * sx, 0.8, -0.02); ant.rotation.z = -0.3 * sx; const tip = new THREE.Mesh(alg().tip, AL_T.glow); tip.position.set(0.12 * sx, 0.9, -0.02); r.add(ant, tip); }
+  const belt = new THREE.Mesh(alg().belt, AL_T.glow); belt.rotation.x = Math.PI / 2; belt.position.y = -0.1; r.add(belt);
+  const gun = new THREE.Mesh(alg().gun, AL_T.ring), tip = new THREE.Mesh(alg().gtip, AL_T.glow); gun.position.set(0.22, 0.05, 0.3); tip.position.set(0.22, 0.05, 0.45); r.add(gun, tip);
+  const disc = new THREE.Mesh(alg().disc, ALM.disc); disc.position.y = 0.04; p.g.add(disc); p.inner.rotation.x = 0; r.traverse(c => { if (c.isMesh && c !== p.body && c.material && c.material.transparent) c.renderOrder = 6; }); }
 /* ---------- v1.28 graveyard angel and the crypt: every graveyard has one weeping-angel grave to dig up (scrap underneath).
    In some worlds a crypt stands in the graveyard too: the angel's grave hides the lever that opens it. Inside is a dungeon crawl
    ending with Dark Wendy and her ghosts. The crypt reuses the labyrinth engine (negative keys = crypt). ---------- */
@@ -5310,8 +5329,8 @@ function genTomb(BLx, at, set, pick, far, open, L) { // called inside genBonus; 
   const en = [], o = cor.slice(); for (let q = 0; q < 10 + L && o.length; q++) en.push(['mummy', ...o.splice((RND() * o.length) | 0, 1)[0]]); for (let q = 0; q < 3; q++) en.push(['mummy', w - 4 - q, h - 5]); if (o.length) en.push(['golden', ...o.splice((RND() * o.length) | 0, 1)[0]]);
   BLx.tomb = true; return { w, h, G, start: [1, 1], exit: [w - 5, h - 2], chests, en }; }
 function tombStep(dt) {
-  if (!BL.tombB) { BL.tombB = { sp: [], dt: [] }; BL.tc = 0; for (const [i, j] of BL.spikes) { const g = new THREE.Group(), pl = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 0.9), PYM.plate), sk = new THREE.Group(); for (let q = 0; q < 4; q++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.45, 5), PYM.spike); c.position.set((q % 2 - 0.5) * 0.4, 0.2, ((q >> 1) - 0.5) * 0.4); sk.add(c); } g.add(pl, sk); g.position.set(bwx(i), 0.02, bwz(j)); BL.group.add(g); BL.tombB.sp.push(sk); }
-    for (const [i, j, di, dj] of BL.darts) { const hl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.05), PYM.hole); hl.position.set(bwx(i + di) - di * 0.47, 0.7, bwz(j + dj) - dj * 0.47); if (di) hl.rotation.y = Math.PI / 2; BL.group.add(hl); BL.tombB.dt.push(hl); } }
+  if (!BL.tombB) { BL.tombB = { sp: [], dt: [] }; BL.tc = 0; for (const [i, j] of BL.spikes) { const g = new THREE.Group(), pl = new THREE.Mesh(alg().plate, PYM.plate), sk = new THREE.Group(); for (let q = 0; q < 4; q++) { const c = new THREE.Mesh(alg().spike, PYM.spike); c.position.set((q % 2 - 0.5) * 0.4, 0.2, ((q >> 1) - 0.5) * 0.4); sk.add(c); } g.add(pl, sk); g.position.set(bwx(i), 0.02, bwz(j)); BL.group.add(g); BL.tombB.sp.push(sk); }
+    for (const [i, j, di, dj] of BL.darts) { const hl = new THREE.Mesh(alg().hole, PYM.hole); hl.position.set(bwx(i + di) - di * 0.47, 0.7, bwz(j + dj) - dj * 0.47); if (di) hl.rotation.y = Math.PI / 2; BL.group.add(hl); BL.tombB.dt.push(hl); } }
   BL.tc += dt; const host = netRole !== 'guest', who = [[P, null]].concat(host ? liveGuests().map(G => [G, G]) : []), hurt = (i, j, d, key) => { for (const [o, G] of who) { if ((G ? G.hp <= 0 : P.dead) || o.rolling || (!G && P.dodgeT > 0)) continue; if (tt(o.x) - BX !== i || tt(o.z) - BJ !== j) continue; if ((o[key] || 0) > time) continue; o[key] = time + 0.8; if (G) remoteHurt(G, d); else hurtPlayer(d); } };
   BL.spikes.forEach(([i, j, off], q) => { const ph = (BL.tc + off) % 2.6, up = ph < 1.0, sk = BL.tombB.sp[q]; sk.position.y = up ? 0 : ph > 2.3 ? -0.2 + (ph - 2.3) * 0.5 : -0.4; if (up && host) hurt(i, j, 12 + level * 0.4, 'spkT'); if (up && ph < 0.05 && gate('tspk', 200)) tone({ type: 'square', f: 300, f2: 120, t: 0.06, v: 0.03 }); });
   BL.darts.forEach(([i, j, di, dj, off], q) => { const ph = (BL.tc + off) % 3, hl = BL.tombB.dt[q]; hl.material = ph > 2.4 ? PYM.holeHot : PYM.hole; if (ph < (BL.dlast?.[q] ?? 99)) { const x0 = bwx(i + di), z0 = bwz(j + dj); zap(x0, 0.7, z0, bwx(i - di), bwz(j - dj), 0xd9c7a0, 0.12, 0.7); if (host) hurt(i, j, 14 + level * 0.5, 'drtT'); if (gate('tdrt', 120)) tone({ type: 'triangle', f: 900, f2: 300, t: 0.08, v: 0.04 }); } (BL.dlast = BL.dlast || [])[q] = ph; });
@@ -6118,7 +6137,7 @@ function slingAI(n, dt, dp) {
 }
 function zap(x0, y0, z0, x1, z1, col, life, y1) {
   y1 = y1 === undefined ? 0.6 : y1; const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, L = Math.hypot(dx, dy, dz) || 0.01, m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, L), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.95 }));
-  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.lookAt(x1, y1, z1); scene.add(m); beams.push({ m, t: life || 0.12 });
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.lookAt(x1, y1, z1); scene.add(m); beams.push({ m, t: life || 0.12, own: true });
 }
 
 /* ---------- v0.20 world events ---------- */
@@ -7234,7 +7253,7 @@ function vehMesh(kind, fixed) {
   if (!fixed) { g.rotation.z = 0.12; g.scale.y = 0.85; }
   g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
 }
-const VEH = { catapult: { cost: 150, speed: 2.4, water: false, seat: 0.75, name: 'Catapult' }, tank: { cost: 250, speed: 6, water: false, seat: 0.95, name: 'Tank', ram: true, heavy: 2.2 }, hover: { cost: 90, speed: 10.5, water: false, seat: 0.5, name: 'Hovercraft' }, truck: { cost: 120, speed: 9, water: false, seat: 0.95, name: 'Army truck', ram: true, heavy: 1.6 }, heli: { cost: 300, speed: 12, water: false, seat: 1.7, name: 'Helicopter', fly: true }, bike: { cost: 25, speed: 9, water: false, seat: 0.35, name: 'Bike' }, buggy: { cost: 80, speed: 11, water: false, seat: 0.45, name: 'Buggy', ram: true }, canoe: { cost: 0, speed: 4.5, water: true, seat: 0.12, name: 'Canoe' }, dinghy: { cost: 0, speed: 6.5, water: true, seat: 0.16, name: 'Dinghy' }, speedboat: { cost: 60, speed: 11, water: true, seat: 0.24, name: 'Speedboat' } };
+const VEH = { catapult: { cost: 150, speed: 3.8, water: false, seat: 0.75, name: 'Catapult' }, tank: { cost: 250, speed: 6, water: false, seat: 0.95, name: 'Tank', ram: true, heavy: 2.2 }, hover: { cost: 90, speed: 10.5, water: false, seat: 0.5, name: 'Hovercraft' }, truck: { cost: 120, speed: 9, water: false, seat: 0.95, name: 'Army truck', ram: true, heavy: 1.6 }, heli: { cost: 300, speed: 12, water: false, seat: 1.7, name: 'Helicopter', fly: true }, bike: { cost: 25, speed: 9, water: false, seat: 0.35, name: 'Bike' }, buggy: { cost: 80, speed: 11, water: false, seat: 0.45, name: 'Buggy', ram: true }, canoe: { cost: 0, speed: 4.5, water: true, seat: 0.12, name: 'Canoe' }, dinghy: { cost: 0, speed: 6.5, water: true, seat: 0.16, name: 'Dinghy' }, speedboat: { cost: 60, speed: 11, water: true, seat: 0.24, name: 'Speedboat' } };
 function vehAim(v) {
   let ax = Math.sin(v.face || P.face), az = Math.cos(v.face || P.face);
   if (lastInput === 'mouse' && mouse.has && screenGround(mouse.x, mouse.y)) { const dx = hit.x - P.x, dz = hit.z - P.z, l = Math.hypot(dx, dz); if (l > 0.3) { ax = dx / l; az = dz / l; } }
@@ -7311,7 +7330,7 @@ function laser(x, z, tx, tz) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, L), new THREE.MeshBasicMaterial({ color: 0xff3d3d, transparent: true, opacity: 0.9 })); m.position.set(x + ux * L / 2, 0.65, z + uz * L / 2); m.rotation.y = Math.atan2(ux, uz); scene.add(m); beams.push({ m, t: 0.18 });
   if (gate('laser', 120)) tone({ type: SQ, f: 1400, f2: 300, t: 0.15, v: 0.05 });
 }
-function updateBeams(dt) { for (const b of beams) { b.t -= dt; if (b.grow) b.m.scale.setScalar(1 + (0.6 - b.t) * b.grow); b.m.material.opacity = Math.max(0, b.t / (b.grow ? 0.6 : 0.18)); if (b.t <= 0) scene.remove(b.m); } beams = beams.filter(b => b.t > 0); }
+function updateBeams(dt) { for (const b of beams) { b.t -= dt; if (b.grow) b.m.scale.setScalar(1 + (0.6 - b.t) * b.grow); b.m.material.opacity = Math.max(0, b.t / (b.grow ? 0.6 : 0.18)); if (b.t <= 0) { scene.remove(b.m); if (b.own) { b.m.geometry.dispose(); b.m.material.dispose(); } } } beams = beams.filter(b => b.t > 0); }
 function autoGun(v, x, y, z, range, rate, dmg, dt) {
   v.ag = (v.ag || 0) - dt; if (v.ag > 0) return; let best = null, bd = range; for (const zb of zombies) { if (zb.dead) continue; const d = Math.hypot(zb.x - x, zb.z - z); if (d < bd) { bd = d; best = zb; } }
   if (!best || bd < 0.05) return; v.ag = rate; const ax = (best.x - x) / bd, az = (best.z - z) / bd; bulletPl = v === P.mount || !!v.riderG; fireBullet(x + ax * 0.5, y, z + az * 0.5, ax, az, dmg, true); bulletPl = true; if (gate('agun', 90)) SFX.gun();
@@ -7428,7 +7447,7 @@ function getInteract() {
   if (inBonus && BL) { let bc = null, bd = 1.4; for (const c of BL.chests) { if (c.open) continue; const d = Math.hypot(c.x - P.x, c.z - P.z); if (d < bd) { bd = d; bc = c; } } if (bc) return { label: 'Open', act: () => openChest(bc) }; }
   if (P.mount && P.mount.water) { let gd = null, gb = 1.7; for (const d of gearDrops) { if (d.dead) continue; const dd = Math.hypot(d.x - P.x, d.z - P.z); if (dd < gb) { gb = dd; gd = d; } } if (gd) return { label: 'Grab', act: () => equipDrop(gd) }; }
   if (P.mount && P.mount.water) { let li = null; lakeInteract((x, z, o) => { const d = Math.hypot(x - P.x, z - P.z); if (d < 1.7 && (!li || d < li.d)) li = { d, o }; }); if (li) return li.o; }
-  if (P.mount) { if (P.mount.water && junks.some(jk => Math.hypot(jk.x - P.x, jk.z - P.z) < 2)) return null; if (mountGun(P.mount) && lastInput === 'touch') return { label: 'Shoot' }; return { label: 'Get off', act: dismount }; }
+  if (P.mount) { if (P.mount.water && junks.some(jk => Math.hypot(jk.x - P.x, jk.z - P.z) < 2)) return null; if ((mountGun(P.mount) || P.mount.kind === 'catapult') && lastInput === 'touch') return { label: P.mount.kind === 'catapult' ? 'Fire' : 'Shoot' }; return { label: 'Get off', act: dismount }; }
   if (fishing) return { label: fishing.bite ? 'Reel!' : 'Fishing...', act: reel };
   if (bread > 0 && npcs.some(n => !n.dead && n.hostile && !n.orc && Math.hypot(n.x - P.x, n.z - P.z) < 7)) return { label: 'Throw bread', act: throwBread };
   if (leashOn && !inBonus && kennelAt >= 0 && tamedCount() < petCap && pets.filter(q => q.tamed && q.kind === 'zombie').length < 3 && !P.onWall) { let lz = null, ld = 1.5; for (const z of zombies) { if (z.dead || !(z.cut >= 1) || z.kind === 'brute') continue; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < ld) { ld = d; lz = z; } } if (lz && !zombies.some(o => o !== lz && !o.dead && Math.hypot(o.x - P.x, o.z - P.z) < 2.6)) return { label: 'Leash', act: () => leashZombie(lz) }; }
@@ -7548,6 +7567,7 @@ function updateSpecialMove(dt, mx, mz, ml) {
     if (mountGun(v) && v.kind !== 'tank') { vehAim(v); const hd = v.mesh && v.mesh.userData.head; if (hd) hd.rotation.y = Math.atan2(v.aimV[0], v.aimV[1]) - v.face; }
     if (v.kind === 'bike' && uziOn && uziAuto && !(actHeld || touchAct) && (v.ag = (v.ag || 0) - dt) <= 0) { const [ax, az] = v.aimV || vehAim(v); if (zombies.some(zb => { if (zb.dead) return false; const dx = zb.x - P.x, dz = zb.z - P.z, al = dx * ax + dz * az; return al > 0 && al < 7.5 && Math.abs(dx * az - dz * ax) < 0.9; })) { v.ag = 0.09; fireBullet(P.x + ax * 0.6, 0.6, P.z + az * 0.6, ax, az, 8 + level, true); if (gate('agun', 90)) SFX.gun(); } }
     if (v.kind === 'tank') tankUpdate(v, dt, spd);
+    if (v.kind === 'catapult') catapultManual(v, dt);
     if (v.kind === 'hover') autoGun(v, P.x, 0.9, P.z, 8, 0.2, 18 + level * 1.5, dt);
     if (v.kind !== 'tank' && mountGun(v) && (actHeld || touchAct) && (uziT -= dt) <= 0) { uziT = 0.09; const [ax, az] = v.aimV || vehAim(v); const sp = (RND() - 0.5) * 0.12, c = Math.cos(sp), s2 = Math.sin(sp); fireBullet(P.x + ax * 0.6, 0.6, P.z + az * 0.6, ax * c - az * s2, ax * s2 + az * c, 9 + level, true); if (gate('uzi', 70)) SFX.gun(); }
     if (v.fly && heliGun) autoGun(v, P.x, 1.6, P.z, 10, 0.08, 16 + level * 1.5, dt);
