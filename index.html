@@ -463,7 +463,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
 .sum span b{display:block;font:22px/1 'Lilita One',sans-serif;color:var(--gold)}
 .newbest{color:var(--amber);font:22px/1 'Lilita One',sans-serif;margin:-6px 0 10px;animation:pz 1s infinite}
 .modeb{display:block;margin:10px auto 0;min-width:240px}.modeb b{display:block;font-size:19px}.modeb small{display:block;font:700 12px/1.3 Nunito,sans-serif;opacity:.85;margin-top:2px}
-.card #bTut,.card #bSet,.card #bContinue,.card #bPlay,.card #bCoop{display:block;margin:10px auto 0;min-width:220px}
+.card #bTut,.card #bSet,.card #bContinue,.card #bPlay,.card #bCoop,.card #bWard{display:block;margin:10px auto 0;min-width:220px}
 .coop{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .coop[hidden]{display:none}
 .joinrow{display:flex;gap:8px}
@@ -652,7 +652,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.36</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.37</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -864,11 +864,17 @@ let ZEYES = null, ZHANDS = null;
 const ZL_SOCK = new THREE.SphereGeometry(0.068, 8, 6), ZL_PUP = new THREE.SphereGeometry(0.02, 6, 4);
 const ZL_M = { eyeY: new THREE.MeshBasicMaterial({ color: 0xffe03a, transparent: true }), sock: new THREE.MeshBasicMaterial({ color: 0x1a1410, transparent: true }) /* transparent + late render order so the see-through-walls tint never covers them */, rag: M(0xb83a2e), pad: M(0x3a3226), bone: M(0xe8dcc0), vein: new THREE.MeshBasicMaterial({ color: 0xc8ff4a }) };
 for (const k of ['rag', 'pad', 'bone', 'vein']) ZL_M[k].transparent = true;
-function zLook(p, kind) { if (kind === 'alien') { alienLook(p); return; } const r = p.roll, add = (g, m, x, y, z, rx = 0, rz = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); o.renderOrder = 6; r.add(o); return o; };
+const ZLOOK_CACHE = new Map();
+function zLook(p, kind) { if (kind === 'alien') { alienLook(p); return; } const r = p.roll;
+  if (kind !== 'boomer') { let parts = ZLOOK_CACHE.get(kind); if (!parts) { const by = new Map(), m4 = new THREE.Matrix4(), e = new THREE.Euler(), qq = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1); zLookParts(kind, (g, m, x, y, z, rx = 0, rz = 0) => { e.set(rx, 0, rz); m4.compose(new THREE.Vector3(x, y, z), qq.setFromEuler(e), one); const L = by.get(m) || []; L.push([g.applyMatrix4(m4), 0, 0, 0]); by.set(m, L); }); parts = [...by].map(([m, L]) => [mergeGeos(L), m]); ZLOOK_CACHE.set(kind, parts); }
+    for (const [g, m] of parts) { const o = new THREE.Mesh(g, m); o.renderOrder = 6; r.add(o); } return; } /* v1.37 perf: built once per kind, one draw per colour */
+  const add = (g, m, x, y, z, rx = 0, rz = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); o.renderOrder = 6; r.add(o); return o; };
+  zLookParts(kind, add); if (kind === 'boomer') { for (const c of r.children) if (c.material === ZEYE_T) { c.material = ZL_M.eyeY; c.scale.setScalar(1.2); c.position.z = 0.035; c.renderOrder = 6; } }
+}
+function zLookParts(kind, add) {
   if (kind === 'runner') { add(new THREE.TorusGeometry(0.255, 0.035, 5, 14), ZL_M.rag, 0, 0.3, 0, Math.PI / 2 + 0.2); add(new THREE.BoxGeometry(0.06, 0.2, 0.03), ZL_M.rag, 0.05, 0.25, -0.27, 0.5); }
   else if (kind === 'brute') { for (const sx of [-1, 1]) { add(new THREE.SphereGeometry(0.14, 7, 5), ZL_M.pad, 0.27 * sx, 0.2, -0.02); add(new THREE.ConeGeometry(0.04, 0.14, 4), ZL_M.bone, 0.33 * sx, 0.32, -0.02, 0, -0.5 * sx); } add(new THREE.BoxGeometry(0.26, 0.08, 0.1), ZL_M.pad, 0, 0.05, 0.25); }
   else if (kind === 'spitter') { for (const [x, y] of [[-0.12, 0.05], [0.1, -0.08], [0.15, 0.12]]) add(new THREE.SphereGeometry(0.045, 5, 4), ZL_M.vein, x, y, 0.25); }
-  else if (kind === 'boomer') { for (const c of r.children) if (c.material === ZEYE_T) { c.material = ZL_M.eyeY; c.scale.setScalar(1.2); c.position.z = 0.035; c.renderOrder = 6; } }
   else if (kind === 'walker') { add(new THREE.BoxGeometry(0.16, 0.04, 0.04), ZL_M.pad, -0.08, 0.31, 0.25, 0, 0.3); }
 }
 function zParts(p, bm) { if (!ZEYES) { ZEYES = mergeGeos([[geo.eye, -0.09, 0.2, 0.24], [geo.eye, 0.09, 0.2, 0.24]]); ZHANDS = mergeGeos([[geo.hand, -0.2, 0.05, 0.38], [geo.hand, 0.2, 0.05, 0.38]]); }
@@ -1563,11 +1569,12 @@ function makeBridge(n, axis, water) {
 }
 const inScene = o => { while (o) { if (o === scene) return true; o = o.parent; } return false; };
 const animLm = [], puffs = [], puffGeo = new THREE.IcosahedronGeometry(0.22, 0);
-function puff(x, y, z, col) { if (puffs.length > (lowOn ? 25 : 60) || (lowOn && SYS_RAND() < 0.5)) return; const m = new THREE.Mesh(puffGeo, new THREE.MeshLambertMaterial({ color: col || 0x8a8580, transparent: true, opacity: 0.75, flatShading: true, depthWrite: false })); m.position.set(x + (SYS_RAND() - 0.5) * 0.15, y, z + (SYS_RAND() - 0.5) * 0.15); scene.add(m); puffs.push({ m, t: 0 }); }
+const PUFF_POOL = [];
+function puff(x, y, z, col) { if (puffs.length > (lowOn ? 25 : 60) || (lowOn && SYS_RAND() < 0.5)) return; let m = PUFF_POOL.pop(); if (m) { m.material.color.setHex(col || 0x8a8580); m.material.opacity = 0.75; m.scale.setScalar(1); } else m = new THREE.Mesh(puffGeo, new THREE.MeshLambertMaterial({ color: col || 0x8a8580, transparent: true, opacity: 0.75, flatShading: true, depthWrite: false })); /* v1.37: pooled */ m.position.set(x + (SYS_RAND() - 0.5) * 0.15, y, z + (SYS_RAND() - 0.5) * 0.15); scene.add(m); puffs.push({ m, t: 0 }); }
 const wobs = [];
 function wobble(o) { if (!o) return; const w = wobs.find(q => q.o === o); if (w) { w.t = 0; return; } wobs.push({ o, t: 0, s0: o.scale.x, r0: o.rotation.z }); }
 function updateWobs(dt) { for (let q = wobs.length - 1; q >= 0; q--) { const w = wobs[q]; w.t += dt; const k = Math.min(1, w.t / 0.22); const b = Math.sin(k * Math.PI); w.o.scale.set(w.s0 * (1 + 0.16 * b), w.s0 * (1 - 0.1 * b), w.s0 * (1 + 0.16 * b)); w.o.rotation.z = w.r0 + Math.sin(k * Math.PI * 3) * 0.14 * (1 - k); if (k >= 1) { w.o.scale.setScalar(w.s0); w.o.rotation.z = w.r0; wobs.splice(q, 1); } } }
-function updatePuffs(dt) { updateWobs(dt); for (const p2 of puffs) { p2.t += dt; p2.m.position.y += dt * 0.9; p2.m.position.x += dt * 0.25; p2.m.scale.setScalar(1 + p2.t * 1.6); p2.m.material.opacity = Math.max(0, 0.75 - p2.t * 0.3); if (p2.t > 2.5 && p2.m.parent) { scene.remove(p2.m); p2.m.material.dispose(); } } if (puffs.length && puffs[0].t > 2.5) { for (let q = puffs.length - 1; q >= 0; q--) if (puffs[q].t > 2.5) puffs.splice(q, 1); } }
+function updatePuffs(dt) { updateWobs(dt); for (const p2 of puffs) { p2.t += dt; p2.m.position.y += dt * 0.9; p2.m.position.x += dt * 0.25; p2.m.scale.setScalar(1 + p2.t * 1.6); p2.m.material.opacity = Math.max(0, 0.75 - p2.t * 0.3); if (p2.t > 2.5 && p2.m.parent) { scene.remove(p2.m); if (PUFF_POOL.length < 80) PUFF_POOL.push(p2.m); else p2.m.material.dispose(); } } if (puffs.length && puffs[0].t > 2.5) { for (let q = puffs.length - 1; q >= 0; q--) if (puffs[q].t > 2.5) puffs.splice(q, 1); } }
 const MAKERS = { [GRAVE]: makeGrave, [QSAND]: makeQsand, [HAY]: makeHay, [SCRAPPILE]: makeScrap, [TREE]: () => { const t = makeTree(); t.userData.hp = 2; return t; }, [ROCK]: makeRock, [BARREL]: makeBarrel, [CACTUS]: makeCactus, [CHEST]: makeChest, [CRATE]: makeCrate, [ORE]: makeOre, [RUIN]: makeRuin, [CLIFF]: makeCliff, [CAR]: makeCar };
 function spawnPickup(i, j, kind) {
   const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), kind === 'seed' ? mat.seed : mat.sap); m.position.set(tc(i), 0.45, tc(j)); scene.add(m);
@@ -2644,14 +2651,11 @@ function paintAtScreen(sx, sy) {
   if (lastPaint >= 0) { const di = i - lastPaint % N, dj = j - ((lastPaint / N) | 0); lastPaintDir = Math.abs(dj) > Math.abs(di) ? Math.PI / 2 : 0; paintLine(lastPaint % N, (lastPaint / N) | 0, i, j); } else place(i, j, buildMode);
   lastPaint = n;
 }
+const PILES = [];
+function pileGeo(k) { k = Math.max(1, Math.min(CAP, k)); if (PILES[k]) return PILES[k]; const list = [], m = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(); for (let b = 0; b < k; b++) { const h = Math.sin(b * 12.9898 + 4.1) * 43758.5453, r1 = h - Math.floor(h), h2 = Math.sin(b * 78.233 + 1.7) * 12543.13, r2 = h2 - Math.floor(h2); e.set(0, r1 * Math.PI, Math.PI / 2); m.compose(new THREE.Vector3((r1 - 0.5) * 0.3, -0.48 + b * 0.11, (r2 - 0.5) * 0.3), q.setFromEuler(e), new THREE.Vector3(1, 1, 1)); list.push([geo.corpse.clone().applyMatrix4(m), 0, 0, 0]); } return (PILES[k] = mergeGeos(list)); }
 function setPitVisual(n) {
   const o = tileObj[n]; if (!o || !o.userData.bodies) return; const u = o.userData, k = fill[n], full = k >= CAP;
-  while (u.bodies.length < k) {
-    const b = new THREE.Mesh(geo.corpse, mat.zomb), q = u.bodies.length;
-    b.rotation.set(0, RND() * Math.PI, Math.PI / 2); b.position.set((RND() - 0.5) * 0.3, -0.48 + q * 0.11, (RND() - 0.5) * 0.3);
-    o.add(b); u.bodies.push(b);
-  }
-  while (u.bodies.length > k) o.remove(u.bodies.pop());
+  if (!u.pile) { u.pile = new THREE.Mesh(pileGeo(1), mat.zomb); o.add(u.pile); } u.pile.visible = k > 0; if (k > 0) u.pile.geometry = pileGeo(k); /* v1.37 perf: one draw per pit, whatever the body count */
   u.cap.visible = full; u.rim.visible = !full; if (u.floor) u.floor.material = lavaPits ? mat.lava : mat.pit;
   u.tally.visible = k > 0; u.tally.material.map = tallyTex(k, full); u.tally.material.needsUpdate = true;
 }
@@ -3369,15 +3373,17 @@ function wtSetup() {
   WTOWER = { x, z, mesh: g, hp: 4, fall: -1, wet: 0 }; if (wtDown) { WTOWER.hp = 0; g.rotation.z = Math.PI / 2.2; g.position.y = 0.6; }
 }
 function wtHit() {
-  const W = WTOWER; if (!W || W.hp <= 0) return; W.hp--; wobble(W.mesh); burst(W.x, 1.2, W.z, mat.metal, 6, 3); SFX.clank(); floater(W.x, W.z, W.hp > 0 ? 'Creak... (' + W.hp + ')' : 'TIMBER!', '#8fd3f0');
+  const W = WTOWER; if (!W || W.hp <= 0 || netRole === 'guest') return; W.hp--; wobble(W.mesh); burst(W.x, 1.2, W.z, mat.metal, 6, 3); SFX.clank(); floater(W.x, W.z, W.hp > 0 ? 'Creak... (' + W.hp + ')' : 'TIMBER!', '#8fd3f0');
   if (W.hp <= 0) { W.fall = 0; wtDown = true; W.dir = Math.atan2(W.x - P.x, W.z - P.z); SFX.crumble(); }
+  if (netRole === 'host') netSend({ t: 'wt', hp: W.hp, dir: +(W.dir || 0).toFixed(3) });
 }
+function wtRecv(m) { if (!WTOWER) { wtTried = true; wtSetup(); } const W = WTOWER; if (!W) return; W.hp = m.hp; wobble(W.mesh); SFX.clank(); if (m.hp <= 0 && W.fall < 0) { W.fall = 0; W.dir = m.dir; wtDown = true; SFX.crumble(); } }
 function wtTick(dt) {
   const W = WTOWER; if (!W) return;
   if (W.fall >= 0 && W.fall < 1) { W.fall = Math.min(1, W.fall + dt * 1.4); const k = W.fall * W.fall; W.mesh.rotation.set(Math.cos(W.dir) * k * 1.45, 0, -Math.sin(W.dir) * k * 1.45); W.mesh.rotation.order = 'YXZ';
     if (W.fall >= 1) { const fx = W.x + Math.sin(W.dir) * 3, fz = W.z + Math.cos(W.dir) * 3; W.fx = fx; W.fz = fz; W.wet = 45; shake = Math.max(shake, 0.6); SFX.boom(); for (let q = 0; q < 30; q++) puff(fx + (SYS_RAND() - 0.5) * 4, 0.3, fz + (SYS_RAND() - 0.5) * 4, 0xbfe6ff);
       const pool = new THREE.Mesh(new THREE.CircleGeometry(4, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4a90bf, transparent: true, opacity: 0.55, depthWrite: false })); pool.position.set(fx, 0.04, fz); scene.add(pool); W.pool = pool; banner('Flood!', 'Zombies wade slowly through the water', 2);
-      for (const zb of zombies) { const d = Math.hypot(zb.x - fx, zb.z - fz); if (!zb.dead && d < 4) hitZombie(zb, 60 + 6 * level, (zb.x - fx) / (d || 1) * 2, (zb.z - fz) / (d || 1) * 2, 'boom'); } } }
+      if (netRole !== 'guest') for (const zb of zombies) { const d = Math.hypot(zb.x - fx, zb.z - fz); if (!zb.dead && d < 4) hitZombie(zb, 60 + 6 * level, (zb.x - fx) / (d || 1) * 2, (zb.z - fz) / (d || 1) * 2, 'boom'); } } }
   if (W.wet > 0) { W.wet -= dt; if (W.pool) W.pool.material.opacity = Math.min(0.55, W.wet / 8); for (const zb of zombies) if (!zb.dead && Math.hypot(zb.x - W.fx, zb.z - W.fz) < 4) { zb.vx *= 0.9; zb.vz *= 0.9; zb.wetT = 0.6; } if (W.wet <= 0 && W.pool) { scene.remove(W.pool); W.pool = null; } }
 }
 function birdsFly(x, z) { for (let q = 0; q < 3 + ((SYS_RAND() * 3) | 0); q++) { const b = new THREE.Group(), body = new THREE.Mesh(BIRD_G, BIRD_M), w1 = new THREE.Mesh(BIRD_W, BIRD_WM), w2 = new THREE.Mesh(BIRD_W, BIRD_WM); w1.position.x = -0.15; w2.position.x = 0.15; w1.rotation.x = w2.rotation.x = -Math.PI / 2; b.add(body, w1, w2); const a = SYS_RAND() * 6.283; b.position.set(x + (SYS_RAND() - 0.5) * 0.6, 1.4 + SYS_RAND() * 0.4, z + (SYS_RAND() - 0.5) * 0.6); b.rotation.y = a; scene.add(b); birds.push({ b, w1, w2, vx: Math.sin(a) * (3 + SYS_RAND() * 2), vz: Math.cos(a) * (3 + SYS_RAND() * 2), vy: 2 + SYS_RAND(), t: 0, ph: SYS_RAND() * 6 }); }
@@ -3386,15 +3392,16 @@ function birdTick(dt) { for (let q = birds.length - 1; q >= 0; q--) { const o = 
 function worldBitsTick(dt) {
   if (!wtTried) { wtTried = true; try { wtSetup(); } catch (e) { bugErr(e, 'wtower'); } }
   birdTick(dt); wtTick(dt);
-  for (let q = iceHoles.length - 1; q >= 0; q--) { const h = iceHoles[q]; h.t -= dt; for (const zb of zombies) if (!zb.dead && !zb.boss && Math.hypot(zb.x - h.x, zb.z - h.z) < 0.55) { burst(zb.x, 0.2, zb.z, mat.ice, 8, 2); puff(zb.x, 0.2, zb.z, 0xdff4ff); killZombie(zb, 'pit'); } if (h.t <= 0) { scene.remove(h.m); iceHoles.splice(q, 1); } }
+  for (let q = iceHoles.length - 1; q >= 0; q--) { const h = iceHoles[q]; h.t -= dt; if (netRole !== 'guest') for (const zb of zombies) if (!zb.dead && !zb.boss && Math.hypot(zb.x - h.x, zb.z - h.z) < 0.55) { burst(zb.x, 0.2, zb.z, mat.ice, 8, 2); puff(zb.x, 0.2, zb.z, 0xdff4ff); killZombie(zb, 'pit'); } if (h.t <= 0) { scene.remove(h.m); iceHoles.splice(q, 1); } }
   if ((wbT -= dt) > 0) return; wbT = 0.25;
   { const pi = tt(P.x), pj = tt(P.z); if (!P.dead && birds.length < 18) for (let j = pj - 1; j <= pj + 1; j++) for (let i = pi - 1; i <= pi + 1; i++) { if (!inb(i, j)) continue; const n = idx(i, j); if (grid[n] !== TREE || time < (birdSeen.get(n) || 0)) continue; birdSeen.set(n, time + 90); if (SYS_RAND() < 0.4) birdsFly(tc(i), tc(j)); } }
   if (WTOWER && WTOWER.hp > 0 && !P.dead && Math.hypot(P.x - WTOWER.x, P.z - WTOWER.z) < 1.5) tip('Swing at the water tower to topple it and flood the area', 'wtower');
-  for (const zb of zombies) { if (zb.dead) continue; const i = tt(zb.x), j = tt(zb.z); if (!inb(i, j)) continue;
+  if (netRole !== 'guest') for (const zb of zombies) { if (zb.dead) continue; const i = tt(zb.x), j = tt(zb.z); if (!inb(i, j)) continue;
     if ((zb.prickT = (zb.prickT || 0) - 0.25) <= 0) for (const [a, b] of D4) { const m = (inb(i + a, j + b) ? idx(i + a, j + b) : -1); if (m >= 0 && grid[m] === CACTUS && Math.hypot(tc(i + a) - zb.x, tc(j + b) - zb.z) < 0.95) { zb.prickT = 1; hitZombie(zb, 8 + level, (zb.x - tc(i + a)) * 2, (zb.z - tc(j + b)) * 2, 'spike'); zb.vx *= 0.3; zb.vz *= 0.3; if (gate('prick', 300)) { burst(zb.x, 0.6, zb.z, mat.cactus, 3, 1.5); tone({ type: SQ, f: 1800, f2: 1200, t: 0.03, v: 0.02 }); } break; } }
     const n = idx(i, j); if (iceMask[n] && grid[n] === EMPTY && (zb.kind === 'brute' || zb.kind === 'zorc' || zb.boss)) { const c = (iceCrack.get(n) || 0) + 0.25; iceCrack.set(n, c); if (c >= 0.75 && c < 1.01 && gate('icecr', 400)) { floater(tc(i), tc(j), 'Crack...', '#dff4ff'); tone({ type: 'triangle', f: 1300, f2: 400, t: 0.12, v: 0.05 }); burst(tc(i), 0.05, tc(j), mat.ice, 4, 1.5); }
-      if (c >= 2 && !iceHoles.some(h => h.n === n)) { iceCrack.delete(n); const m = new THREE.Group(), hole = new THREE.Mesh(ICE_HOLE_G, ICE_HOLE_M), rim = new THREE.Mesh(ICE_RIM_G, ICE_RIM_M); hole.position.y = 0.03; rim.position.y = 0.035; m.add(hole, rim); m.position.set(tc(i), 0, tc(j)); scene.add(m); iceHoles.push({ n, x: tc(i), z: tc(j), m, t: 40 }); SFX.crumble(); floater(tc(i), tc(j), 'The ice gave way!', '#8fd3f0'); if (zb.boss) { hitZombie(zb, zb.maxHp * 0.08, 0, 0, 'boom'); } } } }
+      if (c >= 2 && !iceHoles.some(h => h.n === n)) { iceCrack.delete(n); const m = new THREE.Group(), hole = new THREE.Mesh(ICE_HOLE_G, ICE_HOLE_M), rim = new THREE.Mesh(ICE_RIM_G, ICE_RIM_M); hole.position.y = 0.03; rim.position.y = 0.035; m.add(hole, rim); m.position.set(tc(i), 0, tc(j)); scene.add(m); iceHoles.push({ n, x: tc(i), z: tc(j), m, t: 40 }); if (netRole === 'host') netSend({ t: 'ih', n }); SFX.crumble(); floater(tc(i), tc(j), 'The ice gave way!', '#8fd3f0'); if (zb.boss) { hitZombie(zb, zb.maxHp * 0.08, 0, 0, 'boom'); } } } }
 }
+function iceHoleAdd(n) { if (iceHoles.some(h => h.n === n)) return; const i = n % N, j = (n / N) | 0, m = new THREE.Group(), hole = new THREE.Mesh(ICE_HOLE_G, ICE_HOLE_M), rim = new THREE.Mesh(ICE_RIM_G, ICE_RIM_M); hole.position.y = 0.03; rim.position.y = 0.035; m.add(hole, rim); m.position.set(tc(i), 0, tc(j)); scene.add(m); iceHoles.push({ n, x: tc(i), z: tc(j), m, t: 40 }); burst(tc(i), 0.1, tc(j), mat.ice, 8, 2); SFX.crumble(); }
 function worldBitsReset() { for (const o of birds) scene.remove(o.b); birds = []; birdSeen.clear(); iceCrack.clear(); for (const h of iceHoles) scene.remove(h.m); iceHoles = []; if (WTOWER) { scene.remove(WTOWER.mesh); if (WTOWER.pool) scene.remove(WTOWER.pool); } WTOWER = null; wtDown = false; wtTried = false; }
 /* v1.33: town cars blow up like barrels (3 scythe hits, the flamethrower or a nearby blast), and the flamethrower sets trees alight */
 function carHit(n, k) { if (grid[n] !== CAR) return; const o = tileObj[n]; if (!o) return; o.userData.chp = (o.userData.chp ?? 3) - k; const x = tc(n % N), z = tc((n / N) | 0);
@@ -3404,12 +3411,13 @@ function carHit(n, k) { if (grid[n] !== CAR) return; const o = tileObj[n]; if (!
 function carBoom(n) { if (grid[n] !== CAR) return; const x = tc(n % N), z = tc((n / N) | 0); explode(n); for (let q = 0; q < 26; q++) { const a = SYS_RAND() * 6.283, v = 2 + SYS_RAND() * 4; flameP(x, 0.5, z, Math.cos(a) * v, 1.5 + SYS_RAND() * 2.5, Math.sin(a) * v, 0.5 + SYS_RAND() * 0.3, 0.8 + SYS_RAND() * 0.5); } for (let q = 0; q < 5; q++) puff(x + (SYS_RAND() - 0.5), 1 + SYS_RAND(), z + (SYS_RAND() - 0.5), 0x2a2420); burst(x, 0.6, z, mat.car1 || mat.metal, 10, 6); shake = Math.max(shake, 0.75); floater(x, z, 'KABOOM!', '#ff8a3a');
   for (const zb of zombies) { const d = Math.hypot(zb.x - x, zb.z - z); if (d < 3.2 && d >= 2.4) hitZombie(zb, 100 + 8 * level, (zb.x - x) / (d || 1), (zb.z - z) / (d || 1), 'boom'); } }
 let burning = [];
-function igniteTree(n) { if ((grid[n] !== TREE && grid[n] !== HAY) || burning.some(b => b.n === n) || burning.length >= 14 || netRole === 'guest') return; burning.push({ n, t: 0 }); if (gate('treefire', 4000)) floater(tc(n % N), tc((n / N) | 0), 'Fire!', '#ff8a3a'); }
+function igniteTree(n, remote) { if ((grid[n] !== TREE && grid[n] !== HAY) || burning.some(b => b.n === n) || burning.length >= 14 || (netRole === 'guest' && !remote)) return; burning.push({ n, t: 0 }); if (netRole === 'host') netSend({ t: 'bt', n }); if (gate('treefire', 4000)) floater(tc(n % N), tc((n / N) | 0), 'Fire!', '#ff8a3a'); }
 function burnTick(dt) { if (!burning.length) return; for (let q = burning.length - 1; q >= 0; q--) { const b = burning[q], n = b.n, x = tc(n % N), z = tc((n / N) | 0); if (grid[n] !== TREE && grid[n] !== HAY) { burning.splice(q, 1); continue; } b.t += dt;
     if (SYS_RAND() < dt * 30) flameP(x + (SYS_RAND() - 0.5) * 0.6, 0.6 + SYS_RAND() * 1.2, z + (SYS_RAND() - 0.5) * 0.6, (SYS_RAND() - 0.5) * 0.6, 1.2 + SYS_RAND() * 1.5, (SYS_RAND() - 0.5) * 0.6, 0.5, 0.7 + SYS_RAND() * 0.4); if (SYS_RAND() < dt * 3) puff(x, 1.6 + SYS_RAND(), z, 0x3a3430);
     const o = tileObj[n]; if (o) o.traverse(c => { if (c.isMesh && c.material && c.material !== mat.black && !c.userData.charred && b.t > 1.5) { c.material = M(0x2a2018); c.userData.charred = 1; } });
-    if ((b.zt = (b.zt || 0) - dt) <= 0) { b.zt = 0.5; for (const zb of zombies) if (!zb.dead && Math.hypot(zb.x - x, zb.z - z) < 1.3) { zb.burn = 3; hitZombie(zb, 25 + 2 * level, 0, 0, 'fire'); } if (!P.onWall && Math.hypot(P.x - x, P.z - z) < 0.9) hurtPlayer(6); if (SYS_RAND() < 0.12) for (const [a, c] of D4) { const m = idx(Math.max(0, Math.min(N - 1, (n % N) + a)), Math.max(0, Math.min(N - 1, ((n / N) | 0) + c))); if ((grid[m] === TREE || grid[m] === HAY) && SYS_RAND() < 0.5) igniteTree(m); } }
-    if (b.t > 5) { burning.splice(q, 1); removeTile(n); version++; flowDirty = true; burst(x, 0.5, z, M(0x2a2018), 8, 2); puff(x, 0.8, z, 0x4a403a); } } }
+    if (netRole !== 'guest' && (b.zt = (b.zt || 0) - dt) <= 0) { b.zt = 0.5; for (const zb of zombies) if (!zb.dead && Math.hypot(zb.x - x, zb.z - z) < 1.3) { zb.burn = 3; hitZombie(zb, 25 + 2 * level, 0, 0, 'fire'); } if (!P.onWall && Math.hypot(P.x - x, P.z - z) < 0.9) hurtPlayer(6); if (SYS_RAND() < 0.12) for (const [a, c] of D4) { const m = idx(Math.max(0, Math.min(N - 1, (n % N) + a)), Math.max(0, Math.min(N - 1, ((n / N) | 0) + c))); if ((grid[m] === TREE || grid[m] === HAY) && SYS_RAND() < 0.5) igniteTree(m); } }
+    if (b.t > 5 && netRole === 'guest') { burning.splice(q, 1); continue; }
+    if (b.t > 5) { burning.splice(q, 1); const wasBuilt = built[n]; removeTile(n); if (wasBuilt) recount(); version++; flowDirty = true; burst(x, 0.5, z, M(0x2a2018), 8, 2); puff(x, 0.8, z, 0x4a403a); } } }
 function explode(n) {
   const x = tc(n % N), z = tc((n / N) | 0); removeTile(n); version++; flowDirty = true;
   burst(x, 0.5, z, mat.barrel, 14, 5); burst(x, 0.5, z, mat.hat, 8, 4); shake = 0.55; SFX.boom(); if (netRole === 'host') netSend({ t: 'bm', x, z });
@@ -3949,6 +3957,10 @@ class LoopPeer extends LoopEm { constructor(id) { super(); this.id = id || 'g' +
   connect(id) { const c = new LoopConn(this, id); this.conns.set(id, c); this.bc.postMessage({ k: 'conn', to: id, from: this.id }); return c; }
   destroy() { for (const c of [...this.conns.values()]) c.close(); this.bc.close(); } }
 let PeerCls = null;
+/* v1.37 co-op relay: friends on mobile data often can't connect directly. Paste TURN details from a relay provider here (e.g. Metered or Cloudflare)
+   and every player's connection falls back to the relay when a direct link fails. Empty = direct connections + public STUN only (as before). */
+const TURN_SERVERS = [];
+const PEER_OPTS = () => ({ debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, ...TURN_SERVERS] } });
 async function loadPeer() { if (LOOP) return LoopPeer; if (!PeerCls) { const m = await import('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm'); PeerCls = m.Peer || m.default; } return PeerCls; }
 const liveGuests = () => [...net.guests.values()].filter(G => G.conn.open && G.inGame);
 function netSend(o) { try { if (netRole === 'host') { for (const G of liveGuests()) G.conn.send(o); } else if (net.conn && net.conn.open) net.conn.send(o); } catch (e) { } }
@@ -4011,7 +4023,7 @@ async function hostGame(fixed, after) {
   coopStatus('Opening a room...');
   try {
     const Peer = await loadPeer(), code = fixed || Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[(RND() * 24) | 0]).join('');
-    const peer = new Peer(PEER_PFX + code.toLowerCase(), { debug: 0 }); net.peer = peer; net.code = code;
+    const peer = new Peer(PEER_PFX + code.toLowerCase(), PEER_OPTS()); net.peer = peer; net.code = code;
     peer.on('open', () => { netRole = 'host'; net.slot = 0; coopStatus(''); if (after) after(); else showLobby(); SFX.click(); });
     peer.on('error', e => { if (e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) { } net.peer = null; hostGame(null, after); return; } if (!netRole) coopStatus(e.type === 'browser-incompatible' ? 'This browser blocks co-op. Open lewisjaenke-byte.github.io instead.' : 'Could not open a room. Check your internet and try again.'); });
     peer.on('connection', c => {
@@ -4173,7 +4185,7 @@ async function joinGame(code) {
   code = (code || '').toUpperCase().replace(/[^A-Z]/g, ''); if (code.length !== 4) { coopStatus('Type the 4-letter room code from the host\'s screen.'); return; }
   if (net.peer) leaveRoom(); coopStatus('Connecting to room ' + code + '...');
   try {
-    const Peer = await loadPeer(); const peer = new Peer(undefined, { debug: 0 }); net.peer = peer; net.code = code;
+    const Peer = await loadPeer(); const peer = new Peer(undefined, PEER_OPTS()); net.peer = peer; net.code = code;
     peer.on('open', () => {
       const c = peer.connect(PEER_PFX + code.toLowerCase(), { reliable: true, serialization: 'json' }); net.conn = c;
       const to = setTimeout(() => { if (!c.open && net.conn === c) leaveRoom('No room ' + code + ' found. Check the code with the host.'); }, 10000);
@@ -4193,6 +4205,9 @@ function handleWorld(d) {
   roomPill(); SFX.levelUp(); banner('Co-op · ' + net.code);
 }
 function guestRecv(m) {
+  if (m.t === 'wt') { wtRecv(m); return; }
+  if (m.t === 'bt') { igniteTree(m.n, true); return; }
+  if (m.t === 'ih') { iceHoleAdd(m.n); return; }
   if (m.t === 'sks') { net.skins = m.a || {}; for (const [sl, o] of net.others) if (net.skins[sl]) avSkin(o.av, net.skins[sl]); return; }
   if (m.t === 'lobby') { net.slot = m.you; net.lobby = m.players; if (m.code) net.code = m.code; if (m.names) net.names = m.names; if (!$('lobby').hidden) renderLobby(); return; }
   if (m.t === 'wc') { if (!net.chunks || net.chunks.id !== m.id) net.chunks = { id: m.id, n: m.n, got: 0, parts: [] }; const ck = net.chunks; if (ck.parts[m.q] === undefined) { ck.parts[m.q] = m.s; ck.got++; }
@@ -4304,6 +4319,7 @@ function guestActors(m) {
 }
 function guestPlantTile() { return null; }
 function guestStep(dt) {
+  if (phase === 'live' && !inBonus) { try { worldBitsTick(dt); if (burning.length) burnTick(dt); } catch (e) { } }
   if (inBonus && BL && BL.guest && !BL.safari && !BL.laby && !BL.ship && !BL.tomb) { BL.t = (BL.t || 210) - dt; setText('bonusN', fmtT(Math.max(0, Math.ceil(BL.t)))); } /* v1.33: guests had a frozen bonus timer */
   { let gb = null; for (const e of net.gz.values()) if (e.boss) { gb = e; break; } const sb = inBonus && BL && BL.ship && BL.omHp !== undefined; if (!(inBonus && BL && BL.laby)) { setHidden('bossBar', !gb && !sb); if (gb) { $('bossFill').style.width = (gb.hpP * 100).toFixed(1) + '%'; $('bossFill').style.background = gb.shd ? 'linear-gradient(90deg,#3a8fd8,#7fd8ff)' : 'linear-gradient(90deg,#c0392b,#ff6b3d)'; } } } /* v1.31 guests see the boss bar */
   if (inBonus) mineCart(dt); if (inBonus && BL && BL.laby) labyGuestTick(dt); if (inBonus && BL && BL.tomb) tombStep(dt); if (inBonus && BL && BL.ship) shipStep(dt);
