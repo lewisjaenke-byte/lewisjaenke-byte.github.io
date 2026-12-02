@@ -648,7 +648,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.31</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.32</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -996,7 +996,7 @@ const counts = {};
 function countType(t) { let c = 0; for (let n = 0; n < N * N; n++) if (grid[n] === t && ((t !== HAY && t !== BARREL) || built[n])) c++; return c; }
 function recount() { for (const t of [WALL, PIT, SENTRY, SHIELD, WIRE, TAR, JUMPPAD, GRAVPAD, TOTEM, SILO, FARM, BEAR, SPINNER, MOAT, DRAWB, KENNEL, SCARE, ROAD, SHED, TITAN, COMPILER, BELL, HAY, BARREL]) counts[t] = countType(t); }
 const need = L => Math.round((25 + 20 * (L - 1) + 1.5 * (L - 1) ** 2) * 1.25);
-const priceK = () => 1.3 * (1 + 0.07 * Math.max(0, level - 6)), feedK = () => 1 + 0.12 * Math.max(0, level - 5), lootK = () => level <= 8 ? 1 : Math.max(0.45, 1 - 0.035 * (level - 8));
+const priceK = () => 1.3 * (1 + 0.07 * Math.max(0, level - 6)), feedK = () => 1 + 0.08 * Math.max(0, level - 5), lootK = () => level <= 8 ? 1 : Math.max(0.6, 1 - 0.025 * (level - 8));
 const costOf = t => Math.round(COST[t] * priceK());
 let shake = 0, time = 0, best = 0, lastInput = 'mouse', seenTips = new Set();
 try { bestLevel = +localStorage.getItem('hoarder.bestLevel') || 0; bestTime = +localStorage.getItem('hoarder.bestTime') || 0; } catch (e) {}
@@ -1008,9 +1008,11 @@ let tipTimer = 0;
 function tip(text, key) {
   if (/scrap/i.test(text) && !key) { const sp = $('scrap').closest('.pill'); if (sp) { sp.classList.remove('nope'); void sp.offsetWidth; sp.classList.add('nope'); } }
 }
-let bannerTimer = 0;
-const BANNER_OK = /^(Zombie orcs|THE ORCS|The gate is open|Puzzle solved|The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Protect your crystal|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out)/;
-function banner(text, sub, len) { if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; $('bannerT').textContent = text; $('bannerS').textContent = /^(Zombie orcs|THE ORCS|The gate is open|Puzzle solved|Horde in|The host left|Protect your crystal|Safari|Stealth|All quiet|Radiation!|A golden zombie|Land Exchange|Discount|Air strike)/.test(text) ? (sub || '') : ''; $('banner').classList.add('show'); bannerTimer = Math.min(2.2, len || 1.4); }
+let bannerTimer = 0, overGuest = false, bossSpawning = false; /* overGuest (v1.32): a guest's game over, kept after the host's connection closes */
+const BANNER_OK = /^(Zombie orcs|THE ORCS|The gate is open|Puzzle solved|The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Protect your crystal|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|.* is enraged|The shield is back|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|Something cold waits|Something huge|A MOTHERSHIP|THE MOTHERSHIP HAS LANDED|The mothership is coming down|A rocket was shot down|A strange purple saucer|ABDUCTED|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Knocked out|The land has shifted|Labyrinth|The Crypt|Pyramid tomb|Old mine shaft|The mothership|The crypt is open|Signal sent|Shark!)/;
+const BANNER_SUB = /^(Zombie orcs|THE ORCS|The gate is open|Puzzle solved|Horde in|The host left|Protect your crystal|Safari|Stealth|All quiet|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|THE MOTHERSHIP HAS LANDED|A strange purple saucer|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Labyrinth|The Crypt|Pyramid tomb|The mothership|The crypt is open|Signal sent|A rocket was shot down|A MOTHERSHIP)/;
+const BANNER_MINE = /^(YOU ARE DEATH|ABDUCTED|You came back|The Grim Scythe|25 orc souls|Knocked out|Level \d|DEV)/;
+function banner(text, sub, len) { if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; if (netRole === 'host' && !guestCtx && !BANNER_MINE.test(text)) netSend({ t: 'bn', a: [text, sub || '', len || 0] }); const hs = BANNER_SUB.test(text); $('bannerT').textContent = text; $('bannerS').textContent = hs ? (sub || '') : ''; $('banner').classList.add('show'); bannerTimer = Math.min(hs && sub ? 3.6 : 2.2, len || 1.4); }
 function floater(x, z, text, color) {
   if (guestCtx) { try { guestCtx.conn.send({ t: 'fl', x: +x.toFixed(2), z: +z.toFixed(2), s: String(text), c: color || '' }); } catch (e) { } return; }
   const el = document.createElement('div'); el.className = 'floater'; el.textContent = text;
@@ -2600,7 +2602,7 @@ function place(i, j, type) {
   }
   obj.userData.pop = 0; obj.scale.setScalar(0.2); addObj(n, obj); popping.push(obj); if (type === WIRE) wireAround(n);
   if (type === PIT) SFX.dig(); else SFX.place(); buildThunk(type);
-  recount();
+  if (!loadingSave) recount();
   flowDirty = true;
   if (type === WALL) tip('Pits on the path swallow zombies.', 'pit');
   return true;
@@ -3002,7 +3004,7 @@ function startHoarde() {
   if (hoardes <= 3) count = Math.round(count * (gameMode === 'easy' || gameMode === 'tutorial' ? 0.6 : 0.85)); else if (gameMode === 'easy') count = Math.round(count * 0.75);
   hoardeCount = count; hoardeLeft = count; hoardeOn = true; toSpawn += count; hoardeT = 600; Object.assign(hst, { k: kills, s: scrap, ch: 0, cb: 0, t: time }); drumBeat = 99; { const ed = $('hordeEdge'); if (ed) ed.style.opacity = 0; }
   spawnBias = null; hoardeWarned = false; hoardeWarn10 = false; if (hoardeDir === null) hoardeDir = RND() * Math.PI * 2 - Math.PI; if (guide && hoardes === 1 && gameMode === 'normal') count = Math.round(count * 0.6), hoardeCount = hoardeLeft = count, toSpawn = Math.max(0, toSpawn - Math.round(count / 0.6 * 0.4)); banner('THE HORDE', '', 2.2); SFX.hoarde(); shake = 0.5;
-  if ((hoardes % 3 === 0 || (hoardes === 1 && level >= 8)) && hoardes - bigEvH > 2) { setTimeout(() => spawnBoss(), 8000); if (level >= 25 && hoardes % 9 === 0) setTimeout(() => spawnBoss(), 13000); }
+  if ((hoardes % (level >= 15 ? 2 : 3) === 0 || (hoardes === 1 && level >= 8)) && hoardes - bigEvH > 1) { setTimeout(() => spawnBoss(), 8000); if (level >= 25 && hoardes % 9 === 0) setTimeout(() => spawnBoss(), 13000); }
 }
 let hoardeStall = 0, stallMarkT = 0, goldenT = 0, priceT = 0, lastPK = -1;
 const PRICE_BTNS = [['bWall', 'pWall', WALL], ['bPit', 'pPit', PIT], ['bBarrel', 'pBarrel', BARREL], ['bSentry', 'pSentry', SENTRY], ['bShield', 'pShield', SHIELD], ['bWire', 'pWire', WIRE], ['bTar', 'pTar', TAR], ['bJump', 'pJump', JUMPPAD], ['bGrav', 'pGrav', GRAVPAD], ['bTotem', 'pTotem', TOTEM], ['bSilo', 'pSilo', SILO], ['bFarm', 'pFarm', FARM], ['bBear', 'pBear', BEAR], ['bSpinner', 'pSpinner', SPINNER], ['bMoat', 'pMoat', MOAT], ['bDrawb', 'pDrawb', DRAWB], ['bKennel', 'pKennel', KENNEL], ['bScare', 'pScare', SCARE], ['bRoad', 'pRoad', ROAD], ['bCact', 'pCact', CACTUS], ['bShed', 'pShed', SHED], ['bTitan', 'pTitan', TITAN], ['bComp', 'pComp', COMPILER], ['bBell', 'pBell', BELL]];
@@ -3192,10 +3194,10 @@ function updateGlobs(dt) {
   globs = globs.filter(g => !g.done);
 }
 function spawnBoss(type) {
-  if (phase !== 'live') return; type = BOSS_INFO[type] ? type : pickBossType(); const debut = !bossSeen[type]; bossSeen[type] = 1;
-  const z = spawnZombie(type === 'warlord' ? 'zorc' : type === 'overlord' ? 'alien' : 'brute'); if (!z) return;
-  const tough = (level >= 15 ? 1.3 : 1) * (1 + 0.5 * coopCount()) * (type === 'warlord' ? 1.1 : 1);
-  z.boss = true; z.btype = type; z.hp *= 6 * tough * (type === 'brute' ? 1 : 2.6 / (type === 'warlord' ? 2.2 : 0.9)); z.maxHp = z.hp; z.speed *= 0.85; z.dmg = 40 * (1 + 0.05 * Math.max(0, level - 1)); z.dps = 60 * (1 + 0.05 * Math.max(0, level - 1)); z.g.scale.setScalar(type === 'overlord' ? 2.2 : 2.4); z.r = 0.6; z.bcd = 3; z.bcd2 = 7; z.bcd3 = 5;
+  if (phase !== 'live') return; if (inBonus) { setTimeout(() => spawnBoss(type), 3000); return; } type = BOSS_INFO[type] ? type : pickBossType(); const debut = !bossSeen[type]; bossSeen[type] = 1;
+  bossSpawning = true; let z; try { z = spawnZombie(type === 'warlord' ? 'zorc' : type === 'overlord' ? 'alien' : 'brute'); } finally { bossSpawning = false; } if (!z) return;
+  const tough = (1 + 0.03 * Math.min(10, Math.max(0, level - 10))) * (1 + 0.5 * coopCount()) * (type === 'warlord' ? 1.1 : 1);
+  z.boss = true; z.btype = type; z.hp *= 6 * tough * (type === 'brute' ? 1 : 2.6 / (type === 'warlord' ? 2.2 : 0.9)); z.maxHp = z.hp; z.speed *= 0.85; z.dmg = 30 * (1 + 0.04 * Math.max(0, level - 1)); z.dps = 60 * (1 + 0.05 * Math.max(0, level - 1)); z.g.scale.setScalar(type === 'overlord' ? 2.2 : 2.4); z.r = 0.6; z.bcd = 3; z.bcd2 = 7; z.bcd3 = 5;
   if (type === 'brute') { z.baseMat = BOSS_M; z.body.material = BOSS_M; } if (type === 'overlord') { z.shieldMax = z.shieldHp = z.maxHp * 0.35; } if (hoardeOn) { hoardeLeft++; hoardeCount++; z.hoarde = true; }
   bossDress(z, type); if (!boss || boss.dead) boss = z; const inf = BOSS_INFO[type]; banner(debut && type !== 'brute' ? 'A NEW BOSS: ' + inf[0] : inf[0], inf[1], debut ? 4 : 2.6); SFX.hoarde(); if (type === 'warlord') warHorn(0.16); if (type === 'overlord') tone({ type: 'sawtooth', f: 60, f2: 120, t: 1.4, v: 0.1 }); shake = 0.6; tempMark(z.x, z.z, '#ff3d3d', 'skull', 12);
 }
@@ -3228,7 +3230,7 @@ function spawnZombie(kind, px, pz) {
   if (!kind) {
     const r = RND(), bruteBoost = hoardeOn ? 0.08 : 0;
     const r2 = RND();
-    kind = orcR >= 0 && level >= 15 && !inBonus && RND() < Math.min(0.25, 0.1 + (level - 15) * 0.015) ? 'zorc' : level >= 4 && r2 < 0.06 ? 'boomer' : level >= 7 && r2 < 0.085 ? 'spitter' : level >= 8 && r < 0.06 ? 'digger' : level >= 5 && r < 0.1 + 0.015 * level + bruteBoost ? 'brute' : level >= 6 && r < 0.27 + 0.015 * level ? 'jumper' : (level >= 3 || (hoardeOn && level >= 2)) && r < 0.42 ? 'runner' : 'walker';
+    kind = orcR >= 0 && level >= 15 && !inBonus && RND() < Math.min(0.25, 0.1 + (level - 15) * 0.015) ? 'zorc' : level >= 4 && r2 < 0.06 ? 'boomer' : level >= 7 && r2 < 0.085 ? 'spitter' : level >= 8 && r < 0.06 ? 'digger' : level >= 5 && r < Math.min(0.24, 0.1 + 0.015 * level) + bruteBoost ? 'brute' : level >= 6 && r < Math.min(0.4, 0.27 + 0.015 * level) + bruteBoost ? 'jumper' : (level >= 3 || (hoardeOn && level >= 2)) && r < 0.5 + bruteBoost ? 'runner' : 'walker';
     if (hoardeOn && !inBonus && RND() < alienShare()) kind = 'alien';
   }
   const s = pickSpawnTile(), i = s % N, j = (s / N) | 0;
@@ -3252,7 +3254,7 @@ function spawnZombie(kind, px, pz) {
   if (level <= 2 && kind === 'walker' && !z.boss) { z.hp *= 0.85; z.speed *= 0.9; }
   if (ZNEW[kind] && !seenZ.has(kind) && phase === 'live' && !attract && !loadingSave && netRole !== 'guest' && !inBonus) { seenZ.add(kind); setTimeout(() => banner(ZNEW[kind][0], ZNEW[kind][1], 3), 600); }
   z.g.position.set(z.x, 0, z.z); z.hp0 = z.hp; zombies.push(z); if (RND() < 0.1) z.sentryHunt = true;
-  if (hoardeOn && !inBonus && kind !== 'alien' && !z.boss && AL.st >= 2 && RND() < probeShare()) probeZombie(z);
+  if (hoardeOn && !inBonus && kind !== 'alien' && !z.boss && !bossSpawning && AL.st >= 2 && RND() < probeShare()) probeZombie(z);
   if (kind === 'runner') tip('Runners! Fast but fragile.', 'runner');
   if (kind === 'brute') tip('Brute! It smashes walls.', 'brute');
   return z;
@@ -3269,7 +3271,7 @@ function damageWall(n, d) {
   if (wallHp[n] <= 0) {
     const x = tc(n % N), z = tc((n / N) | 0);
     if (P.onWall && tt(P.x) === n % N && tt(P.z) === ((n / N) | 0)) P.onWall = false;
-    removeTile(n); wallHp[n] = wallMax[n] = 0; computeFlow(); burst(x, 0.5, z, mat.wall, 12, 3); SFX.crumble(); shake = Math.max(shake, 0.3);
+    removeTile(n); wallHp[n] = wallMax[n] = 0; version++; flowDirty = true; burst(x, 0.5, z, mat.wall, 12, 3); SFX.crumble(); shake = Math.max(shake, 0.3);
   }
 }
 let drumBeat = 99; const hst = { k: 0, s: 0, ch: 0, cb: 0, t: 0 };
@@ -3278,6 +3280,7 @@ function hordeDrums(t) { const b = Math.ceil(t * (t < 4 ? 2 : 1)); if (b !== dru
 function hordeSummary() { const el = $('hordeSum') || (() => { const d = document.createElement('div'); d.id = 'hordeSum'; d.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 120px);transform:translateX(-50%);z-index:20;pointer-events:none;background:rgba(28,20,24,.92);border:2px solid #ffd166;border-radius:14px;padding:10px 16px;color:#ffe9a8;font:700 13px/1.5 Nunito,sans-serif;text-align:center;transition:opacity .4s;min-width:210px'; document.body.appendChild(d); return d; })();
   const dur = Math.max(1, time - hst.t), lost = Math.max(0, Math.round(hst.ch)); el.innerHTML = '<b style="font-size:16px;color:#ffd166">HORDE ' + hoardes + ' SURVIVED</b><br>' + (kills - hst.k) + ' zombies down · ' + fmtT(Math.round(dur)) + '<br>Best combo x' + hst.cb + ' · crystal took ' + lost + ' damage<br>+' + Math.max(0, Math.round(scrap - hst.s)) + ' scrap earned'; el.style.opacity = 1; el.hidden = false; clearTimeout(el.tm); el.tm = setTimeout(() => { el.style.opacity = 0; }, 5500); }
 function endHoarde() {
+  if (boss && !zombies.includes(boss)) boss = null;
   if (boss && !boss.dead && hoardeOn) { hoardeWait = true; banner('BOSS', 'Defeat the boss to end the Horde', 2.4); return; } hoardeWait = false;
   spawnOff = spawnOff.map(o => Math.max(-16, Math.min(16, o + Math.round((RND() - 0.5) * 18)))); flowDirty = true;
   hoardeOn = false; if (!guide || guide.s > 9) hoardeDir = null; const bonus = Math.round((25 + 8 * level) * lootK()); scrap += bonus; charge += need(level) * 0.3;
@@ -3305,6 +3308,7 @@ const GOLD_SRC = new Set(['scythe', 'spin', 'roll', 'swing', 'gun', 'ram']);
 const dazeK = z => (z.dazeT || 0) > time ? 1.25 : 1; // zombies that just landed from a jump pad take 25% more trap damage
 function hitZombie(z, dmg, nx, nz, how) {
   if (z.abd) return;
+  if (z.boss && how === 'spin') { if (time < (z.spinT || 0)) return; z.spinT = time + 0.25; } /* v1.32: copter/spin hit a boss every frame (dead in ~0.6 s) */
   if (z.gold && !GOLD_SRC.has(how || 'scythe')) return;
   if (lights.length && dazzled(z)) dmg *= 1.25;
   if (how === 'spike' || how === 'trap' || how === 'zap') dmg *= dazeK(z);
@@ -3315,7 +3319,7 @@ function hitZombie(z, dmg, nx, nz, how) {
   if (z.dead) return;
   z.hp -= dmg; z.flash = 0.08; z.climb = 0; if (how !== 'boom') SFX.hit(); z.body.material = mat.white; if (harvestT > 0 && (!how || how === 'scythe' || how === 'spin' || how === 'roll') && !(cbG && !guestCtx)) { P.hp = Math.min(100, P.hp + Math.min(6, dmg * 0.08)); if (!guestCtx && gate('hvfx', 160)) { burst(P.x, 0.9, P.z, mat.leaf, 3, 1.5); tone({ type: 'sine', f: semi(1047, PENTA[(RND() * 5) | 0] || 0), t: 0.07, v: 0.03 }); } } { const kb = 6 * kbK(z); z.vx += nx * kb; z.vz += nz * kb; } shake = Math.max(shake, 0.12);
   if (z.hp <= 0) killZombie(z, how || 'scythe');
-  else if ((!how || how === 'scythe' || how === 'roll' || how === 'ram') && (z.cut || 0) < 2 && !z.gold && !z.anti) {
+  else if ((!how || how === 'scythe' || how === 'roll' || how === 'ram') && (z.cut || 0) < 2 && !z.gold && !z.anti && !z.boss) {
     z.cut = (z.cut || 0) + 1; z.speed *= 0.55; z.dmg *= 0.75; z.inner.scale.set(1, 1 - 0.27 * z.cut, 1); z.inner.rotation.x += 0.3; z.inner.position.y = -0.12 * z.cut;
     for (let q = 0; q < 2; q++) { const lg = new THREE.Mesh(LIMB_GEO, z.baseMat); lg.position.set(z.x + (RND() - 0.5) * 0.4, 0.15, z.z + (RND() - 0.5) * 0.4); lg.rotation.set(RND() * 3, RND() * 3, Math.PI / 2); scene.add(lg); setTimeout(() => scene.remove(lg), 6000); }
     burst(z.x, 0.3, z.z, z.baseMat, 5, 2);
@@ -3333,11 +3337,11 @@ function buildThunk(t) {
 }
 let chainN = 0, chainLast = 0;
 function explode(n) {
-  const x = tc(n % N), z = tc((n / N) | 0); removeTile(n); computeFlow();
+  const x = tc(n % N), z = tc((n / N) | 0); removeTile(n); version++; flowDirty = true;
   burst(x, 0.5, z, mat.barrel, 14, 5); burst(x, 0.5, z, mat.hat, 8, 4); shake = 0.55; SFX.boom(); if (netRole === 'host') netSend({ t: 'bm', x, z });
   { const now = performance.now(); chainN = now - chainLast < 800 ? chainN + 1 : 1; chainLast = now; if (chainN >= 2) { floater(x, z, 'Chain x' + chainN + '!', '#ffb347'); tone({ type: SQ, f: semi(523, Math.min(24, chainN * 3)), t: 0.14, v: 0.07, delay: 0.05 }); shake = Math.min(1, 0.55 + chainN * 0.08); } }
   damageNestsNear(x, z, 2.4, 220);
-  for (const zb of zombies) { const d = Math.hypot(zb.x - x, zb.z - z); if (d < 2.4) hitZombie(zb, 160, (zb.x - x) / (d || 1), (zb.z - z) / (d || 1), 'boom'); }
+  for (const zb of zombies) { const d = Math.hypot(zb.x - x, zb.z - z); if (d < 2.4) hitZombie(zb, 160 + 12 * level, (zb.x - x) / (d || 1), (zb.z - z) / (d || 1), 'boom'); }
   if (!P.onWall && Math.hypot(P.x - x, P.z - z) < 2) hurtPlayer(25);
   for (const b of barrels) if (grid[b] === BARREL && Math.hypot(tc(b % N) - x, tc((b / N) | 0) - z) < 2.2) lightFuse(b, 0.25);
   tip('Barrels blow up the horde.', 'boom');
@@ -3419,7 +3423,7 @@ function swingJuice(h, k) { if (!h) return; hitStopT = Math.max(hitStopT, Math.m
 function doSwing() {
   if (netRole === 'guest') { P.swingCd = 0.3; P.swingT = 0.17; P.buffer = 0; SFX.swing(); trail.position.set(P.x, 0, P.z); trail.rotation.y = -Math.atan2(P.az, P.ax); trailMesh.material.opacity = 0.85; trail.scale.setScalar(SCY.r[scy] / 1.8); net.swH = []; guestSwingFx(); netSend({ t: 'sw', x: P.x, z: P.z, ax: P.ax, az: P.az, h: net.swH }); swingLunge(); { const sR = SCY.r[scy] * [1, 1.45, 1.8][scyRare]; let h = 0; for (const e of net.gz.values()) { const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz); if (d < sR && (d < 0.6 || (dx * P.ax + dz * P.az) / d > SCY.cos[scy])) h++; } swingJuice(h, 0); } return; }
   P.swingCd = 0.3; P.swingT = 0.17; P.buffer = 0; SFX.swing(); swingJunk(); let swHit = 0, swKill = 0; if (!guestCtx) swingLunge();
-  const sR = SCY.r[scy] * [1, 1.45, 1.8][scyRare] * (guestCtx ? 1.18 : 1) * (P.onWall ? 1.3 : 1), sC = scyRare ? Math.min(SCY.cos[scy], scyRare === 2 ? -0.25 : 0.05) : SCY.cos[scy], sD = SCY.dmg[scy] * [1, 1.25, 1.6][scyRare] * (orcRage() ? 1.5 : 1) * (deathQ === 2 ? 1.15 : 1);
+  const sR = SCY.r[scy] * [1, 1.45, 1.8][scyRare] * (guestCtx ? 1.18 : 1) * (P.onWall ? 1.3 : 1), sC = scyRare ? Math.min(SCY.cos[scy], scyRare === 2 ? -0.25 : 0.05) : SCY.cos[scy], sD = SCY.dmg[scy] * (1 + 0.02 * level) * [1, 1.25, 1.6][scyRare] * (orcRage() ? 1.5 : 1) * (deathQ === 2 ? 1.15 : 1);
   trail.position.set(P.x, 0, P.z); trail.rotation.y = -Math.atan2(P.az, P.ax); trailMesh.material.opacity = 0.85; trail.scale.setScalar(sR / 1.8);
   if (scyRare === 2) { const gc = guestCtx; if (gc) { if ((gc.ancCd || 0) < time) { gc.ancCd = time + 0.9; const gx = P.x, gz = P.z; setTimeout(() => { if (net.guests && [...net.guests.values()].includes(gc) && gc.hp > 0) asGuestFull(gc, () => { P.x = gx; P.z = gz; ancientSweep(sR, sD); }, true); }, 170); } } else if ((P.ancCd || 0) < time) { P.ancCd = time + 0.9; setTimeout(() => ancientSweep(sR, sD), 170); } }
   trailMesh.material.color.setHex(scy >= 4 ? 0xffb347 : 0xfff4d6);
@@ -3763,7 +3767,7 @@ $('bContinue').addEventListener('click', () => { if (!readSave()) { refreshMenu(
 setTimeout(() => { let t = 0; try { t = +localStorage.getItem('hoarder.resume') || 0; localStorage.removeItem('hoarder.resume'); } catch (e) { } if (t && Date.now() - t < 20000 && phase === 'menu' && readSave()) { try { loadGame(); setTimeout(() => { if (phase === 'live' && !quitPause) openPause(); }, 60); } catch (e) { } } }, 50);
 setTimeout(refreshMenu, 0);
 $('bOverMenu').addEventListener('click', () => { try { if (net.peer) leaveRoom(); } catch (e) { } phase = 'menu'; location.reload(); });
-$('bAgain').addEventListener('click', () => { if (netRole === 'guest') { $('over').hidden = true; phase = 'menu'; leaveRoom(); return; } if (hostHasGuests() || (netRole === 'host' && net.guests.size)) { newGame({ mode: gameMode }); autoPlant(); return; } newGame({ mode: gameMode }); });
+$('bAgain').addEventListener('click', () => { if (overGuest || netRole === 'guest') { try { if (net.peer) leaveRoom(); } catch (e) { } phase = 'menu'; location.reload(); return; } if (hostHasGuests() || (netRole === 'host' && net.guests.size)) { newGame({ mode: gameMode }); autoPlant(); return; } newGame({ mode: gameMode }); });
 if (matchMedia('(pointer: coarse)').matches) { lastInput = ''; setInput('touch'); }
 
 const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), ndc = new THREE.Vector2();
@@ -3794,7 +3798,7 @@ function newGame(opts) {
   if (netRole === 'guest' && !(opts && opts.seed !== undefined)) leaveRoom();
   clearBoard(); resetExtras();
   for (const rg of scareRings.values()) scene.remove(rg); scareRings.clear(); for (const cs of scareCrows.values()) cs.forEach(c => scene.remove(c.m)); scareCrows.clear();
-  const fromSave = opts && opts.seed !== undefined; worldSeed = fromSave ? opts.seed : (RND() * 1e9) | 0; swaps = []; genVer = fromSave ? opts.gv || 1 : 11; lavaReset(); alienReset(); angelReset(); pyrReset(); bossReset(); gearMem.clear(); volcState = { r: -1, rp: 0 }; deathQ = 0; deathK = 0; reaperBandT = 120;
+  const fromSave = opts && opts.seed !== undefined; worldSeed = fromSave ? opts.seed : (RND() * 1e9) | 0; swaps = []; genVer = fromSave ? opts.gv || 1 : 11; lavaReset(); alienReset(); angelReset(); pyrReset(); bossReset(); att = { mag: 0, barrel: 0, optic: 0, inn: 0, gl: 0 }; magN = -1; relT = 0; wallGuard = false; seenZ = new Set(); overGuest = false; gearMem.clear(); volcState = { r: -1, rp: 0 }; deathQ = 0; deathK = 0; reaperBandT = 120;
   const sides = seeded(worldSeed + 7, () => [0, 1, 2, 3].rshuf().slice(0, 2));
   spawnTiles = [];
   for (const s of sides) {
@@ -3825,7 +3829,7 @@ function newGame(opts) {
 }
 function gameOver(why) {
   if (attract) return;
-  if (phase === 'over') return; phase = 'over'; if (netRole !== 'guest') clearSave(); if (netRole === 'host') { netSend({ t: 'over', why }); for (const G of net.guests.values()) G.inGame = false; } actHeld = false; touchAct = false;
+  if (phase === 'over') return; phase = 'over'; overGuest = netRole === 'guest' || adoptedWorld; if (netRole !== 'guest') clearSave(); if (netRole === 'host') { netSend({ t: 'over', why }); for (const G of net.guests.values()) G.inGame = false; } actHeld = false; touchAct = false;
   if (level > bestLevel || (level === bestLevel && liveTime > bestTime)) { bestLevel = level; bestTime = liveTime; try { localStorage.setItem('hoarder.bestLevel', bestLevel); localStorage.setItem('hoarder.bestTime', bestTime); } catch (e) {} }
   const runs = readRuns(), me = { lv: level, t: Math.round(liveTime), k: kills, h: hoardes }; runs.push(me); runs.sort((a, b) => b.lv - a.lv || b.t - a.t); const top = runs.slice(0, 5), isBest = top[0] === me && runs.length > 1;
   if (netRole !== 'guest') try { localStorage.setItem('hoarder.runs', JSON.stringify(top)); } catch (e) { }
@@ -3898,7 +3902,7 @@ function hideLobby() { $('lobby').hidden = true; }
 function renderLobby() {
   const host = netRole === 'host', slots = host ? [0, ...[...net.guests.values()].map(G => G.slot).sort()] : net.lobby, me = host ? 0 : net.slot;
   $('lobCode').textContent = net.code || '----'; $('lobTitle').textContent = host ? 'Your room' : 'Joined room';
-  $('lobHint').textContent = host ? 'Friends tap Co-op, then type this code and tap Join.' : 'You are in! The host starts the game when everyone is here.';
+  $('lobHint').textContent = host ? 'Friends tap Co-op, then type this code and tap Join.' : (net.waitMsg || 'You are in! The host starts the game when everyone is here.');
   let h = ''; for (let q = 0; q < 1 + MAX_GUESTS; q++) { const s = slots[q]; if (s === undefined) { h += '<li class="empty"><i></i>Waiting for a player...</li>'; continue; }
     h += '<li>' + avIcon(s) + nameOf(s) + (s === me ? ' <b>(you)</b>' : '') + '</li>'; }
   if (document.activeElement !== $('lobName')) $('lobName').value = myName();
@@ -3908,6 +3912,7 @@ function renderLobby() {
 }
 function lobbyBroadcast() { net.names = net.names || {}; net.names[0] = myName(); const players = [0, ...[...net.guests.values()].map(G => G.slot).sort()]; for (const G of net.guests.values()) if (G.conn.open) try { G.conn.send({ t: 'lobby', you: G.slot, players, code: net.code, names: net.names }); } catch (e) { } if (!$('lobby').hidden) renderLobby(); roomPill(); }
 function leaveRoom(msg) {
+  if (inBonus && BL && BL.guest) guestBonusEnd({ x: BL.ret ? BL.ret[0] : tc(crystal.i), z: BL.ret ? BL.ret[1] : tc(crystal.j) + 1.5 });
   for (const G of net.guests.values()) { try { G.conn.close(); } catch (e) { } scene.remove(G.av.g); } net.guests.clear();
   try { net.conn && net.conn.close(); } catch (e) { } net.conn = null; try { net.peer && net.peer.destroy(); } catch (e) { } net.peer = null;
   for (const a of net.others.values()) scene.remove(a.av.g); net.others.clear(); for (const g of net.gz.values()) scene.remove(g.p.g); net.gz.clear();
@@ -3931,7 +3936,7 @@ async function hostGame(fixed, after) {
         const G = { conn: c, slot, x: 0, z: 0, face: 0, ax: 0, az: 1, onWall: false, rolling: false, spin: false, y: 0, hp: 100, av: makeAvatar(...SLOT_COL[slot]), swingT: 0, inGame: false };
         scene.add(G.av.g); net.guests.set(c, G); c.on('data', m => hostRecv(G, m)); c.on('close', () => dropGuest(G));
         lobbyBroadcast(); SFX.levelUp();
-        if (!attract && (phase === 'live' || phase === 'over') && crystal.planted) sendWorld(G);
+        if (!attract && phase === 'live' && crystal.planted && !inBonus) sendWorld(G); else if (inBonus) try { c.send({ t: 'wait', s: 'The host is in a bonus level · you will join when they come out' }); } catch (e) { }
       });
     });
   } catch (e) { coopStatus('Co-op needs an internet connection.'); }
@@ -3961,7 +3966,7 @@ function applyGridCh(ch) {
     try { for (let q = 0; q < ch.length; q += 3) { const n = ch[q], t = ch[q + 1], f = ch[q + 2], i = n % N, j = (n / N) | 0;
       if (grid[n] !== t) { if (grid[n] === CRYS) continue; if (grid[n] !== EMPTY) removeTile(n); if (t !== EMPTY && t !== LMK && t !== CRYS) { if (PROP_TYPES.has(t)) { grid[n] = t; if (t === CANYON) addObj(n, makeCanyon(n)); else if (MAKERS[t]) addObj(n, MAKERS[t]()); } else place(i, j, t); } else if (t === LMK || t === CRYS) grid[n] = t; }
       if (fill[n] !== f) { fill[n] = f; if (grid[n] === PIT) setPitVisual(n); } } }
-    finally { loadingSave = false; } version++;
+    finally { loadingSave = false; } version++; recount();
 }
 function applyFullGrid(m) { const g = rleDec(m.g), f = rleDec(m.f); if (g.length !== N * N || f.length !== N * N) return; worldGen++; const ch = []; for (let n = 0; n < N * N; n++) if ((grid[n] !== g[n] && grid[n] !== CRYS && g[n] !== CRYS) || fill[n] !== f[n]) ch.push(n, g[n], f[n]); if (ch.length) applyGridCh(ch); }
 const rleEnc = a => { const o = []; for (let i = 0; i < a.length;) { let k = i; while (k < a.length && a[k] === a[i]) k++; o.push(a[i], k - i); i = k; } return o; };
@@ -4065,12 +4070,12 @@ function hostTick(dt) {
     for (const G of gs) pl.push([G.slot, r2(G.x), r2(G.z), Math.round(G.face * 20) / 20, G.swingT > 0 ? 1 : 0, G.rolling ? 1 : 0, G.spin ? 1 : 0, +(G.y || 0).toFixed(2), G.hp > 0 ? 1 : 0, gearCode(G.inv && G.inv.gear), pFlags(G.inv && G.inv.deathQ, G.inv && G.inv.implant)]);
     for (const G of gs) if (G.swingT > 0) G.swingT -= 0.066;
     const hud = [scrap, level, +charge.toFixed(1), Math.ceil(levelCd), Math.round(crystal.hp), crystal.max, +hoardeT.toFixed(1), hoardeOn ? 1 : 0, hoardeLeft, stage, spinCharges, nests.length, 100, scy, combo, points, SL.c.pts, SL.c.lv, +SL.c.ch.toFixed(1), Math.ceil(SL.c.cd), SL.w.pts, SL.w.lv, +SL.w.ch.toFixed(1), Math.ceil(SL.w.cd), shedLv, shedAt, compAt, Math.ceil(quakeCd), Math.ceil(lureT), Math.ceil(lureCd), [...rode].join(','), lightStock];
-    for (const G of gs) { hud[12] = Math.round(G.hp); const cb = G.cb || { combo: 0, spinCharges: 0 }, pw = G.pw || {}; hud[14] = cb.combo; hud[10] = cb.spinCharges; hud[32] = (pw.cc ? 1 : 0) | (pw.fc ? 2 : 0) | (pw.jc ? 4 : 0); hud[33] = gunStreak(G.slot); try { G.conn.send({ t: 's', zs, pl, hud }); } catch (e) { } }
+    for (const G of gs) { hud[12] = Math.round(G.hp); const cb = G.cb || { combo: 0, spinCharges: 0 }, pw = G.pw || {}; hud[14] = cb.combo; hud[10] = cb.spinCharges; hud[32] = (pw.cc ? 1 : 0) | (pw.fc ? 2 : 0) | (pw.jc ? 4 : 0); hud[33] = gunStreak(G.slot); hud[34] = Math.ceil(peaceT); hud[35] = Math.ceil(peaceCd); hud[36] = bloodMoon ? 1 : 0; hud[37] = Math.ceil(goldenT); try { G.conn.send({ t: 's', zs, pl, hud }); } catch (e) { } }
   }
   if ((net.gridT -= dt) <= 0) { net.gridT = 0.25; flushGrid(); }
   if ((net.actT -= dt) <= 0) {
     net.actT = 0.2;
-    netSend({ t: 'a', npcs: npcs.filter(n => !n.dead && !heroHid(n)).map(n => [n.hero ? 'hero:' + n.heroType : n.kind, +n.x.toFixed(2), +n.z.toFixed(2), +n.face.toFixed(2), n.hostile ? 1 : 0]),
+    netSend({ t: 'a', lt: lights.map(l => [+l.x.toFixed(1), +l.z.toFixed(1)]), npcs: npcs.filter(n => !n.dead && !heroHid(n)).map(n => [n.hero ? 'hero:' + n.heroType : n.kind, +n.x.toFixed(2), +n.z.toFixed(2), +n.face.toFixed(2), n.hostile ? 1 : 0]),
       pets: pets.map(pt => [pt.kind, +pt.x.toFixed(2), +pt.z.toFixed(2), +(pt.face || 0).toFixed(2)]),
       veh: vehicles.map(v => [v.kind, +v.x.toFixed(2), +v.z.toFixed(2), +(v.face || 0).toFixed(2), v.fixed ? 1 : 0, P.mount === v ? 0 : v.riderG ? v.riderG.slot : -1, Math.round(v.dmg || 0)]),
       ai: Math.ceil(airT), as: airStock, jk: junks.map(jk => Math.round(jk.x * 10) + ',' + Math.round(jk.z * 10)).join(';'), pk: pickups.filter(pk => !pk.dead).map(pk => [pk.kind, +pk.x.toFixed(2), +pk.z.toFixed(2)]), gd: gearDrops.filter(d => !d.dead).map(d => [d.sl, d.t, +d.x.toFixed(2), +d.z.toFixed(2)]), oc: castle ? [orcState, +orcClock.toFixed(2)] : null, rc: +radClock.toFixed(2), bg: inBonus && BL && BL.got ? BL.got : null, sd: sites.map(st => [st.kind, +st.x.toFixed(2), +st.z.toFixed(2), [...st.done]]), bc: inBonus && BL && BL.chests ? BL.chests.map(c => c.open ? 1 : 0) : null, gw: gateway && !inBonus ? [+gateway.x.toFixed(2), +gateway.z.toFixed(2)] : null, nests: nests.filter(nt => !nt.dead).map(nt => [nt.tiles[0], Math.round(nt.hp), nt.max]), mys: mystery ? [mystery.x, mystery.z] : null, up: [...owned], c2: crystal2.planted ? [crystal2.i, crystal2.j, Math.round(crystal2.hp), crystal2.max] : null, c1: [crystal.i, crystal.j] });
@@ -4096,7 +4101,7 @@ async function joinGame(code) {
 const ZK = ['walker', 'runner', 'brute', 'jumper', 'digger', 'zorc', 'alien'], ZMAT = () => [mat.zomb, mat.runner, mat.brute, mat.jumper, DIGM, ORCZ_M, ALM.suit], ZSC = [1, 0.85, 1.45, 0.9, 1.05, 1.3, 0.9];
 function handleWorld(d) {
   for (const g of net.gz.values()) scene.remove(g.p.g); net.gz.clear(); for (const a of net.others.values()) a.av.g.visible = false;
-  net.handing = false; net.handing = false; hideLobby(); $('coopBox').hidden = true; loadGame(d); netRole = 'guest';
+  net.handing = false; net.waitMsg = ''; hideLobby(); $('coopBox').hidden = true; loadGame(d); netRole = 'guest'; adoptedWorld = true;
   const sc = SLOT_COL[net.slot] || SLOT_COL[1]; tintPlayer(sc[1], sc[0]);
   P.x = tc(crystal.i) + (net.slot % 2 ? 1.6 : -1.6); P.z = tc(crystal.j) + 1.6 + ((net.slot - 1) >> 1) * 0.9; P.dead = false; P.hp = 100; player.g.visible = true; camTarget.set(P.x, 0, P.z);
   roomPill(); SFX.levelUp(); banner('Co-op · ' + net.code);
@@ -4107,6 +4112,7 @@ function guestRecv(m) {
     if (ck.got === ck.n) { net.chunks = null; let d = null; try { d = JSON.parse(ck.parts.join('')); } catch (e) { } if (d) handleWorld(d); if (net.pendGF) { const pg = net.pendGF; net.pendGF = null; applyFullGrid(pg); } } return; }
   if (m.t === 'bk') { if (!net.bkc || net.bkc.id !== m.id) net.bkc = { id: m.id, n: m.n, got: 0, parts: [] }; const ck = net.bkc; if (ck.parts[m.q] === undefined) { ck.parts[m.q] = m.s; ck.got++; } if (ck.got === ck.n) { net.bkc = null; try { net.backup = JSON.parse(ck.parts.join('')); net.bkLobby = (net.lobby || []).slice(); } catch (e) { } } return; }
   if (m.t === 'full') { leaveRoom('That room is full (5 players max).'); return; }
+  if (m.t === 'wait') { net.waitMsg = m.s; if (!$('lobby').hidden) renderLobby(); return; }
   if (typeof m.t === 'string' && m.t.startsWith('lb') && labyGuestRecv(m)) return;
   if (m.t === 'lk') { lakeGuestRecv(m); return; }
   if (m.t === 'vc') { volcState = m.s; reaperSetup(); return; }
@@ -4114,6 +4120,7 @@ function guestRecv(m) {
   if (m.t === 'gy') { angelGuestRecv(m); return; }
   if ((m.t === 'bt' || m.t === 'kb') && bossGuestRecv(m)) return;
   if (m.t === 'sh') { shipGuestRecv(m); return; }
+  if (m.t === 'bn') { banner(m.a[0], m.a[1], m.a[2] || undefined); return; }
   if (m.t === 'py') { const A = PYRS[m.q]; if (A) { A.done = true; pyrApply(A); } return; }
   if (m.t === 'rpr') { $('reaperBox').hidden = false; SFX.click(); return; }
   if (m.t === 'ia') { net.ia = m.l; return; }
@@ -4156,7 +4163,8 @@ function guestRecv(m) {
       if (!o) { o = { av: makeAvatar(...SLOT_COL[s]) }; scene.add(o.av.g); o.av.g.position.set(r[1], 0, r[2]); net.others.set(s, o); }
       if (r[4] && !(o.st && o.st[4])) avSwing(o.av); noteVel(o, r[1], r[2]); o.st = r; }
     for (const [s, o] of net.others) if (!seenP.has(s)) { scene.remove(o.av.g); net.others.delete(s); }
-    const u = m.hud; const oldScrap = scrap; scrap = u[0]; level = u[1]; charge = u[2]; levelCd = u[3]; crystal.hp = crystal2.planted ? crystal2.hp : u[4]; crystal.max = crystal2.planted ? crystal2.max : u[5]; hoardeT = u[6]; hoardeOn = !!u[7]; hoardeLeft = u[8]; stage = u[9]; spinCharges = u[10]; scy = u[13]; combo = u[14]; if (u.length > 15) { const tp = [points, SL.c.pts, SL.w.pts].join(); points = u[15]; SL.c.pts = u[16]; SL.c.lv = u[17]; SL.c.ch = u[18]; SL.c.cd = u[19]; SL.w.pts = u[20]; SL.w.lv = u[21]; SL.w.ch = u[22]; SL.w.cd = u[23]; shedLv = u[24]; shedAt = u[25]; compAt = u[26]; quakeCd = u[27]; lureT = u[28]; lureCd = u[29]; rode = new Set(u[30] ? u[30].split(',') : []); if (u[33] !== undefined && u[33] !== gStreakG) { gStreakG = u[33]; gStreakT = time; } if (u[31] !== undefined && u[31] !== lightStock) { lightStock = u[31]; if (u.length > 32 && time > (net.pwHold || 0)) { const had = copterCharge || frenzyCharge || jetCharge; copterCharge = u[32] & 1 ? 1 : 0; frenzyCharge = u[32] & 2 ? 1 : 0; jetCharge = u[32] & 4 ? 1 : 0; if (!had && (copterCharge || frenzyCharge || jetCharge)) { powerT = 10; SFX.levelUp(); } } updateBuildButtons(); } if (treeOpen && tp !== [points, SL.c.pts, SL.w.pts].join()) renderTree(); }
+    const u = m.hud; const oldScrap = scrap; scrap = u[0]; level = u[1]; charge = u[2]; levelCd = u[3]; crystal.hp = crystal2.planted ? crystal2.hp : u[4]; crystal.max = crystal2.planted ? crystal2.max : u[5]; hoardeT = u[6]; hoardeOn = !!u[7]; hoardeLeft = u[8]; stage = u[9]; spinCharges = u[10]; scy = u[13]; combo = u[14]; if (u.length > 15) { const tp = [points, SL.c.pts, SL.w.pts].join(); points = u[15]; SL.c.pts = u[16]; SL.c.lv = u[17]; SL.c.ch = u[18]; SL.c.cd = u[19]; SL.w.pts = u[20]; SL.w.lv = u[21]; SL.w.ch = u[22]; SL.w.cd = u[23]; shedLv = u[24]; shedAt = u[25]; compAt = u[26]; quakeCd = u[27]; lureT = u[28]; lureCd = u[29]; rode = new Set(u[30] ? u[30].split(',') : []); if (u[33] !== undefined && u[33] !== gStreakG) { gStreakG = u[33]; gStreakT = time; } if (u[31] !== undefined && u[31] !== lightStock) { lightStock = u[31]; updateBuildButtons(); } if (u.length > 32 && time > (net.pwHold || 0)) { const had = copterCharge || frenzyCharge || jetCharge; copterCharge = u[32] & 1 ? 1 : 0; frenzyCharge = u[32] & 2 ? 1 : 0; jetCharge = u[32] & 4 ? 1 : 0; if (!had && (copterCharge || frenzyCharge || jetCharge)) { powerT = 10; SFX.levelUp(); } }
+      if (u.length > 37) { peaceT = u[34]; peaceCd = u[35]; goldenT = u[37]; bloodMoon = !!u[36]; } if (treeOpen && tp !== [points, SL.c.pts, SL.w.pts].join()) renderTree(); }
     const hp = u[12]; if (hp < P.hp - 0.5) { shake = Math.max(shake, 0.25); SFX.hurt(); const hd = $('hurt'); hd.classList.add('show'); setTimeout(() => hd.classList.remove('show'), 120); } P.hp = hp;
     if (scrap > oldScrap) SFX.coin();
   } else if (m.t === 'gf') { if (net.chunks) net.pendGF = m; else applyFullGrid(m);
@@ -4182,6 +4190,7 @@ function guestActors(m) {
   if (m.rc !== undefined) radClock = m.rc;
   if (m.oc && castle) { const k = JSON.stringify(m.oc[0]); if (k !== net.ocKey) { net.ocKey = k; Object.assign(orcState, m.oc[0]); orcApply(); } orcClock = m.oc[1]; }
   if (m.pk) guestPickups(m.pk);
+  if (m.lt) { const k = m.lt.join(); if (k !== net.ltKey) { net.ltKey = k; for (const l of lights) scene.remove(l.mesh); lights = []; for (const [x, z] of m.lt) placeLight(x, z, false); } }
   if (m.gd) { const key = m.gd.map(d => d.join(',')).join(';'); if (key !== net.gdKey) { net.gdKey = key; for (const d of gearDrops) scene.remove(d.mesh); gearDrops = []; for (const [sl, t, x, z] of m.gd) { spawnGearItem(sl, t, x, z); const d = gearDrops[gearDrops.length - 1]; if (d) d.life = 1e9; } } }
   if (m.ai !== undefined) { net.airT = m.ai; airStock = m.as || 0; }
   if (typeof m.jk === 'string' && m.jk !== net.jkKey) { net.jkKey = m.jk; const keep = new Set(m.jk ? m.jk.split(';') : []); junks = junks.filter(jk => { if (keep.has(Math.round(jk.x * 10) + ',' + Math.round(jk.z * 10))) return true; burst(jk.x, 0.4, jk.z, mat.junk, 6, 2); scene.remove(jk.mesh); return false; }); }
@@ -4197,6 +4206,7 @@ function guestActors(m) {
   reconcile(pets, m.pets, d => { addPet(d[0], d[1], d[2]); return pets.pop(); }, pt => scene.remove(pt.mesh), pt => pt.kind);
   m.pets.forEach((d, q) => { const pt = pets[q]; pt.gx = d[1]; pt.gz2 = d[2]; pt.face = d[3]; });
   reconcile(vehicles, m.veh, d => { const v = addVehicle(d[0], d[1], d[2]); vehicles.pop(); return v; }, v => scene.remove(v.mesh), v => v.kind);
+  if (P.mount && !vehicles.includes(P.mount)) { const k = P.mount.kind, q = m.veh.findIndex(d => d[0] === k && (d[5] ?? -1) === net.slot); P.mount = q >= 0 ? vehicles[q] : null; if (P.mount) { P.mount.x = P.x; P.mount.z = P.z; } }
   m.veh.forEach((d, q) => { const v = vehicles[q]; v.gx = d[1]; v.gz2 = d[2]; v.face = d[3]; v.rider = d[5] ?? -1; v.dmg = d[6] || 0; if (!d[4] && v.fixed && P.mount === v) { P.mount = null; P.y = 0; P.vx = P.vz = 0; floater(P.x, P.z, 'Wrecked by zombies!', '#ff8a7a'); SFX.boom(); } if (!!d[4] !== !!v.fixed) { v.fixed = !!d[4]; scene.remove(v.mesh); v.mesh = vehMesh(v.kind, v.fixed); scene.add(v.mesh); } });
   const want = new Set(m.nests.map(d => d[0]));
   for (const nt of nests) if (!want.has(nt.tiles[0])) { scene.remove(nt.mesh); burst(nt.x, 0.8, nt.z, mat.rock, 14, 4); nt.dead = true; }
@@ -4288,7 +4298,7 @@ function buildSave() {
     const fogA = new Uint8Array(N * N); for (let q = 0; q < N * N; q++) fogA[q] = fogData[q * 4 + 3];
     const mv = P.mount;
     const d = {
-      v: SAVE_VER, gv: genVer, gbm: genBiomes, oc: castle ? orcState : null, lb: labyState(), lbu: labyUsed ? 1 : 0, aw: antiOwn, lkw: LAKE.wreckOpen ? 1 : 0, vc: volcState.r >= 0 ? volcState : null, dq: [deathQ, deathK], al: alienSave(), im: implant, ag: angelSave(), at: att, bs: bossSeen, py: PYRS.map(A => A.done ? 1 : 0), cb: cactusBag, ua: [...unlockAnn], gd: guide ? guide.s : -1, hd: hoardeDir, sz: [...seenZ], seed: worldSeed, swaps, level, charge, points, owned: [...owned], scrap, hp: P.hp, px: P.x, pz: P.z,
+      v: SAVE_VER, gv: genVer, gbm: genBiomes, oc: castle ? orcState : null, lb: labyState(), lbu: labyUsed ? 1 : 0, aw: antiOwn, lkw: LAKE.wreckOpen ? 1 : 0, vc: volcState.r >= 0 ? volcState : null, dq: [deathQ, deathK], al: alienSave(), im: implant, ag: angelSave(), at: att, bs: bossSeen, gt: gunTier, sy: scy, py: PYRS.map(A => A.done ? 1 : 0), cb: cactusBag, ua: [...unlockAnn], gd: guide ? guide.s : -1, hd: hoardeDir, sz: [...seenZ], seed: worldSeed, swaps, level, charge, points, owned: [...owned], scrap, hp: P.hp, px: P.x, pz: P.z,
       wp: weapon, ast: airStock, sbu: sabCamps.map((c, q) => c.used ? q : -1).filter(q => q >= 0), frt: Math.round(forcedRaidT), pzs: puzzles.filter(q => q.save && q.solved).map(q => q.id), bh: (() => { const a = []; for (let n = 0; n < N * N; n++) if (grid[n] === HAY && built[n]) a.push(n); return a; })(), cr: [crystal.i, crystal.j, crystal.hp, crystal.max], bm: bloodMoon ? 1 : 0, tt: tradeTax, pd: [...padDir], rd: [...rode], qc: Math.round(quakeCd), sh: [...structHp].map(([n, st]) => [n, Math.round(st.hp), st.off ? 1 : 0]), sr: scyRare, sl: shedLv, sw: [SL.w.lv, +SL.w.ch.toFixed(1), SL.w.pts, Math.round(SL.w.cd)], sc: [SL.c.lv, +SL.c.ch.toFixed(1), SL.c.pts, Math.round(SL.c.cd)], pb: bellAt, cp: compAt, jp: jetOn ? 1 : 0, cc: cosmic ? [+cosmic.x.toFixed(2), +cosmic.z.toFixed(2), Math.round(cosmic.t)] : null, peaceCd: Math.round(peaceCd + (peaceT > 0 ? 300 : 0)), scares: [...scares].map(([n, sc]) => [n, Math.round(sc.hp)]), levelCd, hoardeT: hoardeOn ? 10.5 : hoardeT, hoardes: hoardeOn ? hoardes - 1 : hoardes, liveTime, kills, nights, gear, fish, bones, wheat, bread, repu, spinCharges, gunAmmo, bowOwned, fuel: Math.round(fuel), molotovs, nestNextLv, best: [bestLevel, bestTime],
       diff, fills, walls, fog: b64(fogA), visited: [...visited], farms: [...farms].map(([n, f]) => [n, +f.g.toFixed(2)]),
       veh: vehicles.map(v => [v.kind, +v.x.toFixed(2), +v.z.toFixed(2), +(v.face || 0).toFixed(2), v.fixed ? 1 : 0]),
@@ -4362,13 +4372,13 @@ function loadGame(given) {
     level = d.level; charge = d.charge; points = d.points; scrap = d.scrap; P.hp = d.hp; P.x = d.px; P.z = d.pz; crystal.max = d.cr[3] || crystal.max; crystal.hp = Math.min(d.cr[2], crystal.max); bloodMoon = !!d.bm;
     levelCd = d.levelCd; hoardeT = d.hoardeT; hoardeWarned = hoardeT <= 60; hoardes = d.hoardes; liveTime = d.liveTime; kills = d.kills || 0; nights = d.nights || 0; peaceCd = d.peaceCd || 0; tradeTax = d.tt || 0; padDir = new Map(d.pd || []); rode = new Set(d.rd || []); quakeCd = d.qc || 0; setTimeout(refreshPads, 0); structHp = new Map((d.sh || []).map(([n, hp, off]) => [n, { hp, max: 220, off: !!off }])); scyRare = d.sr || 0; setBladeLook(); if (d.pb !== undefined && d.pb >= 0 && grid[d.pb] === BELL) bellAt = d.pb; if (d.cp !== undefined && d.cp >= 0 && grid[d.cp] === COMPILER) compAt = d.cp; if (d.sw) { [SL.w.lv, SL.w.ch, SL.w.pts, SL.w.cd] = d.sw; SL.w.cd = SL.w.cd || 0; } else { SL.w.lv = d.sl || 1; SL.w.ch = 0; SL.w.pts = 0; } if (d.sc) { [SL.c.lv, SL.c.ch, SL.c.pts, SL.c.cd] = d.sc; SL.c.cd = SL.c.cd || 0; } else { SL.c.lv = 1; SL.c.ch = 0; SL.c.pts = 1; } shedLv = Math.min(6, SL.w.lv); jetOn = !!d.jp; setJetLook(); refreshShed(); if (d.cc) placeCosmic(d.cc[0], d.cc[1], Math.max(0.01, d.cc[2])); for (const [n, hp] of d.scares || []) { const sc = scares.get(n); if (sc) sc.hp = hp; } gear = d.gear || { head: 0, chest: 0, legs: 0, feet: 0 }; applyGear(); fish = d.fish || 0; bones = d.bones || 0; wheat = d.wheat || 0; bread = d.bread || 0; repu = d.repu || 0; spinCharges = d.spinCharges || 0; gunAmmo = d.gunAmmo || 0; bowOwned = !!d.bowOwned; fuel = d.fuel || 0; molotovs = d.molotovs || 0; nestNextLv = d.nestNextLv || 3;
     if (d.mys) { const { g, q } = makePresent(); g.position.set(d.mys[0], 0, d.mys[1]); scene.add(g); mystery = { x: d.mys[0], z: d.mys[1], mesh: g, q, sp: 0 }; } mysteryT = d.mysteryT || 0;
-    if (d.wg) placeWendyGrave(d.wg[0], d.wg[1]); if (d.db && d.db[3] > 0) makeDeathBag(d.db[0], d.db[1], d.db[2], d.db[3]); cactusBag = d.cb || 0; unlockAnn = new Set(d.ua || [SHED, COMPILER, BELL].filter(t => (t === SHED ? d.level >= 4 : t === COMPILER ? d.level >= 3 : d.level >= 5))); hoardeDir = d.hd ?? null; if (d.gd >= 0 && netRole !== 'guest') guide = { s: d.gd, base: 0, t: 0, init: -1, tut: d.gm === 'tutorial' }; seenZ = new Set(d.sz || (d.level > 2 ? Object.keys(ZNEW) : []));
+    if (d.wg) placeWendyGrave(d.wg[0], d.wg[1]); if (d.db && d.db[3] > 0) makeDeathBag(d.db[0], d.db[1], d.db[2], d.db[3]); cactusBag = d.cb || 0; unlockAnn = new Set(d.ua || [SHED, COMPILER, BELL].filter(t => (t === SHED ? d.level >= 4 : t === COMPILER ? d.level >= 3 : d.level >= 5))); hoardeDir = d.hd ?? null; if (d.gd >= 0 && netRole !== 'guest') guide = { s: d.gd, base: 0, t: 0, init: -1, tut: d.gm === 'tutorial' }; else if (d.gd === -1 || d.level > 3) { guide = null; try { $('guide').hidden = true; } catch (e) { } } seenZ = new Set(d.sz || (d.level > 2 ? Object.keys(ZNEW) : []));
     if (radio && d.radio) { radio.fixed = !!d.radio[0]; radio.cd = d.radio[1]; radio.used = !!d.radio[2] || radio.fixed; }
     for (const [k, x, z, dn, fu, bl, br] of d.ms || []) { const st = sites.find(o => o.kind === k && Math.abs(o.x * 10 - x) < 2 && Math.abs(o.z * 10 - z) < 2); if (st) { st.done = new Set(dn); st.fueled = !!fu; st.blown = !!bl; st.bread = br || 0; } }
     for (const [x, z] of d.lt || []) placeLight(x, z, false); lightStock = d.ls || 0; jetFound = !!d.jf; millOn = !!d.mo; millT = d.mt || 0; rocketBoost = d.rb || 0; if (d.fs) farmSpeed = d.fs;
     if (d.wp && wOwned(d.wp)) weapon = d.wp;
     if (d.oc && castle) { Object.assign(orcState, JSON.parse(JSON.stringify(d.oc))); orcApply(); }
-    labySet(d.lb || null); labyUsed = !!d.lbu; LAKE.wreckOpen = !!d.lkw; if (d.vc && regionBiome[d.vc.r] === 'volcano') volcState = { r: d.vc.r, rp: d.vc.rp ? 1 : 0 }; if (Array.isArray(d.dq)) [deathQ, deathK] = d.dq; reaperSetup(); alienLoad(d.al); implant = d.im || 0; angelLoad(d.ag); if (d.bs) bossSeen = Object.assign({}, d.bs); if (d.at) att = Object.assign({ mag: 0, barrel: 0, optic: 0, inn: 0, gl: 0 }, d.at); (d.py || []).forEach((v, q) => { if (PYRS[q]) { PYRS[q].done = !!v; pyrApply(PYRS[q]); } }); if (!net.conn) antiOwn = Array.isArray(d.aw) ? d.aw.filter(w => ANTI_W[w]) : [];
+    labySet(d.lb || null); labyUsed = !!d.lbu; LAKE.wreckOpen = !!d.lkw; if (d.vc && regionBiome[d.vc.r] === 'volcano') volcState = { r: d.vc.r, rp: d.vc.rp ? 1 : 0 }; if (Array.isArray(d.dq)) [deathQ, deathK] = d.dq; reaperSetup(); alienLoad(d.al); implant = d.im || 0; angelLoad(d.ag); if (d.bs) bossSeen = Object.assign({}, d.bs); att = Object.assign({ mag: 0, barrel: 0, optic: 0, inn: 0, gl: 0 }, d.at || {}); gunTier = Math.max(gunTier, d.gt || 0); if ((d.sy || 1) > scy) { scy = d.sy; setBladeLook(); } (d.py || []).forEach((v, q) => { if (PYRS[q]) { PYRS[q].done = !!v; pyrApply(PYRS[q]); } }); if (!net.conn) antiOwn = Array.isArray(d.aw) ? d.aw.filter(w => ANTI_W[w]) : [];
     graceT = 8; stage = 600 - hoardeT < 240 ? 'day' : 600 - hoardeT < 420 ? 'dusk' : 'night';
     if (netRole === 'host' && !given) setTimeout(sendWorld, 300);
     version++; computeFlow(); recount(); updateBuildButtons(); camTarget.set(P.x, 0, P.z); $('bPlant').hidden = true;
@@ -4626,9 +4636,9 @@ function openChest(c) {
 }
 const CANYON_SHOT_G = new THREE.SphereGeometry(0.14, 8, 6), CANYON_SHOT_M = B(0xffb03a);
 function endBonus(won) {
-  if (!inBonus) return; if (BL && BL.tomb) tombEnd(won); if (BL && BL.laby) { labyOnEnd(won); setHidden('bossBar', true); } inBonus = false; const saf = BL && BL.safari, sT = BL ? BL.t : 0; if (saf) { if (safLight) scene.remove(safLight); safCd = 4; }
+  if (!inBonus) return; if (BL && BL.guest) { guestBonusEnd({ x: P.x, z: P.z }); return; } if (BL && BL.tomb) tombEnd(won); if (BL && BL.laby) { labyOnEnd(won); setHidden('bossBar', true); } inBonus = false; const saf = BL && BL.safari, sT = BL ? BL.t : 0; if (saf) { if (safLight) scene.remove(safLight); safCd = 4; }
   for (const z of zombies) scene.remove(z.g); zombies = savedZombies || []; savedZombies = null;
-  for (const sh of BL.shooters) scene.remove(sh.pm.g); scene.remove(BL.group); if (BL.guards) for (const gd of BL.guards) if (gd.pm) scene.remove(gd.pm.g); if (BL.bruceMesh) scene.remove(BL.bruceMesh);
+  for (const sh of BL.shooters) scene.remove(sh.pm.g); scene.remove(BL.group); bonusDispose(BL.group); if (BL.guards) for (const gd of BL.guards) if (gd.pm) scene.remove(gd.pm.g); if (BL.bruceMesh) scene.remove(BL.bruceMesh);
   const freedBruce = BL.freed && won;
   const cx = tc(crystal.i), cz = tc(crystal.j);
   for (const n of npcs) if (n.bonus) { if (n.hired) { n.x = cx + 1.5; n.z = cz + 2; n.hx = n.x; n.hz = n.z; n.bonus = false; n.pm.g.position.set(n.x, 0, n.z); } else { n.dead = true; scene.remove(n.pm.g); } }
@@ -4638,15 +4648,17 @@ function endBonus(won) {
   P.x = BL.ret.x; P.z = BL.ret.z + (BL.ret.z < 0 ? 1.5 : -1.5); if (blocked(P.x, P.z, 0.3, true)) [P.x, P.z] = safeSpot(P.x, P.z); P.vx = P.vz = 0; camTarget.set(P.x, 0, P.z); if (netRole === 'host') { let q = 0; for (const G of liveGuests()) { q++; try { G.conn.send({ t: 'bonusEnd', x: P.x + (q % 2 ? 1.2 : -1.2), z: P.z + 0.4 * q }); } catch (e) { } } } BL = null; setHidden('bonusPill', true);
   if (saf) { if (won) { banner('Escaped'); SFX.levelUp(); } }
   else if (won) { banner('Escaped'); SFX.levelUp(); scrap += 25 + level * 5; }
+  if (netRole === 'host') setTimeout(() => { if (phase === 'live' && !inBonus) for (const G of net.guests.values()) if (!G.inGame && G.conn.open) sendWorld(G); }, 600);
   if (freedBruce && !npcs.some(n => n.heroType === 'bruce' && !n.dead)) { const b = addHero('bruce', cx + 2, cz + 2); b.hired = true; b.mode = 'guard'; setTimeout(() => showLoot('heart', 'Biker Bruce joined', 'He patrols your base', '#ffd166'), 600); }
 }
 function guestBonus(m) {
-  const lv = level; level = m.lv || level; try { labyCK = m.type === 'laby' && m.key < 0; BL = seeded(m.key, () => genBonus(m.type)); } finally { level = lv; } BL.key = m.key; BL.ret = m.ret; buildBonusGeo(m.type); inBonus = true;
+  const lv = level; level = m.lv || level; try { labyCK = m.type === 'laby' && m.key < 0; BL = seeded(m.key, () => genBonus(m.type)); } finally { level = lv; } BL.key = m.key; BL.ret = m.ret; BL.guest = true; buildBonusGeo(m.type); inBonus = true;
   BL.chests = BL.chests.map(([i, j, tier]) => { const cm = makeCrate(); if (tier === 2) { cm.scale.setScalar(1.25); cm.children[0].material = GOLD_M; } cm.position.set(bwx(i), 0, bwz(j)); BL.group.add(cm); return { mesh: cm }; });
   for (const [i, j] of BL.shooters) { const pm = makeNpcMesh('raider'); pm.g.position.set(bwx(i), 3.0, bwz(j)); BL.group.add(pm.g); } setBuild(0); closeTrade(); if (m.type === 'laby') labyBuild(m.lb);
   P.x = bwx(BL.start[0]) + (m.q % 2 ? 0.8 : -0.8); P.z = bwz(BL.start[1]) + 0.3 * m.q; P.vx = P.vz = 0; camTarget.set(P.x, 0, P.z); banner(labyCK && m.type === 'laby' ? 'The Crypt' : BONUS_NAME[m.type] || 'Bonus');
 }
-function guestBonusEnd(m) { if (BL && BL.laby) { setHidden('labyMap', true); setHidden('bossBar', true); } if (BL && BL.group) scene.remove(BL.group); inBonus = false; BL = null; P.x = m.x; P.z = m.z; if (blocked(P.x, P.z, 0.3, true)) [P.x, P.z] = safeSpot(P.x, P.z); P.vx = P.vz = 0; camTarget.set(P.x, 0, P.z); }
+function bonusDispose(g) { if (!g) return; g.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry && o.geometry.dispose) o.geometry.dispose(); }); }
+function guestBonusEnd(m) { if (BL && BL.laby) { setHidden('labyMap', true); setHidden('bossBar', true); } if (BL && BL.group) { scene.remove(BL.group); bonusDispose(BL.group); } inBonus = false; BL = null; P.x = m.x; P.z = m.z; if (blocked(P.x, P.z, 0.3, true)) [P.x, P.z] = safeSpot(P.x, P.z); P.vx = P.vz = 0; camTarget.set(P.x, 0, P.z); }
 function bonusStep(dt) {
   if (BL.safari) { BL.t += dt; const sk = kills - BL.kills0; setText('bonusN', BL.done ? 'Exit open!' : Math.min(100, sk) + ' / 100'); BL.exitRing.visible = !!BL.done; if (!BL.done && sk >= 100) { BL.done = true; const rw = Math.round((120 + 12 * level) * lootK()); scrap += rw; banner('Safari'); SFX.levelUp(); showLoot('gem', '100 zombies down!', '+' + rw + ' scrap · the exit is open', '#8fa8ff'); BL.exitRing.position.set(P.x + 2, 0.1, P.z); } if (safLight) safLight.position.set(P.x, 2.4, P.z);
     if ((BL.sp -= dt) <= 0 && zombies.length < Math.min(110, 34 + BL.t / 5)) { BL.sp = Math.max(0.3, 1.3 - BL.t / 200); for (let tr = 0, got = 0, want = zombies.length < 18 ? 3 : 1; tr < 12 && got < want; tr++) { const an = RND() * 6.283, d = 15 + RND() * 8, x = P.x + Math.cos(an) * d, z = P.z + Math.sin(an) * d; if (bTile(x, z) !== 0) continue;
@@ -4654,7 +4666,7 @@ function bonusStep(dt) {
   else if (BL.laby) { if (!labyStep(dt)) return; }
   if (BL.tomb) tombStep(dt);
   if (BL.ship) shipStep(dt);
-  else { BL.t -= dt; setText('bonusN', fmtT(Math.max(0, Math.ceil(BL.t)))); if (BL.t <= 0) { endBonus(false); return; } }
+  if (!BL.safari && !BL.laby) { BL.t -= dt; if (!BL.ship) setText('bonusN', fmtT(Math.max(0, Math.ceil(BL.t)))); if (BL.t <= 0) { endBonus(false); return; } } /* v1.32: the timer applied to the wrong levels */
   if (!P.dead) updatePlayer(dt);
   for (const n of npcs) if (n.bonus && n.hero && !n.dead && !heroHid(n) && !(n.hired && n.mode !== 'follow')) { try { heroAI(n, dt, Math.hypot(P.x - n.x, P.z - n.z)); } catch (e) { } }
   if (((!BL.safari && !BL.laby && !BL.ship) || BL.done) && [P, ...(netRole === 'host' ? liveGuests() : [])].some(q => q.hp !== 0 && Math.hypot(q.x - BL.exitRing.position.x, q.z - BL.exitRing.position.z) < 0.9)) { endBonus(true); return; }
@@ -5243,7 +5255,7 @@ function alienTick(dt) {
   if ((AL.netT -= dt) <= 0 && netRole === 'host') { AL.netT = 0.1; netSend({ t: 'al', k: 'sc', a: AL.saucers.map(s => [s.id, +s.x.toFixed(2), +s.y.toFixed(2), +s.z.toFixed(2), s.mode === 'beam' ? 1 : 0, s.rare ? 1 : 0]) }); }
 }
 function alienGuestRecv(m) {
-  if (m.k === 'st') { const was = AL.st; AL.st = m.st; AL.dead = !!m.dd; AL.t = m.tt; AL.x = m.x; AL.z = m.z; AL.r = m.r; if (m.st === 4 && was !== 4) { alienEnsureShip(); AL.ms.position.set(AL.x, 2.45, AL.z); AL.ms.userData.legs.forEach(l => { l.scale.y = 1; }); shipRamp(); banner('THE MOTHERSHIP HAS LANDED', 'Aliens and probed zombies will join every horde now', 4); shake = 1; } if (m.st === 2 && was < 2) banner('A MOTHERSHIP!', '', 3); if (m.st === 1 && was === 0) AL.t = m.tt; }
+  if (m.k === 'st') { const was = AL.st; AL.st = m.st; AL.dead = !!m.dd; AL.t = m.tt; AL.x = m.x; AL.z = m.z; AL.r = m.r; if (m.st === 4 && was !== 4) { alienEnsureShip(); AL.ms.position.set(AL.x, 2.45, AL.z); AL.ms.userData.legs.forEach(l => { l.scale.y = 1; }); shipRamp(); shake = 1; } if (m.st === 1 && was === 0) AL.t = m.tt; }
   else if (m.k === 'sc') { const seen = new Set(); for (const [id, x, y, z, b, r] of m.a) { seen.add(id); let s = AL.saucers.find(o => o.id === id); if (!s) { s = { id, x, y, z, tx: x, ty: y, tz: z, rare: !!r, m: saucerMesh(!!r) }; scene.add(s.m); AL.saucers.push(s); } s.tx = x; s.ty = y; s.tz = z; s.mode = b ? 'beam' : 'seek'; setBeam(s, !!b); } AL.saucers = AL.saucers.filter(s => { if (seen.has(s.id)) return true; scene.remove(s.m); return false; }); }
   else if (m.k === 'zap') zap(m.a[0], 0.75, m.a[1], m.a[2], m.a[3], 0x7dff9a, 0.1);
   else if (m.k === 'abd') abductLocal(m.x, m.z);
@@ -6150,7 +6162,7 @@ function spawnGunslinger() {
 }
 // v1.28 gun attachments: the bow/gun path has unlimited ammo but magazines and a 2s reload; attachments drop from bosses, golden zombies and the arms dealer
 let att = { mag: 0, barrel: 0, optic: 0, inn: 0, gl: 0 }, magN = -1, relT = 0;
-const MAG_BASE = [6, 10, 6, 30, 24, 4], magCap = () => Math.round(MAG_BASE[gunTier] * (att.mag ? 1.6 : 1));
+const MAG_BASE = [6, 10, 6, 30, 24, 6], magCap = () => Math.round(MAG_BASE[gunTier] * (att.mag ? 1.6 : 1));
 const ATT_INFO = { mag: ['Extended mag', '60% more shots before reloading'], barrel: ['Extended barrel', 'Shots fly 30% further'], optic: ['Optics', 'Tighter spread. Stand still and you lead moving zombies'], inn: ['Upgraded internals', 'Fires 28% faster'], gl: ['Grenade launcher', 'Your 8-hit combo fires an exploding grenade instead of the beam'] };
 function attGive() { const miss = Object.keys(ATT_INFO).filter(k => !att[k]); if (!miss.length || !bowOwned) return false; const k = miss[(RND() * miss.length) | 0]; att = Object.assign({}, att, { [k]: 1 }); showLoot('gem', ATT_INFO[k][0] + '!', ATT_INFO[k][1], '#5fd4ff'); if (!guestCtx) gotItem(); return true; }
 function startReload() { if (relT > 0) return; relT = 2; if (!guestCtx) { tone({ type: 'square', f: 300, f2: 200, t: 0.05, v: 0.04 }); tone({ type: 'square', f: 500, f2: 700, t: 0.05, v: 0.04, delay: 1.85 }); } }
@@ -6167,7 +6179,7 @@ const bowMesh = new THREE.Group(), flamerMesh = new THREE.Group();
 $('bagWpn').addEventListener('pointerdown', e => { const sl = e.target.closest('.wslot'); if (!sl) return; e.stopPropagation(); e.preventDefault(); if (wOwned(sl.dataset.w)) { weapon = sl.dataset.w; wallSwap = false; SFX.click(); renderBag(); } });
 function cycleWeapon() { let k = WEAPONS.indexOf(weapon); for (let q = 1; q <= WEAPONS.length; q++) { const w = WEAPONS[(k + q) % WEAPONS.length]; if (wOwned(w)) { weapon = w; wallSwap = false; break; } } SFX.click(); if (!$('bag').hidden) renderBag(); }
 const W_ICON = { staff: '<path d="M6 21 L15 8" stroke="#8a6a3e" stroke-width="2.2" stroke-linecap="round"/><path d="M17 2 L13 9 H17 L12 16" stroke="#bfe6ff" stroke-width="2" fill="none" stroke-linejoin="round"/>', curse: '<ellipse cx="12" cy="17" rx="9" ry="3.5" fill="#d9b36a"/><path d="M12 3 L14 11 L12 9 L10 11 Z" fill="#22201f"/><circle cx="12" cy="6" r="1" fill="#ffd166"/>', liberty: '<rect x="3" y="9" width="12" height="6" rx="1" fill="#3a6ae0"/><rect x="14" y="10" width="8" height="4" fill="#e0303a"/><rect x="5" y="11" width="8" height="2" fill="#fff"/>', trident: '<path d="M12 22 V7" stroke="#e2b13a" stroke-width="2"/><path d="M7 3 V8 Q12 11 17 8 V3 M12 2 V8" stroke="#e2b13a" stroke-width="2" fill="none"/>', scythe: '<path d="M5 20 L15 6" stroke="#fff8ec" stroke-width="2.4" stroke-linecap="round"/><path d="M13 4 Q21 3 22 11 Q18 7 13 8 Z" fill="#fff8ec"/>', bow: '<path d="M7 3 Q20 12 7 21" stroke="#e9c35a" stroke-width="2.4" fill="none"/><path d="M7 3 V21" stroke="#fff8ec" stroke-width="1"/><path d="M4 12 H19 M16 9 L19 12 L16 15" stroke="#fff8ec" stroke-width="1.8" fill="none"/>', minigun: '<rect x="3" y="9" width="12" height="6" rx="1" fill="#8c949c"/><rect x="14" y="10" width="8" height="4" fill="#2a2326"/>', flamer: '<rect x="3" y="8" width="7" height="8" rx="2" fill="#c0392b"/><rect x="10" y="10.5" width="6" height="3" fill="#4a4f55"/><path d="M16 12 Q20 7 22 12 Q20 17 16 12 Z" fill="#ff9f43"/>', molotov: '<rect x="9" y="9" width="7" height="12" rx="2" fill="#5a8f4a"/><rect x="11" y="5" width="3" height="5" fill="#5a8f4a"/><path d="M12.5 1 Q15 4 12.5 6 Q10 4 12.5 1 Z" fill="#ff9f43"/>' , g1: '<rect x="4" y="9" width="12" height="4" rx="1" fill="#c9c2b4"/><path d="M5 13 L4 19 H8 L9 13 Z" fill="#8a5a3a"/>', g2: '<rect x="2" y="10" width="19" height="3.5" rx="1" fill="#8c949c"/><path d="M5 13 L3 19 H7 L9 13 Z" fill="#8a5a3a"/>', g3: '<rect x="3" y="9" width="15" height="4" rx="1" fill="#2a2326" stroke="#c9c2b4"/><rect x="9" y="13" width="3" height="7" fill="#c9c2b4"/>', g4: '<rect x="2" y="9" width="20" height="4" rx="1" fill="#5a6b3a"/><path d="M5 13 L4 19 H8 L9 13 Z" fill="#5a6b3a"/><rect x="11" y="13" width="3" height="5" fill="#2a2326"/>'};
-const GUNS = [null, { n: 'Pistol', rate: 0.3, dmg: 46, k: 1, sp: 0.04, life: 0.4, len: 0.22 }, { n: 'Shotgun', rate: 0.72, dmg: 24, k: 6, sp: 0.55, life: 0.3, len: 0.42 }, { n: 'SMG', rate: 0.085, dmg: 16, k: 1, sp: 0.11, life: 0.5, len: 0.34 }, { n: 'Assault rifle', rate: 0.12, dmg: 28, k: 1, sp: 0.05, life: 0.65, len: 0.5, pierce: 1 }, { n: 'Goblin hand-cannon', rate: 0.62, dmg: 80, k: 1, sp: 0.03, life: 0.6, len: 0.55, boom: 1.9 }];
+const GUNS = [null, { n: 'Pistol', rate: 0.3, dmg: 46, k: 1, sp: 0.04, life: 0.4, len: 0.22 }, { n: 'Shotgun', rate: 0.72, dmg: 24, k: 6, sp: 0.55, life: 0.3, len: 0.42 }, { n: 'SMG', rate: 0.085, dmg: 24, k: 1, sp: 0.11, life: 0.5, len: 0.34 }, { n: 'Assault rifle', rate: 0.12, dmg: 36, k: 1, sp: 0.05, life: 0.65, len: 0.5, pierce: 1 }, { n: 'Goblin hand-cannon', rate: 0.62, dmg: 120, k: 1, sp: 0.03, life: 0.6, len: 0.55, boom: 1.9 }];
 const pewMesh = new THREE.Group(); { const body = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.11, 1), mat.metalDark), grip = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.16, 0.08), M(0x5a3a22)); grip.position.set(0, -0.1, -0.2); pewMesh.add(body, grip); pewMesh.userData.body = body; pewMesh.position.set(0.3, 0.02, 0.3); pewMesh.visible = false; player.roll.add(pewMesh); }
 const molMesh = new THREE.Group(); { const bt = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.16, 3, 6), M(0x5a8f4a)), fl = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 6), new THREE.MeshBasicMaterial({ color: 0xffb03a })); fl.position.y = 0.2; molMesh.add(bt, fl); molMesh.userData.fl = fl; molMesh.position.set(0.32, 0.1, 0.18); molMesh.visible = false; player.roll.add(molMesh); }
 const molRet = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.95, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.7, depthWrite: false })); molRet.visible = false; scene.add(molRet);
@@ -6896,7 +6908,7 @@ function recruitAI(n, dt) {
 }
 function raidAI(n, dt, dp) {
   const RC = crystalFor(n.x, n.z), cx = tc(RC.i), cz = tc(RC.j), i = tt(n.x), j = tt(n.z), cell = inb(i, j) ? idx(i, j) : -1;
-  if (cell >= 0 && grid[cell] === PIT && fill[cell] < CAP && (n.x - tc(i)) ** 2 + (n.z - tc(j)) ** 2 < 0.15) { fill[cell] = Math.min(CAP, fill[cell] + 1); setPitVisual(cell); SFX.pitFall(fill[cell]); n.hp = 0; n.hitCd = 0; hitNpc(n, 1, 0, 0); if (fill[cell] >= CAP) { version++; computeFlow(); } return; }
+  if (cell >= 0 && grid[cell] === PIT && fill[cell] < CAP && (n.x - tc(i)) ** 2 + (n.z - tc(j)) ** 2 < 0.15) { fill[cell] = Math.min(CAP, fill[cell] + 1); setPitVisual(cell); SFX.pitFall(fill[cell]); n.hp = 0; n.hitCd = 0; hitNpc(n, 1, 0, 0); if (fill[cell] >= CAP) { version++; flowDirty = true; } return; }
   let tx, tz; const dc = Math.hypot(cx - n.x, cz - n.z);
   if (!P.onWall && dp < 4.5) { tx = P.x; tz = P.z; if (dp < 0.9 && n.cd <= 0) { n.cd = 1.1; hurtPlayer(12); n.pm.inner.rotation.x = 0.5; } }
   else if (dc < 1.25) { tx = n.x; tz = n.z; RC.hp -= 7 * dt; RC.hitT = 0.15; if (RC.hp <= 0) { crystalFell(RC); return; } }
@@ -7641,7 +7653,7 @@ function pitLand(n) {
   if (netRole === 'guest') netSend({ t: 'pitland', n }); else pitEmpty(n);
 }
 function pitEmpty(n) {
-  const f = fill[n]; if (!f || grid[n] !== PIT) return; fill[n] = 0; setPitVisual(n); if (f >= CAP) { version++; computeFlow(); } const v = f * 2; scrap += v; floater(tc(n % N), tc((n / N) | 0), '+' + v + ' · pit emptied!', '#ffe066'); SFX.coins(Math.min(8, f + 2));
+  const f = fill[n]; if (!f || grid[n] !== PIT) return; fill[n] = 0; setPitVisual(n); if (f >= CAP) { version++; flowDirty = true; } const v = f * 2; scrap += v; floater(tc(n % N), tc((n / N) | 0), '+' + v + ' · pit emptied!', '#ffe066'); SFX.coins(Math.min(8, f + 2));
 }
 function pitOut(dx, dz) {
   const st = P.pitStuck; if (!st) return; const ci = st.n % N, cj = (st.n / N) | 0, ax = Math.abs(dx) >= Math.abs(dz), D = [ax ? [Math.sign(dx) || 1, 0] : [0, Math.sign(dz) || 1], [1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -7854,7 +7866,7 @@ function updateExtras(dt) {
     if (u.ring.material.opacity > 0) { u.ring.scale.multiplyScalar(1 + dt * 8); u.ring.material.opacity -= dt * 1.5; if (u.ring.scale.x > 3.5) u.ring.material.opacity = 0; } }
   updFlames(dt); antiTick(dt); lakeTick(dt); volcTick(dt); alienTick(dt); reloadTick(dt); updLockRing(); updateScatter(); updateUpgradeLooks(); if (phase !== 'live') return;
   if ((pitCacheT -= dt) <= 0) { pitCacheT = 1; pitCache = []; for (let n = 0; n < N * N; n++) if (grid[n] === PIT) pitCache.push(n); }
-  if (lavaPits && (lavaT -= dt) <= 0) { lavaT = 2.5; for (const n of pitCache) if (fill[n] > 0) { fill[n]--; setPitVisual(n); burst(tc(n % N), 0.1, tc((n / N) | 0), mat.lava, 3, 1); if (fill[n] === CAP - 1) { version++; computeFlow(); } } }
+  if (lavaPits && (lavaT -= dt) <= 0) { lavaT = 2.5; for (const n of pitCache) if (fill[n] > 0) { fill[n]--; setPitVisual(n); burst(tc(n % N), 0.1, tc((n / N) | 0), mat.lava, 3, 1); if (fill[n] === CAP - 1) { version++; flowDirty = true; } } }
   if ((dropT -= dt) <= 0) { dropT = 300; crystalDrop(); }
   updateHeli(dt);
   if ((dogT -= dt) <= 0) { dogT = 1; if (phase === 'live' && !inBonus && RND() < 0.01) { const rb = regionBiome[regionAt(tt(P.x), tt(P.z))]; if (rb === 'forest' && pets.filter(q => q.kind === 'dog' && !q.tamed && !q.dead).length < 2) { for (let q = 0; q < 12; q++) { const a = RND() * 6.28, d = 10 + RND() * 8, x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d; if (inb(tt(x), tt(z)) && !blocked(x, z, 0.3, true) && grid[idx(tt(x), tt(z))] === EMPTY) { addPet('dog', x, z); break; } } } } }
@@ -8247,7 +8259,7 @@ function updateZombies(dt) {
   for (let a = 0; a < zombies.length; a++) {
     const z = zombies[a]; if (z.dead || z.abd) continue; if (z.boss && z.btype && !inBonus) { bossTick(z, dt); if (z.charge || z.dead) continue; }
     if (!isFinite(z.x) || !isFinite(z.z)) { z.dead = true; scene.remove(z.g); if (z.hoarde && hoardeOn) hoardeLeft--; continue; }
-    if (z.fly) { const f = z.fly; f.t += dt / (f.dur || 0.9); const k = Math.min(1, f.t); z.x = f.x0 + (f.x1 - f.x0) * k; z.z = f.z0 + (f.z1 - f.z0) * k; z.g.position.set(z.x, Math.sin(k * Math.PI) * (f.h || 3.2), z.z); z.g.rotation.x += dt * 9; if (k >= 1) { z.fly = null; z.g.rotation.x = 0; z.dazeT = time + 2.5; if (!z.boss) burst(z.x, 1, z.z, mat.hat, 4, 1.2); if (f.ramp !== undefined) { if (grid[f.ramp] === PIT && fill[f.ramp] < CAP && !inBonus) { rampSlam(z, f.ramp); continue; } } { const cn = inb(tt(z.x), tt(z.z)) ? idx(tt(z.x), tt(z.z)) : -1; if (cn >= 0 && grid[cn] === CANYON && !inBonus) { canyonFall(cn); killZombie(z, 'pit'); continue; } if (cn >= 0 && grid[cn] === PIT && fill[cn] >= CAP && !inBonus && (z.bnc || 0) < time) { z.bnc = time + 2; const bx = f.x1 - f.x0, bz = f.z1 - f.z0, bl = Math.hypot(bx, bz) || 1; let ti = -1, tj = -1; for (let q = 3; q >= 1; q--) { const a = tt(z.x + bx / bl * q), b = tt(z.z + bz / bl * q); if (!inb(a, b)) continue; const m = idx(a, b); if (zPass(m) && grid[m] !== JUMPPAD && grid[m] !== GRAVPAD && !(grid[m] === PIT && fill[m] >= CAP)) { ti = a; tj = b; break; } } if (ti >= 0) { z.fly = { x0: z.x, z0: z.z, x1: tc(ti), z1: tc(tj), t: 0 }; tone({ type: 'sine', f: 180, f2: 700, t: 0.14, v: 0.12 }); tone({ type: 'sine', f: 700, f2: 300, t: 0.18, v: 0.08, delay: 0.14 }); if (gate('pitboing', 1500)) floater(z.x, z.z, 'Boing!', '#ffe066'); continue; } } } burst(z.x, 0.2, z.z, mat.dirt || mat.white, 6, 2); let pn = -1; for (let dj = -1; dj <= 1 && pn < 0; dj++) for (let di = -1; di <= 1; di++) { const a = tt(z.x) + di, b = tt(z.z) + dj; if (!inb(a, b)) continue; const m = idx(a, b); if (grid[m] === PIT && fill[m] < CAP && Math.hypot(tc(a) - z.x, tc(b) - z.z) < 1.0) { pn = m; break; } } if (pn >= 0 && z.kind !== 'jumper') { z.x = tc(pn % N); z.z = tc((pn / N) | 0); fill[pn] = Math.min(CAP, fill[pn] + (z.kind === 'brute' ? 2 : 1)); setPitVisual(pn); killZombie(z, 'pit'); SFX.pitFall(fill[pn]); if (fill[pn] >= CAP) { version++; computeFlow(); } } else hitZombie(z, 8 + level, 0, 0, 'boom'); } continue; }
+    if (z.fly) { const f = z.fly; f.t += dt / (f.dur || 0.9); const k = Math.min(1, f.t); z.x = f.x0 + (f.x1 - f.x0) * k; z.z = f.z0 + (f.z1 - f.z0) * k; z.g.position.set(z.x, Math.sin(k * Math.PI) * (f.h || 3.2), z.z); z.g.rotation.x += dt * 9; if (k >= 1) { z.fly = null; z.g.rotation.x = 0; z.dazeT = time + 2.5; if (!z.boss) burst(z.x, 1, z.z, mat.hat, 4, 1.2); if (f.ramp !== undefined) { if (grid[f.ramp] === PIT && fill[f.ramp] < CAP && !inBonus) { rampSlam(z, f.ramp); continue; } } { const cn = inb(tt(z.x), tt(z.z)) ? idx(tt(z.x), tt(z.z)) : -1; if (cn >= 0 && grid[cn] === CANYON && !inBonus) { canyonFall(cn); killZombie(z, 'pit'); continue; } if (cn >= 0 && grid[cn] === PIT && fill[cn] >= CAP && !inBonus && (z.bnc || 0) < time) { z.bnc = time + 2; const bx = f.x1 - f.x0, bz = f.z1 - f.z0, bl = Math.hypot(bx, bz) || 1; let ti = -1, tj = -1; for (let q = 3; q >= 1; q--) { const a = tt(z.x + bx / bl * q), b = tt(z.z + bz / bl * q); if (!inb(a, b)) continue; const m = idx(a, b); if (zPass(m) && grid[m] !== JUMPPAD && grid[m] !== GRAVPAD && !(grid[m] === PIT && fill[m] >= CAP)) { ti = a; tj = b; break; } } if (ti >= 0) { z.fly = { x0: z.x, z0: z.z, x1: tc(ti), z1: tc(tj), t: 0 }; tone({ type: 'sine', f: 180, f2: 700, t: 0.14, v: 0.12 }); tone({ type: 'sine', f: 700, f2: 300, t: 0.18, v: 0.08, delay: 0.14 }); if (gate('pitboing', 1500)) floater(z.x, z.z, 'Boing!', '#ffe066'); continue; } } } burst(z.x, 0.2, z.z, mat.dirt || mat.white, 6, 2); let pn = -1; for (let dj = -1; dj <= 1 && pn < 0; dj++) for (let di = -1; di <= 1; di++) { const a = tt(z.x) + di, b = tt(z.z) + dj; if (!inb(a, b)) continue; const m = idx(a, b); if (grid[m] === PIT && fill[m] < CAP && Math.hypot(tc(a) - z.x, tc(b) - z.z) < 1.0) { pn = m; break; } } if (pn >= 0 && z.kind !== 'jumper') { z.x = tc(pn % N); z.z = tc((pn / N) | 0); fill[pn] = Math.min(CAP, fill[pn] + (z.kind === 'brute' ? 2 : 1)); setPitVisual(pn); killZombie(z, 'pit'); SFX.pitFall(fill[pn]); if (fill[pn] >= CAP) { version++; flowDirty = true; } } else hitZombie(z, 8 + level, 0, 0, 'boom'); } continue; }
     if (!z.boss && !z.gold && z.kind !== 'brute') { const gi = tt(z.x), gj = tt(z.z); if (inb(gi, gj)) { const gn = idx(gi, gj), gv = grid[gn] === GRAVPAD; if ((gv || grid[gn] === JUMPPAD) && (z.padCd || 0) < time) { let d; if (gv) d = padDir.get(gn) || [0, 1]; else { const C0 = crystalFor(z.x, z.z), ddx = C0.i - gi, ddj = C0.j - gj, dl = Math.hypot(ddx, ddj) || 1; d = [ddx / dl, ddj / dl]; } const D = gv ? 6 : 4; let ti = gi, tj = gj; for (let q = D; q >= 1; q--) { const a = Math.round(gi + d[0] * q), b = Math.round(gj + d[1] * q); if (inb(a, b) && ((grid[idx(a, b)] === CANYON && z.kind === 'walker') || (zPass(idx(a, b)) && grid[idx(a, b)] !== JUMPPAD && grid[idx(a, b)] !== GRAVPAD))) { ti = a; tj = b; break; } } ti = Math.max(2, Math.min(N - 3, ti)); tj = Math.max(2, Math.min(N - 3, tj)); z.fly = { x0: z.x, z0: z.z, x1: tc(ti), z1: tc(tj), t: 0 }; z.padWise = true; z.padCd = time + 2; if (gate('grav', 120)) tone({ type: SQ, f: 200, f2: 900, t: 0.2, v: 0.06 }); continue; } } }
     if (phase === 'live' && !inBonus && !z.boss && !z.gold && !(z.held > 0) && !z.inPit && !z.under && !z.frozen && (z.stkC = (z.stkC ?? 3) - dt) <= 0) { z.stkC = 3; const mv = Math.hypot(z.x - (z.stX ?? 1e9), z.z - (z.stZ ?? 1e9)); z.stX = z.x; z.stZ = z.z; const zi = tt(z.x), zj = tt(z.z); let chew = false; for (const [di, dj] of D8) { const a = zi + di, b = zj + dj; if (inb(a, b) && built[idx(a, b)] && SOLID_Z[grid[idx(a, b)]]) { chew = true; break; } } const C1 = crystalFor(z.x, z.z);
       if (mv < 0.6 && !chew && Math.hypot(z.x - tc(C1.i), z.z - tc(C1.j)) > 2.5) z.stkT = (z.stkT || 0) + 3; else z.stkT = 0;
@@ -8284,7 +8296,7 @@ function updateZombies(dt) {
     }
     if (n >= 0 && z.kind !== 'jumper' && !z.boss && grid[n] === PIT && fill[n] < CAP && (z.x - tc(i)) ** 2 + (z.z - tc(j)) ** 2 < (z.kind === 'brute' ? 0.3 : 0.12)) {
       fill[n] = Math.min(CAP, fill[n] + (z.kind === 'brute' ? 2 : 1)); setPitVisual(n); killZombie(z, 'pit'); SFX.pitFall(fill[n]);
-      if (fill[n] >= CAP) { version++; computeFlow(); tip('Pit full! Swing at it to harvest.', 'full'); }
+      if (fill[n] >= CAP) { version++; flowDirty = true; tip('Pit full! Swing at it to harvest.', 'full'); }
       continue;
     }
     let tx, tz; const dcx = cx - z.x, dcz = cz - z.z, dc = Math.hypot(dcx, dcz);
@@ -8311,7 +8323,7 @@ function updateZombies(dt) {
       if (npcs.length && (z.npcT = (z.npcT || 0) - dt) <= 0) { z.npcT = 0.5; z.npc = null; let nb = Math.min(2, dp); for (const nn of npcs) { if (nn.dead || nn.down > 0 || nn.jump || nn.seat || heroHid(nn)) continue; const d = Math.hypot(nn.x - z.x, nn.z - z.z) - (nn.heroType === 'henry' && nn.hired ? 4 : (nn.camp || nn.campR) && !nn.leaving ? 4 : 0); if (d < nb) { nb = d; z.npc = nn; } } }
       if (z.npc && !z.npc.dead) { const nx = z.npc.x - z.x, nz = z.npc.z - z.z, nd = Math.hypot(nx, nz) || 1; tx = nx / nd; tz = nz / nd; if (nd < 0.8 && z.hitCd <= 0) { z.hitCd = 0.9; npcHurt(z.npc, z.dmg); if (z.npc.heroType === 'ian') { z.frozen = 5; burst(z.x, 0.7, z.z, mat.ice, 6, 2); } } }
       else if (dp < 0.72 + (z.kind === 'brute' ? 0.2 : 0) && z.hitCd <= 0 && !T.onWall && !(T === P && P.mount && P.mount.fly)) { z.hitCd = 0.9; if (T === P) hurtPlayer(z.dmg); else remoteHurt(T, z.dmg); }
-      if (T === P && P.onWall && dp < 1.35) { if (z.hitCd <= 0 && !P.dead) { z.hitCd = 0.9; hurtPlayer(z.dmg * 0.5, true); if (z.kind === 'brute') { knockOffWall(z); continue; } } damageWall(idx(tt(P.x), tt(P.z)), (z.kind === 'brute' ? 30 : 7) * dt); if (spikedWalls) { z.hp -= 18 * dt * dazeK(z); if (z.hp <= 0) killZombie(z, 'spike'); } tip("They're chewing your wall! Move or repair.", 'chew'); }
+      if (T === P && P.onWall && dp < 1.35) { if (z.hitCd <= 0 && !P.dead) { z.hitCd = 0.9; hurtPlayer(z.dmg * 0.5, true); if (z.kind === 'brute') { knockOffWall(z); continue; } } damageWall(idx(tt(P.x), tt(P.z)), (z.kind === 'brute' ? 30 : 7) * dt); if (spikedWalls) { z.hp -= (18 + 2 * level) * dt * dazeK(z); if (z.hp <= 0) killZombie(z, 'spike'); } tip("They're chewing your wall! Move or repair.", 'chew'); }
       if (z.kind === 'boomer') {
         z.sack.scale.setScalar(1 + Math.sin(time * 9 + z.seed) * 0.15);
         if ((z.wsT = (z.wsT || 0) - dt) <= 0) { z.wsT = 0.5; z.wt = -1; let bd = 26; for (let jj = j - 5; jj <= j + 5; jj++) for (let ii = i - 5; ii <= i + 5; ii++) { if (!inb(ii, jj)) continue; const m = idx(ii, jj); if (grid[m] === WALL && built[m]) { const d = (ii - i) ** 2 + (jj - j) ** 2; if (d < bd) { bd = d; z.wt = m; } } } }
@@ -8326,7 +8338,7 @@ function updateZombies(dt) {
         const bx = dcx / dc, bz = dcz / dc, pi2 = tt(z.x + bx * 0.75), pj2 = tt(z.z + bz * 0.75);
         if (inb(pi2, pj2)) {
           const tn = idx(pi2, pj2), g = grid[tn];
-          if (g === WALL || g === HAY) { damageWall(tn, (z.boss ? 110 : 30) * dt); tx = bx * 0.05; tz = bz * 0.05; if (spikedWalls) { z.hp -= 18 * dt; if (z.hp <= 0) killZombie(z, 'spike'); } }
+          if (g === WALL || g === HAY) { damageWall(tn, (z.boss ? 110 : 30) * dt); tx = bx * 0.05; tz = bz * 0.05; if (spikedWalls) { z.hp -= (18 + 2 * level) * dt; if (z.hp <= 0) killZombie(z, 'spike'); } }
           else if (!SOLID_Z[g] && dc < 14 && bruteLine(z.x, z.z, cx, cz)) { tx = bx; tz = bz; }
         }
       }
@@ -8407,7 +8419,7 @@ function updateBase(dt) {
     pulseT -= dt;
     if (pulseT <= 0) {
       pulseT = 8; const cx = tc(crystal.i), cz = tc(crystal.j); let hitAny = false;
-      for (const z of zombies) { const d = Math.hypot(z.x - cx, z.z - cz); if (d < 3.2) { hitZombie(z, 30, (z.x - cx) / (d || 1) * 2, (z.z - cz) / (d || 1) * 2, 'boom'); hitAny = true; } }
+      for (const z of zombies) { const d = Math.hypot(z.x - cx, z.z - cz); if (d < 3.2) { hitZombie(z, 30 + 6 * level, (z.x - cx) / (d || 1) * 2, (z.z - cz) / (d || 1) * 2, 'boom'); hitAny = true; } }
       pulseRing.position.set(cx, 0.3, cz); pulseRing.scale.setScalar(0.2); pulseRing.material.opacity = 0.7; pulseRing.visible = true;
       tone({ type: SQ, f: 220, f2: 880, t: 0.15, v: hitAny ? 0.08 : 0.04 });
     }
@@ -8798,7 +8810,7 @@ function frame(now) {
   if (!isFinite(scrap)) scrap = 0; if (!isFinite(charge)) charge = 0;
   if (!isFinite(P.x) || !isFinite(P.z)) { P.x = tc(crystal.i); P.z = tc(crystal.j) + 1.5; P.vx = P.vz = 0; P.ax = 0; P.az = 1; P.face = 0; camTarget.set(P.x, 0, P.z); }
   if (!isFinite(camTarget.x) || !isFinite(camTarget.z)) camTarget.set(P.x, 0, P.z);
-  const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; if (raw > 0 && raw < 1) BUGFPS = BUGFPS * 0.95 + 0.05 / raw; time += dt; if (raw < 1) adaptQuality(raw);
+  const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; if (raw > 0 && raw < 1) BUGFPS = BUGFPS * 0.95 + 0.05 / raw; if (!(quitPause && !hostHasGuests() && netRole !== 'guest')) time += dt; if (raw < 1) adaptQuality(raw);
   if (spinAim && (spinAimT += dt) > 4) setSpinAim(false);
   { const mh = $('menu').hidden; if (hudCache.mm !== mh) { hudCache.mm = mh; $('bMusic').hidden = mh; if (musBus && ac) musBus.gain.setTargetAtTime(menuMusicOff() ? 0 : 1, ac.currentTime, 0.1); } }
   updateGuide(dt);
