@@ -652,7 +652,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.39</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.40</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -1033,11 +1033,11 @@ let tipTimer = 0;
 function tip(text, key) {
   if (/scrap/i.test(text) && !key) { const sp = $('scrap').closest('.pill'); if (sp) { sp.classList.remove('nope'); void sp.offsetWidth; sp.classList.add('nope'); } }
 }
-let bannerTimer = 0, overGuest = false, bossSpawning = false; /* overGuest (v1.32): a guest's game over, kept after the host's connection closes */
-const BANNER_OK = /^(Zombie orcs|THE ORCS|The gate is open|Puzzle solved|The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Protect your crystal|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|.* is enraged|The shield is back|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|Something cold waits|Something huge|A MOTHERSHIP|THE MOTHERSHIP HAS LANDED|The mothership is coming down|A rocket was shot down|A strange purple saucer|ABDUCTED|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Knocked out|The land has shifted|Labyrinth|The Crypt|Pyramid tomb|Old mine shaft|The mothership|The crypt is open|Signal sent|Shark!)/;
+let bannerTimer = 0, overGuest = false, bossSpawning = false, crysBoom = null; /* overGuest (v1.32): a guest's game over, kept after the host's connection closes */
+const BANNER_OK = /^(Zombie orcs|THE ORCS|The gate is open|Puzzle solved|The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Protect your crystal|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|.* is enraged|The shield is back|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|Something cold waits|Something huge|A MOTHERSHIP|THE MOTHERSHIP HAS LANDED|The mothership is coming down|A rocket was shot down|A strange purple saucer|ABDUCTED|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Knocked out|The land has shifted|Labyrinth|The Crypt|Pyramid tomb|Old mine shaft|The mothership|The crypt is open|Signal sent|Shark!|THE CRYSTAL SHATTERED)/;
 const BANNER_SUB = /^(Zombie orcs|THE ORCS|The gate is open|Puzzle solved|Horde in|The host left|Protect your crystal|Safari|Stealth|All quiet|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|THE MOTHERSHIP HAS LANDED|A strange purple saucer|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Labyrinth|The Crypt|Pyramid tomb|The mothership|The crypt is open|Signal sent|A rocket was shot down|A MOTHERSHIP)/;
 const BANNER_MINE = /^(YOU ARE DEATH|ABDUCTED|You came back|The Grim Scythe|25 orc souls|Knocked out|Level \d|DEV)/;
-function banner(text, sub, len) { if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; if (netRole === 'host' && !guestCtx && !BANNER_MINE.test(text)) netSend({ t: 'bn', a: [text, sub || '', len || 0] }); const hs = BANNER_SUB.test(text); $('bannerT').textContent = text; $('bannerS').textContent = hs ? (sub || '') : ''; $('banner').classList.add('show'); bannerTimer = Math.min(hs && sub ? 3.6 : 2.2, len || 1.4); }
+function banner(text, sub, len) { if (crysBoom && text !== 'THE CRYSTAL SHATTERED') return; if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; if (netRole === 'host' && !guestCtx && !BANNER_MINE.test(text)) netSend({ t: 'bn', a: [text, sub || '', len || 0] }); const hs = BANNER_SUB.test(text); $('bannerT').textContent = text; $('bannerS').textContent = hs ? (sub || '') : ''; $('banner').classList.add('show'); bannerTimer = Math.min(hs && sub ? 3.6 : 2.2, len || 1.4); }
 function floater(x, z, text, color) {
   if (guestCtx) { try { guestCtx.conn.send({ t: 'fl', x: +x.toFixed(2), z: +z.toFixed(2), s: String(text), c: color || '' }); } catch (e) { } return; }
   const el = document.createElement('div'); el.className = 'floater'; el.textContent = text;
@@ -1092,7 +1092,7 @@ const gates = {};
 function gate(name, ms) { const t = performance.now(); if (gates[name] && t - gates[name] < ms) return false; gates[name] = t; return true; }
 function env(g, at, v, a, d) { g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(Math.max(v, 0.0002), at + a); g.gain.exponentialRampToValueAtTime(0.0001, at + a + d); }
 function tone({  type = 'sine', f = 440, f2 = 0, t = 0.15, v = 0.3, a = 0.004, delay = 0, pan = 0, vib = 0 }) {
-  if (!ac || muted || attract) return; const at = ac.currentTime + delay;
+  if (!ac || muted || attract) return; v *= sndK; if (v < 0.0005) return; const at = ac.currentTime + delay;
   const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, at);
   if (f2) o.frequency.exponentialRampToValueAtTime(f2, at + a + t);
   if (vib) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = vib; lg.gain.value = f * 0.04; l.connect(lg); lg.connect(o.frequency); l.start(at); l.stop(at + a + t + 0.05); }
@@ -1101,12 +1101,16 @@ function tone({  type = 'sine', f = 440, f2 = 0, t = 0.15, v = 0.3, a = 0.004, d
   o.start(at); o.stop(at + a + t + 0.05);
 }
 function noise({ t = 0.2, v = 0.3, f = 1200, f2 = 0, q = 1, type = 'bandpass', a = 0.004, delay = 0 }) {
-  if (!ac || muted || attract) return; const at = ac.currentTime + delay;
+  if (!ac || muted || attract) return; v *= sndK; if (v < 0.0005) return; const at = ac.currentTime + delay;
   const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
   s.buffer = noiseBuf; s.playbackRate.value = 1; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, at);
   if (f2) fl.frequency.exponentialRampToValueAtTime(f2, at + a + t);
   env(g, at, v, a, t); s.connect(fl); fl.connect(g); g.connect(master); s.start(at, RND() * 0.5); s.stop(at + a + t + 0.05);
 }
+/* v1.40 sounds fade with distance from the camera: full within 13 tiles, silent past 34 (things off at base go quiet when you're away) */
+let sndK = 1;
+function hearK(x, z) { if (!isFinite(x) || !isFinite(z)) return 1; const d = Math.hypot(x - camTarget.x, z - camTarget.z); return d <= 13 ? 1 : d >= 34 ? 0 : (1 - (d - 13) / 21) ** 1.5; }
+function snd(x, z, f) { const k = hearK(x, z) * sndK; if (k < 0.02) return; const o = sndK; sndK = k; try { f(); } finally { sndK = o; } }
 const rnd = (a, b) => a + RND() * (b - a), semi = (f, n) => f * Math.pow(2, n / 12);
 function buzz(ms) { if (attract) return; try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 let coinStreak = 0, coinT = 0, buildStreak = 0;
@@ -1186,7 +1190,10 @@ const SFX = {
   feed(c) { if (!gate('feed', 70)) return; const f = semi(392, (c % 24)); tone({ type: SQ, f, f2: f * 1.5, t: 0.06, v: 0.06, a: 0.001 }); tone({ type: TR, f: f / 2, t: 0.08, v: 0.15 }); },
   crumble() { noise({ t: 0.35, v: 0.4, f: 900, f2: 120, type: 'lowpass' }); tone({ type: TR, f: 140, f2: 50, t: 0.3, v: 0.4 }); [0, 0.06, 0.13].forEach(d => tone({ type: SQ, f: rnd(200, 400), t: 0.03, v: 0.05, delay: d })); buzz(30); },
   chew(k) { if (!gate('chew', 230)) return; k = k ?? 1; const r = rnd(0.9, 1.12); tone({ type: TR, f: (100 + 60 * k) * r, f2: 55, t: 0.09, v: 0.16 }); noise({ t: 0.07, v: 0.11, f: 700 * r, type: 'lowpass' }); if (k < 0.45) noise({ t: 0.05, v: 0.06, f: 2600 * r, type: 'bandpass', q: 2, delay: 0.03 }); },
-  crystalHit(k) { if (!gate('crysHit', 330)) return; k = Math.max(0, Math.min(1, k ?? 1)); const r = rnd(0.94, 1.06); noise({ t: 0.09, v: 0.09, f: 5200 * r, type: 'bandpass', q: 3 }); tone({ type: 'sine', f: (1568 + 700 * k) * r, f2: (1175 + 500 * k) * r, t: 0.22, v: 0.05 }); tone({ type: 'sine', f: (2349 + 900 * k) * r, t: 0.12, v: 0.025, delay: 0.02 }); tone({ type: TR, f: 130 * r, f2: 60, t: 0.12, v: 0.12 }); if (k < 0.35) tone({ type: 'sawtooth', f: 220 * r, f2: 110, t: 0.25, v: 0.03, delay: 0.05 }); },
+  crystalHit(k) { if (!gate('crysHit', 300)) return; k = Math.max(0, Math.min(1, k ?? 1)); const r = 0.94 + SYS_RAND() * 0.12; /* v1.40 louder: glass crack + heavy thud + ring, harsher as health drops */ noise({ t: 0.12, v: 0.22, f: 4600 * r, type: 'bandpass', q: 2 }); noise({ t: 0.2, v: 0.26, f: 380, type: 'lowpass' }); tone({ type: 'sine', f: (1568 + 700 * k) * r, f2: (1175 + 500 * k) * r, t: 0.28, v: 0.1 }); tone({ type: 'sine', f: (2349 + 900 * k) * r, t: 0.16, v: 0.05, delay: 0.02 }); tone({ type: TR, f: 140 * r, f2: 50, t: 0.18, v: 0.3 }); if (k < 0.6) tone({ type: 'sawtooth', f: 240 * r, f2: 95, t: 0.28, v: 0.04 + 0.08 * (0.6 - k), delay: 0.04 }); },
+  crysBoom() { noise({ t: 1.8, v: 0.55, f: 1400, f2: 60, type: 'lowpass' }); noise({ t: 0.6, v: 0.3, f: 5200, f2: 1800, type: 'bandpass', q: 1.5 }); tone({ type: TR, f: 95, f2: 26, t: 1.4, v: 0.55 }); tone({ type: 'sine', f: 55, f2: 22, t: 2, v: 0.45 });
+    for (let q = 0; q < 10; q++) tone({ type: 'sine', f: 1600 + SYS_RAND() * 2800, f2: 900 + SYS_RAND() * 900, t: 0.4 + SYS_RAND() * 0.8, v: 0.05, delay: 0.05 + q * 0.06 });
+    [[110, 0], [131, 0.02], [165, 0.04], [98, 0.06]].forEach(([f, d]) => tone({ type: 'sawtooth', f, f2: f * 0.7, t: 2.4, v: 0.05, a: 0.2, delay: 0.35 + d })); },
   repair() { if (!gate('repair', 60)) return; tone({ type: SQ, f: 880, t: 0.03, v: 0.06 }); tone({ type: SQ, f: 1175, t: 0.05, v: 0.06, delay: 0.04 }); },
   surge() { arp([0, 0, 3, 5], 196, 0.12, 0.09, SQ, 0.09); tone({ type: SQ, f: semi(196, 7), t: 0.3, v: 0.09, delay: 0.5 }); arp([0, 0, 3, 5], 98, 0.12, 0.09, TR, 0.3); tone({ type: TR, f: semi(98, 7), t: 0.3, v: 0.3, delay: 0.5 }); },
   hoarde() {
@@ -1771,13 +1778,13 @@ function orcAI(n, dt) {
   else { if (t && (orcR < 0 || regionAt(tt(t.o.x), tt(t.o.z)) !== orcR)) t = null; if (home > (n.kind === 'orcking' ? 9 : 36)) t = null; if (t && n.kind === 'orcking' && Math.hypot(t.o.x - n.hx, t.o.z - n.hz) > 8) t = null; }
   if (t && n.kind === 'orcking') { if (!n.alerted) { n.alerted = true; banner('The Orc King', 'Defeat him to claim the castle', 2.5); warHorn(0.12); } orcKingAI(n, dt, t); return; }
   if (!t) { n.alerted = false; n.charge = null; if (home > 2.5 && (n.goT = (n.goT || 0) + dt) < 20) { stepNpc(n, n.hx, n.hz, 2.4, dt, true); return; } n.goT = 0; if ((n.wanderT -= dt) <= 0) { n.wanderT = 2 + RND() * 4; const a = RND() * 6.28, rr = RND() * 3; n.tx = n.hx + Math.cos(a) * rr; n.tz = n.hz + Math.sin(a) * rr; } stepNpc(n, n.tx, n.tz, 1.3, dt, true); return; }
-  if (!n.alerted) { n.alerted = true; if (gate('orcalert', 2500)) { tone({ type: 'sawtooth', f: 110, f2: 75, t: 0.4, v: 0.1 }); floater(n.x, n.z, 'GRAAH!', '#ff8a3d'); } for (const o of npcs) if (o.orc && !o.dead && o.hostile && Math.hypot(o.x - n.x, o.z - n.z) < 8) o.alerted = true; }
+  if (!n.alerted) { n.alerted = true; if (gate('orcalert', 2500)) { snd(n.x, n.z, () => tone({ type: 'sawtooth', f: 110, f2: 75, t: 0.4, v: 0.1 })); floater(n.x, n.z, 'GRAAH!', '#ff8a3d'); } for (const o of npcs) if (o.orc && !o.dead && o.hostile && Math.hypot(o.x - n.x, o.z - n.z) < 8) o.alerted = true; }
   const o = t.o, dx = o.x - n.x, dz = o.z - n.z, d = t.d, ux = dx / (d || 1), uz = dz / (d || 1), dk = ORC_DK();
   if (n.kind === 'orc') {
     const rolling = t.G ? !!t.G.rolling : P.dodgeT > 0, front = (Math.sin(n.face) * -dx + Math.cos(n.face) * -dz) / (d || 1);
-    if (rolling && d < 1.25 && front < -0.1 && !(n.shieldDown > 0)) { n.shieldDown = 2.6; n.stun = 0.9; if (n.pm.shield) { n.pm.shield.rotation.set(1.3, -0.3, 0); n.pm.shield.position.set(-0.3, -0.25, 0.2); } SFX.clank(); tone({ type: SQ, f: 300, f2: 120, t: 0.2, v: 0.08 }); burst(n.x + ux * -0.3, 0.7, n.z + uz * -0.3, ORC_MET, 8, 3); shake = Math.max(shake, 0.25); floater(n.x, n.z, 'Shield down!', '#ffd166'); return; }
+    if (rolling && d < 1.25 && front < -0.1 && !(n.shieldDown > 0)) { n.shieldDown = 2.6; n.stun = 0.9; if (n.pm.shield) { n.pm.shield.rotation.set(1.3, -0.3, 0); n.pm.shield.position.set(-0.3, -0.25, 0.2); } snd(n.x, n.z, () => SFX.clank()); snd(n.x, n.z, () => tone({ type: SQ, f: 300, f2: 120, t: 0.2, v: 0.08 })); burst(n.x + ux * -0.3, 0.7, n.z + uz * -0.3, ORC_MET, 8, 3); shake = Math.max(shake, 0.25); floater(n.x, n.z, 'Shield down!', '#ffd166'); return; }
     stepNpc(n, d > 0.9 ? o.x : n.x, d > 0.9 ? o.z : n.z, 3.2, dt, true); n.face = Math.atan2(dx, dz);
-    if (d < 1.05 && n.cd <= 0) { n.cd = 1.25; n.pm.inner.rotation.x = 0.6; if (n.pm.fx) n.pm.fx.rotation.x = -1.2; orcHurtT(t, Math.round(14 * dk), ux * 5, uz * 5); if (gate('orchit', 150)) SFX.hit(); }
+    if (d < 1.05 && n.cd <= 0) { n.cd = 1.25; n.pm.inner.rotation.x = 0.6; if (n.pm.fx) n.pm.fx.rotation.x = -1.2; orcHurtT(t, Math.round(14 * dk), ux * 5, uz * 5); if (gate('orchit', 150)) snd(n.x, n.z, () => SFX.hit()); }
     if (n.pm.fx && n.cd < 1.0) n.pm.fx.rotation.x *= 0.85;
   } else if (n.kind === 'orcarch') {
     let tx = n.x, tz = n.z; if (d < 4.5) { tx = n.x - ux * 3; tz = n.z - uz * 3; } else if (d > 9.5) { tx = o.x; tz = o.z; }
@@ -1785,9 +1792,9 @@ function orcAI(n, dt) {
     if (n.cd <= 0 && d < 12 && d > 2 && losClear(n.x, n.z, o.x, o.z)) { n.cd = 2.2 + RND() * 0.6; n.pm.inner.rotation.x = -0.3; orcArrow(n.x + ux * 0.5, n.z + uz * 0.5, o.x + (o.vx || 0) * 0.25, o.z + (o.vz || 0) * 0.25); }
   } else {
     if (n.charge) { const c = n.charge; c.t -= dt; const ox = n.x, oz = n.z; stepNpc(n, n.x + c.dx * 4, n.z + c.dz * 4, 9, dt, true);
-      if (d < 1.15) { orcHurtT(t, Math.round(18 * dk), c.dx * 10, c.dz * 10); n.charge = null; n.cd = 3; tone({ type: TR, f: 120, f2: 50, t: 0.25, v: 0.2 }); shake = Math.max(shake, 0.4); if (!t.G) floater(P.x, P.z, 'Trampled!', '#ff8a7a'); }
+      if (d < 1.15) { orcHurtT(t, Math.round(18 * dk), c.dx * 10, c.dz * 10); n.charge = null; n.cd = 3; snd(n.x, n.z, () => tone({ type: TR, f: 120, f2: 50, t: 0.25, v: 0.2 })); shake = Math.max(shake, 0.4); if (!t.G) floater(P.x, P.z, 'Trampled!', '#ff8a7a'); }
       else if (c.t <= 0 || Math.hypot(n.x - ox, n.z - oz) < 9 * dt * 0.2) { n.charge = null; n.cd = 2.5; } return; }
-    if (n.cd <= 0 && d < 12 && d > 2.5) { n.charge = { dx: ux, dz: uz, t: 1.5 }; n.face = Math.atan2(dx, dz); noise({ t: 0.3, v: 0.08, f: 600, f2: 250, type: 'bandpass' }); tone({ type: SQ, f: 220, f2: 330, t: 0.15, v: 0.05 }); return; }
+    if (n.cd <= 0 && d < 12 && d > 2.5) { n.charge = { dx: ux, dz: uz, t: 1.5 }; n.face = Math.atan2(dx, dz); snd(n.x, n.z, () => noise({ t: 0.3, v: 0.08, f: 600, f2: 250, type: 'bandpass' })); snd(n.x, n.z, () => tone({ type: SQ, f: 220, f2: 330, t: 0.15, v: 0.05 })); return; }
     const a = Math.atan2(n.z - o.z, n.x - o.x) + dt * 0.8; stepNpc(n, o.x + Math.cos(a) * 6, o.z + Math.sin(a) * 6, 3.6, dt, true);
   }
 }
@@ -1812,12 +1819,12 @@ function orcKingMesh(pm) { const r = pm.roll; const cr = new THREE.Group(); cons
 function orcKingAI(n, dt, t) {
   const o = t.o, dx = o.x - n.x, dz = o.z - n.z, d = t.d, ux = dx / (d || 1), uz = dz / (d || 1), dk = ORC_DK();
   if (n.slam) { n.slam.t -= dt; const k = 1 - n.slam.t / 0.9; n.slam.ring.scale.setScalar(0.2 + k * 3.2); n.slam.ring.material.opacity = 0.25 + k * 0.4; n.pm.inner.rotation.x = -0.4 * k;
-    if (n.slam.t <= 0) { scene.remove(n.slam.ring); n.slam = null; n.pm.inner.rotation.x = 0.7; shake = Math.max(shake, 0.7); SFX.boom(); burst(n.x, 0.2, n.z, mat.rock, 24, 6); const who = [[P, null]]; if (netRole === 'host') for (const G of liveGuests()) who.push([G, G]); for (const [q, G] of who) { if (G ? G.hp <= 0 : P.dead) continue; const dd = Math.hypot(q.x - n.x, q.z - n.z); if (dd < 3.4) orcHurtT({ o: q, G }, Math.round(22 * dk), (q.x - n.x) / (dd || 1) * 10, (q.z - n.z) / (dd || 1) * 10); } n.cd = 1.2; }
+    if (n.slam.t <= 0) { scene.remove(n.slam.ring); n.slam = null; n.pm.inner.rotation.x = 0.7; shake = Math.max(shake, 0.7); snd(n.x, n.z, () => SFX.boom()); burst(n.x, 0.2, n.z, mat.rock, 24, 6); const who = [[P, null]]; if (netRole === 'host') for (const G of liveGuests()) who.push([G, G]); for (const [q, G] of who) { if (G ? G.hp <= 0 : P.dead) continue; const dd = Math.hypot(q.x - n.x, q.z - n.z); if (dd < 3.4) orcHurtT({ o: q, G }, Math.round(22 * dk), (q.x - n.x) / (dd || 1) * 10, (q.z - n.z) / (dd || 1) * 10); } n.cd = 1.2; }
     return; }
   if (!n.cry1 && n.hp < n.mhp * 0.6 || !n.cry2 && n.hp < n.mhp * 0.3) { if (n.hp < n.mhp * 0.3) n.cry2 = 1; n.cry1 = 1; banner('WAAAGH!', 'The Orc King calls his guards', 2); warHorn(0.14); for (let q = 0; q < 2; q++) { const [gx, gz] = castle.spawn.keep[q]; const g = addNpc('orc', gx, gz); g.hx = n.hx; g.hz = n.hz; g.alerted = true; } return; }
-  if ((n.slamCd = (n.slamCd || 6) - dt) <= 0 && d < 4.5) { n.slamCd = 7; const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff3a1a, transparent: true, opacity: 0.3, depthWrite: false })); ring.position.set(n.x, 0.06, n.z); scene.add(ring); n.slam = { t: 0.9, ring }; tone({ type: 'sawtooth', f: 80, f2: 160, t: 0.8, v: 0.08 }); return; }
+  if ((n.slamCd = (n.slamCd || 6) - dt) <= 0 && d < 4.5) { n.slamCd = 7; const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff3a1a, transparent: true, opacity: 0.3, depthWrite: false })); ring.position.set(n.x, 0.06, n.z); scene.add(ring); n.slam = { t: 0.9, ring }; snd(n.x, n.z, () => tone({ type: 'sawtooth', f: 80, f2: 160, t: 0.8, v: 0.08 })); return; }
   stepNpc(n, d > 1.3 ? o.x : n.x, d > 1.3 ? o.z : n.z, 3.0, dt, true); n.face = Math.atan2(dx, dz);
-  if (d < 1.7 && n.cd <= 0) { n.cd = 1.4; n.pm.inner.rotation.x = 0.7; if (n.pm.fx) n.pm.fx.rotation.x = -1.4; orcHurtT(t, Math.round(28 * dk), ux * 7, uz * 7); SFX.hit(); tone({ type: TR, f: 140, f2: 70, t: 0.2, v: 0.15 }); }
+  if (d < 1.7 && n.cd <= 0) { n.cd = 1.4; n.pm.inner.rotation.x = 0.7; if (n.pm.fx) n.pm.fx.rotation.x = -1.4; orcHurtT(t, Math.round(28 * dk), ux * 7, uz * 7); snd(n.x, n.z, () => SFX.hit()); snd(n.x, n.z, () => tone({ type: TR, f: 140, f2: 70, t: 0.2, v: 0.15 })); }
   if (n.pm.fx && n.cd < 1.1) n.pm.fx.rotation.x *= 0.85;
 }
 function kingYield(n) {
@@ -2513,7 +2520,7 @@ const SHOVE_D = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1
 function shoveTarget(i, j) { const ds = SHOVE_D.slice().sort(() => SYS_RAND() - 0.5); for (const dist of [1, 2]) for (const [di, dj] of ds) { const a = i + di * dist, b = j + dj * dist; if (!inb(a, b)) continue; const m = idx(a, b); if (zPass(m) && grid[m] !== JUMPPAD && grid[m] !== GRAVPAD) return [a, b]; } return null; }
 function shoveOff(i, j) { const cx = tc(i), cz = tc(j); let n = 0;
   for (const z of zombies) { if (z.dead || z.boss || z.inPit || z.under || z.fly || !(Math.abs(z.x - cx) < 0.75 && Math.abs(z.z - cz) < 0.75)) continue; const t = shoveTarget(i, j); if (!t) continue; z.fly = { x0: z.x, z0: z.z, x1: tc(t[0]) + (SYS_RAND() - 0.5) * 0.3, z1: tc(t[1]) + (SYS_RAND() - 0.5) * 0.3, t: 0.3 }; z.held = 0; z.climb = 0; n++; }
-  if (n) { tone({ type: TR, f: 140, f2: 60, t: 0.15, v: 0.2 }); noise({ t: 0.1, v: 0.06, f: 500, type: 'lowpass' }); burst(cx, 0.3, cz, mat.rock, 6, 3); if (gate('shove', 3000)) floater(cx, cz, n > 1 ? 'Shoved ' + n + '!' : 'Shoved!', '#ffd166'); }
+  if (n) { snd(cx, cz, () => tone({ type: TR, f: 140, f2: 60, t: 0.15, v: 0.2 })); snd(cx, cz, () => noise({ t: 0.1, v: 0.06, f: 500, type: 'lowpass' })); burst(cx, 0.3, cz, mat.rock, 6, 3); if (gate('shove', 3000)) floater(cx, cz, n > 1 ? 'Shoved ' + n + '!' : 'Shoved!', '#ffd166'); }
 }
 function canPlace(i, j, type) {
   if (loadingSave) return 'ok';
@@ -2875,7 +2882,7 @@ function updateTreeLive(force) {
   { const lvTxt = 'Lv ' + (menuKey() ? SL[menuKey()].lv : level); const tl = $('tLv'); if (tl && tl.textContent !== lvTxt) tl.textContent = lvTxt; }
   if (menuKey()) { const S = SL[menuKey()], pc = Math.min(100, S.ch / needS(S.lv, menuKey()) * 100).toFixed(1); if (c.style.getPropertyValue('--p') !== pc) c.style.setProperty('--p', pc); c.classList.toggle('feeding', feeding && S.cd <= 0); c.classList.toggle('cool', S.cd > 0); const done = menuDone(treeMode === 'shed' ? 2 : 0); setCore(done ? 'done' + treeMode : S.cd > 0 ? 'cd' + treeMode + Math.ceil(S.cd) : (S.pts > 0 ? 'up' : 'n') + treeMode, done ? '★' : S.cd > 0 ? fmtT(Math.ceil(S.cd)) : S.pts > 0 ? CORE_IC.up : '', treeMode === 'shed' ? CORE_IC.shed : CORE_IC.comp); { const qb = $('bQuake'); if (qb && treeMode === 'comp') { qb.disabled = quakeCd > 0 || scrap < 1000; const qt = quakeCd > 0 ? 'Earthquake ' + fmtT(Math.ceil(quakeCd)) : 'Earthquake'; if ($('quakeTxt').textContent !== qt) $('quakeTxt').textContent = qt; } } return; }
   if (menuDone(1)) { setCore('donecrys', '★', CORE_IC.crys); return; }
-  { const cool0 = levelCd > 0; setCore(cool0 ? 't' + Math.ceil(levelCd) : points > 0 ? 'up' : 'crys', cool0 ? fmtT(Math.ceil(levelCd)) : points > 0 ? CORE_IC.up : '', CORE_IC.crys); }
+  { const cool0 = levelCd > 0; setCore(cool0 ? 't' + Math.ceil(levelCd) : upgAvail() ? 'up' : 'crys', cool0 ? fmtT(Math.ceil(levelCd)) : upgAvail() ? CORE_IC.up : '', CORE_IC.crys); }
   const cool = levelCd > 0, pct = Math.min(100, charge / need(level) * 100);
   { const pv = String(cool ? 100 : pct.toFixed(1)); if (c.style.getPropertyValue('--p') !== pv) c.style.setProperty('--p', pv); } c.classList.toggle('cool', cool); c.classList.toggle('feeding', feeding && !cool);
   const st = cool ? 'Stabilising · feeding locked' : scrap <= 0 ? 'No scrap. Go harvest some.' : Math.floor(charge) + ' / ' + need(level) + ' charge · ' + Math.ceil(Math.max(0, need(level) - charge) * feedK()) + ' scrap to go';
@@ -2924,6 +2931,8 @@ function openTree(open, mode) {
     document.querySelector('#tTabs button[data-t="2"]').style.display = 'none';
     selNode = null; renderTree(); SFX.click(); updatePeaceUI(); } }
 let shedPay = 0; const SL = { w: { lv: 1, ch: 0, pts: 0, cd: 0 }, c: { lv: 1, ch: 0, pts: 0, cd: 0 } };
+/* v1.40 the crystal only shows 'upgrade ready' (green, arrow, gold ring) while there is something left to buy */
+function upgAvail() { return points > 0 && UPG.some(b => TAB_OF[b.name] !== 2 && b.nodes.some(nd => !owned.has(nd[0]))); }
 function menuDone(tab) { return UPG.every(b => TAB_OF[b.name] !== tab || b.nodes.every(nd => owned.has(nd[0]))); }
 const coopCount = () => netRole === 'host' ? [...net.guests.values()].filter(G => G.inGame).length : 0;
 const needS = (L, k) => Math.round((30 + 25 * (L - 1) + 2 * (L - 1) ** 2) * (k === 'c' ? 1.75 * (1 + 0.2 * coopCount()) : 1.2) * 1.25);
@@ -3155,7 +3164,7 @@ function unlockCard(key) {
 function nextCard() { const c = cardQ.shift(); if (!c) { cardOpen = false; $('uCard').hidden = true; return; } cardOpen = true; cardTry = c[0]; setText('ucT', c[1]); setText('ucW', c[2]); setText('ucH', c[3]); setText('ucTry', c[4] || 'Try it'); setText('ucOk', c[4] ? 'Not now' : 'Got it'); document.querySelector('#uCard .uk').textContent = c[4] ? 'How it works' : 'Unlocked'; $('uCard').hidden = false; SFX.click(); }
 function updateCrysNav(dt) {
   const live = phase === 'live' && crystal.planted && !inBonus, cx = tc(crystal.i), cz = tc(crystal.j), dist = Math.hypot(P.x - cx, P.z - cz);
-  setHidden('cUp', !(points > 0 && live));
+  setHidden('cUp', !(upgAvail() && live));
   const arr = $('cArr'); if (live && dist > 7) { arr.hidden = false; const a = Math.atan2(cz - P.z, cx - P.x); arr.style.transform = 'rotate(' + a.toFixed(2) + 'rad)'; } else arr.hidden = true;
   if (live) { if (lastCHp !== null && crystal.hp < lastCHp - 0.05) { if (crysHitT <= 0 && dist > 6 && gate('cryhit', 9000)) { SFX.raid(); buzz(80); } if (crystal.hp < crystal.max * 0.3 && gate('crylow', 5000)) { for (let q = 0; q < 3; q++) { tone({ type: SQ, f: 988, t: 0.12, v: 0.045, delay: q * 0.3 }); tone({ type: SQ, f: 740, t: 0.12, v: 0.045, delay: q * 0.3 + 0.15 }); } } crysHitT = 1.4; } lastCHp = crystal.hp; } else lastCHp = null;
   crysHitT = Math.max(0, crysHitT - dt);
@@ -3182,25 +3191,47 @@ function updateOcclusion(dt) {
   for (const o of fadeSet) if (!next.has(o)) setFade(o, false); for (const o of next) if (!fadeSet.has(o)) setFade(o, true); fadeSet = next;
 }
 // v1.26 the crystal visibly cracks as it loses health (3 more cracks at 80/60/40/20%), and heals clean again
-const CRACK_M = new THREE.MeshBasicMaterial({ color: 0xffa060 }), GEM_RED = new THREE.Color(0xe0282a); let crackSet = null;
+const CRACK_M = new THREE.MeshBasicMaterial({ color: 0xffa060 }), GEM_RED = new THREE.Color(0xe0282a), GEM_HIT = new THREE.Color(0xff6040); let crackSet = null;
 function mkCracks(gm) { const out = [], Z = new THREE.Vector3(0, 0, 1); let sd = 7; const rr = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
   for (let q = 0; q < 12; q++) { const sx = rr() < 0.5 ? -1 : 1, sy = q % 2 ? 1 : -1, sz = rr() < 0.5 ? -1 : 1, a = 0.08 + rr() * 0.2, b = 0.06 + rr() * (0.32 - a - 0.06), c = 0.4 - a - b, nrm = new THREE.Vector3(sx, sy, sz).normalize();
     const grp = new THREE.Group(); grp.position.set(sx * a * 1.02, sy * b * 1.02, sz * c * 1.02); grp.quaternion.setFromUnitVectors(Z, nrm); grp.rotateZ(rr() * 6.28);
     for (let k = 0; k < 3; k++) { const L = 0.05 + rr() * 0.08, m = new THREE.Mesh(new THREE.BoxGeometry(0.012, L, 0.006), CRACK_M); m.position.set((rr() - 0.5) * 0.03, k * 0.035, 0); m.rotation.z = (rr() - 0.5) * 1.6; grp.add(m); }
     grp.visible = false; gm.add(grp); out.push(grp); } return out; }
-function updateCracks() { if (!crackSet) crackSet = mkCracks(gem); const f = crystal.max ? crystal.hp / crystal.max : 1, st = f > 0.8 ? 0 : f > 0.6 ? 1 : f > 0.4 ? 2 : f > 0.2 ? 3 : 4; for (let q = 0; q < crackSet.length; q++) crackSet[q].visible = q < st * 3 && crystal.planted; }
+function updateCracks() { if (!crackSet) crackSet = mkCracks(gem); const f = crystal.max ? crystal.hp / crystal.max : 1, st = f > 0.92 ? 0 : f > 0.75 ? 1 : f > 0.55 ? 2 : f > 0.35 ? 3 : 4, th = 1.4 + (1 - f) * 2.2; for (let q = 0; q < crackSet.length; q++) { const g = crackSet[q]; g.visible = q < st * 3 && crystal.planted; if (g.visible) g.scale.set(th, 1 + (1 - f) * 0.8, th); } }
 function updateGemGlow() {
   updateCracks();
   const m = gem.material; if (!gemBase) { gemBase = { c: m.color.clone(), e: m.emissive ? m.emissive.clone() : null }; }
-  upSign.visible = points > 0 && phase === 'live'; if (upSign.visible) { upSign.position.y = 2.45 + (crystal.towerH || 0) + Math.sin(time * 4) * 0.15; upSign.rotation.y += 0.03; gemLight.color.setHex(0x5fe08a); } else gemLight.color.setHex(0x5fd4ff);
-  if (points > 0 && phase === 'live') { const k = 0.85 + Math.sin(time * 4) * 0.15; m.color.copy(gemBase.c).lerp(GEM_GREEN, k); if (m.emissive) m.emissive.setRGB(0.05 * k, 0.35 * k, 0.12 * k); gem.scale.setScalar(1 + Math.sin(time * 4) * 0.06); gem.scale.y = 1.4 * gem.scale.x; }
+  const upA = upgAvail() && phase === 'live'; upSign.visible = upA; if (upSign.visible) { upSign.position.y = 2.45 + (crystal.towerH || 0) + Math.sin(time * 4) * 0.15; upSign.rotation.y += 0.03; gemLight.color.setHex(0x5fe08a); } else gemLight.color.setHex(0x5fd4ff);
+  if (upA) { const k = 0.85 + Math.sin(time * 4) * 0.15; m.color.copy(gemBase.c).lerp(GEM_GREEN, k); if (m.emissive) m.emissive.setRGB(0.05 * k, 0.35 * k, 0.12 * k); gem.scale.setScalar(1 + Math.sin(time * 4) * 0.06); gem.scale.y = 1.4 * gem.scale.x; }
   else { m.color.copy(gemBase.c); if (m.emissive && gemBase.e) m.emissive.copy(gemBase.e); gem.scale.set(1, 1.4, 1); }
   // v1.28 hurt crystal: glowing cracks, turns red below half health and pulses red below a quarter
   const f = crystal.max && crystal.planted ? crystal.hp / crystal.max : 1, pl = 0.5 + 0.5 * Math.sin(time * 7); CRACK_M.color.setRGB(1, 0.55 + 0.2 * pl, 0.3 + 0.15 * pl);
-  if (f < 0.5) { const k = Math.min(1, (0.5 - f) / 0.4); m.color.lerp(GEM_RED, k * 0.85); if (m.emissive) m.emissive.lerp(GEM_RED, k * (f < 0.25 ? 0.25 + 0.35 * pl : 0.2)); if (f < 0.25 && !(points > 0 && phase === 'live')) gemLight.color.setRGB(1, 0.3 + 0.2 * pl, 0.3); }
+  /* v1.40 the colour shift starts with the first damage (blue → purple → red) instead of only below half, and pulses below 35% */
+  if (f < 0.98) { const k = Math.min(1, (1 - f) / 0.85); m.color.lerp(GEM_RED, k * 0.92); if (m.emissive) m.emissive.lerp(GEM_RED, k * (f < 0.35 ? 0.3 + 0.4 * pl : 0.12 + 0.2 * k)); if (!upA) gemLight.color.lerp(GEM_RED, f < 0.35 ? 0.7 + 0.3 * pl : k * 0.8); }
+  if (crystal.hitT > 0 && crystal.planted) { const h = Math.min(1, crystal.hitT / 0.15); if (m.emissive) m.emissive.lerp(GEM_HIT, 0.55 * h); gem.scale.x *= 1 + 0.07 * h; gem.scale.z *= 1 + 0.07 * h; }
+}
+/* v1.40 the crystal shatters when it falls: freeze-frame, white flash, shockwave, flying shards, nearby zombies thrown back, camera swings to it */
+function crystalBoom() { if (crysBoom) return; const x = tc(crystal.i), z = tc(crystal.j), y = 1 + (crystal.towerH || 0), R = () => SYS_RAND();
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.7, 1.15, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xbff4ff, transparent: true, opacity: 0.95, depthWrite: false })); ring.position.set(x, 0.12, z); scene.add(ring);
+  const ring2 = new THREE.Mesh(ring.geometry.clone(), ring.material.clone()); ring2.material.color.setHex(0xff6a4a); ring2.position.copy(ring.position); scene.add(ring2);
+  const flash = new THREE.PointLight(0xdff8ff, 90, 34, 1.3); flash.position.set(x, y + 1, z); scene.add(flash);
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.1, 14, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xcff6ff, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide })); pillar.position.set(x, 7, z); scene.add(pillar);
+  const shards = [], sg = new THREE.OctahedronGeometry(0.16, 0), sm = gem.material.clone(); if (sm.emissive) sm.emissive.setHex(0x3a1010);
+  for (let q = 0; q < 22; q++) { const m = new THREE.Mesh(sg, sm), a = R() * 6.283, sp = 3 + R() * 7; m.scale.set(0.6 + R(), 1 + R() * 1.6, 0.6 + R()); m.position.set(x, y, z); m.castShadow = true; scene.add(m); shards.push({ m, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: 5 + R() * 8, rx: R() * 12 - 6, rz: R() * 12 - 6 }); }
+  const flung = []; for (const zb of zombies) { if (zb.dead || !zb.g) continue; const d = Math.hypot(zb.x - x, zb.z - z); if (d > 9) continue; const k = (1 - d / 9) * 9 + 3; flung.push({ g: zb.g, vx: (zb.x - x) / (d || 1) * k, vz: (zb.z - z) / (d || 1) * k, vy: 3 + k * 0.6, spin: (R() - 0.5) * 14 }); }
+  crysBoom = { t: 0, x, z, ring, ring2, flash, pillar, shards, flung, sg, sm };
+  gem.visible = false; burst(x, y, z, mat.gem, 40, 9); burst(x, y, z, BOOM_M, 26, 7); burst(x, 0.4, z, mat.plinth, 12, 5); burst(x, y, z, mat.white, 16, 11);
+  shake = 2; hitStopT = Math.max(hitStopT, 0.3); buzz(600); SFX.crysBoom(); SFX.boom(); banner('THE CRYSTAL SHATTERED', '', 2.8);
+}
+function crysBoomClear() { const B = crysBoom; if (!B) return; for (const o of [B.ring, B.ring2, B.flash, B.pillar]) { scene.remove(o); if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); } for (const s of B.shards) scene.remove(s.m); B.sg.dispose(); B.sm.dispose(); crysBoom = null; gem.visible = true; }
+function crysBoomTick(dt) { const B = crysBoom; if (!B) { if (!gem.visible) gem.visible = true; return; } if (phase !== 'over') { crysBoomClear(); return; } B.t += dt; const t = B.t;
+  B.ring.scale.setScalar(1 + t * 26); B.ring.material.opacity = Math.max(0, 0.95 - t * 0.9); B.ring2.scale.setScalar(1 + Math.max(0, t - 0.12) * 16); B.ring2.material.opacity = Math.max(0, 0.8 - t * 0.7);
+  B.flash.intensity = 90 * Math.exp(-t * 3.2); B.pillar.material.opacity = Math.max(0, 0.8 - t * 0.9); B.pillar.scale.set(1 + t * 1.5, 1 + t * 0.4, 1 + t * 1.5);
+  for (const s of B.shards) { if (s.m.position.y <= 0.08 && s.vy <= 0) continue; s.vy -= 22 * dt; s.m.position.x += s.vx * dt; s.m.position.z += s.vz * dt; s.m.position.y += s.vy * dt; s.m.rotation.x += s.rx * dt; s.m.rotation.z += s.rz * dt; if (s.m.position.y < 0.08) { s.m.position.y = 0.08; if (s.vy < -4) { s.vy *= -0.3; s.vx *= 0.5; s.vz *= 0.5; } else { s.vy = 0; s.vx = s.vz = 0; } } }
+  for (const f of B.flung) { if (f.done) continue; f.vy -= 20 * dt; f.g.position.x += f.vx * dt; f.g.position.z += f.vz * dt; f.g.position.y = Math.max(0, f.g.position.y + f.vy * dt); f.g.rotation.x += f.spin * dt * 0.5; f.g.rotation.y += f.spin * dt; if (f.g.position.y <= 0 && f.vy < 0) { f.done = true; f.g.rotation.x = -Math.PI / 2; } }
 }
 function zBoom(z) {
-  const x = z.x, zz = z.z; burst(x, 0.6, zz, BOOM_M, 16, 5); burst(x, 0.6, zz, mat.hat, 8, 4); shake = Math.max(shake, 0.45); SFX.boom();
+  const x = z.x, zz = z.z; burst(x, 0.6, zz, BOOM_M, 16, 5); burst(x, 0.6, zz, mat.hat, 8, 4); shake = Math.max(shake, 0.45); snd(x, zz, () => SFX.boom());
   for (let j = tt(zz) - 2; j <= tt(zz) + 2; j++) for (let i = tt(x) - 2; i <= tt(x) + 2; i++) { if (!inb(i, j)) continue; const n = idx(i, j); if ((grid[n] === WALL || grid[n] === HAY) && Math.hypot(tc(i) - x, tc(j) - zz) < 1.9) damageWall(n, 70 + level * 4); }
   for (const o of zombies) { if (o.dead || o === z) continue; const d = Math.hypot(o.x - x, o.z - zz); if (d < 2) hitZombie(o, 120, (o.x - x) / (d || 1), (o.z - zz) / (d || 1), 'boom'); }
   if (!P.dead && !P.onWall && Math.hypot(P.x - x, P.z - zz) < 2) hurtPlayer(20);
@@ -3290,11 +3321,11 @@ function setWallLook(n) {
 function damageWall(n, d) {
   if (grid[n] !== WALL && grid[n] !== HAY) return;
   if (!wallMax[n]) { wallMax[n] = wallHp[n] = 60; }
-  wallHp[n] -= d; SFX.chew(Math.max(0, wallHp[n] / (wallMax[n] || 60))); setWallLook(n); if (gate('wdust' + n, 500)) burst(tc(n % N), 0.5, tc((n / N) | 0), mat.wall, 3, 1.6);
+  wallHp[n] -= d; snd(tc(n % N), tc((n / N) | 0), () => SFX.chew(Math.max(0, wallHp[n] / (wallMax[n] || 60)))); setWallLook(n); if (gate('wdust' + n, 500)) burst(tc(n % N), 0.5, tc((n / N) | 0), mat.wall, 3, 1.6);
   if (wallHp[n] <= 0) {
     const x = tc(n % N), z = tc((n / N) | 0);
     if (P.onWall && tt(P.x) === n % N && tt(P.z) === ((n / N) | 0)) P.onWall = false;
-    removeTile(n); wallHp[n] = wallMax[n] = 0; version++; flowDirty = true; burst(x, 0.5, z, mat.wall, 12, 3); SFX.crumble(); shake = Math.max(shake, 0.3);
+    removeTile(n); wallHp[n] = wallMax[n] = 0; version++; flowDirty = true; burst(x, 0.5, z, mat.wall, 12, 3); snd(tc(n % N), tc((n / N) | 0), () => SFX.crumble()); shake = Math.max(shake, 0.3);
   }
 }
 let drumBeat = 99; const hst = { k: 0, s: 0, ch: 0, cb: 0, t: 0 };
@@ -3323,8 +3354,8 @@ function killZombie(z, how) {
   if (melee) { if ((P.spin || copterT > 0 || frenzyT > 0) && !chainOn && comboT > 0) comboT = comboWin(); else { combo = comboT > 0 ? combo + 1 : 1; comboT = comboWin(); comboPop(); } }
   const mult = melee ? 1 + Math.min(2 + scy * 2, combo - 1) * (0.15 + 0.05 * scy) : 1, gain = Math.max(1, Math.round((goldenT > 0 ? 3 : 1) * 3 * lootK() * Math.min(5, mult * (bloodMoon ? 2 : 1) * (Math.hypot(z.x - tc(crystal.i), z.z - tc(crystal.j)) < 22 ? mazeF : 1))));
   scrap += gain; floater(z.x, z.z, '+' + gain);
-  if (how === 'pit') burst(z.x, 0.1, z.z, mat.zomb, 5, 1.5); else { burst(z.x, 0.5, z.z, mat.zomb, 9); SFX.kill(); if (RND() < (hoardeOn ? 0.012 : 0.03)) dropBone(z.x, z.z); }
-  SFX.coin();
+  if (how === 'pit') burst(z.x, 0.1, z.z, mat.zomb, 5, 1.5); else { burst(z.x, 0.5, z.z, mat.zomb, 9); snd(z.x, z.z, () => SFX.kill()); if (RND() < (hoardeOn ? 0.012 : 0.03)) dropBone(z.x, z.z); }
+  snd(z.x, z.z, () => SFX.coin());
 }
 const kbK = z => z.boss || z.gold || z.anti ? 0 : z.kind === 'brute' ? 0.4 : z.kind === 'jumper' ? 0.8 : z.kind === 'runner' ? 1.3 : 1;
 const GOLD_SRC = new Set(['scythe', 'spin', 'roll', 'swing', 'gun', 'ram']);
@@ -3337,10 +3368,10 @@ function hitZombie(z, dmg, nx, nz, how) {
   if (how === 'spike' || how === 'trap' || how === 'zap') dmg *= dazeK(z);
   if (z.boss && z.maxHp) dmg = Math.min(dmg * 0.6, z.maxHp * 0.03); if (z.anti) dmg = Math.min(dmg, z.maxHp * 0.035);
   if (z.shieldHp > 0 && bossShieldHit(z, dmg)) return;
-  if (z.ship) { if (z.omind && BL && BL.pyl > 0) { if (gate('omsh', 300)) { floater(z.x, z.z, 'Shielded! Destroy the pylons', '#7fd8ff'); tone({ type: 'sine', f: 900, f2: 1200, t: 0.08, v: 0.05 }); } return; } dmg = Math.min(dmg, z.maxHp * 0.04); }
+  if (z.ship) { if (z.omind && BL && BL.pyl > 0) { if (gate('omsh', 300)) { floater(z.x, z.z, 'Shielded! Destroy the pylons', '#7fd8ff'); snd(z.x, z.z, () => tone({ type: 'sine', f: 900, f2: 1200, t: 0.08, v: 0.05 })); } return; } dmg = Math.min(dmg, z.maxHp * 0.04); }
   if ((z.boss || z.anti || z.ship) && dmg > 0) { z.dmgAcc = (z.dmgAcc || 0) + dmg; if ((z.dmgT || 0) < time) { z.dmgT = time + 0.22; floater(z.x + (SYS_RAND() - 0.5) * 0.8, z.z, String(Math.round(z.dmgAcc)), z.dmgAcc > 120 ? '#ffd166' : '#ffffff'); z.dmgAcc = 0; } }
   if (z.dead) return;
-  z.hp -= dmg; z.flash = 0.08; z.climb = 0; if (how !== 'boom') SFX.hit(); z.body.material = mat.white; if (harvestT > 0 && (!how || how === 'scythe' || how === 'spin' || how === 'roll') && !(cbG && !guestCtx)) { P.hp = Math.min(100, P.hp + Math.min(6, dmg * 0.08)); if (!guestCtx && gate('hvfx', 160)) { burst(P.x, 0.9, P.z, mat.leaf, 3, 1.5); tone({ type: 'sine', f: semi(1047, PENTA[(RND() * 5) | 0] || 0), t: 0.07, v: 0.03 }); } } { const kb = 6 * kbK(z); z.vx += nx * kb; z.vz += nz * kb; } shake = Math.max(shake, 0.12);
+  z.hp -= dmg; z.flash = 0.08; z.climb = 0; if (how !== 'boom') snd(z.x, z.z, () => SFX.hit()); z.body.material = mat.white; if (harvestT > 0 && (!how || how === 'scythe' || how === 'spin' || how === 'roll') && !(cbG && !guestCtx)) { P.hp = Math.min(100, P.hp + Math.min(6, dmg * 0.08)); if (!guestCtx && gate('hvfx', 160)) { burst(P.x, 0.9, P.z, mat.leaf, 3, 1.5); snd(z.x, z.z, () => tone({ type: 'sine', f: semi(1047, PENTA[(RND() * 5) | 0] || 0), t: 0.07, v: 0.03 })); } } { const kb = 6 * kbK(z); z.vx += nx * kb; z.vz += nz * kb; } shake = Math.max(shake, 0.12);
   if (z.hp <= 0) killZombie(z, how || 'scythe');
   else if ((!how || how === 'scythe' || how === 'roll' || how === 'ram') && (z.cut || 0) < 2 && !z.gold && !z.anti && !z.boss) {
     z.cut = (z.cut || 0) + 1; z.speed *= 0.55; z.dmg *= 0.75; z.inner.scale.set(1, 1 - 0.27 * z.cut, 1); z.inner.rotation.x += 0.3; z.inner.position.y = -0.12 * z.cut;
@@ -3420,8 +3451,8 @@ function burnTick(dt) { if (!burning.length) return; for (let q = burning.length
     if (b.t > 5) { burning.splice(q, 1); const wasBuilt = built[n]; removeTile(n); if (wasBuilt) recount(); version++; flowDirty = true; burst(x, 0.5, z, M(0x2a2018), 8, 2); puff(x, 0.8, z, 0x4a403a); } } }
 function explode(n) {
   const x = tc(n % N), z = tc((n / N) | 0); removeTile(n); version++; flowDirty = true;
-  burst(x, 0.5, z, mat.barrel, 14, 5); burst(x, 0.5, z, mat.hat, 8, 4); shake = 0.55; SFX.boom(); if (netRole === 'host') netSend({ t: 'bm', x, z });
-  { const now = performance.now(); chainN = now - chainLast < 800 ? chainN + 1 : 1; chainLast = now; if (chainN >= 2) { floater(x, z, 'Chain x' + chainN + '!', '#ffb347'); tone({ type: SQ, f: semi(523, Math.min(24, chainN * 3)), t: 0.14, v: 0.07, delay: 0.05 }); shake = Math.min(1, 0.55 + chainN * 0.08); } }
+  burst(x, 0.5, z, mat.barrel, 14, 5); burst(x, 0.5, z, mat.hat, 8, 4); shake = 0.55; snd(x, z, () => SFX.boom()); if (netRole === 'host') netSend({ t: 'bm', x, z });
+  { const now = performance.now(); chainN = now - chainLast < 800 ? chainN + 1 : 1; chainLast = now; if (chainN >= 2) { floater(x, z, 'Chain x' + chainN + '!', '#ffb347'); snd(x, z, () => tone({ type: SQ, f: semi(523, Math.min(24, chainN * 3)), t: 0.14, v: 0.07, delay: 0.05 })); shake = Math.min(1, 0.55 + chainN * 0.08); } }
   damageNestsNear(x, z, 2.4, 220);
   for (const zb of zombies) { const d = Math.hypot(zb.x - x, zb.z - z); if (d < 2.4) hitZombie(zb, 160 + 12 * level, (zb.x - x) / (d || 1), (zb.z - z) / (d || 1), 'boom'); }
   if (!P.onWall && Math.hypot(P.x - x, P.z - z) < 2) hurtPlayer(25);
@@ -3592,7 +3623,7 @@ const MFLASH = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 0), new THREE.
 function mflash(x, z, col) { MFLASH.position.set(x, 0.56, z); MFLASH.scale.setScalar(0.8 + SYS_RAND() * 0.7); MFLASH.rotation.set(SYS_RAND() * 3, SYS_RAND() * 3, 0); MFLASH.material.color.setHex(col || 0xffe08a); MFLASH.visible = true; mflashT = 0.05; }
 function fireBullet(x, y, z, dx, dz, dmg, quiet) {
   const m = new THREE.Mesh(geo.bullet, BULLET_CORE); m.position.set(x, y, z); { const e = new THREE.Mesh(geo.bullet, BULLET_EDGE); e.scale.setScalar(1.3); m.add(e); } scene.add(m);
-  bullets.push({ m, x, z, vx: dx * 20, vz: dz * 20, t: 0, life: bulletPl && P.onWall ? 0.55 * 1.25 : undefined, dmg, pl: bulletPl, own: guestCtx ? guestCtx.slot : 0 }); if (quiet) { if (gate('spew', 90)) tone({ type: SQ, f: 1900, f2: 600, t: 0.05, v: 0.035, a: 0.001 }); } else SFX.pew();
+  bullets.push({ m, x, z, vx: dx * 20, vz: dz * 20, t: 0, life: bulletPl && P.onWall ? 0.55 * 1.25 : undefined, dmg, pl: bulletPl, own: guestCtx ? guestCtx.slot : 0 }); if (quiet) { if (gate('spew', 90)) snd(x, z, () => tone({ type: SQ, f: 1900, f2: 600, t: 0.05, v: 0.035, a: 0.001 })); } else snd(x, z, () => SFX.pew());
 }
 const mountGun = v => !!v && ((v.kind === 'bike' && uziOn) || (v.kind === 'buggy' && buggyGun) || v.kind === 'tank' || v.kind === 'hover');
 function dodge() {
@@ -3930,7 +3961,7 @@ function gameOver(why) {
   $('overWhy').textContent = why; $('overRound').textContent = 'Level ' + level; $('overBest').textContent = 'Best ever: Lv ' + bestLevel;
   $('menuBest').textContent = 'Lv ' + bestLevel + ' · ' + fmtT(bestTime);
   $('bAgain').textContent = netRole === 'guest' ? 'Back to menu' : 'Play again'; $('bOverMenu').hidden = netRole === 'guest';
-  SFX.over(); clearTimeout(overTimer); overTimer = setTimeout(() => { if (phase === 'over') $('over').hidden = false; }, 700);
+  const boom = why === 'The crystal fell' && crystal.planted && !attract; if (boom) crystalBoom(); else SFX.over(); clearTimeout(overTimer); overTimer = setTimeout(() => { if (phase === 'over') { $('over').hidden = false; if (boom) SFX.over(); } }, boom ? 3300 : 700);
 }
 
 /* ---------- v0.23 co-op ---------- */
@@ -4824,7 +4855,7 @@ function bonusStep(dt) {
     if (!P.dead && Math.abs(P.x - tr.x) < 0.75 && P.z > z0 - 0.3 && P.z < z0 + tr.len + 0.3 && P.dodgeT <= 0) { const side = P.x >= tr.x ? 1 : -1; P.x = tr.x + side * 0.95; P.vx = side * 9; P.hurtT = 0; hurtPlayer(30); shake = 0.6; if (!inBonus) return; }
     for (const z of zombies) if (!z.dead && Math.abs(z.x - tr.x) < 0.7 && z.z > z0 - 0.3 && z.z < z0 + tr.len + 0.3) { burst(z.x, 0.6, z.z, mat.zomb, 10, 4); killZombie(z, 'ram'); } }
   if (BL.graves && (BL.riseT -= dt) <= 0 && zombies.length < 30) { BL.riseT = Math.max(1.2, 3 - level * 0.08); const c = BL.graves.filter(([i, j]) => { const d = Math.hypot(bwx(i) - P.x, bwz(j) - P.z); return d > 3 && d < 12; }); if (c.length) { const [i, j] = c[(RND() * c.length) | 0]; spawnZombie(RND() < 0.25 ? 'runner' : 'walker', bwx(i), bwz(j)); const z = zombies[zombies.length - 1]; z.hoarde = false; burst(z.x, 0.1, z.z, mat.trunk, 10, 2); puff(z.x, 0.3, z.z, 0x5a4a3a); } }
-  updateFx(dt); updateGearDrops(dt); updateSpinFx(dt); updateCopter(dt); updateGun(dt); updFlames(dt); antiTick(dt); updLockRing(); updateScatter(); updateUpgradeLooks(); updateComboHud(); updateLoot(dt); updatePuffs(dt); updateMarkers(); updateLight(dt); updateCamera(dt); updateHud(dt);
+  updateFx(dt); crysBoomTick(dt); updateGearDrops(dt); updateSpinFx(dt); updateCopter(dt); updateGun(dt); updFlames(dt); antiTick(dt); updLockRing(); updateScatter(); updateUpgradeLooks(); updateComboHud(); updateLoot(dt); updatePuffs(dt); updateMarkers(); updateLight(dt); updateCamera(dt); updateHud(dt);
 }
 
 /* ---------- v1.25 labyrinth: a rare hole / cracked wall leads to a huge dark maze with false walls, spike traps,
@@ -5585,19 +5616,19 @@ function bossTick(z, dt) {
     for (const [o, G] of bossPlayers()) if (!c.hit.has(o) && Math.hypot(o.x - z.x, o.z - z.z) < 1.3) { c.hit.add(o); bossHit(o, G, 26 * K, z.x, z.z, 3.6); } if (c.left <= 0) z.charge = null; z.g.position.set(z.x, 0, z.z); return; }
   if (tg === NOBODY) return; const dx = tg.x - z.x, dz = tg.z - z.z, d = Math.hypot(dx, dz) || 1, a = Math.atan2(dx, dz);
   z.bcd -= dt; z.bcd2 -= dt; z.bcd3 -= dt;
-  if (p2 && !z.p2) { z.p2 = true; banner(inf[0] + ' is enraged', '', 2); SFX.raid(); burst(z.x, 1, z.z, BOSS_M, 20, 5); }
-  if (d < 1.4) { z.hug = (z.hug || 0) + dt; if (z.hug > 0.9) { z.hug = 0; noise({ t: 0.2, v: 0.12, f: 300, type: 'lowpass' }); bossRing(z.x, z.z, 1.7, 8 * K, 2.4); } } else z.hug = 0;
+  if (p2 && !z.p2) { z.p2 = true; banner(inf[0] + ' is enraged', '', 2); snd(z.x, z.z, () => SFX.raid()); burst(z.x, 1, z.z, BOSS_M, 20, 5); }
+  if (d < 1.4) { z.hug = (z.hug || 0) + dt; if (z.hug > 0.9) { z.hug = 0; snd(z.x, z.z, () => noise({ t: 0.2, v: 0.12, f: 300, type: 'lowpass' })); bossRing(z.x, z.z, 1.7, 8 * K, 2.4); } } else z.hug = 0;
   if (z.btype === 'brute') {
-    if (z.bcd <= 0 && d < 4.5) { z.bcd = p2 ? 3.6 : 5; z.held = 0.9; const x = z.x, zz = z.z; bossTele('ring', x, zz, 0, 2.8, 0, 0.9, () => { burst(x, 0.2, zz, mat.rock, 22, 6); SFX.boom(); shake = Math.max(shake, 0.5); bossRing(x, zz, 2.8, 24 * K, 3.2); }); }
-    else if (p2 && z.bcd2 <= 0 && d > 3 && d < 12) { z.bcd2 = 8; z.held = 0.85; const len = Math.min(11, d + 2.5); bossTele('line', z.x, z.z, a, 0.8, len, 0.85, () => { z.charge = { a, left: len, hit: new Set() }; SFX.roll(); }); }
+    if (z.bcd <= 0 && d < 4.5) { z.bcd = p2 ? 3.6 : 5; z.held = 0.9; const x = z.x, zz = z.z; bossTele('ring', x, zz, 0, 2.8, 0, 0.9, () => { burst(x, 0.2, zz, mat.rock, 22, 6); snd(z.x, z.z, () => SFX.boom()); shake = Math.max(shake, 0.5); bossRing(x, zz, 2.8, 24 * K, 3.2); }); }
+    else if (p2 && z.bcd2 <= 0 && d > 3 && d < 12) { z.bcd2 = 8; z.held = 0.85; const len = Math.min(11, d + 2.5); bossTele('line', z.x, z.z, a, 0.8, len, 0.85, () => { z.charge = { a, left: len, hit: new Set() }; snd(z.x, z.z, () => SFX.roll()); }); }
   } else if (z.btype === 'warlord') {
-    if (z.bcd <= 0 && d < 7.5) { z.bcd = p2 ? 3.2 : 4.4; z.held = 0.9; const x = z.x, zz = z.z; if (z.axeMesh) z.axeMesh.rotation.x = -1.2; bossTele('line', x, zz, a, 0.75, 7.5, 0.9, () => { if (z.axeMesh) z.axeMesh.rotation.x = 0.4; for (let s = 1; s < 7.5; s += 0.9) burst(x + Math.sin(a) * s, 0.2, zz + Math.cos(a) * s, mat.rock, 3, 3); SFX.boom(); shake = Math.max(shake, 0.45); bossLine(x, zz, a, 0.75, 7.5, 22 * K, 2.8); }); }
+    if (z.bcd <= 0 && d < 7.5) { z.bcd = p2 ? 3.2 : 4.4; z.held = 0.9; const x = z.x, zz = z.z; if (z.axeMesh) z.axeMesh.rotation.x = -1.2; bossTele('line', x, zz, a, 0.75, 7.5, 0.9, () => { if (z.axeMesh) z.axeMesh.rotation.x = 0.4; for (let s = 1; s < 7.5; s += 0.9) burst(x + Math.sin(a) * s, 0.2, zz + Math.cos(a) * s, mat.rock, 3, 3); snd(z.x, z.z, () => SFX.boom()); shake = Math.max(shake, 0.45); bossLine(x, zz, a, 0.75, 7.5, 22 * K, 2.8); }); }
     if (z.bcd2 <= 0) { z.bcd2 = 15; warHorn(0.14); floater(z.x, z.z, 'WAAAGH!', '#ff6b3d'); const n = 3 + (p2 ? 1 : 0); for (let q = 0; q < n; q++) { const aa = q / n * 6.28, w = spawnZombie('zorc', z.x + Math.cos(aa) * 2, z.z + Math.sin(aa) * 2); if (w) w.hoarde = false; } }
-    if (p2 && z.bcd3 <= 0 && d < 10) { z.bcd3 = 6; const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 0.6), BTM.axe); m.position.set(z.x, 1, z.z); scene.add(m); BAXES.push({ m, x: z.x, z: z.z, tx: tg.x, tz: tg.z, b: z, out: true, t: 0, hit: new Set(), dmg: 18 * K }); if (z.axeMesh) z.axeMesh.visible = false; SFX.swing(); }
+    if (p2 && z.bcd3 <= 0 && d < 10) { z.bcd3 = 6; const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 0.6), BTM.axe); m.position.set(z.x, 1, z.z); scene.add(m); BAXES.push({ m, x: z.x, z: z.z, tx: tg.x, tz: tg.z, b: z, out: true, t: 0, hit: new Set(), dmg: 18 * K }); if (z.axeMesh) z.axeMesh.visible = false; snd(z.x, z.z, () => SFX.swing()); }
   } else if (z.btype === 'overlord') {
     if (z.shieldMesh) { z.shieldMesh.visible = z.shieldHp > 0; z.shieldMesh.rotation.y += dt; } if (z.shieldHp <= 0 && p2 && !z.reshield) { z.reshield = true; setTimeout(() => { if (!z.dead) { z.shieldHp = z.shieldMax * 0.5; banner('The shield is back!', '', 1.6); } }, 4000); }
-    if (z.bcd <= 0 && d < 11) { z.bcd = p2 ? 3 : 4.2; z.held = 1.0; const x = z.x, zz = z.z; bossTele('line', x, zz, a, 0.6, 11, 1.0, () => { zap(x, 1.1, zz, x + Math.sin(a) * 11, zz + Math.cos(a) * 11, 0x7dff9a, 0.35, 0.8); zap(x, 1.0, zz, x + Math.sin(a) * 11, zz + Math.cos(a) * 11, 0xffffff, 0.2, 0.7); tone({ type: 'sawtooth', f: 900, f2: 200, t: 0.4, v: 0.08 }); bossLine(x, zz, a, 0.6, 11, 22 * K, 2); for (const zb of zombies) { if (zb === z || zb.dead) continue; const rx = zb.x - x, rz = zb.z - zz, al = rx * Math.sin(a) + rz * Math.cos(a); if (al > 0 && al < 11 && Math.abs(rx * Math.cos(a) - rz * Math.sin(a)) < 0.8) hitZombie(zb, 60, 0, 0, 'zap'); } }); }
-    if (z.bcd2 <= 0) { z.bcd2 = 14; for (let q = 0; q < (p2 ? 3 : 2); q++) { const aa = RND() * 6.28, px = tg.x + Math.cos(aa) * 4, pz = tg.z + Math.sin(aa) * 4; if (blocked(px, pz, 0.3)) continue; const w = spawnZombie('walker', px, pz); if (w) { w.hoarde = false; probeZombie(w); zap(px, 8, pz, px, pz, 0x7dff9a, 0.4, 0.1); } } tone({ type: 'sine', f: 700, f2: 200, t: 0.5, v: 0.06 }); }
+    if (z.bcd <= 0 && d < 11) { z.bcd = p2 ? 3 : 4.2; z.held = 1.0; const x = z.x, zz = z.z; bossTele('line', x, zz, a, 0.6, 11, 1.0, () => { zap(x, 1.1, zz, x + Math.sin(a) * 11, zz + Math.cos(a) * 11, 0x7dff9a, 0.35, 0.8); zap(x, 1.0, zz, x + Math.sin(a) * 11, zz + Math.cos(a) * 11, 0xffffff, 0.2, 0.7); snd(z.x, z.z, () => tone({ type: 'sawtooth', f: 900, f2: 200, t: 0.4, v: 0.08 })); bossLine(x, zz, a, 0.6, 11, 22 * K, 2); for (const zb of zombies) { if (zb === z || zb.dead) continue; const rx = zb.x - x, rz = zb.z - zz, al = rx * Math.sin(a) + rz * Math.cos(a); if (al > 0 && al < 11 && Math.abs(rx * Math.cos(a) - rz * Math.sin(a)) < 0.8) hitZombie(zb, 60, 0, 0, 'zap'); } }); }
+    if (z.bcd2 <= 0) { z.bcd2 = 14; for (let q = 0; q < (p2 ? 3 : 2); q++) { const aa = RND() * 6.28, px = tg.x + Math.cos(aa) * 4, pz = tg.z + Math.sin(aa) * 4; if (blocked(px, pz, 0.3)) continue; const w = spawnZombie('walker', px, pz); if (w) { w.hoarde = false; probeZombie(w); zap(px, 8, pz, px, pz, 0x7dff9a, 0.4, 0.1); } } snd(z.x, z.z, () => tone({ type: 'sine', f: 700, f2: 200, t: 0.5, v: 0.06 })); }
   } }
 function axeTick(A, dt) { A.t += dt; const b = A.b, tx = A.out ? A.tx : b.x, tz = A.out ? A.tz : b.z, dx = tx - A.x, dz = tz - A.z, d = Math.hypot(dx, dz), st = 11 * dt; if (d <= st || A.t > 2.5) { if (A.out && A.t < 2.5) { A.out = false; A.hit.clear(); } else { A.done = true; if (b.axeMesh) b.axeMesh.visible = true; return; } } else { A.x += dx / d * st; A.z += dz / d * st; }
   A.m.position.set(A.x, 1, A.z); A.m.rotation.y += dt * 18; if (netRole === 'guest') return; for (const [o, G] of bossPlayers()) if (!A.hit.has(o) && Math.hypot(o.x - A.x, o.z - A.z) < 0.9 && !(o === P && P.dodgeT > 0)) { A.hit.add(o); bossHit(o, G, A.dmg, A.x, A.z, 2.2); } }
@@ -5899,11 +5930,11 @@ function heroAI(n, dt, dp) {
   // Harry: transforms when the crystal is below half health
   if (n.heroType === 'harry' && n.hired) {
     const want = crystal.hp < crystal.max * 0.5 ? true : crystal.hp > crystal.max * 0.6 ? false : !!n.hulk;
-    if (want !== !!n.hulk) { n.hulk = want; n.pm.g.scale.setScalar(want ? 2 : 1); n.pm.body.material = want ? HULK_M : n.base; burst(n.x, 1, n.z, want ? HULK_M : n.base, 16, 4); if (want) { SFX.raid(); shake = 0.5; } }
+    if (want !== !!n.hulk) { n.hulk = want; n.pm.g.scale.setScalar(want ? 2 : 1); n.pm.body.material = want ? HULK_M : n.base; burst(n.x, 1, n.z, want ? HULK_M : n.base, 16, 4); if (want) { snd(n.x, n.z, () => SFX.raid()); shake = 0.5; } }
   }
   if (n.jump) {
     const j = n.jump; j.t += dt; const k = Math.min(1, j.t / 0.6); n.x = j.sx + (j.ex - j.sx) * k; n.z = j.sz + (j.ez - j.sz) * k; n.pm.g.position.set(n.x, Math.sin(k * Math.PI) * 3, n.z);
-    if (k >= 1) { n.jump = null; n.pm.g.position.y = 0; shake = 0.6; SFX.boom(); burst(n.x, 0.2, n.z, mat.rock, 20, 6); for (const zb of zombies) { const d = Math.hypot(zb.x - n.x, zb.z - n.z); if (!zb.dead && d < 2.8) hitZombie(zb, 320, (zb.x - n.x) / (d || 1), (zb.z - n.z) / (d || 1), 'npc'); } damageNestsNear(n.x, n.z, 2.8, 250); }
+    if (k >= 1) { n.jump = null; n.pm.g.position.y = 0; shake = 0.6; snd(n.x, n.z, () => SFX.boom()); burst(n.x, 0.2, n.z, mat.rock, 20, 6); for (const zb of zombies) { const d = Math.hypot(zb.x - n.x, zb.z - n.z); if (!zb.dead && d < 2.8) hitZombie(zb, 320, (zb.x - n.x) / (d || 1), (zb.z - n.z) / (d || 1), 'npc'); } damageNestsNear(n.x, n.z, 2.8, 250); }
     return;
   }
   // movement
@@ -5919,17 +5950,17 @@ function heroAI(n, dt, dp) {
     const t = n.heroType, home = n.mode === 'guard' ? { x: cx, z: cz } : null;
     if (t === 'caleb' || (t === 'harry' && n.hulk)) {
       const tg = heroTarget(n, n.mode === 'guard' ? 7 : 6, home); if (tg) { tx = tg.x; tz = tg.z; spd = H.speed * (n.hulk ? 1.2 : 1); }
-      if (t === 'caleb') { n.pm.fx.position.z = 0.3 + Math.sin(time * 40) * 0.03; for (const zb of zombies) { if (zb.dead) continue; const d = Math.hypot(zb.x - n.x, zb.z - n.z); if (d < 1.1) { zb.hp -= 55 * dt; zb.flash = 0.05; zb.body.material = mat.white; if ((zb.sawT = (zb.sawT || 0) - dt) <= 0) { zb.sawT = 0.25; burst(zb.x, 0.4, zb.z, zb.baseMat, 2, 2); if (gate('saw', 120)) tone({ type: SQ, f: 160 + RND() * 40, t: 0.08, v: 0.05 }); } if (zb.hp <= 0) killZombie(zb, 'npc'); } } }
-      if (t === 'harry' && tg && n.cd <= 0 && Math.hypot(tg.x - n.x, tg.z - n.z) > 1.5) { n.cd = 3; heroBoom(n); n.jump = { t: 0, sx: n.x, sz: n.z, ex: tg.x, ez: tg.z }; SFX.roll(); }
+      if (t === 'caleb') { n.pm.fx.position.z = 0.3 + Math.sin(time * 40) * 0.03; for (const zb of zombies) { if (zb.dead) continue; const d = Math.hypot(zb.x - n.x, zb.z - n.z); if (d < 1.1) { zb.hp -= 55 * dt; zb.flash = 0.05; zb.body.material = mat.white; if ((zb.sawT = (zb.sawT || 0) - dt) <= 0) { zb.sawT = 0.25; burst(zb.x, 0.4, zb.z, zb.baseMat, 2, 2); if (gate('saw', 120)) snd(n.x, n.z, () => tone({ type: SQ, f: 160 + RND() * 40, t: 0.08, v: 0.05 })); } if (zb.hp <= 0) killZombie(zb, 'npc'); } } }
+      if (t === 'harry' && tg && n.cd <= 0 && Math.hypot(tg.x - n.x, tg.z - n.z) > 1.5) { n.cd = 3; heroBoom(n); n.jump = { t: 0, sx: n.x, sz: n.z, ex: tg.x, ez: tg.z }; snd(n.x, n.z, () => SFX.roll()); }
     } else if (n.cd <= 0) {
       const range = (t === 'aaron' ? 9 : t === 'pat' ? 7.5 : t === 'merman' ? 8 : 7.5) * (n.wallPost >= 0 ? 1.25 : 1), tg = heroTarget(n, range);
       if (tg) {
         const ax = (tg.x - n.x), az = (tg.z - n.z), al = Math.hypot(ax, az) || 1; n.face = Math.atan2(ax, az);
         if (t === 'aaron') { n.cd = 0.16; spaceShot(n.x + ax / al * 0.5, n.z + az / al * 0.5, tg); }
         else if (t === 'wizard') { n.cd = 3.5; heroBoom(n); heroBolt(tg.x, tg.z); }
-        else if (t === 'pat') { n.cd = 0.11; const sp = (RND() - 0.5) * 0.15, c = Math.cos(sp), s2 = Math.sin(sp), dx = ax / al, dz = az / al; bulletPl = false; fireBullet(n.x + dx * 0.6, 0.6, n.z + dz * 0.6, dx * c - dz * s2, dx * s2 + dz * c, 14, true); bulletPl = true; n.pm.fx.rotation.z += 1.1; if (gate('patgun', 70)) SFX.gun(); }
-        else if (t === 'merman') { n.cd = 1.8; const dx = ax / al, dz = az / al, m = new THREE.Mesh(TRIDENT_GEO, mat.gold); m.position.set(n.x, 0.6, n.z); m.rotation.y = Math.atan2(dx, dz); scene.add(m); bullets.push({ m, x: n.x, z: n.z, vx: dx * 18, vz: dz * 18, t: -0.4, dmg: 75, pierce: 4, hits: new Set() }); SFX.swing(); }
-        else if (t === 'anubis') { n.cd = 5.5; heroBoom(n); let c2 = 0; for (const zb of zombies) { if (zb.dead || zb.sinkT > 0) continue; if (Math.hypot(zb.x - tg.x, zb.z - tg.z) < 2.8) { if (zb.kind === 'brute') hitZombie(zb, 220, 0, 0, 'npc'); else { zb.sinkT = 1.1; c2++; } } } for (let q = 0; q < 10; q++) { const a = q * 0.63; puff(tg.x + Math.cos(a) * 2, 0.1, tg.z + Math.sin(a) * 2, 0xc9a227); } noise({ t: 0.7, v: 0.16, f: 300, type: 'lowpass' }); if (n.pm.fx) n.pm.fx.rotation.y += 2; }
+        else if (t === 'pat') { n.cd = 0.11; const sp = (RND() - 0.5) * 0.15, c = Math.cos(sp), s2 = Math.sin(sp), dx = ax / al, dz = az / al; bulletPl = false; fireBullet(n.x + dx * 0.6, 0.6, n.z + dz * 0.6, dx * c - dz * s2, dx * s2 + dz * c, 14, true); bulletPl = true; n.pm.fx.rotation.z += 1.1; if (gate('patgun', 70)) snd(n.x, n.z, () => SFX.gun()); }
+        else if (t === 'merman') { n.cd = 1.8; const dx = ax / al, dz = az / al, m = new THREE.Mesh(TRIDENT_GEO, mat.gold); m.position.set(n.x, 0.6, n.z); m.rotation.y = Math.atan2(dx, dz); scene.add(m); bullets.push({ m, x: n.x, z: n.z, vx: dx * 18, vz: dz * 18, t: -0.4, dmg: 75, pierce: 4, hits: new Set() }); snd(n.x, n.z, () => SFX.swing()); }
+        else if (t === 'anubis') { n.cd = 5.5; heroBoom(n); let c2 = 0; for (const zb of zombies) { if (zb.dead || zb.sinkT > 0) continue; if (Math.hypot(zb.x - tg.x, zb.z - tg.z) < 2.8) { if (zb.kind === 'brute') hitZombie(zb, 220, 0, 0, 'npc'); else { zb.sinkT = 1.1; c2++; } } } for (let q = 0; q < 10; q++) { const a = q * 0.63; puff(tg.x + Math.cos(a) * 2, 0.1, tg.z + Math.sin(a) * 2, 0xc9a227); } snd(n.x, n.z, () => noise({ t: 0.7, v: 0.16, f: 300, type: 'lowpass' })); if (n.pm.fx) n.pm.fx.rotation.y += 2; }
       }
     }
     if (n.heroType === 'wizard' && n.pm.fx) n.pm.fx.material.color.setHex(n.cd > 0.5 ? 0x5a8ab0 : 0x8fe3ff);
@@ -6107,7 +6138,7 @@ function updateShedPowers(dt) {
   if (teslaCd > 0) teslaCd -= dt; if (samKills > 0 && time - samLast > 60) samKills = 0;
   if (o) { if (!o.userData.beacon) { const bc = new THREE.Group(), fl = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), B(0xff8a2a)); fl.scale.y = 1.8; const fl2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.17, 0), B(0xffe066)); fl2.scale.y = 1.6; bc.add(fl, fl2); bc.position.y = shedTop() + (towerOn ? 1.55 : 0.75); o.add(bc); o.userData.beacon = bc; } const bc = o.userData.beacon; bc.visible = lureT > 0; if (lureT > 0) { bc.scale.set(1, 1 + Math.sin(time * 18) * 0.15, 1); bc.rotation.y += dt * 4; if (RND() < dt * 6) puff(sx, shedTop() + 2, sz, 0x6a5a50); } }
   if (sam) { sam.g.position.set(sx, shedTop() + 0.12, sz); sam.cd -= dt; let tg = null, bd = 17; for (const z of zombies) { if (z.dead) continue; const d = Math.hypot(z.x - sx, z.z - sz); if (d < bd && d > 1) { bd = d; tg = z; } }
-    if (tg) { sam.g.rotation.y = Math.atan2(tg.x - sx, tg.z - sz); if (sam.cd <= 0) { sam.cd = level < 8 ? 2.4 : level < 14 ? 1.9 : 1.5; hitZombie(tg, 55 + level * 13, (tg.x - sx) / bd, (tg.z - sz) / bd, 'boom'); if (tg.dead) { samLast = time; if (teslaCd <= 0) samKills++; } const L = bd, m = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, L), new THREE.MeshBasicMaterial({ color: 0xfff2a0, transparent: true, opacity: 0.9 })); m.position.set((sx + tg.x) / 2, 1.2, (sz + tg.z) / 2); m.rotation.y = Math.atan2(tg.x - sx, tg.z - sz); m.rotation.x = Math.atan2(0.8, L) * 0; scene.add(m); beams.push({ m, t: 0.12 }); if (gate('sam', 200)) SFX.gun(); } } }
+    if (tg) { sam.g.rotation.y = Math.atan2(tg.x - sx, tg.z - sz); if (sam.cd <= 0) { sam.cd = level < 8 ? 2.4 : level < 14 ? 1.9 : 1.5; hitZombie(tg, 55 + level * 13, (tg.x - sx) / bd, (tg.z - sz) / bd, 'boom'); if (tg.dead) { samLast = time; if (teslaCd <= 0) samKills++; } const L = bd, m = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, L), new THREE.MeshBasicMaterial({ color: 0xfff2a0, transparent: true, opacity: 0.9 })); m.position.set((sx + tg.x) / 2, 1.2, (sz + tg.z) / 2); m.rotation.y = Math.atan2(tg.x - sx, tg.z - sz); m.rotation.x = Math.atan2(0.8, L) * 0; scene.add(m); beams.push({ m, t: 0.12 }); if (gate('sam', 200)) snd(sx, sz, () => SFX.gun()); } } }
 }
 let samQuiet = false;
 function spawnSam(sx, sz) {
@@ -6148,7 +6179,7 @@ const isOff = n => n >= 0 && structHp.has(n) && structHp.get(n).off;
 function hitStruct(n, d) {
   if (n < 0) return; let st = structHp.get(n); if (!st) { const mx = grid[n] === SENTRY ? 320 : 220; st = { hp: mx, max: mx, off: false }; structHp.set(n, st); } if (st.off) return;
   st.hp -= d; if (RND() < 0.2) burst(tc(n % N), 0.8, tc((n / N) | 0), mat.wood, 2, 2);
-  if (st.hp <= 0) { st.hp = 0; st.off = true; SFX.crumble(); shake = 0.3; banner((STRUCT_NAME()[n] || 'Building') + ' knocked out'); tempMark(tc(n % N), tc((n / N) | 0), '#ff6b5a', 'skull', 8); const o = tileObj[n]; if (o) o.rotation.z = 0.12; }
+  if (st.hp <= 0) { st.hp = 0; st.off = true; snd(tc(n % N), tc((n / N) | 0), () => SFX.crumble()); shake = 0.3; banner((STRUCT_NAME()[n] || 'Building') + ' knocked out'); tempMark(tc(n % N), tc((n / N) | 0), '#ff6b5a', 'skull', 8); const o = tileObj[n]; if (o) o.rotation.z = 0.12; }
 }
 function repairStruct(n) { const st = structHp.get(n), c = grid[n] === SENTRY ? 50 : Math.round(30 * priceK()); if (!st || !st.off) return; if (scrap < c) { SFX.bonk(); return; } scrap -= c; st.off = false; st.hp = st.max; const o = tileObj[n]; if (o) o.rotation.z = 0; SFX.repair(); burst(tc(n % N), 1, tc((n / N) | 0), mat.gold, 14, 3); }
 function updateBaseItems(dt) {
@@ -8124,7 +8155,7 @@ function updatePets(dt) {
       else if (pt.kind === 'dog' && (pt.pit = (pt.pitT = (pt.pitT || 0) - dt) <= 0 ? (pt.pitT = 1, pitCache.filter(q => fill[q] > 0 && Math.hypot(tc(q % N) - cx, tc((q / N) | 0) - cz) < 16).sort((a, b) => Math.hypot(tc(a % N) - pt.x, tc((a / N) | 0) - pt.z) - Math.hypot(tc(b % N) - pt.x, tc((b / N) | 0) - pt.z))[0] ?? -1) : pt.pit) >= 0) {
         const q = pt.pit, px = tc(q % N), pz = tc((q / N) | 0), d = Math.hypot(px - pt.x, pz - pt.z); tx = px; tz = pz; spd = 4.5;
         if (d < 1.1) { spd = 0; pt.eatT = (pt.eatT || 0) + dt; pt.mesh.userData.legs.forEach(l => { l.rotation.x = 0; }); pt.mesh.rotation.x = Math.sin(time * 16) * 0.12;
-          if (pt.eatT > 1.0) { pt.eatT = 0; pt.mesh.rotation.x = 0; if (fill[q] > 0) { const was = fill[q]; fill[q]--; setPitVisual(q); burst(px, 0.2, pz, mat.zomb, 5, 1.5); SFX.crumble(); if (was === CAP) { version++; flowDirty = true; } } if (!fill[q]) pt.pit = -1; } }
+          if (pt.eatT > 1.0) { pt.eatT = 0; pt.mesh.rotation.x = 0; if (fill[q] > 0) { const was = fill[q]; fill[q]--; setPitVisual(q); burst(px, 0.2, pz, mat.zomb, 5, 1.5); snd(pt.x, pt.z, () => SFX.crumble()); if (was === CAP) { version++; flowDirty = true; } } if (!fill[q]) pt.pit = -1; } }
       }
       else { if (pt.wanderT <= 0 || Math.hypot(pt.tx - cx, pt.tz - cz) > 5) { pt.wanderT = 3 + RND() * 4; const a = RND() * 6.28; pt.tx = cx + Math.cos(a) * 3; pt.tz = cz + Math.sin(a) * 3; } pt.wanderT -= dt; tx = pt.tx; tz = pt.tz; spd = 2.5; }
     } else if (pt.tamed && pt.kind === 'cat') {
@@ -8136,7 +8167,7 @@ function updatePets(dt) {
       { const fl = fleeFrom(pt, 3.5); if (fl) { const ax = fl[0] - pt.x, az = fl[1] - pt.z, al = Math.hypot(ax, az) || 1, R = pt.post ? 2.2 : 3.2; tx = hx + ax / al * R; tz = hz + az / al * R; spd = 4.2; pt.wanderT = 1.5; } }
       if (!pt.aura) { pt.aura = new THREE.Mesh(new THREE.RingGeometry(2.7, 2.85, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffb36b, transparent: true, opacity: 0.35, depthWrite: false })); pt.aura.position.y = 0.03; scene.add(pt.aura); }
       pt.aura.position.x = pt.x; pt.aura.position.z = pt.z; pt.aura.material.opacity = 0.25 + Math.sin(time * 3) * 0.1;
-      pt.scrapT += dt; if (pt.scrapT > 25) { pt.scrapT = 0; scrap += 4; floater(pt.x, pt.z, '+4 (cat)', '#ffe066'); SFX.coin(); }
+      pt.scrapT += dt; if (pt.scrapT > 25) { pt.scrapT = 0; scrap += 4; floater(pt.x, pt.z, '+4 (cat)', '#ffe066'); snd(pt.x, pt.z, () => SFX.coin()); }
     } else { wander(pt, dt); tx = pt.tx; tz = pt.tz; }
     if (!pt.tamed && pt.kind !== 'zombie') { const fl = pt.kind === 'boar' && spd > 5 ? null : fleeFrom(pt, 4); if (fl) { tx = fl[0]; tz = fl[1]; spd = 4.6; } }
     const dx = tx - pt.x, dz = tz - pt.z, d = Math.hypot(dx, dz);
@@ -8476,8 +8507,8 @@ function updateZombies(dt) {
   for (let a = 0; a < zombies.length; a++) {
     const z = zombies[a]; if (z.dead || z.abd) continue; if (z.boss && z.btype && !inBonus) { bossTick(z, dt); if (z.charge || z.dead) continue; }
     if (!isFinite(z.x) || !isFinite(z.z)) { z.dead = true; scene.remove(z.g); if (z.hoarde && hoardeOn) hoardeLeft--; continue; }
-    if (z.fly) { const f = z.fly; f.t += dt / (f.dur || 0.9); const k = Math.min(1, f.t); z.x = f.x0 + (f.x1 - f.x0) * k; z.z = f.z0 + (f.z1 - f.z0) * k; z.g.position.set(z.x, Math.sin(k * Math.PI) * (f.h || 3.2), z.z); z.g.rotation.x += dt * 9; if (k >= 1) { z.fly = null; z.g.rotation.x = 0; z.dazeT = time + 2.5; if (!z.boss) burst(z.x, 1, z.z, mat.hat, 4, 1.2); if (f.ramp !== undefined) { if (grid[f.ramp] === PIT && fill[f.ramp] < CAP && !inBonus) { rampSlam(z, f.ramp); continue; } } { const cn = inb(tt(z.x), tt(z.z)) ? idx(tt(z.x), tt(z.z)) : -1; if (cn >= 0 && grid[cn] === CANYON && !inBonus) { canyonFall(cn); killZombie(z, 'pit'); continue; } if (cn >= 0 && grid[cn] === PIT && fill[cn] >= CAP && !inBonus && (z.bnc || 0) < time) { z.bnc = time + 2; const bx = f.x1 - f.x0, bz = f.z1 - f.z0, bl = Math.hypot(bx, bz) || 1; let ti = -1, tj = -1; for (let q = 3; q >= 1; q--) { const a = tt(z.x + bx / bl * q), b = tt(z.z + bz / bl * q); if (!inb(a, b)) continue; const m = idx(a, b); if (zPass(m) && grid[m] !== JUMPPAD && grid[m] !== GRAVPAD && !(grid[m] === PIT && fill[m] >= CAP)) { ti = a; tj = b; break; } } if (ti >= 0) { z.fly = { x0: z.x, z0: z.z, x1: tc(ti), z1: tc(tj), t: 0 }; tone({ type: 'sine', f: 180, f2: 700, t: 0.14, v: 0.12 }); tone({ type: 'sine', f: 700, f2: 300, t: 0.18, v: 0.08, delay: 0.14 }); if (gate('pitboing', 1500)) floater(z.x, z.z, 'Boing!', '#ffe066'); continue; } } } burst(z.x, 0.2, z.z, mat.dirt || mat.white, 6, 2); let pn = -1; for (let dj = -1; dj <= 1 && pn < 0; dj++) for (let di = -1; di <= 1; di++) { const a = tt(z.x) + di, b = tt(z.z) + dj; if (!inb(a, b)) continue; const m = idx(a, b); if (grid[m] === PIT && fill[m] < CAP && Math.hypot(tc(a) - z.x, tc(b) - z.z) < 1.0) { pn = m; break; } } if (pn >= 0 && z.kind !== 'jumper') { z.x = tc(pn % N); z.z = tc((pn / N) | 0); fill[pn] = Math.min(CAP, fill[pn] + (z.kind === 'brute' ? 2 : 1)); setPitVisual(pn); killZombie(z, 'pit'); SFX.pitFall(fill[pn]); if (fill[pn] >= CAP) { version++; flowDirty = true; } } else hitZombie(z, 8 + level, 0, 0, 'boom'); } continue; }
-    if (!z.boss && !z.gold && z.kind !== 'brute') { const gi = tt(z.x), gj = tt(z.z); if (inb(gi, gj)) { const gn = idx(gi, gj), gv = grid[gn] === GRAVPAD; if ((gv || grid[gn] === JUMPPAD) && (z.padCd || 0) < time) { let d; if (gv) d = padDir.get(gn) || [0, 1]; else { const C0 = crystalFor(z.x, z.z), ddx = C0.i - gi, ddj = C0.j - gj, dl = Math.hypot(ddx, ddj) || 1; d = [ddx / dl, ddj / dl]; } const D = gv ? 6 : 4; let ti = gi, tj = gj; for (let q = D; q >= 1; q--) { const a = Math.round(gi + d[0] * q), b = Math.round(gj + d[1] * q); if (inb(a, b) && ((grid[idx(a, b)] === CANYON && z.kind === 'walker') || (zPass(idx(a, b)) && grid[idx(a, b)] !== JUMPPAD && grid[idx(a, b)] !== GRAVPAD))) { ti = a; tj = b; break; } } ti = Math.max(2, Math.min(N - 3, ti)); tj = Math.max(2, Math.min(N - 3, tj)); z.fly = { x0: z.x, z0: z.z, x1: tc(ti), z1: tc(tj), t: 0 }; z.padWise = true; z.padCd = time + 2; if (gate('grav', 120)) tone({ type: SQ, f: 200, f2: 900, t: 0.2, v: 0.06 }); continue; } } }
+    if (z.fly) { const f = z.fly; f.t += dt / (f.dur || 0.9); const k = Math.min(1, f.t); z.x = f.x0 + (f.x1 - f.x0) * k; z.z = f.z0 + (f.z1 - f.z0) * k; z.g.position.set(z.x, Math.sin(k * Math.PI) * (f.h || 3.2), z.z); z.g.rotation.x += dt * 9; if (k >= 1) { z.fly = null; z.g.rotation.x = 0; z.dazeT = time + 2.5; if (!z.boss) burst(z.x, 1, z.z, mat.hat, 4, 1.2); if (f.ramp !== undefined) { if (grid[f.ramp] === PIT && fill[f.ramp] < CAP && !inBonus) { rampSlam(z, f.ramp); continue; } } { const cn = inb(tt(z.x), tt(z.z)) ? idx(tt(z.x), tt(z.z)) : -1; if (cn >= 0 && grid[cn] === CANYON && !inBonus) { canyonFall(cn); killZombie(z, 'pit'); continue; } if (cn >= 0 && grid[cn] === PIT && fill[cn] >= CAP && !inBonus && (z.bnc || 0) < time) { z.bnc = time + 2; const bx = f.x1 - f.x0, bz = f.z1 - f.z0, bl = Math.hypot(bx, bz) || 1; let ti = -1, tj = -1; for (let q = 3; q >= 1; q--) { const a = tt(z.x + bx / bl * q), b = tt(z.z + bz / bl * q); if (!inb(a, b)) continue; const m = idx(a, b); if (zPass(m) && grid[m] !== JUMPPAD && grid[m] !== GRAVPAD && !(grid[m] === PIT && fill[m] >= CAP)) { ti = a; tj = b; break; } } if (ti >= 0) { z.fly = { x0: z.x, z0: z.z, x1: tc(ti), z1: tc(tj), t: 0 }; snd(z.x, z.z, () => tone({ type: 'sine', f: 180, f2: 700, t: 0.14, v: 0.12 })); snd(z.x, z.z, () => tone({ type: 'sine', f: 700, f2: 300, t: 0.18, v: 0.08, delay: 0.14 })); if (gate('pitboing', 1500)) floater(z.x, z.z, 'Boing!', '#ffe066'); continue; } } } burst(z.x, 0.2, z.z, mat.dirt || mat.white, 6, 2); let pn = -1; for (let dj = -1; dj <= 1 && pn < 0; dj++) for (let di = -1; di <= 1; di++) { const a = tt(z.x) + di, b = tt(z.z) + dj; if (!inb(a, b)) continue; const m = idx(a, b); if (grid[m] === PIT && fill[m] < CAP && Math.hypot(tc(a) - z.x, tc(b) - z.z) < 1.0) { pn = m; break; } } if (pn >= 0 && z.kind !== 'jumper') { z.x = tc(pn % N); z.z = tc((pn / N) | 0); fill[pn] = Math.min(CAP, fill[pn] + (z.kind === 'brute' ? 2 : 1)); setPitVisual(pn); killZombie(z, 'pit'); snd(z.x, z.z, () => SFX.pitFall(fill[pn])); if (fill[pn] >= CAP) { version++; flowDirty = true; } } else hitZombie(z, 8 + level, 0, 0, 'boom'); } continue; }
+    if (!z.boss && !z.gold && z.kind !== 'brute') { const gi = tt(z.x), gj = tt(z.z); if (inb(gi, gj)) { const gn = idx(gi, gj), gv = grid[gn] === GRAVPAD; if ((gv || grid[gn] === JUMPPAD) && (z.padCd || 0) < time) { let d; if (gv) d = padDir.get(gn) || [0, 1]; else { const C0 = crystalFor(z.x, z.z), ddx = C0.i - gi, ddj = C0.j - gj, dl = Math.hypot(ddx, ddj) || 1; d = [ddx / dl, ddj / dl]; } const D = gv ? 6 : 4; let ti = gi, tj = gj; for (let q = D; q >= 1; q--) { const a = Math.round(gi + d[0] * q), b = Math.round(gj + d[1] * q); if (inb(a, b) && ((grid[idx(a, b)] === CANYON && z.kind === 'walker') || (zPass(idx(a, b)) && grid[idx(a, b)] !== JUMPPAD && grid[idx(a, b)] !== GRAVPAD))) { ti = a; tj = b; break; } } ti = Math.max(2, Math.min(N - 3, ti)); tj = Math.max(2, Math.min(N - 3, tj)); z.fly = { x0: z.x, z0: z.z, x1: tc(ti), z1: tc(tj), t: 0 }; z.padWise = true; z.padCd = time + 2; if (gate('grav', 120)) snd(z.x, z.z, () => tone({ type: SQ, f: 200, f2: 900, t: 0.2, v: 0.06 })); continue; } } }
     if (phase === 'live' && !inBonus && !z.boss && !z.gold && !(z.held > 0) && !z.inPit && !z.under && !z.frozen && (z.stkC = (z.stkC ?? 3) - dt) <= 0) { z.stkC = 3; const mv = Math.hypot(z.x - (z.stX ?? 1e9), z.z - (z.stZ ?? 1e9)); z.stX = z.x; z.stZ = z.z; const zi = tt(z.x), zj = tt(z.z); let chew = false; for (const [di, dj] of D8) { const a = zi + di, b = zj + dj; if (inb(a, b) && built[idx(a, b)] && SOLID_Z[grid[idx(a, b)]]) { chew = true; break; } } const C1 = crystalFor(z.x, z.z);
       if (mv < 0.6 && !chew && Math.hypot(z.x - tc(C1.i), z.z - tc(C1.j)) > 2.5) z.stkT = (z.stkT || 0) + 3; else z.stkT = 0;
       if (z.stkT >= 21) { z.stkT = 0; let best = -1, bd = 1e9; for (let r = 1; r <= 5 && best < 0; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; const a = zi + di, b = zj + dj; if (!inb(a, b)) continue; const m = idx(a, b); if (dist[m] < 0 || !zPass(m) || grid[m] === PIT || grid[m] === MOAT) continue; const dd = di * di + dj * dj; if (dd < bd) { bd = dd; best = m; } } if (best >= 0) { puff(z.x, 0.4, z.z, 0xb8ab95); z.x = tc(best % N); z.z = tc((best / N) | 0); z.g.position.set(z.x, 0, z.z); puff(z.x, 0.4, z.z, 0xb8ab95); } } }
@@ -8492,7 +8523,7 @@ function updateZombies(dt) {
     if (z.vault) { jumperVault(z, dt); continue; }
     if (z.kind === 'jumper' && netRole !== 'guest' && !z.npc && (z.vaultCd = (z.vaultCd || 0) - dt) <= 0) { z.vaultCd = 0.35; const ddx = cx - z.x, ddz = cz - z.z, dd = Math.hypot(ddx, ddz) || 1;
       if (dd > 1.8 && dd < 30) { const ux = ddx / dd, uz = ddz / dd, ai = tt(z.x + ux * 0.8), aj = tt(z.z + uz * 0.8);
-        if (inb(ai, aj) && grid[idx(ai, aj)] === WALL) { const bi = tt(z.x + ux * 1.9), bj = tt(z.z + uz * 1.9); if (inb(bi, bj) && !SOLID_Z[grid[idx(bi, bj)]] && grid[idx(bi, bj)] !== PIT && grid[idx(bi, bj)] !== WATER && grid[idx(bi, bj)] !== MOAT) { z.vault = { t: 0, x0: z.x, z0: z.z, xm: tc(ai), zm: tc(aj), x1: tc(bi), z1: tc(bj) }; z.vaultCd = 2; tone({ type: TR, f: 300, f2: 520, t: 0.12, v: 0.05 }); continue; } } } }
+        if (inb(ai, aj) && grid[idx(ai, aj)] === WALL) { const bi = tt(z.x + ux * 1.9), bj = tt(z.z + uz * 1.9); if (inb(bi, bj) && !SOLID_Z[grid[idx(bi, bj)]] && grid[idx(bi, bj)] !== PIT && grid[idx(bi, bj)] !== WATER && grid[idx(bi, bj)] !== MOAT) { z.vault = { t: 0, x0: z.x, z0: z.z, xm: tc(ai), zm: tc(aj), x1: tc(bi), z1: tc(bj) }; z.vaultCd = 2; snd(z.x, z.z, () => tone({ type: TR, f: 300, f2: 520, t: 0.12, v: 0.05 })); continue; } } } }
     if (z.kind === 'digger') {
       const ccx = cx, ccz = cz, ddx = ccx - z.x, ddz = ccz - z.z, dd = Math.hypot(ddx, ddz) || 1, ux = ddx / dd, uz = ddz / dd;
       const ai = tt(z.x + ux * 0.8), aj = tt(z.z + uz * 0.8), ahead = inb(ai, aj) ? grid[idx(ai, aj)] : 0, here = n >= 0 ? grid[n] : 0;
@@ -8500,19 +8531,19 @@ function updateZombies(dt) {
       if (z.under) {
         z.x += ux * z.speed * 0.75 * dt; z.z += uz * z.speed * 0.75 * dt; z.g.position.set(z.x, -0.62, z.z); z.g.rotation.y = Math.atan2(ux, uz);
         if ((z.dirtT = (z.dirtT || 0) - dt) <= 0) { z.dirtT = 0.15; puff(z.x, 0.05, z.z, 0x7a5a3a); }
-        if (!SOLID_Z[here] && here !== PIT && !(SOLID_Z[ahead] && built[idx(ai, aj)])) { z.under = false; digHole(z.x, z.z); SFX.crumble(); }
+        if (!SOLID_Z[here] && here !== PIT && !(SOLID_Z[ahead] && built[idx(ai, aj)])) { z.under = false; digHole(z.x, z.z); snd(z.x, z.z, () => SFX.crumble()); }
         continue;
       }
     }
     if (landOn && n >= 0 && (z.prickT = (z.prickT || 0) - dt) <= 0) { z.prickT = 0.4; for (const [di, dj] of D4) { const a = i + di, b = j + dj; if (!inb(a, b)) continue; const m = idx(a, b); if (grid[m] !== CACTUS || !built[m]) continue; if (Math.hypot(tc(a) - z.x, tc(b) - z.z) > 0.95) continue; hitZombie(z, 10 + level, (z.x - tc(a)) * 0.5, (z.z - tc(b)) * 0.5, 'spike'); wallHp[m] -= 6; if (wallHp[m] <= 0) { burst(tc(a), 0.5, tc(b), mat.cactus, 8, 2); removeTile(m); flowDirty = true; } break; } if (z.dead) continue; }
     if (ramps.length && !z.under && !z.gold && !z.fly && !(z.held > 0) && (z.rampCd = (z.rampCd || 0) - dt) <= 0) { z.rampCd = 0.25; const [rh, r] = rampAt(z.x, z.z); const sp = Math.hypot(z.vx, z.vz);
-      if (r && rh > 0.42 && sp > 0.3 && (z.vx * r.dx + z.vz * r.dz) / sp > 0.5) for (const k of [1, 2]) { const a = tt(r.x) + r.dx * k, b = tt(r.z) + r.dz * k; if (!inb(a, b)) continue; const m = idx(a, b); if (grid[m] === PIT && fill[m] < CAP) { z.fly = { x0: z.x, z0: z.z, x1: tc(a), z1: tc(b), t: 0, ramp: m, h: 1.5, dur: 0.55 }; tone({ type: 'sine', f: 220, f2: 620, t: 0.16, v: 0.07 }); break; } } }
+      if (r && rh > 0.42 && sp > 0.3 && (z.vx * r.dx + z.vz * r.dz) / sp > 0.5) for (const k of [1, 2]) { const a = tt(r.x) + r.dx * k, b = tt(r.z) + r.dz * k; if (!inb(a, b)) continue; const m = idx(a, b); if (grid[m] === PIT && fill[m] < CAP) { z.fly = { x0: z.x, z0: z.z, x1: tc(a), z1: tc(b), t: 0, ramp: m, h: 1.5, dur: 0.55 }; snd(z.x, z.z, () => tone({ type: 'sine', f: 220, f2: 620, t: 0.16, v: 0.07 })); break; } } }
     if (n >= 0 && grid[n] === QSAND && z.kind !== 'jumper') {
       z.sink = (z.sink || 0) + dt; z.g.position.y = -z.sink * 0.6; z.inner.rotation.z = Math.sin(time * 20) * 0.2;
       if (z.sink > 1.3) killZombie(z, 'sink'); continue;
     }
     if (n >= 0 && z.kind !== 'jumper' && !z.boss && grid[n] === PIT && fill[n] < CAP && (z.x - tc(i)) ** 2 + (z.z - tc(j)) ** 2 < (z.kind === 'brute' ? 0.3 : 0.12)) {
-      fill[n] = Math.min(CAP, fill[n] + (z.kind === 'brute' ? 2 : 1)); setPitVisual(n); killZombie(z, 'pit'); SFX.pitFall(fill[n]);
+      fill[n] = Math.min(CAP, fill[n] + (z.kind === 'brute' ? 2 : 1)); setPitVisual(n); killZombie(z, 'pit'); snd(z.x, z.z, () => SFX.pitFall(fill[n]));
       if (fill[n] >= CAP) { version++; flowDirty = true; tip('Pit full! Swing at it to harvest.', 'full'); }
       continue;
     }
@@ -8520,7 +8551,7 @@ function updateZombies(dt) {
     if (dc < 1.05) {
       z.climb = (z.climb || 0) + dt; z.roll.position.y += Math.min(1, z.climb / Math.max(0.01, climbTime)) * (crystal.towerH || 0);
       if ((crystal.towerH || 0) > 0.05 && z.climb < climbTime) { z.inner.rotation.x = -0.45 + Math.sin(time * 16 + z.seed) * 0.18; z.inner.rotation.z = Math.sin(time * 8 + z.seed) * 0.22; z.roll.position.y += Math.abs(Math.sin(time * 16 + z.seed)) * 0.08; if (RND() < dt * 3) puff(z.x, z.roll.position.y + 0.2, z.z, 0xb8ab95); } else if (z.climb >= climbTime) { z.inner.rotation.x = -0.25; }
-      { const hitting = z.climb >= climbTime; CR.hp -= z.dps * dt * (hitting ? 0.8 : 0.25); CR.hitT = 0.15; if (CR.decoy) { if (gate('decoyHit', 1400)) tone({ type: TR, f: 520, f2: 460, t: 0.06, v: 0.025 }); } else if (hitting || gate('crysClaw', 300)) { SFX.crystalHit(CR.hp / CR.max); if (gate('crysChip', 250)) burst(tc(CR.i), 0.9, tc(CR.j), mat.gem, 3, 2.2); } } tx = dcx / dc * 0.05; tz = dcz / dc * 0.05;
+      { const hitting = z.climb >= climbTime; CR.hp -= z.dps * dt * (hitting ? 0.8 : 0.25); CR.hitT = 0.15; if (CR.decoy) { if (gate('decoyHit', 1400)) snd(z.x, z.z, () => tone({ type: TR, f: 520, f2: 460, t: 0.06, v: 0.025 })); } else if (hitting || gate('crysClaw', 300)) { snd(z.x, z.z, () => SFX.crystalHit(CR.hp / CR.max)); if (gate('crysChip', 250)) burst(tc(CR.i), 0.9, tc(CR.j), mat.gem, 3, 2.2); } } tx = dcx / dc * 0.05; tz = dcz / dc * 0.05;
       tip('Crystal under attack!', 'crys');
       if (CR.hp <= 0) { crystalFell(CR); break; }
     } else {
@@ -8574,7 +8605,7 @@ function updateZombies(dt) {
     if (n >= 0 && grid[n] === TAR && z.kind !== 'jumper') { spd *= z.kind === 'brute' ? 0.5 : 0.28; tip('Tar slows them right down.', 'tart'); }
     if (n >= 0 && grid[n] === WIRE && z.kind !== 'jumper') {
       spd *= z.kind === 'brute' ? 0.6 : 0.35;
-      if (electric) { z.hp -= 28 * dt * dazeK(z); if (RND() < dt * 6) { burst(z.x, 0.5, z.z, mat.wireHot, 2, 1.5); if (gate('zap', 120)) tone({ type: SQ, f: rnd(1400, 2200), f2: 300, t: 0.05, v: 0.04, a: 0.001 }); } if (z.hp <= 0) { killZombie(z, 'zap'); continue; } }
+      if (electric) { z.hp -= 28 * dt * dazeK(z); if (RND() < dt * 6) { burst(z.x, 0.5, z.z, mat.wireHot, 2, 1.5); if (gate('zap', 120)) snd(z.x, z.z, () => tone({ type: SQ, f: rnd(1400, 2200), f2: 300, t: 0.05, v: 0.04, a: 0.001 })); } if (z.hp <= 0) { killZombie(z, 'zap'); continue; } }
       tip(electric ? 'Zap!' : 'Barbed wire slows them down.', electric ? 'zapt' : 'wiret');
     }
     const k = 1 - Math.exp(-dt * 7);
@@ -8656,7 +8687,7 @@ function updateFx(dt) {
     if (!b.dead && !b.foe) for (const n of npcs) { if (n.dead || !n.hostile || (b.hits && b.hits.has(n))) continue; const dx = n.x - b.x, dz = n.z - b.z; if (dx * dx + dz * dz < 0.2) { hitNpc(n, b.dmg || 30, b.vx / 60, b.vz / 60, true); if (b.pierce > 0) { b.pierce--; b.hits.add(n); } else { b.dead = true; break; } } }
     if (!b.dead && !b.foe) for (const nt of nests) { if (nt.dead) continue; if (Math.hypot(nt.x - b.x, nt.z - b.z) < 1.25) { hitNest(nt, (b.dmg || 30) * 0.12); b.dead = true; break; } }
     const i = tt(b.x), j = tt(b.z); if (inb(i, j) && grid[idx(i, j)] === BARREL) { lightFuse(idx(i, j), 0.15); b.dead = true; }
-    if (b.boom && !b.blown && (b.dead || b.t > (b.life || 0.55))) { b.blown = 1; burst(b.x, 0.4, b.z, mat.rock, 12, 4); burst(b.x, 0.6, b.z, M(0xffa53a), 8, 3); if (gate('gboom', 120)) SFX.boom(); for (const z of zombies) { if (z.dead) continue; const d = Math.hypot(z.x - b.x, z.z - b.z); if (d < b.boom) hitZombie(z, b.dmg * 0.7, (z.x - b.x) / (d || 1), (z.z - b.z) / (d || 1), 'boom'); } }
+    if (b.boom && !b.blown && (b.dead || b.t > (b.life || 0.55))) { b.blown = 1; burst(b.x, 0.4, b.z, mat.rock, 12, 4); burst(b.x, 0.6, b.z, M(0xffa53a), 8, 3); if (gate('gboom', 120)) snd(b.x, b.z, () => SFX.boom()); for (const z of zombies) { if (z.dead) continue; const d = Math.hypot(z.x - b.x, z.z - b.z); if (d < b.boom) hitZombie(z, b.dmg * 0.7, (z.x - b.x) / (d || 1), (z.z - b.z) / (d || 1), 'boom'); } }
     if (b.t > (b.life || 0.55) || b.dead) { scene.remove(b.m); b.dead = true; }
   }
   bullets = bullets.filter(b => !b.dead);
@@ -8695,7 +8726,7 @@ function updateFx(dt) {
   if (padMark.visible) {
     padMark.position.set(tc(crystal.i), 0, tc(crystal.j + 1)); const on = onPad();
     padMark.userData.arrow.position.y = 0.32 + Math.abs(Math.sin(time * 3)) * 0.18; padMark.userData.ring.scale.setScalar(on ? 1.25 : 1 + Math.sin(time * 3) * 0.06);
-    padMark.userData.ring.material.color.setHex(points > 0 ? 0xf2b632 : 0x5fd4ff);
+    padMark.userData.ring.material.color.setHex(upgAvail() ? 0xf2b632 : 0x5fd4ff);
     if (on) tip(lastInput === 'touch' ? 'Tap the hand icon to feed and upgrade.' : 'Press E to feed and upgrade.', 'padtip');
   }
   gem.rotation.y += dt * 0.8; if (crystal.planted) gem.position.y += crystal.towerH || 0;
@@ -8751,6 +8782,7 @@ function updateCamera(dt) {
   camTarget.lerp(tmpV.set(P.x + P.ax * lead, 0, P.z + P.az * lead + down), 1 - Math.exp(-dt * 6));
   shake = Math.max(0, shake - dt * 1.6);
   if (P.dead) camTarget.lerp(tmpV.set(tc(crystal.i), 0, tc(crystal.j) + 1), 1 - Math.exp(-dt * 2));
+  if (crysBoom) camTarget.lerp(tmpV.set(crysBoom.x, 0, crysBoom.z + 1), 1 - Math.exp(-dt * 14));
   const sk = SET.shake ? shake : 0, sx = (RND() - 0.5) * sk * 0.6, sz = (RND() - 0.5) * sk * 0.6;
   let zk = Math.max(0.6, Math.min(1.3, SET.zoom || 1));
   if (SET.autoZ !== false) { const want = buildMode ? 0.8 : (hoardeOn || boss) && phase === 'live' ? 1.12 : P.mount && Math.hypot(P.vx, P.vz) > 8 ? 1.1 : 1; autoZk += (want - autoZk) * (1 - Math.exp(-dt * 2.2)); zk *= autoZk; } /* v1.33 auto zoom: in close to place things, out wide for hordes and fast rides */
@@ -8943,7 +8975,7 @@ function updateHud(dt) {
   { const xp = Math.min(100, charge / need(level) * 100); $('lvBar').style.width = xp + '%'; const xs = Math.round(xp) + '%'; if (hudCache.xp !== xs) { hudCache.xp = xs; $('bTree').style.setProperty('--xp', xs); } }
   $('lvBar').style.background = levelCd > 0 ? '#9aa3d6' : 'var(--amber)';
   setText('lvCd', levelCd > 0 ? fmtT(Math.ceil(levelCd)) : '');
-  { const pb = $('ptsBadge'), k = String(points); if (pb.dataset.k !== k) { pb.dataset.k = k; pb.innerHTML = '<svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1 L11 6.5 H8 V11 H4 V6.5 H1 Z" fill="#2a1d10"/></svg>' + (points > 1 ? points : ''); } } setHidden('ptsBadge', points <= 0); { const pc = levelCd > 0 ? 0 : Math.min(1, charge / need(level)), gk = Math.round(pc * 10); if (hudCache.lvg !== gk) { hudCache.lvg = gk; $('lvBar').style.boxShadow = gk > 3 ? '0 0 ' + (gk * 1.2).toFixed(0) + 'px rgba(255,205,70,' + (gk / 10).toFixed(2) + ')' : 'none'; $('lvBar').style.filter = 'brightness(' + (1 + gk * 0.04).toFixed(2) + ')'; } } $('cArr').classList.toggle('gold', points > 0); $('bTree').classList.toggle('has', points > 0 && phase === 'live');
+  { const pb = $('ptsBadge'), k = String(points); if (pb.dataset.k !== k) { pb.dataset.k = k; pb.innerHTML = '<svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1 L11 6.5 H8 V11 H4 V6.5 H1 Z" fill="#2a1d10"/></svg>' + (points > 1 ? points : ''); } } setHidden('ptsBadge', points <= 0); { const pc = levelCd > 0 ? 0 : Math.min(1, charge / need(level)), gk = Math.round(pc * 10); if (hudCache.lvg !== gk) { hudCache.lvg = gk; $('lvBar').style.boxShadow = gk > 3 ? '0 0 ' + (gk * 1.2).toFixed(0) + 'px rgba(255,205,70,' + (gk / 10).toFixed(2) + ')' : 'none'; $('lvBar').style.filter = 'brightness(' + (1 + gk * 0.04).toFixed(2) + ')'; } } $('cArr').classList.toggle('gold', upgAvail()); $('bTree').classList.toggle('has', upgAvail() && phase === 'live');
   setText('cWall', (counts[WALL] || 0) + '/' + limitFor(WALL)); setText('cPit', (counts[PIT] || 0) + '/' + limitFor(PIT));
   setText('pcWall', (counts[WALL] || 0) + '/' + limitFor(WALL)); setText('pcPit', (counts[PIT] || 0) + '/' + limitFor(PIT));
   setText('cWire', (counts[WIRE] || 0) + '/' + limitFor(WIRE));
@@ -9044,7 +9076,7 @@ function step(dt) {
     updateBuild();
   }
   $('hint').classList.toggle('gone', phase === 'live' && liveTime > 30);
-  updateFx(dt); updateGearDrops(dt); if (phase !== 'menu') updateExtras(dt); updateWorld(dt); updateFog(); updateLight(dt); updateCamera(dt); updateHud(dt);
+  updateFx(dt); crysBoomTick(dt); updateGearDrops(dt); if (phase !== 'menu') updateExtras(dt); updateWorld(dt); updateFog(); updateLight(dt); updateCamera(dt); updateHud(dt);
   if (netRole === 'host') hostTick(dt);
 }
 
