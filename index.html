@@ -74,7 +74,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 .spinhint[hidden],.pcspin[hidden]{display:none}
 .pcspin{display:none}
 #pcWpn{display:none!important}.pcw{display:none}
-body:not(.is-touch) .pcw:not([hidden]){display:flex;position:absolute;left:calc(env(safe-area-inset-left) + 16px);bottom:16px;z-index:3;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:66px;height:64px;padding:0;border-radius:14px;background:rgba(32,20,40,.88);border:2px solid #e9c35a;color:#fff8ec;font:800 11px/1 Nunito,sans-serif;cursor:pointer;pointer-events:auto}
+body:not(.is-touch) .pcw:not([hidden]){display:flex;position:fixed;left:calc(env(safe-area-inset-left) + 18px);top:calc(50% - 32px);z-index:3;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:66px;height:64px;padding:0;border-radius:14px;background:rgba(32,20,40,.88);border:2px solid #e9c35a;color:#fff8ec;font:800 11px/1 Nunito,sans-serif;cursor:pointer;pointer-events:auto}
 .pcw:hover{background:rgba(60,40,30,.92)}.pcw svg{width:30px;height:30px}.pcw .key{position:absolute;top:-10px;left:-8px;min-width:24px;height:24px;padding:0 5px;border-radius:7px;background:#fff8ec;color:#2a1d10;font:900 14px/24px Nunito,sans-serif;box-shadow:0 3px 0 #b9a98f}
 body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:14px;bottom:auto;top:calc(env(safe-area-inset-top) + 162px);z-index:2;background:#ff6b3d;color:#fff8ec;border-radius:999px;padding:7px 14px;font:800 14px/1 Nunito,sans-serif;animation:glow .9s ease-in-out infinite}
 .hud.spinaim::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 45%,rgba(255,107,61,.28));box-shadow:inset 0 0 0 4px rgba(255,107,61,.8)}
@@ -652,7 +652,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.38</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.39</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -2196,7 +2196,7 @@ function updatePuzzles(dt) {
       if (!pz.solved && on === pz.plates.length && netRole !== 'guest') { pz.solved = true; removeTile(pz.gate); version++; flowDirty = true; burst(tc(pz.gate % N), 0.8, tc((pz.gate / N) | 0), mat.rock, 20, 4); SFX.levelUp(); shake = Math.max(shake, 0.3); floater(pz.x, pz.z, 'The vault opens!', '#7fe3c4'); }
     }
     if (pz.kind === 'forest' && !pz.solved && !pz.awake && netRole !== 'guest' && phase === 'live' && [P, ...liveGuests()].some(q => !q.dead && q.hp !== 0 && Math.hypot(q.x - pz.x, q.z - pz.z) < 3.6)) {
-      pz.awake = true; const ci = tt(pz.x), cj = tt(pz.z), spots = []; for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) { if (!di && !dj) continue; const n = idx(ci + di, cj + dj); if (grid[n] === EMPTY) spots.push([tc(ci + di), tc(cj + dj)]); } for (let k = 0; k < 3 + (level >= 4 ? 1 : 0) && spots.length; k++) { const [x, z] = spots.splice((RND() * spots.length) | 0, 1)[0]; spawnZombie(k === 3 ? 'brute' : RND() < 0.4 ? 'runner' : undefined, x, z); } SFX.raid(); floater(pz.x, pz.z, 'Guardians!', '#ff6b6b');
+      pz.awake = true; const ci = tt(pz.x), cj = tt(pz.z), spots = []; for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) { if (!di && !dj) continue; const n = idx(ci + di, cj + dj); if (grid[n] === EMPTY) spots.push([tc(ci + di), tc(cj + dj)]); } for (let k = 0; k < 3 + (level >= 4 ? 1 : 0) && spots.length; k++) { const [x, z] = spots.splice((RND() * spots.length) | 0, 1)[0]; if (!devNoZ) spawnZombie(k === 3 ? 'brute' : RND() < 0.4 ? 'runner' : undefined, x, z); } SFX.raid(); floater(pz.x, pz.z, 'Guardians!', '#ff6b6b');
     }
     if (!pz.solved && !pz.hinted && phase === 'live' && Math.hypot(P.x - pz.hx, P.z - pz.hz) < 7) { pz.hinted = true; floater(pz.hx, pz.hz, pz.hint(), '#7fe3c4'); }
   }
@@ -4531,7 +4531,7 @@ function openCavern() {
   }
 }
 function hitNest(nt, dmg) {
-  if (nt.dead) return; nt.hp -= dmg; nt.flash = 0.1; nt.angry = 6; if (nt.hp > 0 && netRole !== 'guest' && RND() < 0.3 && gate('nestspawn' + nt.tiles[0], 600)) { const a = RND() * 6.28; const z = spawnZombie(RND() < 0.25 ? 'runner' : 'walker', nt.x + Math.cos(a) * 1.3, nt.z + Math.sin(a) * 1.3); if (z) { z.hoarde = false; z.hunt = true; puff(z.x, 0.3, z.z, 0x6b5a48); } } burst(nt.x, 0.8, nt.z, DIRT_M, 4, 2); SFX.clank(); shake = Math.max(shake, 0.12);
+  if (nt.dead) return; nt.hp -= dmg; nt.flash = 0.1; nt.angry = 6; if (nt.hp > 0 && netRole !== 'guest' && RND() < 0.3 && gate('nestspawn' + nt.tiles[0], 600)) { const a = RND() * 6.28; const z = devNoZ ? null : spawnZombie(RND() < 0.25 ? 'runner' : 'walker', nt.x + Math.cos(a) * 1.3, nt.z + Math.sin(a) * 1.3); if (z) { z.hoarde = false; z.hunt = true; puff(z.x, 0.3, z.z, 0x6b5a48); } } burst(nt.x, 0.8, nt.z, DIRT_M, 4, 2); SFX.clank(); shake = Math.max(shake, 0.12);
   if (nt.hp <= 0) {
     nt.dead = true; cnt.caves++; for (const n of nt.tiles) { built[n] = 0; tileObj[n] = null; grid[n] = EMPTY; } scene.remove(nt.mesh); version++; computeFlow();
     burst(nt.x, 0.8, nt.z, DIRT_M, 18, 5); burst(nt.x, 0.8, nt.z, mat.zomb, 10, 4); SFX.boom(); shake = 0.5;
@@ -4547,7 +4547,7 @@ function updateNests(dt) {
     u.eyes.visible = Math.sin(time * 2 + nt.x) > -0.6; if (nt.flash > 0) { nt.flash -= dt; nt.mesh.scale.setScalar(1 + nt.flash); }
     if ((nt.rumT = (nt.rumT || 0) - dt) <= 0) { nt.rumT = 3.5; if (Math.hypot(nt.x - P.x, nt.z - P.z) < 16) SFX.cave(); }
     if (nt.angry > 0) nt.angry -= dt; const near = !P.dead && Math.hypot(nt.x - P.x, nt.z - P.z) < 9;
-    if (phase === 'live' && peaceT <= 0 && (nt.spawnT -= dt) <= 0) { nt.spawnT = near || nt.angry > 0 ? 1.7 : Math.max(2.6, 5 - level * 0.12); if (zombies.length < 130) { const zz = spawnZombie(undefined, nt.mx + (RND() - 0.5) * 0.6, nt.mz); if (zz) { zz.hoarde = false; if (near || nt.angry > 0) zz.hunt = 12; } puff(nt.mx, 0.4, nt.mz, 0x5a4a3a); } }
+    if (phase === 'live' && peaceT <= 0 && (nt.spawnT -= dt) <= 0) { nt.spawnT = near || nt.angry > 0 ? 1.7 : Math.max(2.6, 5 - level * 0.12); if (zombies.length < 130 && !devNoZ) { const zz = spawnZombie(undefined, nt.mx + (RND() - 0.5) * 0.6, nt.mz); if (zz) { zz.hoarde = false; if (near || nt.angry > 0) zz.hunt = 12; } puff(nt.mx, 0.4, nt.mz, 0x5a4a3a); } }
   }
   if (nests.some(nt => nt.dead)) nests = nests.filter(nt => !nt.dead);
   setHidden('nestPill', true); setText('nestN', String(nests.length));
@@ -5434,7 +5434,18 @@ function angelDig(A) { if (A.digs >= 3) return; A.digs++; burst(A.x, 0.4, A.z + 
   if (A.crypt) setTimeout(() => floater(A.x, A.z, 'A rusty lever is buried here...', '#7fe3c4'), 900); angelApply(A); angelSync(A); }
 function leverPull(A) { if (!A.crypt || A.crypt.open) return; A.crypt.open = true; angelApply(A); angelSync(A); shake = Math.max(shake, 0.5); noise({ t: 1.2, v: 0.16, f: 180, type: 'lowpass' }); tone({ type: 'sawtooth', f: 70, f2: 45, t: 1.2, v: 0.08 });
   burst(A.crypt.ex, 0.8, A.crypt.ez - 0.9, GYM.stone, 14, 3); banner('The crypt is open', 'Something stirs inside...', 3); tempMark(A.crypt.ex, A.crypt.ez, '#7fe3c4', 'cave', 15); }
-function angelInteract(consider) { if (inBonus) return; for (const A of ANGELS) {
+// keep the ground in front of the crypt door clear: graves, rocks or trees put there later (land shifts, older saves) would block the way in
+let cryptClrT = 0;
+// dev: drop a working vehicle next to you (boats go on the nearest water)
+function devVeh(k) { const boat = VEH[k].water; let x = P.x + Math.sin(P.face) * 2.6, z = P.z + Math.cos(P.face) * 2.6;
+  if (boat) { let best = null, bd = 1e9; const pi = tt(P.x), pj = tt(P.z); for (let b = -N; b <= N; b++) for (let a = -N; a <= N; a++) { const i = pi + a, j = pj + b; if (!inb(i, j) || grid[idx(i, j)] !== WATER) continue; const d = a * a + b * b; if (d < bd) { bd = d; best = [i, j]; } } if (!best) { devSay("No water in this world for a " + VEH[k].name); return; } x = tc(best[0]); z = tc(best[1]); }
+  else for (let t = 0; t < 12 && blocked(x, z, 0.6); t++) { const a = P.face + t * 0.55; x = P.x + Math.sin(a) * (2.6 + t * 0.2); z = P.z + Math.cos(a) * (2.6 + t * 0.2); }
+  const v = addVehicle(k, x, z); if (!v.fixed) { v.fixed = true; scene.remove(v.mesh); v.mesh = vehMesh(k, true); v.mesh.position.set(x, 0, z); v.mesh.rotation.y = v.face; scene.add(v.mesh); }
+  devSay(VEH[k].name + (boat ? ' on the nearest water' : ' spawned')); }
+function cryptClear() { if ((cryptClrT -= 1) > 0) return; cryptClrT = 60; let ch = false;
+  for (const A of ANGELS) { const C = A.crypt; if (!C || C.done) continue; for (let y = 0; y <= 2; y++) for (let x = -1; x <= 1; x++) { const i = C.i + x, j = C.j + y; if (!inb(i, j)) continue; const n = idx(i, j), g = grid[n]; if (g !== EMPTY && !built[n] && g !== WATER && g !== CANYON && g !== BRIDGE && g !== LMK && g !== CRYS && PROP_TYPES.has(g)) { removeTile(n); ch = true; } } }
+  if (ch) { version++; computeFlow(); } }
+function angelInteract(consider) { if (inBonus) return; cryptClear(); for (const A of ANGELS) {
   if (A.digs < 3) consider(A.x, A.z + 0.6, { label: 'Dig up the angel grave', act: () => angelDig(A) });
   if (A.crypt && A.lever && !A.crypt.open) consider(A.x, A.z + 0.6, { label: 'Pull the lever', act: () => leverPull(A) });
   if (A.crypt && A.crypt.open && !A.crypt.done) consider(A.crypt.ex, A.crypt.ez, { label: 'Enter the crypt', act: () => cryptTryEnter(A) }); } }
@@ -5505,12 +5516,14 @@ function devLevel(n) { if (!crystal.planted) { devSay('Plant your crystal first'
 function devUnlock() { for (const b of UPG) for (const nd of b.nodes) if (!owned.has(nd[0])) { owned.add(nd[0]); try { nd[3](); } catch (e) { } } points += 10; scrap += 5000; updateBuildButtons(); applyGear(); devSay('All upgrades unlocked, +5000 scrap'); }
 function devGuns() { bowOwned = true; gunTier = GUNS.length - 1; att = { mag: 1, barrel: 1, optic: 1, inn: 1, gl: 1 }; magN = -1; gunAmmo = Math.max(gunAmmo, 900); fuel = Math.max(fuel, 600); molotovs = Math.max(molotovs, 20); antiOwn = Object.keys(ANTI_W); weapon = 'bow'; gotItem(); devSay('Every weapon and attachment'); }
 /* v1.35 dev: hide every bit of UI for clean footage. H toggles it on PC; triple-tap anywhere brings it back on a phone */
-let cineOn = false, cineTaps = [];
+let cineOn = false, cineTaps = [], devNoZ = false;
 function toggleCine(on) { cineOn = on ?? !cineOn; document.body.classList.toggle('cine', cineOn); if (typeof devSay === 'function' && !cineOn) devSay('UI back'); }
 addEventListener('keydown', e => { if (DEV && e.code === 'KeyH' && !/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) toggleCine(); }, true);
-addEventListener('pointerdown', () => { if (!cineOn) return; const t = performance.now(); cineTaps = cineTaps.filter(q => t - q < 700); cineTaps.push(t); if (cineTaps.length >= 3) { cineTaps = []; toggleCine(false); } }, true);
+addEventListener('pointerdown', e => { if (!cineOn || e.pointerType === 'mouse' || e.clientX > 110 || e.clientY > 110) return; const t = performance.now(); cineTaps = cineTaps.filter(q => t - q < 700); cineTaps.push(t); if (cineTaps.length >= 3) { cineTaps = []; toggleCine(false); } }, true);
 const DEV_BTNS = [
-  ['Hide UI for filming (H or triple-tap to show)', () => { const bx = $('devBox'); if (bx) bx.hidden = true; setTimeout(() => toggleCine(true), 50); }, () => cineOn],
+  ['Hide UI for filming (H, or triple-tap the top-left corner, to show)', () => { const bx = $('devBox'); if (bx) bx.hidden = true; setTimeout(() => toggleCine(true), 50); }, () => cineOn],
+  ['Zombie spawning', () => { devNoZ = !devNoZ; if (devNoZ) { for (const z of zombies) if (!z.dead && !z.boss && !z.ship) killZombie(z, 'dev'); toSpawn = 0; } devSay('Zombie spawning ' + (devNoZ ? 'OFF (cleared)' : 'ON')); }, () => !devNoZ],
+  ...[['bike', 'Bike'], ['buggy', 'Buggy'], ['truck', 'Army truck'], ['tank', 'Tank'], ['heli', 'Helicopter'], ['hover', 'Hovercraft'], ['catapult', 'Catapult'], ['canoe', 'Canoe'], ['dinghy', 'Dinghy'], ['speedboat', 'Speedboat']].map(([k, nm]) => ['Spawn ' + nm, () => devVeh(k)]),
   ['God mode', () => { devGod = !devGod; devSay('God mode ' + (devGod ? 'ON' : 'off')); }, () => devGod],
   ['Crystal can\'t die', () => { devCrys = !devCrys; devSay('Crystal protection ' + (devCrys ? 'ON' : 'off')); }, () => devCrys],
   ['Level +1', () => devLevel(level + 1)], ['Level +5', () => devLevel(level + 5)], ['Go to level 16', () => devLevel(16)], ['Go to level 22', () => devLevel(22)], ['Go to level 30', () => devLevel(30)],
@@ -6017,7 +6030,7 @@ function updateStragglers(dt) {
 function updateGraveyard(dt) {
   if (phase !== 'live' || inBonus || P.dead || P.mount && P.mount.fly) return;
   const pi = tt(P.x), pj = tt(P.z); if (!inb(pi, pj) || regionBiome[regionAt(pi, pj)] !== 'graveyard') return;
-  const moving = Math.hypot(P.vx, P.vz) > 1.5; if ((graveT -= dt * (moving ? 1 : 0.45)) > 0) return; graveT = (stage === 'night' ? 0.55 : 0.9) + RND() * 0.5;
+  if (devNoZ) return; const moving = Math.hypot(P.vx, P.vz) > 1.5; if ((graveT -= dt * (moving ? 1 : 0.45)) > 0) return; graveT = (stage === 'night' ? 0.55 : 0.9) + RND() * 0.5;
   let near = 0; for (const zb of zombies) if (!zb.dead && Math.hypot(zb.x - P.x, zb.z - P.z) < 9) near++; if (near >= 14 || zombies.length >= 140) return;
   for (let t = 0; t < 40; t++) { const a = RND() * 6.28, r = 2.5 + RND() * 6, i = Math.round(pi + Math.cos(a) * r), j = Math.round(pj + Math.sin(a) * r); if (!inb(i, j + 1) || grid[idx(i, j)] !== GRAVE || grid[idx(i, j + 1)] !== EMPTY) continue;
     const zz = spawnZombie(undefined, tc(i), tc(j) + 0.75); if (!zz) return; zz.hoarde = false; zz.rise = 1.1; zz.hunt = 12; zz.g.position.y = -1; burst(tc(i), 0.15, tc(j) + 0.75, GRAVEM.dirt, 8, 2.5); if (gate('riser', 500)) SFX.crumble(); return; }
@@ -6636,7 +6649,7 @@ function updateScares(dt) {
 }
 function updateSites(dt) {
   updateScares(dt);
-  if (phase === 'live' && crystal.planted && level <= 2 && !hoardeOn && !inBonus && netRole !== 'guest' && (earlyT -= dt) <= 0) { earlyT = 9; if (zombies.filter(z => !z.dead && !z.hoarde).length < 6) { const z = spawnZombie('walker'); if (z) z.hoarde = false; } }
+  if (phase === 'live' && crystal.planted && level <= 2 && !hoardeOn && !inBonus && netRole !== 'guest' && (earlyT -= dt) <= 0) { earlyT = 9; if (zombies.filter(z => !z.dead && !z.hoarde).length < 6 && !devNoZ) { const z = spawnZombie('walker'); if (z) z.hoarde = false; } }
   recallStrays(dt);
   if (bread > 0 && phase === 'live') tip('Bread: throw it near raiders to win them over, or swap it with traders for gear.', 'bread');
   if (airJet && !jetFound && phase === 'live' && netRole !== 'guest') { spawnGearItem('jetpack', 1, airJet[0], airJet[1]); const d = gearDrops[gearDrops.length - 1]; if (d) { d.air = true; d.life = 1e9; } airJet = null; }
@@ -8074,7 +8087,7 @@ function updateExtras(dt) {
   if ((dropT -= dt) <= 0) { dropT = 300; crystalDrop(); }
   updateHeli(dt);
   if ((dogT -= dt) <= 0) { dogT = 1; if (phase === 'live' && !inBonus && RND() < 0.01) { const rb = regionBiome[regionAt(tt(P.x), tt(P.z))]; if (rb === 'forest' && pets.filter(q => q.kind === 'dog' && !q.tamed && !q.dead).length < 2) { for (let q = 0; q < 12; q++) { const a = RND() * 6.28, d = 10 + RND() * 8, x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d; if (inb(tt(x), tt(z)) && !blocked(x, z, 0.3, true) && grid[idx(tt(x), tt(z))] === EMPTY) { addPet('dog', x, z); break; } } } } }
-  if (stage === 'night' && !hoardeOn) { roamT -= dt; if (roamT <= 0) { roamT = 35; if (regionAt(tt(P.x), tt(P.z)) !== 4 && !lightNear(P.x, P.z, SAFE_R)) { const cnt = 3 + (RND() * 3 | 0), a = RND() * 6.28, d = 14 + RND() * 8; for (let q = 0; q < cnt; q++) { const x = P.x + Math.cos(a) * d + (RND() - 0.5) * 3, z = P.z + Math.sin(a) * d + (RND() - 0.5) * 3; if (inb(tt(x), tt(z)) && !SOLID_Z[grid[idx(tt(x), tt(z))]] && grid[idx(tt(x), tt(z))] !== WATER && !lightNear(x, z, SAFE_R)) spawnZombie(undefined, x, z); } tip('Something stirs in the dark...', 'roam'); } } }
+  if (stage === 'night' && !hoardeOn) { roamT -= dt; if (roamT <= 0) { roamT = 35; if (regionAt(tt(P.x), tt(P.z)) !== 4 && !lightNear(P.x, P.z, SAFE_R)) { const cnt = 3 + (RND() * 3 | 0), a = RND() * 6.28, d = 14 + RND() * 8; for (let q = 0; q < cnt; q++) { const x = P.x + Math.cos(a) * d + (RND() - 0.5) * 3, z = P.z + Math.sin(a) * d + (RND() - 0.5) * 3; if (inb(tt(x), tt(z)) && !SOLID_Z[grid[idx(tt(x), tt(z))]] && grid[idx(tt(x), tt(z))] !== WATER && !lightNear(x, z, SAFE_R) && !devNoZ) spawnZombie(undefined, x, z); } tip('Something stirs in the dark...', 'roam'); } } }
   updateSites(dt); updatePets(dt); updateNpcs(dt); updateAllies(dt); updateGraveyard(dt); updateStragglers(dt); updateFarms(dt); updateBreads(dt); updateRadio(dt);
   if (stage === 'day' && !hoardeOn && (wandT -= dt) <= 0) { wandT = 900 + RND() * 600; spawnWanderer(); }
   if (!hoardeOn && (slingT -= dt) <= 0) { slingT = 600 + RND() * 400; if (RND() < 0.3) spawnGunslinger(); }
@@ -9012,9 +9025,9 @@ function step(dt) {
       }
       const cap = Math.min(120, 60 + level * 4 + (hoardeOn ? 30 : 0));
       if (toSpawn <= 0 && spawnBias !== null) spawnBias = null;
-      if (peaceful) { trickleT -= dt; if (trickleT <= 0 && zombies.length < 20) { const zz = spawnZombie('walker'); if (zz) zz.hoarde = false; trickleT = 9 + RND() * 5; } }
-      else if (toSpawn > 0) { spawnT -= dt; if (spawnT <= 0 && zombies.length < cap) { spawnZombie(); toSpawn--; spawnT = hoardeOn ? 0.18 : 0.28; } }
-      else if (!hoardeOn) { trickleT -= dt; if (trickleT <= 0 && zombies.length < cap) { spawnZombie(); trickleT = 1.25 * Math.max(0.5, 4.2 * Math.pow(0.86, level - 1)) * (stage === 'day' ? 3.2 : stage === 'night' ? 0.7 : 1) / (1 + 0.15 * nests.length) / (bloodMoon ? 2 : 1) / easyK(); } }
+      if (peaceful) { trickleT -= dt; if (trickleT <= 0 && zombies.length < 20 && !devNoZ) { const zz = spawnZombie('walker'); if (zz) zz.hoarde = false; trickleT = 9 + RND() * 5; } }
+      else if (toSpawn > 0) { spawnT -= dt; if (spawnT <= 0 && zombies.length < cap) { if (!devNoZ) spawnZombie(); toSpawn--; spawnT = hoardeOn ? 0.18 : 0.28; } }
+      else if (!hoardeOn) { trickleT -= dt; if (trickleT <= 0 && zombies.length < cap) { if (!devNoZ) spawnZombie(); trickleT = 1.25 * Math.max(0.5, 4.2 * Math.pow(0.86, level - 1)) * (stage === 'day' ? 3.2 : stage === 'night' ? 0.7 : 1) / (1 + 0.15 * nests.length) / (bloodMoon ? 2 : 1) / easyK(); } }
     }
     if (regen && crystal.hp < crystal.max) crystal.hp = Math.min(crystal.max, crystal.hp + regen * dt);
     if (feeding) { feedT -= dt; if (feedT <= 0) { feedT = 0.11; feedCrystal(); } }
