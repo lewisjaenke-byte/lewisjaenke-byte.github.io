@@ -652,7 +652,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.35</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.36</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -7149,8 +7149,28 @@ function mhitTo(at, t, v, f, type, swell) { if (!_nb) mhit(at, 0.001, 0.0001, 10
 const EP_CH = { Dm: [[50, 53, 57], 38], Bb: [[50, 53, 58], 34], F: [[48, 53, 57], 41], C: [[48, 52, 55], 36], Gm: [[50, 55, 58], 43], A: [[49, 52, 57], 33] };
 const EP_PROG = ['Dm', 'Bb', 'F', 'C', 'Dm', 'Bb', 'F', 'C', 'Dm', 'Bb', 'Gm', 'A', 'Dm', 'Bb', 'Gm', 'A'];
 const EP_MEL = [[62, 65], [65, 62], [67, 70], [69, 69], [74, 72], [70, 69], [67, 70], [69, 0]];
-function epicBar(at, b) {
-  const bar = musBar % 16, [ch, bass] = EP_CH[EP_PROG[bar]], L = 8 * b, sec = bar < 4 ? 0 : bar < 8 ? 1 : 2, climax = bar >= 12;
+/* v1.35b: a 1-bar intro, the 12-bar cinematic build, then 16 bars of faster action (128 bpm) that loops back into the build */
+const ACT_PROG = ['Dm', 'Bb', 'C', 'A'], ACT_MEL = [74, 70, 72, 73, 77, 74, 76, 73];
+function epicStep(at) {
+  if (musBar === 0) { epicBar(at, 60 / 72 / 2, 0); return 8 * (60 / 72 / 2); }
+  const i = (musBar - 1) % 28; if (i < 12) { const b = 60 / 72 / 2; epicBar(at, b, i + 4); return 8 * b; }
+  const b = 60 / 128 / 2; actionBar(at, b, i - 12); return 8 * b;
+}
+function actionBar(at, b, i) {
+  const [ch, bass] = EP_CH[ACT_PROG[i % 4]], L = 8 * b, last = i === 15, full = i >= 8;
+  if (i === 0) { mhitTo(at, 1.8, 0.12, 5000); ev(at, NT(26), 1.8, 0.12, 'sine', { lp: 300, att: 0.01, rel: 1.5 }); }
+  if (i >= 4) ev(at, NT(bass), last ? L / 2 : L, 0.05, 'sawtooth', { lp: 380, det: [-6, 6], att: 0.02, rel: 0.2 });
+  if (full && !last) { const m = ACT_MEL[i - 8]; ev(at, NT(m), L, 0.024, 'sawtooth', { bp: 760, q: 4, det: [-12, 0, 12], att: 0.12, rel: 0.3 }); ev(at, NT(m - 12), L, 0.03, 'sawtooth', { lp: 700, lp2: 2400, det: [-6, 6], att: 0.1, rel: 0.3 }); }
+  for (let k = 0; k < 8; k++) { const t0 = at + k * b; if (last && k >= 4) { mhitTo(t0, b * 0.5, 0.05 + 0.03 * (k - 4), 1800, 'bandpass'); mhitTo(t0 + b / 2, b * 0.5, 0.06 + 0.03 * (k - 4), 1800, 'bandpass'); taiko(t0, 0.35 + 0.1 * (k - 4)); continue; }
+    if (k === 0 || k === 4) taiko(t0, 0.8); else if (k === 2 || k === 6) taiko(t0, 0.45); if (i % 4 === 3 && k >= 6) taiko(t0 + b / 2, 0.4);
+    if (i >= 2 && (k === 2 || k === 6)) mhitTo(t0, 0.18, 0.11, 1900, 'bandpass'); mhitTo(t0, 0.035, k % 2 ? 0.035 : 0.022, 8000);
+    for (const h of [0, 0.5]) ev(t0 + h * b, NT(bass + (h ? 19 : 12) + 12), b * 0.42, 0.022, 'sawtooth', { lp: 1500, det: [-4, 4], att: 0.004, rel: 0.08 });
+    if (i >= 4) ev(t0, NT(bass - 12), b * 0.5, 0.05, 'sawtooth', { lp: 420, att: 0.004, rel: 0.1 });
+    if (full && (k === 0 || k === 3 || k === 6)) for (const n of ch) ev(t0, NT(n + 12), b * 0.7, 0.016, 'sawtooth', { lp: 600, lp2: 2600, det: [-7, 7], att: 0.01, rel: 0.15 }); }
+  if (last) mhitTo(at + L / 2, L / 2, 0.1, 4500, 'highpass', true);
+}
+function epicBar(at, b, vb) {
+  const bar = vb, [ch, bass] = EP_CH[EP_PROG[bar]], L = 8 * b, sec = bar < 4 ? 0 : bar < 8 ? 1 : 2, climax = bar >= 12;
   ev(at, NT(bass), L, 0.07, 'sawtooth', { lp: 260, det: [-7, 7], att: 0.4, rel: 0.6 }); ev(at, NT(bass - 12), L, 0.06, 'sine', { lp: 400, att: 0.3, rel: 0.5 });
   if (sec >= 1) for (const n of ch) ev(at, NT(n), L, climax ? 0.03 : 0.024, 'sawtooth', { lp: climax ? 1900 : 1100, det: [-9, 0, 9], att: 1.0, rel: 0.9 });
   if (sec >= 2) { const [m1, m2] = EP_MEL[bar - 8], half = L / 2; for (const [m, t] of [[m1, at], [m2, at + half]]) if (m) { ev(t, NT(m - 12), half + 0.3, 0.04, 'sawtooth', { lp: 500, lp2: 2200, det: [-6, 6], att: 0.25, rel: 0.4 }); ev(t, NT(m), half + 0.3, 0.022, 'sawtooth', { bp: 760, q: 4, det: [-12, 0, 12], att: 0.35, rel: 0.4 }); ev(t, NT(m), half + 0.3, 0.012, 'sawtooth', { bp: 1180, q: 5, det: [-10, 10], att: 0.35, rel: 0.4 }); } }
@@ -7162,10 +7182,10 @@ function epicBar(at, b) {
     else { if ([0, 2, 3, 4, 6, 7].includes(k)) taiko(t0, k === 0 ? 0.85 : k === 4 ? 0.7 : 0.4); if (k === 4) mhitTo(t0, 0.25, 0.12, 1600, 'bandpass'); if (k % 2 === 1) mhitTo(t0, 0.04, 0.03, 7000); }
     if ((bar === 11 || bar === 15) && k >= 4) taiko(t0 + b / 2, 0.3 + 0.08 * (k - 4)); }
   if (bar === 15) mhitTo(at, L, 0.09, 4500, 'highpass', true);
-  if (bar === 0 || bar === 8) { mhitTo(at, 2.4, 0.11, 5000); ev(at, NT(26), 2.5, 0.12, 'sine', { lp: 300, att: 0.01, rel: 2 }); }
+  if (bar === 4 || bar === 8) { mhitTo(at, 2.4, 0.11, 5000); ev(at, NT(26), 2.5, 0.12, 'sine', { lp: 300, att: 0.01, rel: 2 }); }
 }
 function musBarAt(at) {
-  if (musMode === 'epic') { const b = 60 / 72 / 2; epicBar(at, b); musBar++; return at + 8 * b; }
+  if (musMode === 'epic') { const d = epicStep(at); musBar++; return at + d; }
   const T = TRACKS[musMode === 'ward' ? 'title' : musMode][musVar % TRACKS[musMode === 'ward' ? 'title' : musMode].length], b = 60 / T.bpm / 2, root = T.prog[musBar % 4], m = musMode === 'ward' ? 'title' : musMode;
   for (let k = 0; k < 8; k++) { const t0 = at + k * b;
     if (m === 'hoarde') { if (k % 2 === 0) kick(t0, 0.45); if (k % 4 === 2) mhit(t0, 0.12, 0.22, 1800); mhit(t0, 0.03, 0.06, 7000); mnote(t0, NT(root - 12), b * 0.9, 0.07, 'sawtooth'); if (k % 2 === 1 || musBar % 2) mnote(t0, NT(root + 12 + T.lead[k]), b * 0.7, 0.035, 'square'); }
