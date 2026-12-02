@@ -652,7 +652,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.33</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.34</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -4349,14 +4349,20 @@ setTimeout(drawRuns, 0);
 { const PFX = 'HORDER1:', box = $('bkBox'), txt = $('bkTxt'), msg = $('bkMsg'), hint = $('bkHint'); let armed = 0;
   const enc = str => PFX + btoa(unescape(encodeURIComponent(str))), dec = c => { c = c.trim().replace(/\s+/g, ''); if (c.startsWith(PFX)) c = c.slice(PFX.length); return decodeURIComponent(escape(atob(c))); };
   const open = mode => { box.hidden = false; box.dataset.m = mode; msg.textContent = ''; armed = 0; $('bkCopy').hidden = $('bkFile').hidden = mode !== 'out'; $('bkLoad').hidden = mode !== 'in'; };
-  $('bBack').addEventListener('click', () => { SFX.click(); if (phase === 'live') saveGame(); let raw = null; try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { } open('out'); if (!raw) { hint.textContent = 'No save to back up yet. Start a game first.'; txt.value = ''; return; } hint.textContent = 'Your save code. Copy it somewhere safe (notes, email to yourself).'; txt.value = enc(raw); txt.readOnly = true; });
+  $('bBack').addEventListener('click', () => { SFX.click(); if (phase === 'live') saveGame(); let raw = null; try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { } open('out'); /* v1.33: the code also carries the wardrobe (skins, character level), so it moves to a new phone too */
+    let d = null; try { d = raw ? JSON.parse(raw) : null; } catch (e) { d = null; } const wp = JSON.parse(JSON.stringify(PROF));
+    if (!d) { hint.textContent = 'No world saved yet, so this code holds just your wardrobe (skins and character level). Copy it somewhere safe.'; txt.value = enc(JSON.stringify({ v: SAVE_VER, wardOnly: 1, wp })); txt.readOnly = true; return; }
+    d.wp = wp; hint.textContent = 'Your save code, with your wardrobe (skins and character level) inside. Copy it somewhere safe (notes, email to yourself).'; txt.value = enc(JSON.stringify(d)); txt.readOnly = true; });
   $('bRest').addEventListener('click', () => { SFX.click(); open('in'); hint.textContent = 'Paste a save code here, then tap Load.'; txt.value = ''; txt.readOnly = false; txt.focus(); });
   $('bkCopy').addEventListener('click', async () => { txt.select(); let ok = false; try { await navigator.clipboard.writeText(txt.value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) { } } msg.textContent = ok ? 'Copied!' : 'Select the code and copy it yourself.'; SFX.coin(); });
   $('bkFile').addEventListener('click', () => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt.value], { type: 'text/plain' })); a.download = 'horder-save-' + new Date().toISOString().slice(0, 10) + '.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); msg.textContent = 'Downloading… if nothing happens, use Copy instead.'; } catch (e) { msg.textContent = 'Download not supported here, use Copy instead.'; } });
   $('bkLoad').addEventListener('click', () => { let raw, d; try { raw = dec(txt.value); d = JSON.parse(raw); } catch (e) { msg.textContent = "That code doesn't look right. Check you copied all of it."; SFX.bonk(); return; }
-    if (!d || d.v !== SAVE_VER) { msg.textContent = 'That save is from a different version and can\'t be loaded.'; SFX.bonk(); return; }
+    const wardMsg = d && d.wp ? profMerge(d.wp) : 0; if (d) delete d.wp;
+    if (d && d.wardOnly) { msg.textContent = wardMsg ? 'Wardrobe restored! ' + wardMsg + ' new unlocks.' : 'Wardrobe restored (nothing new to add).'; SFX.levelUp(); return; }
+    if (!d || d.v !== SAVE_VER) { msg.textContent = wardMsg ? 'Wardrobe restored, but that world save is from a different version.' : 'That save is from a different version and can\'t be loaded.'; SFX.bonk(); return; }
+    raw = JSON.stringify(d);
     if (readSave() && armed < 1) { armed = 1; msg.textContent = 'This replaces your current save. Tap Load again to confirm.'; SFX.bonk(); return; }
-    try { localStorage.setItem(SAVE_KEY, raw); } catch (e) { msg.textContent = 'Could not store the save.'; return; } armed = 0; msg.textContent = 'Save restored! Tap Continue.'; SFX.levelUp(); refreshMenu(); });
+    try { localStorage.setItem(SAVE_KEY, raw); } catch (e) { msg.textContent = 'Could not store the save.'; return; } armed = 0; msg.textContent = 'Save restored' + (wardMsg ? ' with ' + wardMsg + ' wardrobe unlocks' : '') + '! Tap Continue.'; SFX.levelUp(); refreshMenu(); });
 }
 let updReady = false;
 const applyUpdate = () => { if (updReady && phase === 'menu' && !net.peer && !attractBusy()) location.reload(); };
@@ -8746,6 +8752,8 @@ function avSkin(a, key) { if (!a || a.skKey === key) return; a.skKey = key; cons
 function skinTable() { const t = { 0: mySkinKey() }; for (const G of net.guests.values()) if (G.skin) t[G.slot] = G.skin; return t; }
 function skinNet() { if (netRole === 'guest') { const k = mySkinKey(); if (net.skSent !== k) { net.skSent = k; netSend({ t: 'sk', k }); } } else if (netRole === 'host') netSend({ t: 'sks', a: skinTable() }); }
 function avSkinFx(a, dt) { if (!a.skFx || !a.g.visible || (a.skFxT = (a.skFxT || 0) - dt) > 0) return; a.skFxT = a.skFx === 'gold' ? 0.2 : 0.35; const x = a.g.position.x + (SYS_RAND() - 0.5) * 0.4, z = a.g.position.z + (SYS_RAND() - 0.5) * 0.4, c = { smoke: 0x1a1820, embers: 0xff5a1a, sparkle: 0x8fe3f8, gold: 0xffd166 }[a.skFx]; if (c) puff(x, 0.4 + SYS_RAND() * 0.5, z, c); }
+/* merge a wardrobe from a backup code: keeps everything either side has (never takes skins away) */
+function profMerge(w) { if (!w || typeof w !== 'object') return 0; let n = 0; for (const k of Object.keys(w.sk || {})) if (!PROF.sk[k]) { PROF.sk[k] = 1; n++; } PROF.xp = Math.max(PROF.xp || 0, +w.xp || 0); for (const k of Object.keys(w.bw || {})) PROF.bw[k] = 1; if (w.cur && PROF.sk[w.cur]) PROF.cur = w.cur; if (typeof w.sw === 'number') PROF.sw = w.sw; if (typeof w.crown === 'boolean') PROF.crown = w.crown; profSave(); applySkin(true); return n; }
 const sweepCol = () => PROF.sk.sweep ? SWEEPS[PROF.sw] || SWEEPS[0] : null;
 function unlockSkin(id, quiet) {
   if (PROF.sk[id]) return false; PROF.sk[id] = 1; profSave(); if (quiet || attract) return true;
