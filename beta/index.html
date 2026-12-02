@@ -3500,7 +3500,7 @@ function dodge() {
 }
 function knockOffWall(z) { const i = tt(P.x), j = tt(P.z); let best = null, bd = -1; for (const [a, b] of D4) { if (solid(i + a, j + b, true)) continue; const d = Math.hypot(tc(i + a) - z.x, tc(j + b) - z.z); if (d > bd) { bd = d; best = [i + a, j + b]; } } if (!best) return; P.onWall = false; P.x = tc(best[0]); P.z = tc(best[1]); P.vx = P.vz = 0; SFX.drop(); shake = Math.max(shake, 0.35); floater(P.x, P.z, 'Knocked off!', '#ff8a7a'); }
 function hurtPlayer(d, wallHit) {
-  if (attract) return;
+  if (attract || devGod) return;
   if (P.dead || copterT > 0 || jetT > 0) return;
   if (P.safeT > 0 || (frenzyT > 0 && !P.onWall) || (P.onWall && !wallHit) || P.air || P.spin || phase !== 'live') return;
   if (hostHasGuests() && (treeOpen || spinAim || quitPause || mg)) return;
@@ -5185,6 +5185,7 @@ function alienShare() { return AL.st >= 2 ? 0.03 + 0.1 * alienHeat() : 0; }
 function probeShare() { return AL.st >= 2 ? 0.08 + 0.2 * alienHeat() : 0; }
 // ---- main tick ----
 function alienTick(dt) {
+  devTick();
   if (satT > 0 && (satT -= dt) <= 0 && netRole !== 'guest' && !ship) startShip();
   abductTick(dt); if (implOrb || implant) { if (!implOrb) { implOrb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 5), ALM.glow); implOrb.position.set(0, 0.62, 0); player.roll.add(implOrb); } implOrb.visible = !!implant; }
   if (!AL.st) return; const guest = netRole === 'guest'; AL.t += dt;
@@ -5317,6 +5318,45 @@ function tombStep(dt) {
   setText('bonusN', 'Raid the tomb · ' + fmtT(Math.max(0, Math.ceil(BL.t)))); }
 function pyrReset() { PYRS.length = 0; tombCur = null; }
 function pyrClearRegion(r) { const keep = PYRS.filter(A => A.r !== r); PYRS.length = 0; PYRS.push(...keep); }
+/* ---------- v1.29 dev / test mode (beta site only): open https://lewisjaenke-byte.github.io/beta/?dev once. Level jumps, god mode,
+   unlock everything and shortcuts to every late-game feature. Never shown on the live site. ---------- */
+const DEV = BETA && (() => { try { if (/[?&]nodev\b/.test(location.search)) localStorage.removeItem('hoarderDev'); else if (/[?&]dev\b/.test(location.search)) localStorage.setItem('hoarderDev', '1'); return localStorage.getItem('hoarderDev') === '1'; } catch (e) { return false; } })();
+let devGod = false, devCrys = false;
+function devTp(x, z) { if (inBonus || !isFinite(x)) return; if (P.mount) dismount(); P.x = x; P.z = z; if (blocked(P.x, P.z, 0.3, true)) [P.x, P.z] = safeSpot(P.x, P.z); P.vx = P.vz = 0; P.onWall = false; camTarget.set(P.x, 0, P.z); }
+function devSay(s) { banner('DEV', s, 2.2); }
+function devLevel(n) { if (!crystal.planted) { devSay('Plant your crystal first'); return; } let k = 0; while (level < n && k++ < 60) { charge = need(level); levelUp(); } }
+function devUnlock() { for (const b of UPG) for (const nd of b.nodes) if (!owned.has(nd[0])) { owned.add(nd[0]); try { nd[3](); } catch (e) { } } points += 10; scrap += 5000; updateBuildButtons(); applyGear(); devSay('All upgrades unlocked, +5000 scrap'); }
+function devGuns() { bowOwned = true; gunTier = GUNS.length - 1; att = { mag: 1, barrel: 1, optic: 1, inn: 1, gl: 1 }; magN = -1; gunAmmo = Math.max(gunAmmo, 900); fuel = Math.max(fuel, 600); molotovs = Math.max(molotovs, 20); antiOwn = Object.keys(ANTI_W); weapon = 'bow'; gotItem(); devSay('Every weapon and attachment'); }
+const DEV_BTNS = [
+  ['God mode', () => { devGod = !devGod; devSay('God mode ' + (devGod ? 'ON' : 'off')); }, () => devGod],
+  ['Crystal can\'t die', () => { devCrys = !devCrys; devSay('Crystal protection ' + (devCrys ? 'ON' : 'off')); }, () => devCrys],
+  ['Level +1', () => devLevel(level + 1)], ['Level +5', () => devLevel(level + 5)], ['Go to level 16', () => devLevel(16)], ['Go to level 22', () => devLevel(22)], ['Go to level 30', () => devLevel(30)],
+  ['Unlock all + scrap', devUnlock], ['All weapons', devGuns],
+  ['Horde now', () => { if (!hoardeOn) startHoarde(); }], ['Boss now', () => spawnBoss()], ['Golden zombie', () => { goldCd = 0; spawnGold(); }],
+  ['Volcano + Reaper', () => { if (volcState.r < 0) volcanoArrive(); if (volcState.r < 0) { devSay('No room for a volcano'); return; } volcState.rp = 1; reaperSetup(); if (REAPER) devTp(REAPER.x + 1.5, REAPER.z + 1.5); }],
+  ['Reaper quest: 24 kills', () => { if (!deathQ) { deathQ = 1; weapon = 'scythe'; } deathK = 24; devSay('One more live orc to become Death'); }],
+  ['Aliens: start', () => { if (!AL.st) alienStart(); if (AL.t < 0) AL.t = 0; }], ['Aliens: mothership now', () => { if (!AL.st) alienStart(); if (AL.st === 1) AL.t = 7.4; }], ['Aliens: land now', () => { if (!AL.st) alienStart(); if (AL.st === 1) AL.t = 7.4; setTimeout(() => { if (AL.st === 2) AL.t = 169.5; }, 400); }],
+  ['Purple saucer (abduct me)', () => { if (AL.st < 2) { devSay('Start the aliens first'); return; } const s = addSaucer(true); s.x = P.x + 3; s.z = P.z; }],
+  ['Go to mothership', () => { if (AL.st >= 2) devTp(AL.x, AL.z + 8); else devSay('No mothership yet'); }],
+  ['Labyrinth', () => { if (!laby) labySpawn(true); if (laby) devTp(laby.x, laby.z + 1.5); }],
+  ['Go to crypt', () => { const A = ANGELS.find(a => a.crypt); if (!A) { devSay(ANGELS.length ? 'This world has no crypt (angel only)' : 'No graveyard angel in this world'); if (ANGELS[0]) devTp(ANGELS[0].x, ANGELS[0].z + 1.2); return; } A.digs = 3; A.crypt.open = true; A.crypt.done = false; angelApply(A); angelSync(A); devTp(A.crypt.ex, A.crypt.ez + 0.5); }],
+  ['Go to pyramid', () => { const A = PYRS[0]; if (!A) { devSay('No pyramid in this world'); return; } A.done = false; pyrApply(A); devTp(A.ex, A.ez + 0.5); }],
+  ['Go to satellite', () => { const st = sites.find(t => t.kind === 'sat'); if (!st) { devSay('No satellite in this world'); return; } st.done.clear(); devTp(st.x, st.z + 1); }],
+  ['Go to lake', () => { const r = regionBiome.indexOf('lake'); if (r < 0) { devSay('No lake in this world'); return; } devTp(tc((r % 3) * REG + REG / 2), tc(((r / 3) | 0) * REG + REG / 2)); }],
+  ['Open a gateway', () => { openGateway(); if (gateway) devTp(gateway.x, gateway.z); }],
+  ['Rocket crash', () => { if (!ship) startShip(); }],
+  ['Back to crystal', () => devTp(tc(crystal.i) + 1.5, tc(crystal.j) + 2)],
+  ['New world with everything', () => { let sd = 0; for (let s = 1; s <= 300 && !sd; s++) { newGame({ mode: 'normal', seed: s * 104729, gv: 11 }); if (ANGELS.some(a => a.crypt) && PYRS.length && sites.some(t => t.kind === 'sat') && regionBiome.includes('lake')) sd = s; } if (!sd) newGame({ mode: 'normal' }); autoPlant(); devSay(sd ? 'Crypt, pyramid, satellite and lake in this world' : 'Random world'); }],
+  ['Turn dev mode off', () => { try { localStorage.removeItem('hoarderDev'); } catch (e) { } location.reload(); }]
+];
+function devInit() { if (!DEV || $('devBtn')) return; const st = document.createElement('style'); st.textContent = '#devBtn{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 64px);z-index:40;border:0;border-radius:10px;padding:6px 10px;background:#c0392b;color:#fff;font:800 12px/1 Nunito,sans-serif;pointer-events:auto}#devBox{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 96px);bottom:12px;width:min(300px,80vw);z-index:41;overflow:auto;background:rgba(20,14,24,.94);border:2px solid #c0392b;border-radius:12px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;pointer-events:auto}#devBox[hidden]{display:none!important}#devBox button{border:0;border-radius:8px;padding:9px 6px;background:#3a2a46;color:#fff;font:700 12px/1.15 Nunito,sans-serif}#devBox button.on{background:#2f8a4a}#devBox b{grid-column:1/-1;color:#ffd166;font:800 12px Nunito,sans-serif}';
+  document.head.appendChild(st); const b = document.createElement('button'); b.id = 'devBtn'; b.textContent = 'DEV'; const box = document.createElement('div'); box.id = 'devBox'; box.hidden = true;
+  const render = () => { box.innerHTML = '<b>Test mode · beta only · Lv ' + level + '</b>' + DEV_BTNS.map((d, q) => '<button data-dv="' + q + '" class="' + (d[2] && d[2]() ? 'on' : '') + '">' + d[0] + '</button>').join(''); };
+  b.addEventListener('click', e => { e.stopPropagation(); box.hidden = !box.hidden; if (!box.hidden) render(); SFX.click(); });
+  box.addEventListener('click', e => { e.stopPropagation(); const t = e.target.closest('[data-dv]'); if (!t) return; if (netRole === 'guest') { devSay('Only the host can use test mode'); return; } try { DEV_BTNS[+t.dataset.dv][1](); } catch (err) { devSay('Failed: ' + err.message); } render(); SFX.click(); });
+  for (const ev of ['pointerdown', 'touchstart']) { b.addEventListener(ev, e => e.stopPropagation()); box.addEventListener(ev, e => e.stopPropagation()); }
+  document.body.appendChild(b); document.body.appendChild(box); }
+function devTick() { if (!DEV) return; if (devCrys && crystal.planted && crystal.hp < crystal.max) crystal.hp = crystal.max; if (devGod && !P.dead && P.hp < 100) P.hp = 100; const b = $('devBtn'); if (b) b.style.display = phase === 'live' ? '' : 'none'; }
 /* ---------- v0.37 heroes ---------- */
 const HEROES = {
   wizard: { name: 'Warren', full: 'Warren Wizard', cost: 180, hp: 260, speed: 3.6, col: 0x3a4fb8 },
@@ -8658,6 +8698,7 @@ window.__game = { GRAVPAD, JUMPPAD, setBuild, get buildModeV() { return buildMod
   P, crystal, place, plantAt, newGame, WALL, PIT, ERASE, tryPlant, setBuild, paintAtScreen, idx, get grid() { return grid; }, get fill() { return fill; }, dodge };
 P.x = 0.5; P.z = 2.5; camTarget.set(0, 0, 0);
 try { startAttract(); } catch (e) { console.warn('attract', e); attract = false; document.body.classList.remove('attract'); phase = 'menu'; $('menu').hidden = false; }
+devInit();
 requestAnimationFrame(frame);
 }
 </script>
