@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#281c36">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
@@ -652,7 +653,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.42</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.43</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -4050,13 +4051,13 @@ function autoPlant() { let bestT = null, bd = 1e9; for (let j = Z0; j < Z1; j++)
 function startCoop(cont) { if (netRole !== 'host') return; hideLobby(); audioInit(); if (cont && readSave()) { loadGame(); if (gameMode !== 'normal') { gameMode = 'normal'; shieldT = 0; if (shieldMesh) shieldMesh.visible = false; if (guide && guide.tut) guideEnd(false); } } else { newGame({ mode: 'normal' }); autoPlant(); } sendWorld(); roomPill(); }
 /* --- host --- */
 async function hostGame(fixed, after) {
-  if (typeof RTCPeerConnection === 'undefined' && !LOOP) { coopStatus('This browser blocks co-op. Open lewisjaenke-byte.github.io instead.'); return; }
+  if (typeof RTCPeerConnection === 'undefined' && !LOOP) { coopStatus('This browser blocks co-op. Try a different browser (like Chrome).'); return; }
   coopStatus('Opening a room...');
   try {
     const Peer = await loadPeer(), code = fixed || Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[(RND() * 24) | 0]).join('');
     const peer = new Peer(PEER_PFX + code.toLowerCase(), PEER_OPTS()); net.peer = peer; net.code = code;
     peer.on('open', () => { netRole = 'host'; net.slot = 0; coopStatus(''); if (after) after(); else showLobby(); SFX.click(); });
-    peer.on('error', e => { if (e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) { } net.peer = null; hostGame(null, after); return; } if (!netRole) coopStatus(e.type === 'browser-incompatible' ? 'This browser blocks co-op. Open lewisjaenke-byte.github.io instead.' : 'Could not open a room. Check your internet and try again.'); });
+    peer.on('error', e => { if (e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) { } net.peer = null; hostGame(null, after); return; } if (!netRole) coopStatus(e.type === 'browser-incompatible' ? 'This browser blocks co-op. Try a different browser (like Chrome).' : 'Could not open a room. Check your internet and try again.'); });
     peer.on('connection', c => {
       c.on('open', () => {
         if (net.guests.size >= MAX_GUESTS) { try { c.send({ t: 'full' }); } catch (e) { } setTimeout(() => c.close(), 500); return; }
@@ -4212,7 +4213,7 @@ function hostTick(dt) {
 }
 /* --- guest --- */
 async function joinGame(code) {
-  if (typeof RTCPeerConnection === 'undefined' && !LOOP) { coopStatus('This browser blocks co-op. Open lewisjaenke-byte.github.io instead.'); return; }
+  if (typeof RTCPeerConnection === 'undefined' && !LOOP) { coopStatus('This browser blocks co-op. Try a different browser (like Chrome).'); return; }
   code = (code || '').toUpperCase().replace(/[^A-Z]/g, ''); if (code.length !== 4) { coopStatus('Type the 4-letter room code from the host\'s screen.'); return; }
   if (net.peer) leaveRoom(); coopStatus('Connecting to room ' + code + '...');
   try {
@@ -4224,7 +4225,7 @@ async function joinGame(code) {
       c.on('data', guestRecv);
       c.on('close', () => { if (net.conn !== c) return; const inGame = phase !== 'menu' && !attract; net.conn = null; if (inGame && phase !== 'over' && !inBonus && handover()) return; if (inGame && phase !== 'over') { gameOver('The host left'); } leaveRoom(inGame ? '' : 'The host closed the room.'); });
     });
-    peer.on('error', e => { if (netRole === 'guest' && phase !== 'menu') return; leaveRoom(e.type === 'browser-incompatible' ? 'This browser blocks co-op. Open lewisjaenke-byte.github.io instead.' : e.type === 'peer-unavailable' ? 'No room ' + code + ' found. Check the code with the host.' : 'Could not connect. Check your internet and try again.'); });
+    peer.on('error', e => { if (netRole === 'guest' && phase !== 'menu') return; leaveRoom(e.type === 'browser-incompatible' ? 'This browser blocks co-op. Try a different browser (like Chrome).' : e.type === 'peer-unavailable' ? 'No room ' + code + ' found. Check the code with the host.' : 'Could not connect. Check your internet and try again.'); });
   } catch (e) { coopStatus('Co-op needs an internet connection.'); }
 }
 const ZK = ['walker', 'runner', 'brute', 'jumper', 'digger', 'zorc', 'alien'], ZMAT = () => [mat.zomb, mat.runner, mat.brute, mat.jumper, DIGM, ORCZ_M, ALM.suit], ZSC = [1, 0.85, 1.45, 0.9, 1.05, 1.3, 0.9];
@@ -5559,7 +5560,7 @@ function tombStep(dt) {
   setText('bonusN', 'Raid the tomb · ' + fmtT(Math.max(0, Math.ceil(BL.t)))); }
 function pyrReset() { PYRS.length = 0; tombCur = null; }
 function pyrClearRegion(r) { const keep = PYRS.filter(A => A.r !== r); PYRS.length = 0; PYRS.push(...keep); }
-/* ---------- v1.29 dev / test mode (beta site only): open https://lewisjaenke-byte.github.io/beta/?dev once. Level jumps, god mode,
+/* ---------- v1.29 dev / test mode (beta site only): open the beta site with ?dev once. Level jumps, god mode,
    unlock everything and shortcuts to every late-game feature. Never shown on the live site. ---------- */
 const DEV = BETA && (() => { try { if (/[?&]nodev\b/.test(location.search)) localStorage.removeItem('hoarderDev'); else if (/[?&]dev\b/.test(location.search)) localStorage.setItem('hoarderDev', '1'); return localStorage.getItem('hoarderDev') === '1'; } catch (e) { return false; } })();
 let devGod = false, devCrys = false;
