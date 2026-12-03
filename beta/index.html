@@ -345,6 +345,10 @@ body.attract .hud,body.attract #onceBar,body.attract #floaters,body.attract #mar
 #guide .gn{flex:none;min-width:21px;width:auto;padding:0 6px;box-sizing:border-box;height:21px;font-size:12px!important;border-radius:50%;background:var(--amber);color:#2a1d10;display:grid;place-items:center;font-size:14px}
 #guide .gn{border-radius:11px!important;font-size:11px!important}
 #guide .gp{display:block;font-size:11px;opacity:.75;margin-top:2px}
+#guide{font-size:12px!important;padding:5px 7px 5px 7px!important;max-width:min(72vw,320px)!important;background:rgba(30,22,40,.55)!important;transition:opacity .25s,max-width .25s}
+#guide.mini{max-width:min(60vw,250px)!important;opacity:.82;padding:3px 7px 3px 4px!important;border-width:1.5px!important}
+#guide.mini #gT{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(44vw,190px)}#guide.mini>span:nth-child(2){min-width:0;display:flex;align-items:center;gap:6px}
+#guide.mini .gp{display:inline;margin:0;white-space:nowrap}#guide.mini #gSkip{display:none}
 #guide button{flex:none;background:none;border:0;color:rgba(255,255,255,.5);font:800 11px Nunito,sans-serif;padding:4px;cursor:pointer}
 #gHand{display:block;position:fixed;z-index:63;width:38px;height:38px;margin:-4px 0 0 -14px;pointer-events:none;animation:gbob .8s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
 @keyframes gbob{0%,100%{transform:translateY(6px)}50%{transform:translateY(-2px)}}
@@ -660,7 +664,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.47</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.48</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -1052,7 +1056,15 @@ let bannerTimer = 0, overGuest = false, bossSpawning = false, crysBoom = null; /
 const BANNER_OK = /^(Night one|DEV|Aliens!|Connection lost|The Orc King|WAAAGH|The orcs retreat|Orc raid|Rogue orcs|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Something big stirs below|Dark (Warren|Anubis|Pat|Murray|Wendy)|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Protect your crystal|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|.* is enraged|The shield is back|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|Something cold waits|Something huge|A MOTHERSHIP|THE MOTHERSHIP HAS LANDED|The mothership is coming down|A rocket was shot down|A strange purple saucer|ABDUCTED|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Knocked out|The land has shifted|Labyrinth|The Crypt|Pyramid tomb|Old mine shaft|The mothership|The crypt is open|Signal sent|Shark!|THE CRYSTAL SHATTERED)/;
 const BANNER_SUB = /^(Night one|DEV|Aliens!|Connection lost|The Orc King|WAAAGH|The orcs retreat|Orc raid|Rogue orcs|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Something big stirs below|Dark (Warren|Anubis|Pat|Murray|Wendy)|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|Horde in|The host left|Protect your crystal|Safari|Stealth|All quiet|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|THE MOTHERSHIP HAS LANDED|A strange purple saucer|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Labyrinth|The Crypt|Pyramid tomb|The mothership|The crypt is open|Signal sent|A rocket was shot down|A MOTHERSHIP)/;
 const BANNER_MINE = /^(Night one|Connection lost|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|YOU ARE DEATH|ABDUCTED|You came back|The Grim Scythe|25 orc souls|Knocked out|Level \d|DEV)/;
-function banner(text, sub, len) { if (crysBoom && text !== 'THE CRYSTAL SHATTERED') return; if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; if (netRole === 'host' && !guestCtx && !BANNER_MINE.test(text)) netSend({ t: 'bn', a: [text, sub || '', len || 0] }); const hs = BANNER_SUB.test(text); $('bannerT').textContent = text; $('bannerS').textContent = hs ? (sub || '') : ''; $('banner').classList.add('show'); bannerTimer = Math.min(hs && sub ? 3.6 : 2.2, len || 1.4); }
+function banner(text, sub, len) { if (crysBoom && text !== 'THE CRYSTAL SHATTERED') return; if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; if (netRole === 'host' && !guestCtx && !BANNER_MINE.test(text)) netSend({ t: 'bn', a: [text, sub || '', len || 0] }); const hs = BANNER_SUB.test(text), sb = hs ? (sub || '') : '', du = Math.min(hs && sub ? 3.6 : 2.2, len || 1.4);
+  if (text === 'THE CRYSTAL SHATTERED') { bannerQ = []; bannerShow(text, sb, du); return; }
+  if (msgBusy()) { const urg = BANNER_URGENT.test(text); if (urg && bannerTimer <= -0.3) { lootT = 0; $('loot').classList.remove('show'); bannerShow(text, sb, du); return; }
+    if (!bannerQ.some(b => b[0] === text)) { if (urg) bannerQ.unshift([text, sb, du]); else bannerQ.push([text, sb, du]); if (bannerQ.length > 4) bannerQ.length = 4; } return; }
+  bannerShow(text, sb, du); }
+/* v1.48 one message at a time: a banner or toast waits until the one on screen has gone; urgent banners cut a toast short */
+const BANNER_URGENT = /^(THE HORDE|BOSS|Horde in|Crystal lost|THE CRYSTAL SHATTERED|Connection lost|The host left|Knocked out|.* incoming!|A NEW BOSS|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|Training shield off|Protect your crystal)/;
+let bannerQ = []; const msgBusy = () => bannerTimer > -0.3 || lootT > -0.15;
+function bannerShow(text, sub, dur) { $('bannerT').textContent = text; $('bannerS').textContent = sub; $('banner').classList.add('show'); bannerTimer = dur; }
 function floater(x, z, text, color) {
   if (guestCtx) { try { guestCtx.conn.send({ t: 'fl', x: +x.toFixed(2), z: +z.toFixed(2), s: String(text), c: color || '' }); } catch (e) { } return; }
   const el = document.createElement('div'); el.className = 'floater'; el.textContent = text;
@@ -3187,6 +3199,7 @@ function updateGuide(dt) {
   if (st.done(guide)) { guide.s++; guide.tap = false; if (guide.s < STEPS.length) SFX.click(); return; }
   if (treeOpen) $('hArr').hidden = true;
   box.hidden = guide.s === 0; box.classList.toggle('top', treeOpen);
+  { const mini = !treeOpen && (msgBusy() || (guide.age > 4.5 && !(guide.openT > time))); if (box.classList.contains('mini') !== mini) { box.classList.toggle('mini', mini); stackT = 0; } }
   guide.top = Math.round(hudB + 8) + 'px';
   if (!treeOpen && box.style.top !== guide.top) box.style.top = guide.top; else if (treeOpen) { const th = document.querySelector('#tree .thead'), tp = th ? Math.round(th.getBoundingClientRect().bottom + 6) + 'px' : ''; if (box.style.top !== tp) box.style.top = tp; }
   if (false) { const ob = $('hint'), tp = !treeOpen && ob && !ob.hidden && ob.offsetHeight && getComputedStyle(ob).opacity > 0.1 ? Math.round(ob.getBoundingClientRect().bottom + 10) + 'px' : ''; if (box.style.top !== tp) box.style.top = tp; }
@@ -3389,15 +3402,14 @@ function damageWall(n, d) {
 let drumBeat = 99; const hst = { k: 0, s: 0, ch: 0, cb: 0, t: 0 };
 function hordeDrums(t) { const b = Math.ceil(t * (t < 4 ? 2 : 1)); if (b !== drumBeat) { drumBeat = b; const k = 1 - t / 10; tone({ type: 'sine', f: 70 - k * 10, f2: 40, t: 0.22, v: 0.12 + k * 0.1 }); noise({ t: 0.08, v: 0.05 + k * 0.05, f: 180, type: 'lowpass' }); if (t < 4) tone({ type: 'sine', f: 110, f2: 60, t: 0.12, v: 0.08, delay: 0.12 }); }
   const ed = $('hordeEdge') || (() => { const d = document.createElement('div'); d.id = 'hordeEdge'; d.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 90px 30px rgba(200,20,20,.55);opacity:0;transition:opacity .15s'; document.body.appendChild(d); return d; })(); ed.style.opacity = (0.25 + 0.5 * (1 - t / 10)) * (0.6 + 0.4 * Math.abs(Math.sin(t * Math.PI * (t < 4 ? 2 : 1)))); if (t < 0.15) setTimeout(() => { ed.style.opacity = 0; }, 400); }
-function hordeSummary() { const el = $('hordeSum') || (() => { const d = document.createElement('div'); d.id = 'hordeSum'; d.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 120px);transform:translateX(-50%);z-index:20;pointer-events:none;background:rgba(28,20,24,.92);border:2px solid #ffd166;border-radius:14px;padding:10px 16px;color:#ffe9a8;font:700 13px/1.5 Nunito,sans-serif;text-align:center;transition:opacity .4s;min-width:210px'; document.body.appendChild(d); return d; })();
-  const dur = Math.max(1, time - hst.t), lost = Math.max(0, Math.round(hst.ch)); el.innerHTML = '<b style="font-size:16px;color:#ffd166">HORDE ' + hoardes + ' SURVIVED</b><br>' + (kills - hst.k) + ' zombies down · ' + fmtT(Math.round(dur)) + '<br>Best combo x' + hst.cb + ' · crystal took ' + lost + ' damage<br>+' + Math.max(0, Math.round(scrap - hst.s)) + ' scrap earned'; el.style.opacity = 1; el.hidden = false; clearTimeout(el.tm); el.tm = setTimeout(() => { el.style.opacity = 0; }, 5500); }
+function hordeSummary() { const sc = Math.max(0, Math.round(scrap - hst.s)), k = kills - hst.k, lost = Math.max(0, Math.round(hst.ch)); showLoot('scrap', 'Horde ' + hoardes + ' survived', k + ' zombies · +' + sc + ' scrap' + (lost === 0 ? ' · crystal untouched!' : hst.cb >= 15 ? ' · combo x' + hst.cb : ''), '#ffd166', 3.5); }
 function endHoarde() {
   if (boss && !zombies.includes(boss)) boss = null;
   if (boss && !boss.dead && hoardeOn) { hoardeWait = true; banner('BOSS', 'Defeat the boss to end the Horde', 2.4); return; } hoardeWait = false;
   spawnOff = spawnOff.map(o => Math.max(-16, Math.min(16, o + Math.round((RND() - 0.5) * 18)))); flowDirty = true;
   hoardeOn = false; if (!netRole && !attract) coach('coop', 'Bring friends!', 'Co-op on the main menu: up to 5 players share your world', 'heart'); if (!guide || guideStage() > 9) hoardeDir = null; const bonus = Math.round((25 + 8 * level) * lootK()); scrap += bonus; charge += need(level) * 0.3;
   crystal.hp = Math.min(crystal.max, crystal.hp + crystal.max * 0.2);
-  banner('Horde survived!', '+' + bonus + ' scrap · crystal charged and healed', 3); SFX.hoardeWin(); if (!attract && netRole !== 'guest') setTimeout(hordeSummary, 2600); setTimeout(() => SFX.coins(8), 700);
+  banner('Horde survived!', '+' + bonus + ' scrap · crystal charged and healed', 3); SFX.hoardeWin(); if (!attract && netRole !== 'guest') hordeSummary(); setTimeout(() => SFX.coins(8), 700);
   graceT = gameMode === 'easy' ? 45 : 32; surgeT = 90; if (peaceT <= 0) { peaceT = bossPeace ? 210 : Math.min(180, 70 + Math.round(hoardeCount * 1.2)); bossPeace = false; peaceFree = true; toSpawn = 0; spawnBias = null; }
   if (levelCd <= 0 && charge >= need(level)) levelUp(); else if (levelCd > 0) charge = Math.min(charge, need(level));
   setTimeout(announceUnlock, 2500);
@@ -3940,7 +3952,7 @@ $('bModeNormal').addEventListener('click', () => { $('modeAsk').hidden = true; c
 $('bModeEasy').addEventListener('click', () => { $('modeAsk').hidden = true; const f = modeFn; modeFn = null; if (f) f('easy'); });
 $('bModeBack').addEventListener('click', () => { $('modeAsk').hidden = true; modeFn = null; SFX.click(); });
 $('bPlay').addEventListener('click', () => pickMode(m => askNew(() => newGame({ mode: m }))));
-$('guide').addEventListener('pointerdown', e => { if (e.target.id === 'gSkip') return; if (guide) guide.tap = true; });
+$('guide').addEventListener('pointerdown', e => { if (e.target.id === 'gSkip') return; if (guide) { guide.tap = true; guide.openT = time + 6; } });
 $('bTut').addEventListener('click', () => { const has = !!readSave(); newGame({ mode: 'tutorial', practice: has }); if (has) banner('Practice run', 'Your saved world is safe', 3); });
 let quitPause = false;
 $('bHome').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); openPause(); });
@@ -7681,7 +7693,7 @@ const ICON = {
 };
 let bones = 0, lootT = 0, bagNew = false;
 const lootQ = [];
-function showLoot(icon, name, sub, col, dur) { if (guestCtx) { try { guestCtx.conn.send({ t: 'loot', a: [icon, name, sub, col] }); } catch (e) { } return; } lootQ.push([icon, name, sub, col, dur]); if (lootQ.length > 3) lootQ.shift(); }
+function showLoot(icon, name, sub, col, dur) { if (guestCtx) { try { guestCtx.conn.send({ t: 'loot', a: [icon, name, sub, col] }); } catch (e) { } return; } lootQ.push([icon, name, sub, col, dur]); if (lootQ.length > 4) lootQ.shift(); }
 /* v1.45 one-time tips the first time something matters (stored per device, never in the save) */
 const COACH_KEY = 'hoarder.coach'; let coachSeen = null, coachT = 0;
 function coach(k, title, sub, ic) { if (!coachSeen) { try { coachSeen = new Set(JSON.parse(localStorage.getItem(COACH_KEY) || '[]')); } catch (e) { coachSeen = new Set(); } } if (coachSeen.has(k) || attract || guide) return false; coachSeen.add(k); try { localStorage.setItem(COACH_KEY, JSON.stringify([...coachSeen])); } catch (e) { } showLoot(ic || 'gem', title, sub, '#ffd166', 4.5); return true; }
@@ -7696,7 +7708,8 @@ function coachTick(dt) { if ((coachT -= dt) > 0 || phase !== 'live' || inBonus |
 }
 function updateLoot(dt) { coachTick(dt);
   lootT -= dt;
-  if (lootT <= 0 && lootQ.length && bannerTimer <= 0) {
+  if (bannerTimer <= -0.3 && lootT <= -0.15 && bannerQ.length) { const b = bannerQ.shift(); bannerShow(b[0], b[1], b[2]); }
+  else if (lootT <= -0.15 && lootQ.length && bannerTimer <= -0.3) {
     const [icon, name, sub, col, dur] = lootQ.shift(), el = $('loot');
     $('lootIcon').innerHTML = '<svg viewBox="0 0 24 24">' + (ICON[icon] || W_ICON[icon] || BR_ICON[icon] || ICON.gem) + '</svg>'; $('lootName').textContent = name; $('lootSub').textContent = sub || ''; el.style.setProperty('--c', col || '#ffe066');
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); lootT = dur || 1.9;
@@ -9215,7 +9228,7 @@ function updateHud(dt) {
   if (phase === 'placing') { ph = 'Plant in ' + Math.ceil(timer) + 's'; setHidden('bPlant', !plantTile()); }
   else if (phase === 'live') ph = hoardeOn ? 'Hold the line!' : '';
   setText('phase', ph); setHidden('phase', !ph);
-  { const tap = lastInput === 'mouse' ? 'Click' : 'Tap'; const hp = phase === 'placing' && netRole !== 'guest' && !attract ? 'Choose your home base: plant your Crystal inside the glowing area' : phase === 'live' && HINT_ONE[buildMode] ? tap + ' the tile where you want your ' + HINT_ONE[buildMode] : phase === 'live' && buildMode === GRAVPAD ? 'Pads fling the way you face: turn to aim the purple arrow, then ' + tap.toLowerCase() + ' a tile' : phase === 'live' && BUILD_DESC[buildMode] ? BUILD_DESC[buildMode] : ''; if (hudCache.hint !== hp) { hudCache.hint = hp; $('hintPop').textContent = hp; } setHidden('hintPop', !hp || !$('guide').hidden); }
+  { const tap = lastInput === 'mouse' ? 'Click' : 'Tap'; const hp = phase === 'placing' && netRole !== 'guest' && !attract ? 'Choose your home base: plant your Crystal inside the glowing area' : phase === 'live' && HINT_ONE[buildMode] ? tap + ' the tile where you want your ' + HINT_ONE[buildMode] : phase === 'live' && buildMode === GRAVPAD ? 'Pads fling the way you face: turn to aim the purple arrow, then ' + tap.toLowerCase() + ' a tile' : phase === 'live' && BUILD_DESC[buildMode] ? BUILD_DESC[buildMode] : ''; if (hudCache.hint !== hp) { hudCache.hint = hp; $('hintPop').textContent = hp; } setHidden('hintPop', !hp || !$('guide').hidden || msgBusy()); }
   if ((tipTimer -= dt) <= 0) $('tip').classList.remove('show');
   if ((bannerTimer -= dt) <= 0) $('banner').classList.remove('show');
 }
