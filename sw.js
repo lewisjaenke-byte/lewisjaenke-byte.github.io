@@ -1,6 +1,6 @@
 // Bump VERSION whenever the game changes so phones pick up the new build.
-const VERSION = 'hoarder-v1.43';
-const CORE = ['./', './index.html', './three.module.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './creepster.woff2', './logo.png'];
+const VERSION = 'hoarder-v1.44';
+const CORE = ['./', './index.html', './three.module.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './creepster.woff2', './lilitaone.woff2', './nunito700.woff2', './nunito800.woff2', './logo.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 // Only clear our own old caches: the live game and the /beta/ copy share one origin.
 const FAMILY = VERSION.replace(/v[\d.]+$/, '');
@@ -9,6 +9,8 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const same = new URL(e.request.url).origin === location.origin;
+  // Only our own files and the co-op library script are cached; everything else (co-op signalling etc.) goes straight to the network.
+  if (!same && !/(^|\.)cdn\.jsdelivr\.net$/.test(new URL(e.request.url).hostname)) return;
   // Skip the browser's HTTP cache for our own files so a new version shows up straight away.
   const go = e.request.mode === 'navigate' ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : same ? fetch(e.request, { cache: 'no-cache' }) : fetch(e.request);
   const net = go.then(r => { const copy = r.clone(); if (r.ok || r.type === 'opaque') caches.open(VERSION).then(c => c.put(e.request, copy)); return r; });

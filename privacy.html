@@ -13,12 +13,15 @@
 </head>
 <body>
 <h1>Horder: Zombie Base Defence privacy policy</h1>
-<p class="muted">Last updated 27 November 2026</p>
+<p class="muted">Last updated 3 December 2026</p>
 
 <p>Horder is a game made by ruffmin. This page explains what the game does with information about you. In short: it doesn't collect any personal information.</p>
 
 <h2>What the game stores</h2>
-<p>Your saved game, best scores and settings (such as volume) are stored only on your own device, in the app's local storage. They are never sent to us. Uninstalling the app or clearing its data deletes them.</p>
+<p>Your saved game, best scores, wardrobe unlocks and settings (such as volume) are stored only on your own device, in the app's local storage. They are never sent to us. Uninstalling the app or clearing its data deletes them. The backup code feature only shows you a code to copy; nothing is uploaded.</p>
+
+<h2>Loading the game</h2>
+<p>The game's files (including its fonts) are served by GitHub Pages. Like any website host, GitHub sees your device's network address when the game loads. After the first launch the game can run offline from your device.</p>
 
 <h2>Things we don't do</h2>
 <ul>
@@ -27,10 +30,18 @@
   <li>No analytics or tracking.</li>
   <li>No in-app purchases.</li>
   <li>No access to your location, contacts, camera, microphone or files.</li>
+  <li>Bug reports are only copied to your clipboard for you to send if you choose; the game doesn't send them anywhere.</li>
 </ul>
 
 <h2>Co-op play</h2>
-<p>If you choose to play co-op, your device connects directly to your friend's device using a peer-to-peer connection. To set this up, the game uses the free PeerJS connection service, which briefly sees a random room code and your device's network address. Game data such as positions and actions is sent directly between the two devices and is not stored by us. If you never use co-op, no connection is made.</p>
+<p>Co-op only happens if you choose it. When you host or join a room:</p>
+<ul>
+  <li>The game downloads the PeerJS connection library from the jsDelivr content network.</li>
+  <li>To set up the connection it uses the free PeerJS connection service and standard address-lookup (STUN) servers run by Google and Metered. These see a random room code and your device's network address.</li>
+  <li>Your device then connects to your friends' devices. If a direct link isn't possible, game data (positions, actions and the world) passes through a relay server run by Metered. It is not stored.</li>
+  <li>The name you type in the lobby and your device's network address are visible to the devices of the people in your room.</li>
+</ul>
+<p>If you never use co-op, none of these co-op services are contacted.</p>
 
 <h2>Children</h2>
 <p>The game isn't directed at children under 13 and doesn't knowingly collect information from anyone.</p>
