@@ -455,7 +455,8 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
 .chint{font-size:13px;margin:4px 0 8px!important;opacity:.85}
 .lobbycard h2{margin:0 0 10px;font:28px/1 'Lilita One',sans-serif}.lobcode{background:#1c1426;border-radius:16px;padding:10px 14px 12px;margin:0 auto 8px;display:inline-block}.lobcode small{display:block;font-size:12px;opacity:.7;letter-spacing:1px;text-transform:uppercase}.lobcode b{font:54px/1.05 'Lilita One',sans-serif;letter-spacing:10px;color:var(--amber)}
 .loblist li svg{width:26px;height:26px;flex:none}.lobname{display:flex;gap:8px;align-items:center;margin:0 0 10px}.lobname input{flex:1;min-width:0;font:700 16px/1 inherit;padding:9px 12px;border-radius:12px;border:2px solid #5a4a6a;background:#1d1424;color:#fff}
-.lobbycard .lobhint{font-size:14px;margin:4px 0 12px}.loblist{list-style:none;margin:0 0 14px;padding:0;text-align:left;display:grid;gap:6px}.loblist li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:12px;padding:8px 12px;font-weight:700}.loblist li i{width:16px;height:16px;border-radius:50%;flex:none}.loblist li.empty{opacity:.45;font-weight:600}.loblist li.empty i{border:2px dashed rgba(255,255,255,.5)}
+.lobbycard .lobhint{font-size:14px;margin:4px 0 12px}.loblist{list-style:none;margin:0 0 14px;padding:0;text-align:left;display:grid;gap:6px}.loblist li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:12px;padding:8px 12px;font-weight:700}.loblist li i{width:16px;height:16px;border-radius:50%;flex:none}
+.lobkick{margin-left:auto;background:rgba(255,90,60,.18);border:1.5px solid rgba(255,120,90,.6);color:#ffd0c4;border-radius:9px;padding:3px 9px;font:800 12px Nunito,sans-serif;cursor:pointer}.lobsm{padding:8px 12px;font-size:14px}#bLobLock.on{background:#6a2a1a;color:#ffd0c4}.loblist li.empty{opacity:.45;font-weight:600}.loblist li.empty i{border:2px dashed rgba(255,255,255,.5)}
 .lobbycard .lobwait[hidden]{display:none}.lobbycard .lobwait{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;color:var(--amber)}.lobwait i{width:12px;height:12px;border-radius:50%;background:var(--amber);animation:molp 1s ease-in-out infinite}.lobbycard .btn{width:100%;margin-top:8px}
 .card .btn{font-size:18px;padding:15px 34px}
 .card .btn+.btn{margin-top:10px}
@@ -506,7 +507,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <div id="onceBar" hidden></div><div id="lowhp"></div><div id="crysAlert" hidden><div class="glow"></div><svg viewBox="0 0 48 48" width="64" height="64"><path d="M6 24 H34 M24 10 L40 24 L24 38" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 24 H34 M24 10 L40 24 L24 38" stroke="#ff4a4a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div id="reveal" hidden><div class="rays"></div><div class="rcard"><div id="revIcon"></div><b id="revName"></b><span id="revRar"></span></div></div><div class="pill phase nestp" id="bonusPill" hidden style="color:#e2b8ff"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M5 21 V9 A7 7 0 0 1 19 9 V21" stroke="#e2b8ff" stroke-width="3" fill="none"/></svg><span id="bonusN"></span></div><div class="pill phase nestp" id="shieldPill" hidden style="color:#5fe0ff"><span id="shieldN"></span></div><div class="pill phase nestp" id="pwPill" hidden style="color:#ffd166"><span id="pwN"></span></div><div class="pill phase nestp" id="mazePill" hidden style="color:#ffe9a8"><span id="mazeN"></span><svg viewBox="0 0 24 24" width="14" height="14" style="margin-left:3px"><path d="M12 2 L20.5 7 V17 L12 22 L3.5 17 V7 Z" fill="#c9ccd2"/><circle cx="12" cy="12" r="3.6" fill="#7b818a"/></svg></div><div id="mazeTip" hidden>Longer zombie path = more scrap per kill<br><span style="color:#fff8ec;font-weight:600">Green arrows show their route</span></div><canvas id="labyMap" width="118" height="118" hidden style="position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 168px);width:118px;height:118px;border-radius:8px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.6);image-rendering:pixelated;z-index:5;pointer-events:none"></canvas><div id="bossBar" hidden style="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 178px);transform:translateX(-50%);width:min(70vw,320px);height:14px;border-radius:8px;background:rgba(0,0,0,.55);border:2px solid #ffd166;overflow:hidden;z-index:6;pointer-events:none"><div id="bossFill" style="height:100%;width:100%;background:linear-gradient(90deg,#c0392b,#ff6b3d)"></div><svg viewBox="0 0 24 24" width="22" height="22" style="position:absolute;left:-2px;top:-5px"><path d="M3 18 L5 7 L9 12 L12 5 L15 12 L19 7 L21 18 Z" fill="#ffd166"/></svg></div><div class="pill phase nestp" id="goldPill" hidden style="color:#ffd166"><b>×3</b><span id="goldN"></span></div><div class="pill phase nestp" id="decoyPill" hidden style="color:#d9b3ff"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 2 L18 12 L12 22 L6 12 Z" fill="#d9b3ff"/></svg><span id="decoyN"></span></div><div class="pill phase nestp" id="lurePill" hidden style="color:#ffb0a0"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M3 10 H7 L15 4 V20 L7 14 H3 Z" fill="#ffb0a0"/></svg><span id="lureN"></span></div><div class="pill phase nestp" id="peacePill" hidden style="color:#bdf5c8"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 3 Q18 4 18 12 V16 L20 18 H4 L6 16 V12 Q6 4 12 3 Z" fill="#bdf5c8"/></svg><span id="peaceN"></span></div><div class="pill phase nestp" id="ammoPill" hidden style="color:#ffd166"><span id="ammoI" style="display:flex"></span><span id="ammoN">0</span></div><div class="pill phase nestp" id="nestPill" hidden><svg viewBox="0 0 24 24" width="18" height="18"><path d="M2 20 Q12 2 22 20 Z" fill="#6b5240"/><ellipse cx="12" cy="17" rx="4" ry="3" fill="#120a08"/><circle cx="10.5" cy="16.5" r=".9" fill="#9bff5a"/><circle cx="13.5" cy="16.5" r=".9" fill="#9bff5a"/></svg><span id="nestN">1</span></div><div class="pill phase hoarde" id="hoarde" hidden><svg class="sky" viewBox="0 0 48 27"><g id="skyBody" transform="translate(24 13.5)"><g id="skyRays" stroke="#ffd166" stroke-width="1.6" stroke-linecap="round"><line x1="0" y1="-9" x2="0" y2="-11.5"/><line x1="0" y1="9" x2="0" y2="11.5"/><line x1="-9" y1="0" x2="-11.5" y2="0"/><line x1="9" y1="0" x2="11.5" y2="0"/><line x1="6.4" y1="6.4" x2="8.1" y2="8.1"/><line x1="-6.4" y1="6.4" x2="-8.1" y2="8.1"/><line x1="6.4" y1="-6.4" x2="8.1" y2="-8.1"/><line x1="-6.4" y1="-6.4" x2="-8.1" y2="-8.1"/></g><circle id="skySun" r="4.6" fill="#ffd166"/><g id="skyMoon" style="display:none"><mask id="moonMask" maskUnits="userSpaceOnUse" x="-8" y="-8" width="16" height="16"><circle r="5.6" fill="#fff"/><circle r="5" id="moonDark" fill="#000"/></mask><circle r="5.6" fill="#e9eeff" opacity=".12"/><circle r="5.6" id="moonLit" fill="#e9eeff" mask="url(#moonMask)"/></g></g></svg><span id="hoardeT"></span></div>
     </div>
   </div>
-  <button class="btn dark mute" id="bHome" aria-label="Pause and menu" style="right:auto;left:calc(env(safe-area-inset-left) + 4px);top:calc(env(safe-area-inset-top) + 8px);width:38px;height:38px;border:2px solid rgba(255,255,255,.35)"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="#fff8ec"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#fff8ec"/></svg></button><div class="screen" id="quitBox" hidden><div class="card qcard"><h2 id="quitTitle">Paused</h2><div class="room qroom" id="quitRoom" hidden><i></i><span id="quitRoomT"></span></div><button class="btn" id="bQuitNo">Keep playing</button><button class="btn dark" id="bQuitYes">Save &amp; main menu</button><button class="btn dark bugbtn" id="bBug">Report a bug</button><div class="qset"><label class="setrow">Volume <input type="range" id="qVol" min="0" max="100" value="80"></label><label class="setrow">Zoom <input type="range" id="qZoom" min="60" max="130" value="100"></label><label class="sw"><input type="checkbox" id="qAutoZ"><i></i>Auto zoom</label><div class="mtogs"><input type="checkbox" id="qAim" hidden><input type="checkbox" id="qAuto" hidden><label class="sw"><input type="checkbox" id="qShake"><i></i>Screen shake</label><label class="sw"><input type="checkbox" id="qLefty"><i></i>Left-handed</label><label class="sw"><input type="checkbox" id="qGoals"><i></i>Goal list</label><input type="checkbox" id="qLow" hidden><div class="setrow gfxrow" style="grid-column:1/-1">Targeting <span class="gfxseg"><button type="button" data-aim="off" title="You aim and attack yourself">Manual</button><button type="button" data-aim="assist" title="Auto-attacks zombies in front of you">Assist</button><button type="button" data-aim="lock" title="Locks on and attacks all around you">Full auto</button></span></div><div class="setrow gfxrow" style="grid-column:1/-1">Graphics <span class="gfxseg"><button type="button" data-gfx="low">Low</button><button type="button" data-gfx="normal">Normal</button><button type="button" data-gfx="high">High</button></span></div></div></div></div></div>
+  <button class="btn dark mute" id="bHome" aria-label="Pause and menu" style="right:auto;left:calc(env(safe-area-inset-left) + 4px);top:calc(env(safe-area-inset-top) + 8px);width:38px;height:38px;border:2px solid rgba(255,255,255,.35)"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="#fff8ec"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#fff8ec"/></svg></button><div class="screen" id="quitBox" hidden><div class="card qcard"><h2 id="quitTitle">Paused</h2><div class="room qroom" id="quitRoom" hidden><i></i><span id="quitRoomT"></span></div><button class="btn" id="bQuitNo">Keep playing</button><button class="btn dark" id="bQuitLock" hidden>Lock room (no new players)</button><button class="btn dark" id="bQuitYes">Save &amp; main menu</button><button class="btn dark bugbtn" id="bBug">Report a bug</button><div class="qset"><label class="setrow">Volume <input type="range" id="qVol" min="0" max="100" value="80"></label><label class="setrow">Zoom <input type="range" id="qZoom" min="60" max="130" value="100"></label><label class="sw"><input type="checkbox" id="qAutoZ"><i></i>Auto zoom</label><div class="mtogs"><input type="checkbox" id="qAim" hidden><input type="checkbox" id="qAuto" hidden><label class="sw"><input type="checkbox" id="qShake"><i></i>Screen shake</label><label class="sw"><input type="checkbox" id="qLefty"><i></i>Left-handed</label><label class="sw"><input type="checkbox" id="qGoals"><i></i>Goal list</label><input type="checkbox" id="qLow" hidden><div class="setrow gfxrow" style="grid-column:1/-1">Targeting <span class="gfxseg"><button type="button" data-aim="off" title="You aim and attack yourself">Manual</button><button type="button" data-aim="assist" title="Auto-attacks zombies in front of you">Assist</button><button type="button" data-aim="lock" title="Locks on and attacks all around you">Full auto</button></span></div><div class="setrow gfxrow" style="grid-column:1/-1">Graphics <span class="gfxseg"><button type="button" data-gfx="low">Low</button><button type="button" data-gfx="normal">Normal</button><button type="button" data-gfx="high">High</button></span></div></div></div></div></div>
   <div class="screen" id="bugBox" hidden><div class="card qcard"><h2>Report a bug</h2><p class="bkhint" style="margin:0">What happened? (optional)</p><textarea id="bugNote" rows="3" maxlength="600" placeholder="e.g. my scythe stopped working after I got off the bike" style="width:100%;box-sizing:border-box;font:600 14px/1.35 Nunito,sans-serif;border-radius:10px;border:1.5px solid #bba;padding:8px;resize:none"></textarea><button class="btn" id="bBugCopy">Copy report</button><button class="btn dark" id="bBugShare">Share</button><button class="btn dark" id="bBugClose">Back to game</button><p class="bkhint" id="bugMsg" style="margin:0"></p><p class="bkhint" style="margin:0;opacity:.7">The report includes your game version, device, recent actions and a save code so the bug can be recreated.</p></div></div><button id="bugToast" hidden>Something went wrong · Tap to report it</button>
   <button class="btn" id="bAir" hidden aria-label="Air strike"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 9 H21 M12 9 V5 M8 13 H16 L14 18 H10 Z" stroke="#2a1d10" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><small>Air</small></button>
   <button class="btn dark mute bagbtn" id="bBag" aria-label="Inventory"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 V4.5 a2.5 2.5 0 0 1 5 0 V5.5" fill="none" stroke="#e8c48a" stroke-width="1.8"/><rect x="5" y="5.5" width="14" height="16" rx="4.5" fill="#c99a5b"/><rect x="7.5" y="13" width="9" height="6" rx="2" fill="#a97a43"/><path d="M7.5 15.5 H16.5" stroke="#6b4a2b" stroke-width="1.2"/><rect x="5" y="9" width="14" height="1.6" fill="#a97a43"/></svg><i class="bagdot" id="bagDot" hidden></i></button>
@@ -613,7 +614,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
     <div class="detail" id="treeDetail"></div>
   </div>
 </div>
-<div class="screen" id="modeAsk" style="z-index:30" hidden><div class="card"><h2>Choose a mode</h2><button class="btn modeb" id="bModeNormal"><b>Normal</b><small>The full game</small></button><button class="btn cyan modeb" id="bModeEasy"><b>Easy</b><small>2-minute crystal shield, slower and smaller waves</small></button><button class="btn dark" id="bModeBack">Back</button></div></div>
+<div class="screen" id="modeAsk" style="z-index:30" hidden><div class="card"><h2>Choose a mode</h2><button class="btn modeb" id="bModeTut" style="background:linear-gradient(#ffd166,#f2b632);color:#2a1d10" hidden><b>Tutorial</b><small>New here? Learn the basics in 5 minutes</small></button><button class="btn modeb" id="bModeNormal"><b>Normal</b><small>The full game</small></button><button class="btn cyan modeb" id="bModeEasy"><b>Easy</b><small>2-minute crystal shield, slower and smaller waves</small></button><button class="btn dark" id="bModeBack">Back</button></div></div>
 <div class="screen" id="newAsk" style="z-index:30" hidden><div class="card"><h2>Start a new world?</h2><p id="newAskTxt">Your saved world will be erased.</p><button class="btn" id="bNewYes">Start new world</button><button class="btn dark" id="bNewNo">Keep my save</button></div></div>
 <div class="screen" id="lobby" hidden>
   <div class="card lobbycard">
@@ -622,6 +623,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
     <p class="lobhint" id="lobHint"></p>
     <label class="lobname"><small>Your name</small><input id="lobName" maxlength="14" autocomplete="off"></label>
     <ul class="loblist" id="lobList"></ul>
+    <button class="btn dark lobsm" id="bLobLock" hidden>Lock room</button>
     <button class="btn" id="bLobStart">Start game</button>
     <button class="btn dark" id="bLobCont" hidden>Continue saved game</button>
     <p class="lobwait" id="lobWait" hidden><i></i>Waiting for the host to start...</p>
@@ -657,7 +659,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.45</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.46</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -1046,9 +1048,9 @@ function tip(text, key) {
   if (/scrap/i.test(text) && !key) { const sp = $('scrap').closest('.pill'); if (sp) { sp.classList.remove('nope'); void sp.offsetWidth; sp.classList.add('nope'); } }
 }
 let bannerTimer = 0, overGuest = false, bossSpawning = false, crysBoom = null; /* overGuest (v1.32): a guest's game over, kept after the host's connection closes */
-const BANNER_OK = /^(Zombie orcs|THE ORCS|The gate is open|Puzzle solved|The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Protect your crystal|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|.* is enraged|The shield is back|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|Something cold waits|Something huge|A MOTHERSHIP|THE MOTHERSHIP HAS LANDED|The mothership is coming down|A rocket was shot down|A strange purple saucer|ABDUCTED|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Knocked out|The land has shifted|Labyrinth|The Crypt|Pyramid tomb|Old mine shaft|The mothership|The crypt is open|Signal sent|Shark!|THE CRYSTAL SHATTERED)/;
-const BANNER_SUB = /^(Zombie orcs|THE ORCS|The gate is open|Puzzle solved|Horde in|The host left|Protect your crystal|Safari|Stealth|All quiet|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|THE MOTHERSHIP HAS LANDED|A strange purple saucer|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Labyrinth|The Crypt|Pyramid tomb|The mothership|The crypt is open|Signal sent|A rocket was shot down|A MOTHERSHIP)/;
-const BANNER_MINE = /^(YOU ARE DEATH|ABDUCTED|You came back|The Grim Scythe|25 orc souls|Knocked out|Level \d|DEV)/;
+const BANNER_OK = /^(Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Protect your crystal|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|.* is enraged|The shield is back|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|Something cold waits|Something huge|A MOTHERSHIP|THE MOTHERSHIP HAS LANDED|The mothership is coming down|A rocket was shot down|A strange purple saucer|ABDUCTED|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Knocked out|The land has shifted|Labyrinth|The Crypt|Pyramid tomb|Old mine shaft|The mothership|The crypt is open|Signal sent|Shark!|THE CRYSTAL SHATTERED)/;
+const BANNER_SUB = /^(Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|Horde in|The host left|Protect your crystal|Safari|Stealth|All quiet|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|THE MOTHERSHIP HAS LANDED|A strange purple saucer|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Labyrinth|The Crypt|Pyramid tomb|The mothership|The crypt is open|Signal sent|A rocket was shot down|A MOTHERSHIP)/;
+const BANNER_MINE = /^(Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|YOU ARE DEATH|ABDUCTED|You came back|The Grim Scythe|25 orc souls|Knocked out|Level \d|DEV)/;
 function banner(text, sub, len) { if (crysBoom && text !== 'THE CRYSTAL SHATTERED') return; if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; if (netRole === 'host' && !guestCtx && !BANNER_MINE.test(text)) netSend({ t: 'bn', a: [text, sub || '', len || 0] }); const hs = BANNER_SUB.test(text); $('bannerT').textContent = text; $('bannerS').textContent = hs ? (sub || '') : ''; $('banner').classList.add('show'); bannerTimer = Math.min(hs && sub ? 3.6 : 2.2, len || 1.4); }
 function floater(x, z, text, color) {
   if (guestCtx) { try { guestCtx.conn.send({ t: 'fl', x: +x.toFixed(2), z: +z.toFixed(2), s: String(text), c: color || '' }); } catch (e) { } return; }
@@ -2190,7 +2192,8 @@ function pzHazards(dt) {
     if (pz.kind === 'army' || pz.kind === 'airstrip') { if (pz.solved) { for (const b of pz.beams) b.m.visible = false; continue; } const [x0, z0, dx, dz] = pz.ax;
       for (const b of pz.beams) { b.u = b.u0 + Math.sin(time * b.w + b.ph) * b.amp; b.m.position.set(x0 + dx * b.u, 0.55, z0 + dz * b.u); }
       if (!P.dead && (P.tripT || 0) < time) { const pu = (P.x - x0) * dx + (P.z - z0) * dz, pv = Math.abs((P.x - x0) * dz - (P.z - z0) * dx); if (pu > -0.4 && pu < 12.4 && pv < 1.6 && pz.beams.some(b => Math.abs(pu - b.u) < 0.3)) {
-        P.tripT = time + 1.2; P.x = x0 - dx * 1.1; P.z = z0 - dz * 1.1; P.vx = P.vz = 0; P.dodgeT = 0; if (netRole !== 'guest') hurtPlayer(10); floater(P.x, P.z, 'Tripped! Back to the start', '#ff6b6b'); tone({ type: SQ, f: 880, f2: 440, t: 0.35, v: 0.06 }); } } }
+        P.tripT = time + 1.2; P.x = x0 - dx * 1.1; P.z = z0 - dz * 1.1; P.vx = P.vz = 0; P.dodgeT = 0; if (netRole !== 'guest') hurtPlayer(10); floater(P.x, P.z, 'Tripped! Back to the start', '#ff6b6b'); tone({ type: SQ, f: 880, f2: 440, t: 0.35, v: 0.06 }); } }
+      if (netRole === 'host') for (const G of liveGuests()) { if (!(G.hp > 0)) continue; const gu = (G.x - x0) * dx + (G.z - z0) * dz, gv = Math.abs((G.x - x0) * dz - (G.z - z0) * dx); if (gu > -0.4 && gu < 12.4 && gv < 1.6 && pz.beams.some(b => Math.abs(gu - b.u) < 0.3)) { G.hzT = G.hzT || {}; if ((G.hzT.trip || 0) > time) continue; G.hzT.trip = time + 1.2; remoteHurt(G, 10); } } }
     if (pz.kind === 'groundzero' && !pz.solved) radTick(pz, dt);
     if (pz.stones) for (const st of pz.stones) { const cx = tc(st.n % N), cz = tc((st.n / N) | 0), onMe = !P.dead && tt(P.x) === st.n % N && tt(P.z) === ((st.n / N) | 0);
       if (st.st === 'up') { if (onMe || others.some(([x, z]) => tt(x) === st.n % N && tt(z) === ((st.n / N) | 0))) { st.st = 'warn'; st.t = 0.8; } }
@@ -2564,6 +2567,7 @@ function canPlace(i, j, type) {
   if ((type === WALL || type === BARREL || type === SENTRY || type === SHIELD || type === TOTEM || type === SILO || type === SPINNER || type === KENNEL || type === SCARE || type === SHED || type === TITAN || type === COMPILER || type === BELL || type === CACTUS) && wouldSeal(n)) return 'seal';
   return 'ok';
 }
+let PIT_RIM_G = null;
 function place(i, j, type) {
   if (inBonus) return false;
   if (netRole === 'guest' && !loadingSave) { netSend({ t: 'pl', i, j, type }); return true; }
@@ -2644,8 +2648,8 @@ function place(i, j, type) {
     obj = new THREE.Group(); setGround(n, false);
     const well = new THREE.Mesh(geo.pitBox, mat.pitWall); well.position.y = -0.3; well.receiveShadow = true;
     const floor = new THREE.Mesh(geo.tile, lavaPits ? mat.lava : mat.pit); floor.position.y = -0.58;
-    const rim = new THREE.Group();
-    for (let q = 0; q < 4; q++) { const l = new THREE.Mesh(geo.lip, mat.lip); l.position.set(0, 0.03, 0.47); const h = new THREE.Group(); h.rotation.y = q * Math.PI / 2; h.add(l); rim.add(h); }
+    if (!PIT_RIM_G) { const L = []; for (let q = 0; q < 4; q++) { const g = geo.lip.clone().translate(0, 0.03, 0.47).rotateY(q * Math.PI / 2); L.push([g, 0, 0, 0]); } PIT_RIM_G = mergeGeos(L); }
+    const rim = new THREE.Mesh(PIT_RIM_G, mat.lip); /* v1.46 perf: the four lips are one mesh */
     const cap = new THREE.Mesh(geo.tile, mat.filled); cap.position.y = 0.006; cap.visible = false;
     const tally = new THREE.Sprite(new THREE.SpriteMaterial({ map: tallyTex(0), depthTest: false, transparent: true }));
     tally.scale.set(0.82, 0.34, 1); tally.position.set(0, 0.14, 0.3); tally.renderOrder = 10; tally.visible = false;
@@ -3123,18 +3127,34 @@ const TSTEPS = [
   { t: () => lastInput === 'touch' ? 'Tap Roll to dodge. Try it twice' : 'Press Space to roll. Try it twice', h: () => lastInput === 'touch' ? 'bDodge' : null, init: g => { g.base = P.rollId || 0; }, p: g => Math.min(2, (P.rollId || 0) - g.base) + ' / 2', done: g => (P.rollId || 0) - g.base >= 2 },
   tInfo('Rolling dodges hits. Use it to slip out of a crowd', 5),
   GSTEPS[2], GSTEPS[3], GSTEPS[4], GSTEPS[5], GSTEPS[6],
-  tInfo('Each pit holds a few zombies. The tally on it counts them. Swing at a full pit to dig it out for scrap', 8),
+  /* v1.45 watch the funnel work: three slow walkers come down the path into the pit */
+  { quiet: true, t: g => g.fell ? 'Got one! Each pit holds a few. The number on it counts them' : 'Here they come. Watch your pit!', h: g => g.gp ? { x: tc(g.gp.pit % N), z: tc((g.gp.pit / N) | 0) } : null,
+    init: g => { g.t = 25; g.fell = 0; g.pb = g.gp ? fill[g.gp.pit] : 0; if (g.gp && netRole !== 'guest') tutWalkers(g.gp.pit, 3); }, skip: g => !g.gp || grid[g.gp.pit] !== PIT,
+    done: g => { if (grid[g.gp.pit] !== PIT) return true; if (!g.fell && fill[g.gp.pit] > g.pb) { g.fell = time; SFX.levelUp(); burst(tc(g.gp.pit % N), 0.5, tc((g.gp.pit / N) | 0), mat.gold, 14, 3); } return (g.fell && time - g.fell > 4) || g.t <= 0; } },
+  { t: () => 'Long way round = more scrap. That is the Maze bonus', h: () => 'mazePill', init: g => { g.t = 6; if (netRole !== 'guest') { scrap += 10; floater(P.x, P.z, '+10 Maze bonus', '#ffd166'); } }, p: g => g.t > 0 ? '' : tapWord() + ' here to continue', done: g => g.t <= 0 && (g.tap || g.t < -3) },
   GSTEPS[7],
   { t: () => 'Close the menu', h: () => 'bTreeClose', skip: () => !treeOpen, done: () => !treeOpen },
   { t: () => treeOpen ? 'Close the menu' : lastInput === 'touch' ? 'Open your bag (top right)' : 'Press I to open your bag', h: () => treeOpen ? 'bTreeClose' : lastInput === 'touch' ? 'bBag' : null, done: () => !$('bag').hidden },
   tInfo('Weapons, armour and food live here. Bread heals you', 6),
+  /* v1.45 a taste of ranged combat: a training bow to keep */
+  { t: () => 'A gift: a training bow! ' + (lastInput === 'touch' ? 'Tap the weapon button to switch' : 'Press Q to switch'), h: () => lastInput === 'touch' ? 'bWpn' : 'pcWpnB', init: g => { g.t = 30; if (netRole !== 'guest' && !bowOwned) { bowOwned = true; SFX.buy(); } }, done: g => weapon === 'bow' || g.t <= 0 },
+  { quiet: true, t: () => (lastInput === 'touch' ? 'Hold Swing' : 'Hold the mouse button') + ' to shoot. Drop 3 zombies from range', h: () => lastInput === 'touch' ? 'bAct' : null, init: g => { g.base = kills; g.t = 45; g.top = 0; }, p: g => Math.min(3, kills - g.base) + ' / 3', done: g => { if (netRole !== 'guest' && (g.top -= 1 / 60) <= 0) { g.top = 5; const near = zombies.filter(z => !z.dead && Math.hypot(z.x - P.x, z.z - P.z) < 14).length; if (near < 3 && !devNoZ) tutZombies(3 - near); } return kills - g.base >= 3 || g.t <= 0; } },
+  tInfo('Switch back to the scythe any time. Guns come later, from traders', 5),
   { ...GSTEPS[8], init: g => { GSTEPS[8].init(g); tutHandoff(); } }, GSTEPS[9],
+  /* v1.45 dig out the pit after the horde */
+  { t: () => 'Your pit has zombies in it. Swing at it to dig them out for scrap', h: g => g.gp ? { x: tc(g.gp.pit % N), z: tc((g.gp.pit / N) | 0) } : null, init: g => { g.t = 60; }, p: g => g.gp && fill[g.gp.pit] ? fill[g.gp.pit] + ' left' : '', skip: g => !g.gp || grid[g.gp.pit] !== PIT || !(fill[g.gp.pit] > 0), done: g => grid[g.gp.pit] !== PIT || !(fill[g.gp.pit] > 0) || g.t <= 0 },
+  /* v1.46 a vehicle moment: ride a bike to a flag and get off */
+  { t: () => 'Someone left a bike! ' + tapWord() + ' it to ride', h: g => g.bk && !$('pcAct').hidden && /Ride/.test(pcActLbl || '') ? 'pcAct' : g.bk ? { x: g.bk.x, z: g.bk.z } : null, init: g => { g.t = 45; g.bk = null; if (netRole === 'guest') return; const [x, z] = safeSpot(P.x + 2.5, P.z + 1); g.bk = addVehicle('bike', x, z); if (g.bk) g.bk.fixed = true; }, skip: () => netRole === 'guest', done: g => !g.bk || P.mount === g.bk || g.t <= 0 },
+  { quiet: true, t: () => 'Ride to the flag', h: g => ({ x: g.fx, z: g.fz }), init: g => { g.t = 45; const a = (hoardeDir || 0) + Math.PI; [g.fx, g.fz] = safeSpot(tc(crystal.i) + Math.cos(a) * 11, tc(crystal.j) + Math.sin(a) * 11); tempMark(g.fx, g.fz, '#ffd166', 'star', 45); }, skip: g => !g.bk || P.mount !== g.bk, done: g => Math.hypot(P.x - g.fx, P.z - g.fz) < 2.5 || g.t <= 0 || !P.mount },
+  { t: () => lastInput === 'touch' ? 'Tap Get off' : 'Press Space to get off', h: () => lastInput === 'touch' ? 'bDodge' : null, skip: () => !P.mount, done: () => !P.mount },
   { gi: 10, t: () => tutNoSave ? 'Practice complete! Tap Back to return to your saved world' : 'You held the line! This world is yours to keep playing', init: g => { g.t = 6; SFX.levelUp(); tutGraduate(); }, done: g => !tutNoSave && g.t <= 0 }
 ];
 const T_HORDE = TSTEPS.findIndex(st => st.gi === 8);
 /* v1.45 the training shield ends: clear zombies off the crystal and heal it so the first real horde is a fair fight */
-function tutHandoff() { if (netRole === 'guest' || !crystal.planted) return; const cx = tc(crystal.i), cz = tc(crystal.j); crystal.hp = crystal.max; for (const z of zombies) { if (z.dead) continue; const d = Math.hypot(z.x - cx, z.z - cz); if (d < 7) hitZombie(z, 9999, (z.x - cx) / (d || 1) * 3, (z.z - cz) / (d || 1) * 3, 'boom'); } try { burst(cx, 1, cz, crystal.gem.material, 30, 6); SFX.boom(); shake = Math.max(shake, 0.4); } catch (e) { } banner('Training shield off', 'From now on your crystal can be hurt', 3); }
-function tutGraduate() { if (netRole === 'guest') return; scrap += 100; points++; floater(P.x, P.z, '+100 scrap  +1 upgrade point', '#ffd166'); if (!tutNoSave) gameMode = 'normal'; try { localStorage.setItem(GUIDE_KEY, 'done'); } catch (e) { } }
+function tutWalkers(pit, c) { const pi = pit % N, pj = (pit / N) | 0, bx = Math.cos(hoardeDir || 0), bz = Math.sin(hoardeDir || 0); let made = 0;
+  for (let k = 8; k <= 16 && made < c; k++) { const i = Math.round(pi + bx * k), j = Math.round(pj + bz * k); if (!inb(i, j)) continue; const n = idx(i, j); if (grid[n] !== EMPTY || spawnMask[n] || !(dist[n] > 0)) continue; const z = spawnZombie('walker', tc(i), tc(j)); if (z) { z.speed *= 0.8; made++; k += 1; } } if (made < c) tutZombies(c - made); }
+function tutHandoff() { if (netRole === 'guest' || !crystal.planted) return; const cx = tc(crystal.i), cz = tc(crystal.j); crystal.hp = crystal.max; for (const z of zombies) { if (z.dead) continue; const d = Math.hypot(z.x - cx, z.z - cz); if (d < 7) hitZombie(z, 9999, (z.x - cx) / (d || 1) * 3, (z.z - cz) / (d || 1) * 3, 'boom'); } try { burst(cx, 1, cz, mat.gold, 30, 6); SFX.boom(); shake = Math.max(shake, 0.4); } catch (e) { } banner('Training shield off', 'From now on your crystal can be hurt', 3); }
+function tutGraduate() { if (netRole === 'guest') return; scrap += 100; points++; floater(P.x, P.z, '+100 scrap  +1 upgrade point', '#ffd166'); banner('You held the line!', 'Built a funnel · Fed the crystal · Survived a horde', 4); try { unlockSkin('grad'); } catch (e) { } try { burst(tc(crystal.i), 1, tc(crystal.j), mat.gold, 40, 7); buzz(60); } catch (e) { } if (!tutNoSave) gameMode = 'normal'; try { localStorage.setItem(GUIDE_KEY, 'done'); } catch (e) { } }
 function guideLeave() { if (!guide) return; if (!guide.tut) { guideEnd(true); return; }
   if (tutNoSave) { phase = 'menu'; location.reload(); return; }
   guideEnd(true); gameMode = 'normal'; banner('Tutorial ended', 'This world is yours to keep playing', 2.6); }
@@ -3913,7 +3933,8 @@ let newAskFn = null;
 function askNew(fn) { const d = readSave(); if (!d) { fn(); return; } newAskFn = fn; $('newAskTxt').textContent = 'Your saved world (Level ' + (d.level || 1) + ') will be erased. This cannot be undone.'; $('newAsk').hidden = false; SFX.click(); }
 $('bNewYes').addEventListener('click', () => { $('newAsk').hidden = true; const f = newAskFn; newAskFn = null; if (f) f(); });
 $('bNewNo').addEventListener('click', () => { $('newAsk').hidden = true; newAskFn = null; SFX.click(); });
-let modeFn = null; function pickMode(fn) { modeFn = fn; $('modeAsk').hidden = false; SFX.click(); }
+let modeFn = null; function pickMode(fn) { modeFn = fn; let first = false; try { first = !readSave() && localStorage.getItem(GUIDE_KEY) !== 'done'; } catch (e) { } $('bModeTut').hidden = !first; $('modeAsk').hidden = false; SFX.click(); }
+$('bModeTut').addEventListener('click', () => { $('modeAsk').hidden = true; modeFn = null; newGame({ mode: 'tutorial' }); });
 $('bModeNormal').addEventListener('click', () => { $('modeAsk').hidden = true; const f = modeFn; modeFn = null; if (f) f('normal'); });
 $('bModeEasy').addEventListener('click', () => { $('modeAsk').hidden = true; const f = modeFn; modeFn = null; if (f) f('easy'); });
 $('bModeBack').addEventListener('click', () => { $('modeAsk').hidden = true; modeFn = null; SFX.click(); });
@@ -3922,7 +3943,7 @@ $('guide').addEventListener('pointerdown', e => { if (e.target.id === 'gSkip') r
 $('bTut').addEventListener('click', () => { const has = !!readSave(); newGame({ mode: 'tutorial', practice: has }); if (has) banner('Practice run', 'Your saved world is safe', 3); });
 let quitPause = false;
 $('bHome').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); openPause(); });
-function openPause() { if (phase === 'menu' || phase === 'over' || attract) return; closeMenus(); quitPause = true; $('quitTitle').textContent = hostHasGuests() || netRole === 'guest' ? 'Menu' : 'Paused'; { const on = !!netRole; setHidden('quitRoom', !on); if (on) { roomPill(); $('quitRoomT').textContent = $('roomTxt').textContent; $('quitRoom').classList.toggle('wait', $('roomPill').classList.contains('wait')); } } $('quitBox').hidden = false; clearInput(); SFX.click(); }
+function openPause() { if (phase === 'menu' || phase === 'over' || attract) return; closeMenus(); quitPause = true; $('quitTitle').textContent = hostHasGuests() || netRole === 'guest' ? 'Menu' : 'Paused'; { const on = !!netRole; setHidden('quitRoom', !on); setHidden('bQuitLock', netRole !== 'host'); setText('bQuitLock', net.locked ? 'Room locked · tap to unlock' : 'Lock room (no new players)'); if (on) { roomPill(); $('quitRoomT').textContent = $('roomTxt').textContent; $('quitRoom').classList.toggle('wait', $('roomPill').classList.contains('wait')); } } $('quitBox').hidden = false; clearInput(); SFX.click(); }
 $('bQuitNo').addEventListener('click', () => { quitPause = false; $('quitBox').hidden = true; });
 $('bQuitYes').addEventListener('click', () => { if (netRole !== 'guest' && phase === 'live') saveGame(); try { if (net.peer) leaveRoom(); } catch (e) { } phase = 'menu'; location.reload(); });
 /* v1.44 a save that throws while loading goes back to the menu (save kept) instead of leaving an empty world */
@@ -4009,7 +4030,10 @@ function gameOver(why) {
 let netRole = null;
 const NAME_A = ['Brave', 'Rusty', 'Sneaky', 'Lucky', 'Grumpy', 'Swift', 'Mighty', 'Dusty', 'Jolly', 'Wild', 'Sleepy', 'Fierce'], NAME_B = ['Badger', 'Crow', 'Fox', 'Mole', 'Goat', 'Otter', 'Ferret', 'Toad', 'Hare', 'Wolf', 'Possum', 'Wombat'];
 function myName() { let n = ''; try { n = localStorage.getItem('hoarderName') || ''; } catch (e) { } if (!n) { n = NAME_A[(RND() * 12) | 0] + ' ' + NAME_B[(RND() * 12) | 0]; try { localStorage.setItem('hoarderName', n); } catch (e) { } } return n; }
-const cleanName = n => String(n || '').replace(/[<>&"]/g, '').trim().slice(0, 14);
+const cleanName = n => { const t = String(n || '').replace(/[<>&"]/g, '').trim().slice(0, 14); return nameBad(t) ? '' : t; };
+/* v1.46 lobby names: drop names with common swear words or slurs (letters only, leetspeak folded) */
+const NAME_BAD = /(fuck|fuk|shit|cunt|bitch|nigg|nigga|fag|faggot|retard|whore|slut|dick|cock|pussy|penis|vagina|rape|nazi|hitler|kkk|twat|wank|bastard|asshole|arsehole|spastic|tranny|kike|chink|paki|coon)/;
+function nameBad(t) { const f = t.toLowerCase().replace(/[0@]/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5|\$/g, 's').replace(/7/g, 't').replace(/[^a-z]/g, ''); return NAME_BAD.test(f); }
 const nameOf = s => (net.names && net.names[s]) || PLAYER_NAME[s];
 function avIcon(s) { const c = SLOT_COL[s] || SLOT_COL[1], h = '#' + c[0].toString(16).padStart(6, '0'), b = '#' + c[1].toString(16).padStart(6, '0'); return '<svg viewBox="0 0 26 26"><ellipse cx="13" cy="19" rx="7" ry="6" fill="' + b + '"/><circle cx="13" cy="11" r="5.5" fill="#f2d2b0"/><ellipse cx="13" cy="8" rx="10" ry="2.6" fill="' + h + '"/><rect x="9" y="3" width="8" height="5.5" rx="2" fill="' + h + '"/><circle cx="11" cy="11.5" r="0.9" fill="#222"/><circle cx="15" cy="11.5" r="0.9" fill="#222"/></svg>'; }
 function nameTag(a, name) { if (a.tagName === name) return; a.tagName = name; if (a.tag) a.g.remove(a.tag); const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const x = cv.getContext('2d'); x.font = 'bold 34px sans-serif'; x.textAlign = 'center'; x.lineWidth = 7; x.strokeStyle = 'rgba(0,0,0,.75)'; x.strokeText(name, 128, 44); x.fillStyle = '#fff'; x.fillText(name, 128, 44);
@@ -4038,8 +4062,8 @@ const PEER_OPTS = () => ({ debug: 0, config: { iceServers: [{ urls: 'stun:stun.l
 async function loadPeer() { if (LOOP) return LoopPeer; if (!PeerCls) { const m = await import('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm'); PeerCls = m.Peer || m.default; } return PeerCls; }
 const liveGuests = () => [...net.guests.values()].filter(G => G.conn.open && G.inGame);
 /* v1.45 guests standing in a hazard get hurt too (boars, boulders, fire, raiders, the gunslinger) */
-function guestsIn(x, z, r) { if (netRole !== 'host' || inBonus) return []; const o = []; for (const G of liveGuests()) if (G.hp > 0 && !G.onWall && Math.hypot(G.x - x, G.z - z) < r) o.push(G); return o; }
-function hurtGuestsNear(x, z, r, dmg, key, cd) { for (const G of guestsIn(x, z, r)) { if (key) { G.hzT = G.hzT || {}; if ((G.hzT[key] || 0) > time) continue; G.hzT[key] = time + cd; } remoteHurt(G, dmg); } }
+function guestsIn(x, z, r, anywhere) { if (netRole !== 'host' || (inBonus && !anywhere)) return []; const o = []; for (const G of liveGuests()) if (G.hp > 0 && !G.onWall && Math.hypot(G.x - x, G.z - z) < r) o.push(G); return o; }
+function hurtGuestsNear(x, z, r, dmg, key, cd, anywhere) { for (const G of guestsIn(x, z, r, anywhere)) { if (key) { G.hzT = G.hzT || {}; if ((G.hzT[key] || 0) > time) continue; G.hzT[key] = time + cd; } remoteHurt(G, dmg); } }
 function netSend(o) { try { if (netRole === 'host') { for (const G of liveGuests()) G.conn.send(o); } else if (net.conn && net.conn.open) net.conn.send(o); } catch (e) { } }
 function guestsNear(x, z, r) { if (netRole !== 'host') return false; for (const G of liveGuests()) if (G.hp > 0 && Math.hypot(G.x - x, G.z - z) < r) return true; return false; }
 const hostHasGuests = () => netRole === 'host' && liveGuests().length > 0;
@@ -4078,14 +4102,17 @@ function renderLobby() {
   $('lobCode').textContent = net.code || '----'; $('lobTitle').textContent = host ? 'Your room' : 'Joined room';
   $('lobHint').textContent = host ? 'Friends tap Co-op, then type this code and tap Join.' : (net.waitMsg || 'You are in! The host starts the game when everyone is here.');
   let h = ''; for (let q = 0; q < 1 + MAX_GUESTS; q++) { const s = slots[q]; if (s === undefined) { h += '<li class="empty"><i></i>Waiting for a player...</li>'; continue; }
-    h += '<li>' + avIcon(s) + nameOf(s) + (s === me ? ' <b>(you)</b>' : '') + '</li>'; }
+    h += '<li>' + avIcon(s) + nameOf(s) + (s === me ? ' <b>(you)</b>' : '') + (host && s !== 0 ? '<button class="lobkick" data-kick="' + s + '">' + (net.kickArm === s ? 'Remove?' : '✕') + '</button>' : '') + '</li>'; }
   if (document.activeElement !== $('lobName')) $('lobName').value = myName();
   $('lobList').innerHTML = h;
+  setHidden('bLobLock', !host); setText('bLobLock', net.locked ? 'Room locked · tap to unlock' : 'Lock room'); $('bLobLock').classList.toggle('on', !!net.locked);
   $('bLobStart').hidden = !host; $('bLobStart').textContent = net.guests.size ? 'Start game (' + (net.guests.size + 1) + ' players)' : 'Start game';
   $('bLobCont').hidden = !host || !readSave(); $('lobWait').hidden = host;
 }
+function kickGuest(slot) { for (const G of net.guests.values()) if (G.slot === slot) { net.banned = net.banned || new Set(); net.banned.add(G.conn.peer); try { G.conn.send({ t: 'kicked' }); } catch (e) { } const c = G.conn; setTimeout(() => { try { c.close(); } catch (e) { } }, 400); dropGuest(G); return; } }
+function lockRoom(on) { net.locked = on; if (!$('lobby').hidden) renderLobby(); roomPill(); SFX.click(); }
 function lobbyBroadcast() { net.names = net.names || {}; net.names[0] = myName(); const players = [0, ...[...net.guests.values()].map(G => G.slot).sort()]; for (const G of net.guests.values()) if (G.conn.open) try { G.conn.send({ t: 'lobby', you: G.slot, players, code: net.code, names: net.names, v: gameVer() }); } catch (e) { } if (!$('lobby').hidden) renderLobby(); roomPill(); }
-function leaveRoom(msg) {
+function leaveRoom(msg) { net.locked = false; net.banned = null; net.kickArm = null;
   if (inBonus && BL && BL.guest) guestBonusEnd({ x: BL.ret ? BL.ret[0] : tc(crystal.i), z: BL.ret ? BL.ret[1] : tc(crystal.j) + 1.5 });
   for (const G of net.guests.values()) { try { G.conn.close(); } catch (e) { } scene.remove(G.av.g); } net.guests.clear();
   try { net.conn && net.conn.close(); } catch (e) { } net.conn = null; try { net.peer && net.peer.destroy(); } catch (e) { } net.peer = null;
@@ -4106,6 +4133,7 @@ async function hostGame(fixed, after) {
     peer.on('connection', c => {
       c.on('open', () => {
         if (net.guests.size >= MAX_GUESTS) { try { c.send({ t: 'full' }); } catch (e) { } setTimeout(() => c.close(), 500); return; }
+        if (net.locked || (net.banned && net.banned.has(c.peer))) { try { c.send({ t: net.locked ? 'locked' : 'kicked' }); } catch (e) { } setTimeout(() => c.close(), 500); return; }
         const used = new Set([...net.guests.values()].map(G => G.slot)); let slot = 1; while (used.has(slot)) slot++;
         const G = { conn: c, slot, x: 0, z: 0, face: 0, ax: 0, az: 1, onWall: false, rolling: false, spin: false, y: 0, hp: 100, av: makeAvatar(...SLOT_COL[slot]), swingT: 0, inGame: false };
         scene.add(G.av.g); net.guests.set(c, G); c.on('data', m => hostRecv(G, m)); c.on('close', () => dropGuest(G));
@@ -4295,6 +4323,7 @@ function guestRecv(m) { net.lastRx = performance.now(); if (m.t === 'away') { ne
     if (ck.got === ck.n) { net.chunks = null; let d = null; try { d = JSON.parse(ck.parts.join('')); } catch (e) { } if (d) handleWorld(d); if (net.pendGF) { const pg = net.pendGF; net.pendGF = null; applyFullGrid(pg); } } return; }
   if (m.t === 'bk') { if (!net.bkc || net.bkc.id !== m.id) net.bkc = { id: m.id, n: m.n, got: 0, parts: [] }; const ck = net.bkc; if (ck.parts[m.q] === undefined) { ck.parts[m.q] = m.s; ck.got++; } if (ck.got === ck.n) { net.bkc = null; try { net.backup = JSON.parse(ck.parts.join('')); net.bkLobby = (net.lobby || []).slice(); } catch (e) { } } return; }
   if (m.t === 'full') { leaveRoom('That room is full (5 players max).'); return; }
+  if (m.t === 'locked' || m.t === 'kicked') { net.backup = null; net.bkLobby = null; net.lobby = []; const c = net.conn; net.conn = null; try { c && c.close(); } catch (e) { } const ig = phase !== 'menu'; leaveRoom(m.t === 'locked' ? 'The host has locked that room.' : 'The host removed you from the room.'); if (ig) { phase = 'menu'; location.reload(); } return; }
   if (m.t === 'wait') { net.waitMsg = m.s; if (!$('lobby').hidden) renderLobby(); return; }
   if (typeof m.t === 'string' && m.t.startsWith('lb') && labyGuestRecv(m)) return;
   if (m.t === 'lk') { lakeGuestRecv(m); return; }
@@ -4478,6 +4507,9 @@ if ('serviceWorker' in navigator && /github\.io$|localhost$/.test(location.hostn
 $('bHost').addEventListener('click', () => { audioInit(); if (!navigator.onLine) { coopStatus('Co-op needs an internet connection'); SFX.bonk(); return; } if (netRole === 'host') showLobby(); else { if (net.peer) leaveRoom(); hostGame(); } });
 $('lobName').addEventListener('change', () => { const n = cleanName($('lobName').value) || myName(); try { localStorage.setItem('hoarderName', n); } catch (e) { } $('lobName').value = n; if (netRole === 'guest') netSend({ t: 'name', n }); else if (netRole === 'host') lobbyBroadcast(); SFX.click(); });
 $('bLobStart').addEventListener('click', () => askNew(() => startCoop(false))); $('bLobCont').addEventListener('click', () => startCoop(true)); $('bLobLeave').addEventListener('click', () => { SFX.click(); leaveRoom(); });
+$('bLobLock').addEventListener('click', () => lockRoom(!net.locked));
+$('lobList').addEventListener('click', e => { const b = e.target.closest('[data-kick]'); if (!b || netRole !== 'host') return; const sl = +b.dataset.kick; if (net.kickArm === sl) { net.kickArm = null; kickGuest(sl); } else { net.kickArm = sl; SFX.click(); setTimeout(() => { if (net.kickArm === sl) { net.kickArm = null; if (!$('lobby').hidden) renderLobby(); } }, 3000); } renderLobby(); });
+$('bQuitLock').addEventListener('click', () => { lockRoom(!net.locked); setText('bQuitLock', net.locked ? 'Room locked · tap to unlock' : 'Lock room (no new players)'); });
 $('bJoin').addEventListener('click', () => { audioInit(); if (!navigator.onLine) { coopStatus('Co-op needs an internet connection'); SFX.bonk(); return; } joinGame($('joinCode').value); });
 $('joinCode').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') joinGame($('joinCode').value); });
 
@@ -4902,6 +4934,7 @@ function bonusStep(dt) {
       const px = P.x - gd.x, pz = P.z - gd.z, pd = Math.hypot(px, pz); let sees = false;
       if (!P.dead && pd < 6 && (!hide || pd < 1.4) && (px * Math.sin(gd.face) + pz * Math.cos(gd.face)) / (pd || 1) > 0.86) { sees = true; const st = Math.ceil(pd / 0.4); for (let q = 1; q < st; q++) { if (bTile(gd.x + px * q / st, gd.z + pz * q / st) === 1) { sees = false; break; } } }
       gd.cone.material.color.setHex(BL.alarm ? 0xff2a2a : sees ? 0xffd166 : 0xff5a4a); gd.cone.material.opacity = sees || BL.alarm ? 0.45 : 0.28; if (sees) seen = true;
+      if (BL.alarm && (gd.gcd = (gd.gcd || 0) - dt) <= 0) { gd.gcd = 1.1; for (const G of guestsIn(gd.x, gd.z, 6, true)) { burst(gd.x, 0.8, gd.z, mat.bullet, 2, 2); remoteHurt(G, 7); break; } }
       if (BL.alarm && pd < 6 && (gd.cd -= dt) <= 0 && !P.dead) { gd.cd = 1.1; burst(gd.x, 0.8, gd.z, mat.bullet, 2, 2); SFX.gun(); hurtPlayer(7); if (!inBonus) return; }
     }
     if (!BL.alarm) { BL.det = seen ? BL.det + dt * 0.67 : Math.max(0, BL.det - dt * 0.5); if (seen && gate('detect', 350)) tone({ type: SQ, f: 700 + BL.det * 600, t: 0.06, v: 0.05 });
@@ -4914,6 +4947,7 @@ function bonusStep(dt) {
   for (const tr of BL.trains) { tr.pos += tr.sp * dt; if (tr.pos > span) { tr.pos = -tr.len; tr.sp = 6 + RND() * 4 + level * 0.15; } const z0 = tr.dir > 0 ? top + tr.pos - 15 : top + BL.h - (tr.pos - 15) - tr.len; tr.mesh.position.set(tr.x, 0, z0); tr.z0 = z0;
     const near = Math.abs(P.z - (z0 + tr.len / 2)) < 9 && Math.abs(P.x - tr.x) < 3; if (near && gate('horn' + tr.x, 2500)) tone({ type: SQ, f: 330, f2: 300, t: 0.35, v: 0.06 });
     if (!P.dead && Math.abs(P.x - tr.x) < 0.75 && P.z > z0 - 0.3 && P.z < z0 + tr.len + 0.3 && P.dodgeT <= 0) { const side = P.x >= tr.x ? 1 : -1; P.x = tr.x + side * 0.95; P.vx = side * 9; P.hurtT = 0; hurtPlayer(30); shake = 0.6; if (!inBonus) return; }
+    if (netRole === 'host') for (const G of liveGuests()) if (G.hp > 0 && Math.abs(G.x - tr.x) < 0.75 && G.z > z0 - 0.3 && G.z < z0 + tr.len + 0.3 && !G.rolling) { G.hzT = G.hzT || {}; if ((G.hzT.trn || 0) > time) continue; G.hzT.trn = time + 1.2; remoteHurt(G, 30); }
     for (const z of zombies) if (!z.dead && Math.abs(z.x - tr.x) < 0.7 && z.z > z0 - 0.3 && z.z < z0 + tr.len + 0.3) { burst(z.x, 0.6, z.z, mat.zomb, 10, 4); killZombie(z, 'ram'); } }
   if (BL.graves && (BL.riseT -= dt) <= 0 && zombies.length < 30) { BL.riseT = Math.max(1.2, 3 - level * 0.08); const c = BL.graves.filter(([i, j]) => { const d = Math.hypot(bwx(i) - P.x, bwz(j) - P.z); return d > 3 && d < 12; }); if (c.length) { const [i, j] = c[(RND() * c.length) | 0]; spawnZombie(RND() < 0.25 ? 'runner' : 'walker', bwx(i), bwz(j)); const z = zombies[zombies.length - 1]; z.hoarde = false; burst(z.x, 0.1, z.z, mat.trunk, 10, 2); puff(z.x, 0.3, z.z, 0x5a4a3a); } }
   updateFx(dt); crysBoomTick(dt); updateGearDrops(dt); updateSpinFx(dt); updateCopter(dt); updateGun(dt); updFlames(dt); antiTick(dt); updLockRing(); updateScatter(); updateUpgradeLooks(); updateComboHud(); updateLoot(dt); updatePuffs(dt); updateMarkers(); updateLight(dt); updateCamera(dt); updateHud(dt);
@@ -7632,13 +7666,24 @@ const ICON = {
 };
 let bones = 0, lootT = 0, bagNew = false;
 const lootQ = [];
-function showLoot(icon, name, sub, col) { if (guestCtx) { try { guestCtx.conn.send({ t: 'loot', a: [icon, name, sub, col] }); } catch (e) { } return; } lootQ.push([icon, name, sub, col]); if (lootQ.length > 3) lootQ.shift(); }
-function updateLoot(dt) {
+function showLoot(icon, name, sub, col, dur) { if (guestCtx) { try { guestCtx.conn.send({ t: 'loot', a: [icon, name, sub, col] }); } catch (e) { } return; } lootQ.push([icon, name, sub, col, dur]); if (lootQ.length > 3) lootQ.shift(); }
+/* v1.45 one-time tips the first time something matters (stored per device, never in the save) */
+const COACH_KEY = 'hoarder.coach'; let coachSeen = null, coachT = 0;
+function coach(k, title, sub, ic) { if (!coachSeen) { try { coachSeen = new Set(JSON.parse(localStorage.getItem(COACH_KEY) || '[]')); } catch (e) { coachSeen = new Set(); } } if (coachSeen.has(k) || attract || guide) return false; coachSeen.add(k); try { localStorage.setItem(COACH_KEY, JSON.stringify([...coachSeen])); } catch (e) { } showLoot(ic || 'gem', title, sub, '#ffd166', 4.5); return true; }
+function coachTick(dt) { if ((coachT -= dt) > 0 || phase !== 'live' || inBonus || attract || guide || cardOpen || treeOpen) return; coachT = 1;
+  const tw = lastInput === 'touch' ? 'Tap' : 'Click', near = (x, z, r) => Math.hypot(x - P.x, z - P.z) < r;
+  { const ws = WEAPONS.filter(wOwned); if (ws.length >= 2 && coach('wpn', 'A second weapon!', lastInput === 'touch' ? 'Tap the weapon button to switch' : 'Press Q to switch weapons', ws.find(w => w !== 'scythe'))) return; }
+  if (!P.mount && vehicles.some(v => !v.dead && near(v.x, v.z, 6)) && coach('veh', 'A vehicle!', tw + ' it to ride. Run zombies over', 'Truck')) return;
+  if (npcs.some(n => n.kind === 'trader' && !n.hostile && !n.dead && near(n.x, n.z, 8)) && coach('trader', 'A trader!', tw + ' them to swap scrap for gear. Never hit them', 'scrap')) return;
+  if (gateway && gateway.mesh && near(gateway.mesh.position.x, gateway.mesh.position.z, 12) && coach('gate', 'A glowing gateway', 'Step in for a mini-game. Your base waits for you', 'gem')) return;
+  if (level >= 5 && netRole !== 'guest' && coach('backup', 'Keep your world safe', 'Settings > Back up save gives you a code to restore it', 'gem')) return;
+}
+function updateLoot(dt) { coachTick(dt);
   lootT -= dt;
   if (lootT <= 0 && lootQ.length && bannerTimer <= 0) {
-    const [icon, name, sub, col] = lootQ.shift(), el = $('loot');
-    $('lootIcon').innerHTML = '<svg viewBox="0 0 24 24">' + ICON[icon] + '</svg>'; $('lootName').textContent = name; $('lootSub').textContent = sub || ''; el.style.setProperty('--c', col || '#ffe066');
-    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); lootT = 1.9;
+    const [icon, name, sub, col, dur] = lootQ.shift(), el = $('loot');
+    $('lootIcon').innerHTML = '<svg viewBox="0 0 24 24">' + (ICON[icon] || W_ICON[icon] || BR_ICON[icon] || ICON.gem) + '</svg>'; $('lootName').textContent = name; $('lootSub').textContent = sub || ''; el.style.setProperty('--c', col || '#ffe066');
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); lootT = dur || 1.9;
   } else if (lootT <= 0.25) $('loot').classList.remove('show');
 }
 const hexC = c => '#' + c.toString(16).padStart(6, '0');
@@ -7796,7 +7841,7 @@ function tankUpdate(v, dt, spd) {
   v.rcd = (v.rcd || 0) - dt; const u = v.mesh.userData; if (u.tur) { const [ax, az] = vehAim(v); v.aim = [ax, az]; u.tur.rotation.y = Math.atan2(ax, az) - v.face; }
   if ((actHeld || touchAct) && v.rcd <= 0 && v.aim) { v.rcd = 4; const [ax, az] = v.aim; let tx = P.x + ax * 8, tz = P.z + az * 8; for (let d = 1.5; d <= 8; d += 0.5) { const x = P.x + ax * d, z = P.z + az * d; if (zombies.some(zb => !zb.dead && Math.hypot(zb.x - x, zb.z - z) < 1) || npcs.some(n => foeNpc(n) && Math.hypot(n.x - x, n.z - z) < 1) || nests.some(nt => !nt.dead && Math.hypot(nt.x - x, nt.z - z) < 1.3)) { tx = x; tz = z; break; } }
     const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.5, 6).rotateX(Math.PI / 2), mat.metalDark), sx = P.x, sz = P.z, t0 = time; m.position.set(sx, 1.3, sz); m.rotation.y = Math.atan2(ax, az); scene.add(m); SFX.surge(); shake = Math.max(shake, 0.25);
-    const fly = () => { const k = Math.min(1, (time - t0) / 0.35); m.position.set(sx + (tx - sx) * k, 1.3 - k * 0.9, sz + (tz - sz) * k); if (RND() < 0.6) puff(m.position.x, m.position.y, m.position.z, 0x9a9490); if (k < 1) { requestAnimationFrame(fly); return; } scene.remove(m); tankBlast(tx, tz); }; fly(); }
+    const fly = () => { const k = Math.min(1, (time - t0) / 0.35); m.position.set(sx + (tx - sx) * k, 1.3 - k * 0.9, sz + (tz - sz) * k); if (SYS_RAND() < 0.6) puff(m.position.x, m.position.y, m.position.z, 0x9a9490); if (k < 1) { requestAnimationFrame(fly); return; } scene.remove(m); tankBlast(tx, tz); }; fly(); }
   let mob = 0; for (const zb of zombies) if (!zb.dead && Math.hypot(zb.x - P.x, zb.z - P.z) < 1.7) mob++; v.mob = mob >= 6 ? (v.mob || 0) + dt : Math.max(0, (v.mob || 0) - dt); if (v.mob > 0 && RND() < dt * 8) burst(P.x, 0.9, P.z, mat.metalDark, 2, 2);
   if (v.mob > 3) { v.mob = 0; dismount(); v.fixed = false; scene.remove(v.mesh); v.mesh = vehMesh('tank', false); v.mesh.position.set(v.x, 0, v.z); v.mesh.rotation.y = v.face; scene.add(v.mesh); banner('Tank disabled'); floater(v.x, v.z, 'Repair 250', '#ff8a7a'); SFX.crumble(); shake = 0.5; }
 }
@@ -8707,7 +8752,7 @@ function updateZombies(dt) {
     }
     if (n >= 0 && z.kind !== 'jumper' && !z.boss && grid[n] === PIT && fill[n] < CAP && (z.x - tc(i)) ** 2 + (z.z - tc(j)) ** 2 < (z.kind === 'brute' ? 0.3 : 0.12)) {
       fill[n] = Math.min(CAP, fill[n] + (z.kind === 'brute' ? 2 : 1)); setPitVisual(n); killZombie(z, 'pit'); snd(z.x, z.z, () => SFX.pitFall(fill[n]));
-      if (fill[n] >= CAP) { version++; flowDirty = true; tip('Pit full! Swing at it to harvest.', 'full'); }
+      if (fill[n] >= CAP) { version++; flowDirty = true; coach('pitfull', 'Pit full!', 'Swing at it to dig it out for scrap. Then it catches more', 'scrap'); }
       continue;
     }
     let tx, tz; const dcx = cx - z.x, dcz = cz - z.z, dc = Math.hypot(dcx, dcz);
@@ -8960,6 +9005,7 @@ const BONUS_SKIN = { tomb: ['pharaoh', 'Pharaoh', 0xe2b13a, 0x2a4fb8, 'nemes'], 
 const HERO_ACC = { wizard: 'wiz', merman: 'fin', pat: 'tophat', anubis: 'ears', caleb: 'band', harry: 'flames', ian: 'furhood', bruce: 'helm', aaron: 'bubble', wendy: 'veil', cameron: 'cap', sally: 'hair', henry: 'bag', dan: 'lamp', ryan: 'helm', sandra: 'goggles', nina: 'nurse', orcking: 'tusks' };
 const SKINS = [
   { id: 'default', n: 'Farmer', b: 0x3fb8d6, h: 0xe2c06a, how: 'Always yours' },
+  { id: 'grad', n: 'Graduate', b: 0x24306a, h: 0xf2c230, how: 'Finish the tutorial' },
   { id: 'moss', n: 'Moss', b: 0x5fae4a, h: 0x2f5a24, how: 'Character level 3', lv: 3 },
   { id: 'sunset', n: 'Sunset', b: 0xff8a3a, h: 0x7a2a1a, how: 'Character level 5', lv: 5 },
   { id: 'midnight', n: 'Midnight', b: 0x2a2f5a, h: 0x101428, how: 'Character level 8', lv: 8 },
@@ -9191,7 +9237,7 @@ function step(dt) { frameNo++;
     if (ns !== stage) {
       stage = ns;
       if (stage === 'day') { bloodMoon = false; SFX.dawn(); surgeT = 90; if (level >= 3 && RND() < 0.4) setTimeout(() => openGateway(), 4000); else if (level >= 4 && RND() < 0.1) setTimeout(startShip, 5000); else if (level >= 2 && RND() < 0.3) setTimeout(() => { goldenT = 60; banner('Golden hour'); SFX.coins(8); }, 6000); }
-      else if (stage === 'dusk') { banner('Dusk', 'The horde stirs', 2.2); SFX.dusk(); surgeT = 20; }
+      else if (stage === 'dusk') { banner('Dusk', 'The horde stirs', 2.2); SFX.dusk(); surgeT = 20; coach('night', 'Night is coming', 'Zombies come in surges at night. Stay near your crystal', 'heart'); }
       else if (!hoardeOn) { nights++; bloodMoon = nights % 5 === 0; if (bloodMoon) { banner('Blood moon'); SFX.raid(); setTimeout(() => SFX.surge(), 500); shake = 0.4; } SFX.dusk(); surgeT = bloodMoon ? 8 : 15; raidPendT = 6; }
     }
     if (!hoardeOn && !peaceful && !decoy) {
