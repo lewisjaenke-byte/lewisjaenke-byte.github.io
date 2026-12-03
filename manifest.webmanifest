@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Horder: Zombie Base Defence",
   "short_name": "Horder",
-  "description": "Saint Scyther must defend the crystal. Build a maze, funnel the horde, survive.",
+  "description": "Plant your crystal, build a maze of walls and pits, and hold off the zombie horde.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

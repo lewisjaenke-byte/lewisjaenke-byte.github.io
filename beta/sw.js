@@ -1,5 +1,5 @@
 // Bump VERSION whenever the game changes so phones pick up the new build.
-const VERSION = 'hoarderbeta-v1.44';
+const VERSION = 'hoarderbeta-v1.45';
 const CORE = ['./', './index.html', './three.module.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './creepster.woff2', './lilitaone.woff2', './nunito700.woff2', './nunito800.woff2', './logo.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 // Only clear our own old caches: the live game and the /beta/ copy share one origin.
@@ -13,10 +13,15 @@ self.addEventListener('fetch', e => {
   if (!same && !/(^|\.)cdn\.jsdelivr\.net$/.test(new URL(e.request.url).hostname)) return;
   // Skip the browser's HTTP cache for our own files so a new version shows up straight away.
   const go = e.request.mode === 'navigate' ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : same ? fetch(e.request, { cache: 'no-cache' }) : fetch(e.request);
-  const net = go.then(r => { const copy = r.clone(); if (r.ok || r.type === 'opaque') caches.open(VERSION).then(c => c.put(e.request, copy)); return r; });
+  // Only trust a real answer: not an error page, not a redirect, and for the game page itself, the game (a hotel or airport Wi-Fi login page is never stored).
+  const isGame = e.request.mode === 'navigate' && /\/(index\.html)?$/.test(new URL(e.request.url).pathname);
+  const net = go.then(async r => { let good = (r.ok && !r.redirected) || r.type === 'opaque';
+    if (good && isGame) { try { good = (await r.clone().text()).includes('<title>Horder'); } catch (x) { good = false; } }
+    if (good) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }
+    return { r, good }; });
   const cached = () => caches.match(e.request, { ignoreSearch: true }).then(m => m || (e.request.mode === 'navigate' ? caches.match('./index.html') : m));
   // Weak signal: if the network hasn't answered in a few seconds and we have a cached copy, use it (the fresh copy still lands in the cache for next time).
   e.respondWith(new Promise(res => { let done = false; const fin = r => { if (!done && r) { done = true; res(r); } };
     const t = setTimeout(() => cached().then(fin), same ? 3500 : 2500);
-    net.then(r => { clearTimeout(t); fin(r); }, () => { clearTimeout(t); cached().then(m => { if (m) fin(m); else if (!done) { done = true; res(Response.error()); } }); }); }));
+    net.then(({ r, good }) => { clearTimeout(t); if (good) fin(r); else cached().then(m => fin(m || r)); }, () => { clearTimeout(t); cached().then(m => { if (m) fin(m); else if (!done) { done = true; res(Response.error()); } }); }); }));
 });

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Horder BETA",
   "short_name": "Horder beta",
-  "description": "Saint Scyther must defend the crystal. Build a maze, funnel the horde, survive.",
+  "description": "Plant your crystal, build a maze of walls and pits, and hold off the zombie horde.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
