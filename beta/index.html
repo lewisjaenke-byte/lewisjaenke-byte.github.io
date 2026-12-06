@@ -668,7 +668,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.51</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.52</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -715,6 +715,7 @@ const BIOMES = {
   graveyard: { name: 'Graveyard', col: 0x6e7360, decor: 0x4d5544, hint: '' },
   orc: { name: 'Orc land', col: 0x5b4a3c, decor: 0x3d302a, hint: 'Orc land: find 3 war horns to open the castle gate.' },
   volcano: { name: 'Volcano', col: 0x4a3a34, decor: 0x2e2626, hint: 'Volcano: lava burns, roll across it.' },
+  farm: { name: 'Farmland', col: 0x9a9a58, decor: 0xd9b24a, hint: 'Farmland: wheat fields, a barn and a silo.' },
   mountain: { name: 'Mountains', col: 0x8b847c, decor: 0x6f6a62, hint: 'Mountains: high ground and crystal ore that charges your crystal.' }
 };
 const DIRS = ['north-west', 'north', 'north-east', 'west', 'centre', 'east', 'south-west', 'south', 'south-east'];
@@ -1072,8 +1073,8 @@ function tip(text, key) { if (TIP_SAY.test(text) && phase === 'live' && gate('ti
   if (/scrap/i.test(text) && !key) { const sp = $('scrap').closest('.pill'); if (sp) { sp.classList.remove('nope'); void sp.offsetWidth; sp.classList.add('nope'); } }
 }
 let bannerTimer = 0, overGuest = false, bossSpawning = false, crysBoom = null; /* overGuest (v1.32): a guest's game over, kept after the host's connection closes */
-const BANNER_OK = /^(Raider Ron|Ron's crew|Compiler unlocked|Workshop unlocked|Peace bell unlocked|A hole opened up|Airdrop incoming|A wandering trader|Here they come|Knocked out|Cavern destroyed|Night one|DEV|Aliens!|Connection lost|The Orc King|WAAAGH|The orcs retreat|Orc raid|Rogue orcs|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Something big stirs below|Dark (Warren|Anubis|Pat|Murray|Wendy)|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Protect your crystal|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|.* is enraged|The shield is back|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|Something cold waits|Something huge|A MOTHERSHIP|THE MOTHERSHIP HAS LANDED|The mothership is coming down|A rocket was shot down|A strange purple saucer|ABDUCTED|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Knocked out|The land has shifted|Labyrinth|The Crypt|Pyramid tomb|Old mine shaft|The mothership|The crypt is open|Signal sent|Shark!|THE CRYSTAL SHATTERED)/;
-const BANNER_SUB = /^(Raider Ron|Ron's crew|Compiler unlocked|Workshop unlocked|Peace bell unlocked|A hole opened up|Airdrop incoming|A wandering trader|Here they come|Knocked out|Cavern destroyed|Night one|DEV|Aliens!|Connection lost|The Orc King|WAAAGH|The orcs retreat|Orc raid|Rogue orcs|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Something big stirs below|Dark (Warren|Anubis|Pat|Murray|Wendy)|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|Horde in|The host left|Protect your crystal|Safari|Stealth|All quiet|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|THE MOTHERSHIP HAS LANDED|A strange purple saucer|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Labyrinth|The Crypt|Pyramid tomb|The mothership|The crypt is open|Signal sent|A rocket was shot down|A MOTHERSHIP)/;
+const BANNER_OK = /^(Strange lights|Your base was scanned|A crop circle|It crashed in one piece|Something small crashed|Mini saucer drone|THE TUBE SHATTERS|THE BIG BRAIN|The Big Brain|Raider Ron|Ron's crew|Compiler unlocked|Workshop unlocked|Peace bell unlocked|A hole opened up|Airdrop incoming|A wandering trader|Here they come|Knocked out|Cavern destroyed|Night one|DEV|Aliens!|Connection lost|The Orc King|WAAAGH|The orcs retreat|Orc raid|Rogue orcs|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Something big stirs below|Dark (Warren|Anubis|Pat|Murray|Wendy)|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Protect your crystal|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|.* is enraged|The shield is back|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|Something cold waits|Something huge|A MOTHERSHIP|THE MOTHERSHIP HAS LANDED|The mothership is coming down|A rocket was shot down|A strange purple saucer|ABDUCTED|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Knocked out|The land has shifted|Labyrinth|The Crypt|Pyramid tomb|Old mine shaft|The mothership|The crypt is open|Signal sent|Shark!|THE CRYSTAL SHATTERED)/;
+const BANNER_SUB = /^(Strange lights|Your base was scanned|A crop circle|It crashed in one piece|Something small crashed|Mini saucer drone|THE TUBE SHATTERS|THE BIG BRAIN|The Big Brain|Raider Ron|Ron's crew|Compiler unlocked|Workshop unlocked|Peace bell unlocked|A hole opened up|Airdrop incoming|A wandering trader|Here they come|Knocked out|Cavern destroyed|Night one|DEV|Aliens!|Connection lost|The Orc King|WAAAGH|The orcs retreat|Orc raid|Rogue orcs|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Something big stirs below|Dark (Warren|Anubis|Pat|Murray|Wendy)|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|Horde in|The host left|Protect your crystal|Safari|Stealth|All quiet|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|THE MOTHERSHIP HAS LANDED|A strange purple saucer|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Labyrinth|The Crypt|Pyramid tomb|The mothership|The crypt is open|Signal sent|A rocket was shot down|A MOTHERSHIP)/;
 const BANNER_MINE = /^(Night one|Connection lost|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|YOU ARE DEATH|ABDUCTED|You came back|The Grim Scythe|25 orc souls|Knocked out|Level \d|DEV)/;
 function banner(text, sub, len) { if (crysBoom && text !== 'THE CRYSTAL SHATTERED') return; if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; if (netRole === 'host' && !guestCtx && !BANNER_MINE.test(text)) netSend({ t: 'bn', a: [text, sub || '', len || 0] }); const hs = BANNER_SUB.test(text), sb = hs ? (sub || '') : '', du = Math.min(hs && sub ? 3.6 : 2.2, len || 1.4);
   if (text === 'THE CRYSTAL SHATTERED') { bannerQ = []; bannerShow(text, sb, du); return; }
@@ -2493,6 +2494,7 @@ function genRegion(r) {
   if (home) {
     scatter(4, canyon); scatter(10, () => grove(3 + (RND() * 5 | 0), TREE)); scatter(22, () => put([rp()], ROCK));
     scatter(26, () => line(1 + (RND() * 3 | 0), HAY)); scatter(26, () => put([rp()], SCRAPPILE)); scatter(14, () => put([rp()], BARREL));
+  } else if (bm === 'farm') { genFarm(r, { site, footprint, keep, put, rp, line, grove, scatter });
   } else if (bm === 'grass') {
     if (RND() < 0.6) ravine(30 + (RND() * 25 | 0), 2); landmark();
     scatter(8, () => ridge(16 + (RND() * 18 | 0), TREE, 7)); scatter(4, () => ridge(10 + (RND() * 10 | 0), ROCK, 5));
@@ -2622,7 +2624,7 @@ function satMesh() { const g = new THREE.Group(), m1 = M(0xd8dce2), m2 = M(0x8a8
 function satWin(st) { const has = npcs.some(q => q.heroType === 'aaron' && !q.dead); if (!has) AL.forceAaron = true; banner('Signal sent!', has ? 'A supply rocket is coming down' : 'Someone answered... a rocket is coming down', 3.5); tone({ type: 'sine', f: 880, f2: 1760, t: 0.6, v: 0.08 }); satT = 5; }
 let satT = 0;
 function clearRegion(r) {
-  if (RON.built === r) ronUnbuild(); clearPuzzles(r); lavaClearRegion(r); angelClearRegion(r); pyrClearRegion(r); if (volcState.r === r && regionBiome[r] === 'volcano') reaperRemove();
+  if (RON.built === r) ronUnbuild(); farmClear(r); clearPuzzles(r); lavaClearRegion(r); angelClearRegion(r); pyrClearRegion(r); if (volcState.r === r && regionBiome[r] === 'volcano') reaperRemove();
   const rx = r % 3, rz = (r / 3) | 0;
   for (let j = Math.max(0, rz * REG - 10); j < Math.min(N, rz * REG + REG + 10); j++) for (let i = Math.max(0, rx * REG - 10); i < Math.min(N, rx * REG + REG + 10); i++) {
     if (regionAt(i, j) !== r) continue; const n = idx(i, j); road[n] = 0; if (PROP_TYPES.has(grid[n]) && !built[n]) removeTile(n);
@@ -3567,24 +3569,24 @@ function killZombie(z, how) {
   if (how === 'pit') burst(z.x, 0.1, z.z, mat.zomb, 5, 1.5); else { burst(z.x, 0.5, z.z, z.gun || z.ron ? NPCM.dark : mat.zomb, 9); snd(z.x, z.z, () => SFX.kill()); if (!z.gun && RND() < (hoardeOn ? 0.012 : 0.03)) dropBone(z.x, z.z); }
   snd(z.x, z.z, () => SFX.coin());
 }
-const kbK = z => z.boss || z.gold || z.anti || z.ron ? 0 : z.kind === 'brute' ? 0.4 : z.kind === 'jumper' ? 0.8 : z.kind === 'runner' ? 1.3 : 1;
+const kbK = z => z.boss || z.gold || z.anti || z.ron || z.bb ? 0 : z.kind === 'brute' ? 0.4 : z.kind === 'jumper' ? 0.8 : z.kind === 'runner' ? 1.3 : 1;
 const GOLD_SRC = new Set(['scythe', 'spin', 'roll', 'swing', 'gun', 'ram']);
 const dazeK = z => (z.dazeT || 0) > time ? 1.25 : 1; // zombies that just landed from a jump pad take 25% more trap damage
 function hitZombie(z, dmg, nx, nz, how) {
   if (z.pm) { if (netRole !== 'guest' && foeNpc(z)) hitNpc(z, dmg, nx * 0.5, nz * 0.5, how === 'fire' || how === 'boom' ? how : true); return; } /* v1.42: an NPC passed in by a hero, pet, turret or power */
   if (z.abd) return;
-  if ((z.boss || z.ron) && how === 'spin') { if (time < (z.spinT || 0)) return; z.spinT = time + 0.25; } /* v1.32: copter/spin hit a boss every frame (dead in ~0.6 s) */
+  if ((z.boss || z.ron || z.bb) && how === 'spin') { if (time < (z.spinT || 0)) return; z.spinT = time + 0.25; } /* v1.32: copter/spin hit a boss every frame (dead in ~0.6 s) */
   if (z.gold && !GOLD_SRC.has(how || 'scythe')) return;
   if (lights.length && dazzled(z)) dmg *= 1.25;
   if (how === 'spike' || how === 'trap' || how === 'zap') dmg *= dazeK(z);
-  if (z.boss && z.maxHp) dmg = Math.min(dmg * 0.6, z.maxHp * 0.03); if (z.anti || z.ron) dmg = Math.min(dmg, z.maxHp * 0.035);
+  if (z.boss && z.maxHp) dmg = Math.min(dmg * 0.6, z.maxHp * 0.03); if (z.anti || z.ron || z.bb) dmg = Math.min(dmg, z.maxHp * 0.035);
   if (z.shieldHp > 0 && bossShieldHit(z, dmg)) return;
   if (z.ship) { if (z.omind && BL && BL.pyl > 0) { if (gate('omsh', 300)) { floater(z.x, z.z, 'Shielded! Destroy the pylons', '#7fd8ff'); snd(z.x, z.z, () => tone({ type: 'sine', f: 900, f2: 1200, t: 0.08, v: 0.05 })); } return; } dmg = Math.min(dmg, z.maxHp * 0.04); }
-  if ((z.boss || z.anti || z.ship || z.ron) && dmg > 0) { z.dmgAcc = (z.dmgAcc || 0) + dmg; if ((z.dmgT || 0) < time) { z.dmgT = time + 0.22; floater(z.x + (SYS_RAND() - 0.5) * 0.8, z.z, String(Math.round(z.dmgAcc)), z.dmgAcc > 120 ? '#ffd166' : '#ffffff'); z.dmgAcc = 0; } }
+  if ((z.boss || z.anti || z.ship || z.ron || z.bb) && dmg > 0) { z.dmgAcc = (z.dmgAcc || 0) + dmg; if ((z.dmgT || 0) < time) { z.dmgT = time + 0.22; floater(z.x + (SYS_RAND() - 0.5) * 0.8, z.z, String(Math.round(z.dmgAcc)), z.dmgAcc > 120 ? '#ffd166' : '#ffffff'); z.dmgAcc = 0; } }
   if (z.dead) return;
   z.hp -= dmg; z.flash = 0.08; z.climb = 0; if (how !== 'boom' && how !== 'fire') snd(z.x, z.z, () => SFX.hit()); z.body.material = mat.white; if (harvestT > 0 && (!how || how === 'scythe' || how === 'spin' || how === 'roll') && !(cbG && !guestCtx)) { P.hp = Math.min(100, P.hp + Math.min(6, dmg * 0.08)); if (!guestCtx && gate('hvfx', 160)) { burst(P.x, 0.9, P.z, mat.leaf, 3, 1.5); snd(z.x, z.z, () => tone({ type: 'sine', f: semi(1047, PENTA[(SYS_RAND() * 5) | 0] || 0), t: 0.07, v: 0.03 })); } } { const kb = 6 * kbK(z); z.vx += nx * kb; z.vz += nz * kb; } if (how !== 'fire') shake = Math.max(shake, 0.12);
   if (z.hp <= 0) killZombie(z, how || 'scythe');
-  else if ((!how || how === 'scythe' || how === 'roll' || how === 'ram') && (z.cut || 0) < 2 && !z.gold && !z.anti && !z.boss && !z.gun && !z.ron) {
+  else if ((!how || how === 'scythe' || how === 'roll' || how === 'ram') && (z.cut || 0) < 2 && !z.gold && !z.anti && !z.boss && !z.gun && !z.ron && !z.ship) {
     z.cut = (z.cut || 0) + 1; z.speed *= 0.55; z.dmg *= 0.75; z.inner.scale.set(1, 1 - 0.27 * z.cut, 1); z.inner.rotation.x += 0.3; z.inner.position.y = -0.12 * z.cut;
     for (let q = 0; q < 2; q++) { const lx = z.x + (RND() - 0.5) * 0.4, lz = z.z + (RND() - 0.5) * 0.4; limbAdd(lx, lz, RND() * 3, RND() * 3, z.baseMat && z.baseMat.color); }
     burst(z.x, 0.3, z.z, z.baseMat, 5, 2);
@@ -3753,6 +3755,7 @@ function doSwing() {
   trail.position.set(P.x, 0, P.z); trail.rotation.y = -Math.atan2(P.az, P.ax); trailMesh.material.opacity = 0.85; trail.scale.setScalar(sR / 1.8);
   if (scyRare === 2) { const gc = guestCtx; if (gc) { if ((gc.ancCd || 0) < time) { gc.ancCd = time + 0.9; const gx = P.x, gz = P.z; setTimeout(() => { if (net.guests && [...net.guests.values()].includes(gc) && gc.hp > 0) asGuestFull(gc, () => { P.x = gx; P.z = gz; ancientSweep(sR, sD); }, true); }, 170); } } else if ((P.ancCd || 0) < time) { P.ancCd = time + 0.9; setTimeout(() => ancientSweep(sR, sD), 170); } }
   trailMesh.material.color.setHex(sweepCol() ?? (scy >= 4 ? 0xffb347 : 0xfff4d6));
+  if (ALX.probes.length) alSwing(sR, sD, sC);
   for (const z of zombies) {
     if (z.dead || (!inBonus && !z.fly && !z.climb && solid(tt(z.x), tt(z.z), false))) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz);
     if (d < sR && (d < 0.6 || (dx * P.ax + dz * P.az) / d > sC) && (!inBonus || d < 0.6 || losClear(P.x, P.z, z.x, z.z))) { hitZombie(z, sD, dx / (d || 1), dz / (d || 1)); swHit++; if (z.dead) { swKill++; burst(z.x + P.ax * 0.5, 0.45, z.z + P.az * 0.5, z.baseMat, 5, 4); } else z.tilt = 0.45; }
@@ -4168,7 +4171,7 @@ function newGame(opts) {
     const off = SPAWN_R; strip.position.set(s === 2 ? tc(HALF - off) : s === 3 ? tc(HALF + off) : 0.5, 0.008, s === 0 ? tc(HALF - off) : s === 1 ? tc(HALF + off) : 0.5);
     strip.position.y = 2.32; strip.renderOrder = 6; strip.material.fog = false; scene.add(strip); spawnStrips.push(strip);
   }
-  ronReset(fromSave ? opts.rr : null);
+  ronReset(fromSave ? opts.rr : null); farmReset();
   forceBiomes = fromSave && Array.isArray(opts.gbm) && opts.gbm.length === 9 ? opts.gbm : null; try { seeded(worldSeed, generateWorld); } finally { forceBiomes = null; } if (fromSave) for (const [r, nb, key] of opts.swaps || []) { doSwap(r, nb, key); swaps.push([r, nb, key]); } snapGen(); resetFog();
   Object.assign(P, { x: 0.5, z: 2.5, y: 0, vx: 0, vz: 0, hp: 100, hurtT: 9, dodgeT: 0, dodgeCd: 0, swingCd: 0, swingT: 0, buffer: 0, ax: 0, az: 1, onWall: false });
   crystal.planted = false; crystal.hp = crystal.max; zone.visible = true; glow.visible = false; plinth.visible = false;
@@ -4444,7 +4447,7 @@ function hostTick(dt) {
   if (!gs.length || phase === 'menu' || attract) return;
   if ((net.sendT -= dt) <= 0) {
     net.sendT = 0.066;
-    const zs = []; for (const z of zombies) if (!z.dead && !z.anti && !z.abd && !z.gun && !z.ron) zs.push(z.id, Math.max(0, ZK.indexOf(z.kind)) + 10 * (z.cut || 0), Math.round(z.x * 50) / 50, Math.round(z.z * 50) / 50, Math.round(z.face * 20) / 20, (z.flash > 0 ? 1 : 0) | (z.inPit || z.under ? 2 : 0) | (z.gold ? 4 : 0) | (Math.max(0, Math.min(20, Math.round(zPct(z) * 20))) << 3) | (z.burn > 0 ? 256 : 0) | ((z.swim || z.wade) && isWater(tt(z.x), tt(z.z)) ? 512 : 0) | (z.probed ? 1024 : 0) | (z.ghost ? 2048 : 0) | (z.boss ? 4096 : 0) | (z.shieldHp > 0 ? 8192 : 0) | (z.ship ? 16384 : 0));
+    const zs = []; for (const z of zombies) if (!z.dead && !z.anti && !z.abd && !z.gun && !z.ron && !z.bb) zs.push(z.id, Math.max(0, ZK.indexOf(z.kind)) + 10 * (z.cut || 0), Math.round(z.x * 50) / 50, Math.round(z.z * 50) / 50, Math.round(z.face * 20) / 20, (z.flash > 0 ? 1 : 0) | (z.inPit || z.under ? 2 : 0) | (z.gold ? 4 : 0) | (Math.max(0, Math.min(20, Math.round(zPct(z) * 20))) << 3) | (z.burn > 0 ? 256 : 0) | ((z.swim || z.wade) && isWater(tt(z.x), tt(z.z)) ? 512 : 0) | (z.probed ? 1024 : 0) | (z.ghost ? 2048 : 0) | (z.boss ? 4096 : 0) | (z.shieldHp > 0 ? 8192 : 0) | (z.ship ? 16384 : 0));
     const r2 = v => Math.round(v * 50) / 50, pl = [[0, r2(P.x), r2(P.z), Math.round(P.face * 20) / 20, P.swingT > 0 ? 1 : 0, P.dodgeT > 0 ? 1 : 0, P.spin ? 1 : 0, +(P.y || 0).toFixed(2), P.dead ? 0 : 1, gearCode(gear), pFlags(deathQ, implant)]];
     for (const G of gs) pl.push([G.slot, r2(G.x), r2(G.z), Math.round(G.face * 20) / 20, G.swingT > 0 ? 1 : 0, G.rolling ? 1 : 0, G.spin ? 1 : 0, +(G.y || 0).toFixed(2), G.hp > 0 ? 1 : 0, gearCode(G.inv && G.inv.gear), pFlags(G.inv && G.inv.deathQ, G.inv && G.inv.implant)]);
     for (const G of gs) if (G.swingT > 0) G.swingT -= 0.066;
@@ -4515,6 +4518,7 @@ function guestRecv(m) { net.lastRx = performance.now(); if (m.t === 'away') { ne
   if (m.t === 'orc') { Object.assign(orcState, m.s); orcApply(); return; }
   if (m.t === 'ron') { ronRecv(m.s); return; }
   if (m.t === 'rnx') { ronGuestRecv(m); return; }
+  if (m.t === 'sh2') { if (inBonus && BL && BL.ship && m.k === 'open') { shipArenaOpen(); if (BL.gom) BL.gom.visible = false; banner('THE TUBE SHATTERS', 'Something is climbing out...', 2.6); } return; }
   if (m.t === 'rsh') { for (const [x, z, vx, vz] of m.a || []) ronShot(x, z, x + vx, z + vz, 0, Math.hypot(vx, vz), 0, true); return; }
   if (m.t === 'arw') { orcArrow(m.x, m.z, m.tx, m.tz, true); return; }
   if (m.t === 'cpf') { catapultShot(m.a[0], m.a[1], m.a[2], m.a[3], true); return; }
@@ -5014,7 +5018,7 @@ function buildBonusGeo(type) {
   wm.castShadow = type !== 'safari'; wm.receiveShadow = true; g.add(wm, wtr);
   const ex = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.08, 8, 24), new THREE.MeshBasicMaterial({ color: 0xc86bff })); ex.rotation.x = -Math.PI / 2; ex.position.set(bwx(BL.exit[0]), 0.1, bwz(BL.exit[1])); g.add(ex); BL.exitRing = ex;
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 12, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xc86bff, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide })); beam.position.set(ex.position.x, 6, ex.position.z); g.add(beam); BL.exitBeam = beam;
-  scene.add(g); BL.group = g; if (type === 'ron') ronDecor();
+  scene.add(g); BL.group = g; BL.wallIM = wm; if (type === 'ron') ronDecor();
 }
 function startBonus() {
   if (!gateway || inBonus) return; const type = gateway.type, ret = { x: gateway.x, z: gateway.z }; if (gateway.site) { gateway.site.done.add(0); for (const G of liveGuests()) gateway.site.done.add(G.slot); } scene.remove(gateway.mesh); gateway = null;
@@ -5615,12 +5619,12 @@ function alienStart() {
   const aaron = npcs.find(n => n.heroType === 'aaron' && !n.dead); AL.t = 0;
   if (!aaron && !ship) { AL.forceAaron = true; startShip(); AL.t = -7; setTimeout(() => banner('A rocket was shot down!', 'Something chased it here...', 3.5), 500); }
   else if (aaron) setTimeout(() => floater(aaron.x, aaron.z, 'Aaron: "They followed me..."', '#9dffb0'), 800);
-  AL.st = 1; alienSync(); }
+  AL.st = 1; AL.scout = true; AL.sct = 0; ALX.scT = 20; ALX.ccT = 8; ALX.prT = 50; alienSync(); farmArrive(); later(() => banner('Strange lights in the sky...', 'Shoot down the scout saucers before they scan your base', 4), 4500); later(() => coach('alscout', 'Scout saucers', 'Shoot them before they finish scanning your base, or a squad beams down. Probes from crop circles tag zombies', 'star', true), 7000); }
 function alienSpot(r) { const rx = r % 3, rz = (r / 3) | 0, mx = rx * REG + REG / 2, mz = rz * REG + REG / 2, ci = crystal.i, cj = crystal.j, dl = Math.hypot(mx - ci, mz - cj) || 1; let best = [tc(mx), tc(mz)], bs = 1e9;
   for (let t = 0; t < 140; t++) { const k = 0.25 + (t % 14) / 14 * 0.5, i = Math.round(ci + (mx - ci) * (1 - k) + (RND() - 0.5) * 14), j = Math.round(cj + (mz - cj) * (1 - k) + (RND() - 0.5) * 14); if (!inb(i, j) || regionAt(i, j) !== r) continue;
     let bad = 0; for (let b = -6; b <= 6; b++) for (let a = -6; a <= 6; a++) { if (a * a + b * b > 36 || !inb(i + a, j + b)) continue; const n = idx(i + a, j + b); if (built[n] || spawnMask[n] || grid[n] === CRYS) bad += 50; else if (grid[n] === WATER || grid[n] === CANYON || grid[n] === LMK) bad += 2; }
     const sc = bad + Math.abs(Math.hypot(i - ci, j - cj) - 34) * 0.4; if (sc < bs) { bs = sc; best = [tc(i), tc(j)]; } } return best; }
-function alienSync() { if (netRole === 'host') netSend({ t: 'al', k: 'st', st: AL.st, tt: +AL.t.toFixed(1), x: AL.x, z: AL.z, r: AL.r, dd: AL.dead ? 1 : 0 }); }
+function alienSync() { if (netRole === 'host') netSend({ t: 'al', k: 'st', st: AL.st, tt: +AL.t.toFixed(1), x: AL.x, z: AL.z, r: AL.r, dd: AL.dead ? 1 : 0, sc: AL.scout ? 1 : 0 }); }
 function alienEnsureShip() { if (!AL.ms) { AL.ms = motherMesh(); scene.add(AL.ms); } return AL.ms; }
 function alienLand(quiet) { // the landed mothership blocks a disc of tiles and stays for good
   const ms = alienEnsureShip(); ms.position.set(AL.x, 2.45, AL.z); ms.userData.legs.forEach(l => { l.scale.y = 1; }); shipRamp(); AL.foot = []; const ci = tt(AL.x), cj = tt(AL.z);
@@ -5628,7 +5632,7 @@ function alienLand(quiet) { // the landed mothership blocks a disc of tiles and 
   version++; computeFlow(); 
   if (!quiet) { shake = Math.max(shake, 1); buzz(300); SFX.boom(); noise({ t: 1.4, v: 0.2, f: 220, type: 'lowpass' }); for (let q = 0; q < 26; q++) { const a = q * 0.24; puff(AL.x + Math.cos(a) * 6, 0.3, AL.z + Math.sin(a) * 6, 0xb8b0a4); }
     for (const z of zombies) { const d = Math.hypot(z.x - AL.x, z.z - AL.z); if (!z.dead && d < 6.5) hitZombie(z, 999, (z.x - AL.x) / (d || 1), (z.z - AL.z) / (d || 1), 'boom'); }
-    bigEvH = hoardes; banner('THE MOTHERSHIP HAS LANDED', 'Aliens and probed zombies will join every horde now', 4); tempMark(AL.x, AL.z, '#7dff9a', 'star', 40); } }
+    bigEvH = hoardes; banner('THE MOTHERSHIP HAS LANDED', 'Aliens and probed zombies will join every horde now', 4); tempMark(AL.x, AL.z, '#7dff9a', 'star', 40); alienWildWreck(); } }
 // ---- saucers ----
 function addSaucer(rare) { const s = { id: ++AL.sid, rare: !!rare, x: AL.x + (RND() - 0.5) * 4, z: AL.z + (RND() - 0.5) * 4, y: AL.st >= 4 ? 2.6 : 7.5, mode: 'seek', t: 0, bt: 0, tgt: null, life: rare ? 40 : 75, m: saucerMesh(rare) }; s.m.position.set(s.x, s.y, s.z); scene.add(s.m); AL.saucers.push(s); tone({ type: 'sine', f: 520, f2: 880, t: 0.5, v: 0.05, vib: 9 }); if (rare) banner('A strange purple saucer...', 'It is hunting someone. Keep moving!', 3); return s; }
 function saucerGone(s) { scene.remove(s.m); s.dead = true; if (s.carry && !s.carry.dead) dropProbed(s.carry, s.x, s.z); s.carry = null; }
@@ -5677,7 +5681,9 @@ function alienTick(dt) {
   if (hoardeOn && netRole !== 'guest') { if (hst.lh !== undefined && crystal.hp < hst.lh) hst.ch += hst.lh - crystal.hp; hst.lh = crystal.hp; hst.cb = Math.max(hst.cb, combo); } else hst.lh = undefined;
   if (satT > 0 && (satT -= dt) <= 0 && netRole !== 'guest' && !ship) startShip();
   abductTick(dt); if (implOrb || implant) { if (!implOrb) { implOrb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 5), ALM.glow); implOrb.position.set(0, 0.62, 0); player.roll.add(implOrb); } implOrb.visible = !!implant; }
-  if (!AL.st) return; const guest = netRole === 'guest'; AL.t += dt;
+  if (!AL.st) return; const guest = netRole === 'guest'; AL.t += dt; alienBuildTick(dt);
+  if (AL.scout && AL.st !== 1) AL.scout = false;
+  if (AL.scout) { if (!guest && !inBonus && phase === 'live' && (AL.sct += dt) >= SCOUT_T) { AL.scout = false; AL.t = 0; alienSync(); } if (AL.scout) return; }
   if (AL.ms) { const ud = AL.ms.userData; ud.lights.forEach((l, q) => l.scale.setScalar(AL.dead ? 0.35 : 0.7 + 0.5 * Math.max(0, Math.sin(time * 4 - q * 0.8)))); ud.under.visible = !AL.dead; if (ud.rampGlow) ud.rampGlow.visible = !AL.dead; if (AL.st < 4) AL.ms.rotation.y += dt * 0.15; }
   if (AL.st === 1) { // a huge shadow sweeps over you
     if (AL.t < 0) return;
@@ -5697,14 +5703,144 @@ function alienTick(dt) {
   if ((AL.netT -= dt) <= 0 && netRole === 'host') { AL.netT = 0.1; netSend({ t: 'al', k: 'sc', a: AL.saucers.map(s => [s.id, +s.x.toFixed(2), +s.y.toFixed(2), +s.z.toFixed(2), s.mode === 'beam' ? 1 : 0, s.rare ? 1 : 0]) }); }
 }
 function alienGuestRecv(m) {
-  if (m.k === 'st') { const was = AL.st; AL.st = m.st; AL.dead = !!m.dd; AL.t = m.tt; AL.x = m.x; AL.z = m.z; AL.r = m.r; if (m.st === 4 && was !== 4) { alienEnsureShip(); AL.ms.position.set(AL.x, 2.45, AL.z); AL.ms.userData.legs.forEach(l => { l.scale.y = 1; }); shipRamp(); shake = 1; } if (m.st === 1 && was === 0) AL.t = m.tt; }
+  if (alienBuildRecv(m)) return;
+  if (m.k === 'st') { const was = AL.st; AL.scout = !!m.sc; AL.st = m.st; AL.dead = !!m.dd; AL.t = m.tt; AL.x = m.x; AL.z = m.z; AL.r = m.r; if (m.st === 4 && was !== 4) { alienEnsureShip(); AL.ms.position.set(AL.x, 2.45, AL.z); AL.ms.userData.legs.forEach(l => { l.scale.y = 1; }); shipRamp(); shake = 1; } if (m.st === 1 && was === 0) AL.t = m.tt; }
   else if (m.k === 'sc') { const seen = new Set(); for (const [id, x, y, z, b, r] of m.a) { seen.add(id); let s = AL.saucers.find(o => o.id === id); if (!s) { s = { id, x, y, z, tx: x, ty: y, tz: z, rare: !!r, m: saucerMesh(!!r) }; scene.add(s.m); AL.saucers.push(s); } s.tx = x; s.ty = y; s.tz = z; s.mode = b ? 'beam' : 'seek'; setBeam(s, !!b); } AL.saucers = AL.saucers.filter(s => { if (seen.has(s.id)) return true; scene.remove(s.m); return false; }); }
   else if (m.k === 'zap') zap(m.a[0], 0.75, m.a[1], m.a[2], m.a[3], 0x7dff9a, 0.1);
   else if (m.k === 'abd') abductLocal(m.x, m.z);
 }
-function alienReset() { if (AL.ms) scene.remove(AL.ms); if (AL.shadow) scene.remove(AL.shadow); for (const s of AL.saucers) scene.remove(s.m); Object.assign(AL, { st: 0, t: 0, t0: 0, r: -1, ms: null, shadow: null, saucers: [], saucerT: 25, squadT: 45, forceAaron: false, foot: [], dead: false }); implant = 0; satT = 0; abdT = 0; P.abd = null; }
-function alienSave() { return AL.st ? { st: AL.st, x: AL.x, z: AL.z, r: AL.r, t0: Math.max(0, time - AL.t0), dd: AL.dead ? 1 : 0 } : null; }
-function alienLoad(d) { if (!d || !d.st) return; AL.x = d.x; AL.z = d.z; AL.r = d.r; AL.t0 = time - (d.t0 || 0); AL.dead = !!d.dd; if (d.st >= 3) { AL.st = 4; alienLand(true); } else { AL.st = 2; AL.t = 0; alienEnsureShip(); } }
+function alienReset() { alienBuildReset(); AL.scout = false; AL.sct = 0; if (AL.ms) scene.remove(AL.ms); if (AL.shadow) scene.remove(AL.shadow); for (const s of AL.saucers) scene.remove(s.m); Object.assign(AL, { st: 0, t: 0, t0: 0, r: -1, ms: null, shadow: null, saucers: [], saucerT: 25, squadT: 45, forceAaron: false, foot: [], dead: false }); implant = 0; satT = 0; abdT = 0; P.abd = null; }
+function alienSave() { return AL.st ? { st: AL.st, x: AL.x, z: AL.z, r: AL.r, t0: Math.max(0, time - AL.t0), dd: AL.dead ? 1 : 0, sc: AL.scout ? Math.round(AL.sct) : undefined, cc: ALX.circles.map(c => [+c.x.toFixed(2), +c.z.toFixed(2), +c.R.toFixed(2)]), wk: ALX.wreck ? [+ALX.wreck.x.toFixed(2), +ALX.wreck.z.toFixed(2)] : null, dr: ALX.drone ? 1 : 0 } : null; }
+function alienLoad(d) { if (!d || !d.st) return; AL.x = d.x; AL.z = d.z; AL.r = d.r; AL.t0 = time - (d.t0 || 0); AL.dead = !!d.dd; for (const [x, z, R] of Array.isArray(d.cc) ? d.cc : []) addCircle(x, z, R); if (d.wk) setWreck(d.wk[0], d.wk[1], false); if (d.dr) makeDrone(tc(crystal.i) + 2, tc(crystal.j)); if (d.st === 1 && d.sc !== undefined) { AL.st = 1; AL.scout = true; AL.sct = d.sc; AL.t = 0; return; } if (d.st >= 3) { AL.st = 4; alienLand(true); } else { AL.st = 2; AL.t = 0; alienEnsureShip(); } }
+/* ---------- v1.52 alien build-up (4 minutes before the mothership shows up): scout saucers circle your base and scan it
+   (shoot them down, or a squad beams in), crop circles appear in the fields, and probes float out of them to tag zombies early.
+   A shot-down scout can crash in one piece: repair it and the mini saucer becomes a base drone. ---------- */
+const SCOUT_T = 240;
+const ALX = { scouts: [], probes: [], circles: [], sid: 0, scT: 14, ccT: 0, prT: 45, wreck: null, drone: null, netT: 0, gx: new Map() };
+let CC_TEX = null;
+function ccTex() { if (CC_TEX) return CC_TEX; const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), C = 128; x.strokeStyle = 'rgba(232,214,140,0.9)'; x.fillStyle = 'rgba(232,214,140,0.85)'; x.lineWidth = 9;
+  x.beginPath(); x.arc(C, C, 112, 0, 6.283); x.stroke(); x.lineWidth = 5; x.beginPath(); x.arc(C, C, 74, 0, 6.283); x.stroke(); x.beginPath(); x.arc(C, C, 30, 0, 6.283); x.fill();
+  for (let q = 0; q < 3; q++) { const a = q * 2.094 - 1.571, px = C + Math.cos(a) * 74, pz = C + Math.sin(a) * 74; x.beginPath(); x.arc(px, pz, 16, 0, 6.283); x.fill(); x.beginPath(); x.moveTo(C + Math.cos(a) * 30, C + Math.sin(a) * 30); x.lineTo(C + Math.cos(a) * 112, C + Math.sin(a) * 112); x.lineWidth = 4; x.stroke(); }
+  CC_TEX = new THREE.CanvasTexture(c); return CC_TEX; }
+function addCircle(x, z, R) { R = R || 3.2; flattenAt(x, z, R + 0.25); const m = new THREE.Mesh(new THREE.PlaneGeometry(R * 2, R * 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: ccTex(), transparent: true, depthWrite: false, opacity: 0.85 })); m.position.set(x, 0.035, z); m.rotation.y = 0; m.renderOrder = 1; scene.add(m);
+  const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.05, 10), ALM.glow); dot.position.set(x, 0.06, z); scene.add(dot); const c = { x, z, R, m, dot }; ALX.circles.push(c); return c; }
+function circleSpot() { const fs = [...FARMF].sort((a, b) => b.w * b.d - a.w * a.d);
+  const clear = (x, z, R) => ALX.circles.every(c => Math.hypot(c.x - x, c.z - z) > c.R + R + 0.6);
+  for (const f of fs) { const R = Math.min(f.w, f.d) / 2 - 1.2; if (R > 3 && clear(f.cx, f.cz, R)) return [f.cx, f.cz, R]; }
+  for (const f of fs) { const inF = (x, z, R) => x - R > tc(f.i0) - 0.5 && x + R < tc(f.i0 + f.w - 1) + 0.5 && z - R > tc(f.j0) - 0.5 && z + R < tc(f.j0 + f.d - 1) + 0.5;
+    for (let t = 0; t < 60; t++) { const R = 3.2 + RND() * 2.6, x = tc(f.i0) + RND() * f.w, z = tc(f.j0) + RND() * f.d; if (inF(x, z, R) && clear(x, z, R)) return [x, z, R]; } }
+  const ci = crystal.i, cj = crystal.j; for (let t = 0; t < 120; t++) { const a = RND() * 6.283, d = 13 + RND() * 14, i = Math.round(ci + Math.cos(a) * d), j = Math.round(cj + Math.sin(a) * d); if (!inb(i, j)) continue;
+    let bad = 0; for (let b = -3; b <= 3; b++) for (let q = -3; q <= 3; q++) { if (q * q + b * b > 9) continue; if (!inb(i + q, j + b)) { bad++; continue; } const n = idx(i + q, j + b); if (built[n] || grid[n] === WATER || grid[n] === LMK || grid[n] === CRYS || grid[n] === CANYON) bad++; } if (bad > 3) continue;
+    if (ALX.circles.some(c => Math.hypot(c.x - tc(i), c.z - tc(j)) < 9) || (AL.ms && Math.hypot(AL.x - tc(i), AL.z - tc(j)) < 9)) continue; return [tc(i), tc(j)]; } return null; }
+function scoutMesh() { const g = saucerMesh(false); g.scale.setScalar(0.62); const cone = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.2, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0x9dffb0, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); cone.position.y = -2.6; cone.scale.setScalar(1 / 0.62); cone.visible = false; g.add(cone); g.userData.cone = cone; return g; }
+function probeMesh() { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), ALM.hull), r = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 5, 16), ALM.ring), e = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), ALM.glow), an = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 4), ALM.ring), tip = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 5), ALM.red);
+  r.rotation.x = Math.PI / 2; e.position.set(0, 0, 0.19); an.position.y = 0.32; tip.position.y = 0.48; const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.3, 1, 10, 1, true), ALM.beam); beam.visible = false; g.add(b, r, e, an, tip, beam); g.userData.beam = beam; b.castShadow = true; return g; }
+function droneMesh() { const g = saucerMesh(false); g.scale.setScalar(0.5); const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.05, 5, 24), new THREE.MeshBasicMaterial({ color: 0x7dff9a })); ring.rotation.x = Math.PI / 2; ring.position.y = -0.18; g.add(ring); return g; }
+function addScout() { const a = RND() * 6.283, cx = tc(crystal.i), cz = tc(crystal.j), s = { id: ++ALX.sid, k: 0, x: cx + Math.cos(a) * 44, z: cz + Math.sin(a) * 44, y: 6, hp: 140 + 8 * level, mode: 'in', t: 0, scan: 0, a: a + Math.PI, m: scoutMesh() }; s.max = s.hp; s.m.position.set(s.x, s.y, s.z); scene.add(s.m); ALX.scouts.push(s); tone({ type: 'sine', f: 900, f2: 1400, t: 0.4, v: 0.04, vib: 10 });
+  if (gate('scoutTip', 60000)) floater(P.x, P.z, 'Scout saucer incoming!', '#7dff9a'); return s; }
+function addProbe(c) { const p = { id: ++ALX.sid, k: 1, x: c.x, z: c.z, y: 1.25, hp: 70 + 4 * level, home: c, tgt: null, bt: 0, cd: 2, t: RND() * 6, m: probeMesh() }; p.max = p.hp; p.m.position.set(p.x, p.y, p.z); scene.add(p.m); ALX.probes.push(p); puff(c.x, 0.4, c.z, 0x9dffb0); return p; }
+function alFly(o, tx, tz, sp, dt) { const dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz); if (d > 0.05) { const k = Math.min(1, sp * dt / d); o.x += dx * k; o.z += dz * k; } return d; }
+function scoutTick(s, dt) { const cx = tc(crystal.i), cz = tc(crystal.j); s.t += dt; const cone = s.m.userData.cone;
+  if (s.mode === 'in') { s.y += (3.0 - s.y) * Math.min(1, dt); const ox = cx + Math.cos(s.a) * 9, oz = cz + Math.sin(s.a) * 9; if (alFly(s, ox, oz, 7, dt) < 0.5) s.mode = 'scan'; }
+  else if (s.mode === 'scan') { s.a += dt * 0.45; alFly(s, cx + Math.cos(s.a) * 9, cz + Math.sin(s.a) * 9, 6, dt); s.y = 3 + Math.sin(s.t * 2) * 0.15; s.scan += dt; if (gate('scanSnd', 900)) tone({ type: 'sine', f: 600 + s.scan * 40, t: 0.25, v: 0.025, vib: 18 });
+    if (s.scan >= 16) { s.mode = 'out'; banner('Your base was scanned!', 'An alien squad is beaming down', 3); const n = 2 + (level >= 24 ? 1 : 0); for (let q = 0; q < n; q++) { const a = RND() * 6.283, z = spawnZombie('alien', cx + Math.cos(a) * 11, cz + Math.sin(a) * 11); if (z) { z.hoarde = false; burst(z.x, 1, z.z, ALM.probe, 8, 2.5); } } tone({ type: 'sine', f: 700, f2: 200, t: 0.6, v: 0.06 }); } }
+  else if (s.mode === 'out') { s.y += dt * 2; alFly(s, cx + Math.cos(s.a) * 60, cz + Math.sin(s.a) * 60, 9, dt); if (Math.hypot(s.x - cx, s.z - cz) > 50) { s.gone = true; scene.remove(s.m); } }
+  else if (s.mode === 'fall') { s.vy -= dt * 9; s.y += s.vy * dt; s.x += s.vx * dt; s.z += s.vz * dt; s.m.rotation.z += dt * 5; if (s.y <= 0.3) scoutCrash(s); }
+  cone.visible = s.mode === 'scan'; if (s.mode !== 'fall') s.m.rotation.y += dt * 3; s.m.position.set(s.x, s.y, s.z); }
+function scoutCrash(s) { s.gone = true; scene.remove(s.m); const intact = s.intact; if (!intact) { burst(s.x, 0.6, s.z, ALM.hull, 16, 5); burst(s.x, 0.6, s.z, ALM.probe, 10, 4); snd(s.x, s.z, () => SFX.boom()); shake = Math.max(shake, 0.25); blastAt(s.x, s.z, 1.8, 40 + 3 * level, { player: false }); }
+  const v = Math.round((40 + 3 * level) * lootK()); scrap += v; floater(s.x, s.z, '+' + v + ' alien scrap', '#7dff9a');
+  if (intact) { const [x, z] = safeSpot(s.x, s.z); setWreck(x, z, true); banner('It crashed in one piece!', 'Repair the mini saucer to make it your base drone', 3.6); tempMark(x, z, '#7dff9a', 'star', 18); } }
+function probeTick(p, dt) { p.t += dt; p.cd -= dt; const beam = p.m.userData.beam;
+  if (p.tgt && (p.tgt.dead || p.tgt.probed || p.tgt.abd)) { p.tgt = null; p.bt = 0; }
+  if (!p.tgt && p.cd <= 0) { let bd = 14; for (const z of zombies) { if (z.dead || z.probed || z.boss || z.abd || z.anti || z.under || z.kind === 'alien' || z.gun || z.ron) continue; const d = Math.hypot(z.x - p.x, z.z - p.z); if (d < bd) { bd = d; p.tgt = z; } } p.cd = 1.5; }
+  if (p.tgt) { const d = alFly(p, p.tgt.x, p.tgt.z, 2.4, dt); if (d < 0.8) { p.bt += dt; if (gate('pbeam', 600)) snd(p.x, p.z, () => tone({ type: 'sine', f: 500 + p.bt * 200, t: 0.3, v: 0.03, vib: 16 })); if (p.bt >= 2.2) { probeZombie(p.tgt); burst(p.tgt.x, 0.8, p.tgt.z, ALM.probe, 10, 3); p.tgt = null; p.bt = 0; p.cd = 3; } } else p.bt = Math.max(0, p.bt - dt); }
+  else alFly(p, p.home.x + Math.cos(p.t * 0.4) * (p.home.R || 3) * 0.8, p.home.z + Math.sin(p.t * 0.4) * (p.home.R || 3) * 0.8, 1.5, dt);
+  const near = !P.dead && Math.hypot(P.x - p.x, P.z - p.z) < 2.6; if (near && (p.zap = (p.zap || 0) - dt) <= 0) { p.zap = 2.2; zap(p.x, p.y, p.z, P.x, P.z, 0x7dff9a, 0.06, 0.2); hurtPlayer(4 + 0.2 * level); }
+  beam.visible = !!p.tgt && p.bt > 0; if (beam.visible) { beam.scale.y = p.y; beam.position.y = -p.y / 2; } p.y = 1.25 + Math.sin(p.t * 2.5) * 0.1; p.m.position.set(p.x, p.y, p.z); p.m.rotation.y += dt * 1.5; }
+function alHurt(o, dmg, melee) { if (o.gone || o.dead) return; o.hp -= dmg; floater(o.x, o.z, Math.round(dmg) + '', '#bfffcc'); burst(o.x, o.y, o.z, ALM.hull, 3, 2); if (gate('alhit', 70)) tone({ type: SQ, f: 1800, f2: 700, t: 0.05, v: 0.03 });
+  if (o.hp > 0) return; if (o.k === 0) { const can = !ALX.wreck && !ALX.drone && RND() < 0.15; o.intact = can; o.mode = 'fall'; o.vy = 0; o.vx = (RND() - 0.5) * 3; o.vz = (RND() - 0.5) * 3; o.m.userData.cone.visible = false; }
+  else { o.gone = true; scene.remove(o.m); burst(o.x, o.y, o.z, ALM.probe, 10, 3); snd(o.x, o.z, () => SFX.kill()); const v = Math.round((14 + level) * lootK()); scrap += v; floater(o.x, o.z, '+' + v, '#7dff9a'); } }
+function alBulletHit(bx, bz, sx, sz, sl) { for (const o of ALX.scouts.concat(ALX.probes)) { if (o.gone || o.mode === 'fall') continue; const u = Math.max(0, Math.min(1, ((o.x - bx + sx) * sx + (o.z - bz + sz) * sz) / sl)), dx = o.x - (bx - sx + sx * u), dz = o.z - (bz - sz + sz * u); if (dx * dx + dz * dz < (o.k ? 0.3 : 0.75) ** 2) return o; } return null; }
+function alSwing(sR, sD, sC) { if (inBonus || netRole === 'guest') return; for (const o of ALX.probes) { if (o.gone) continue; const dx = o.x - P.x, dz = o.z - P.z, d = Math.hypot(dx, dz); if (d < sR + 0.2 && (d < 0.6 || (dx * P.ax + dz * P.az) / d > sC)) alHurt(o, sD, true); } }
+function setWreck(x, z, fresh) { if (ALX.wreck) scene.remove(ALX.wreck.m); const g = saucerMesh(false); g.scale.setScalar(0.5); g.position.set(x, 0.18, z); g.rotation.set(0.45, RND() * 6, 0.25); scene.add(g); ALX.wreck = { x, z, m: g }; if (netRole === 'host') netSend({ t: 'al', k: 'wk', a: [+x.toFixed(2), +z.toFixed(2)] }); if (fresh) puff(x, 0.5, z, 0x6a6a6a); }
+function wreckTick(dt) { const w = ALX.wreck; if (!w) return; if (SYS_RAND() < dt * 2.5) puff(w.x + (SYS_RAND() - 0.5) * 0.4, 0.6, w.z + (SYS_RAND() - 0.5) * 0.4, 0x5a5a5a); if (SYS_RAND() < dt * 1.2) burst(w.x, 0.5, w.z, ALM.probe, 2, 2); }
+function alInteract(consider) { const w = ALX.wreck; if (!w || inBonus || Math.hypot(w.x - P.x, w.z - P.z) > 2.4) return; const cost = 200; consider(w.x, w.z, { label: 'Repair the mini saucer (' + cost + ' scrap)', act: () => { if (netRole === 'guest') return; if (scrap < cost) { tip('Need ' + cost + ' scrap'); return; } scrap -= cost; repairWreck(); } }); }
+function repairWreck() { const w = ALX.wreck; if (!w) return; scene.remove(w.m); ALX.wreck = null; makeDrone(w.x, w.z); SFX.levelUp(); burst(w.x, 0.8, w.z, ALM.probe, 18, 4); banner('Mini saucer drone!', 'It guards your base and zaps zombies', 3.6); if (netRole === 'host') netSend({ t: 'al', k: 'wk', a: null }); }
+function makeDrone(x, z) { if (ALX.drone) scene.remove(ALX.drone.m); const m = droneMesh(); m.position.set(x, 2.2, z); scene.add(m); ALX.drone = { x, z, y: 2.2, a: 0, cd: 1, t: 0, m, tgt: null }; }
+function droneTick(dt) { const d = ALX.drone; if (!d || inBonus) return; d.t += dt; const cx = tc(crystal.i), cz = tc(crystal.j);
+  if (netRole !== 'guest') { d.cd -= dt; if (!d.tgt || d.tgt.dead || Math.hypot(d.tgt.x - cx, d.tgt.z - cz) > 13) { d.tgt = null; let bd = 13; for (const z of foes()) { if (z.dead || z.under || z.abd || z.hero) continue; const q = Math.hypot(z.x - cx, z.z - cz); if (q < bd) { bd = q; d.tgt = z; } } }
+    if (d.tgt) { const a = Math.atan2(d.z - d.tgt.z, d.x - d.tgt.x); alFly(d, d.tgt.x + Math.cos(a) * 3, d.tgt.z + Math.sin(a) * 3, 6, dt); if (d.cd <= 0 && Math.hypot(d.tgt.x - d.x, d.tgt.z - d.z) < 5) { d.cd = 0.7; zap(d.x, d.y - 0.2, d.z, d.tgt.x, d.tgt.z, 0x7dff9a, 0.09, 0.15); if (netRole === 'host') netSend({ t: 'al', k: 'zap', a: [+d.x.toFixed(2), +d.z.toFixed(2), +d.tgt.x.toFixed(2), +d.tgt.z.toFixed(2)] }); hitZombie(d.tgt, 18 + 2.2 * level, 0, 0, 'boom'); if (gate('dzap', 150)) snd(d.x, d.z, () => tone({ type: SQ, f: 1600, f2: 600, t: 0.06, v: 0.03 })); } }
+    else { d.a += dt * 0.5; alFly(d, cx + Math.cos(d.a) * 5, cz + Math.sin(d.a) * 5, 3, dt); } }
+  d.y = 2.2 + Math.sin(d.t * 2) * 0.12; d.m.position.set(d.x, d.y, d.z); d.m.rotation.y += dt * 3; }
+function alienBuildTick(dt) { // host + guest every frame while the invasion is on
+  wreckTick(dt); droneTick(dt); lurkTick(dt); if (netRole === 'guest') { for (const [, o] of ALX.gx) { o.x += (o.tx - o.x) * Math.min(1, dt * 10); o.z += (o.tz - o.z) * Math.min(1, dt * 10); o.y += (o.ty - o.y) * Math.min(1, dt * 10); o.m.position.set(o.x, o.y, o.z); o.m.rotation.y += dt * 3; } return; }
+  if (inBonus || phase !== 'live') return; const pre = AL.st >= 1 && AL.st < 4 && !AL.dead;
+  if (pre) { if (ALX.circles.length < (FARMF.length ? 5 : 4) && (ALX.ccT -= dt) <= 0) { ALX.ccT = 55 + RND() * 15; const sp = circleSpot(); if (sp) { addCircle(sp[0], sp[1], sp[2]); alCircSync(); if (ALX.circles.length === 1) { banner('A crop circle!', FARMF.length ? 'Something pressed a huge pattern into the wheat' : 'Something is marking the fields', 3); tempMark(sp[0], sp[1], '#e8d68c', 'star', 12); } } }
+    if (ALX.circles.length && (ALX.prT -= dt) <= 0) { ALX.prT = 28 + RND() * 10; if (ALX.probes.filter(p => !p.gone).length < Math.min(3, ALX.circles.length)) addProbe(ALX.circles[(RND() * ALX.circles.length) | 0]); } }
+  if (AL.scout && (ALX.scT -= dt) <= 0) { ALX.scT = 36 + RND() * 14; if (ALX.scouts.filter(s => !s.gone).length < (AL.sct > 150 ? 2 : 1)) addScout(); }
+  for (const s of ALX.scouts) if (!s.gone) scoutTick(s, dt); for (const p of ALX.probes) if (!p.gone) probeTick(p, dt);
+  ALX.scouts = ALX.scouts.filter(s => !s.gone); ALX.probes = ALX.probes.filter(p => !p.gone);
+  if (!pre) for (const p of ALX.probes) { p.gone = true; scene.remove(p.m); }
+  if (netRole === 'host' && (ALX.netT -= dt) <= 0) { ALX.netT = 0.1; const a = []; for (const o of ALX.scouts.concat(ALX.probes)) a.push(o.id, +o.x.toFixed(2), +o.y.toFixed(2), +o.z.toFixed(2), o.k, o.k ? (o.bt > 0 ? 1 : 0) : (o.mode === 'scan' ? 1 : 0)); if (ALX.drone) a.push(-1, +ALX.drone.x.toFixed(2), +ALX.drone.y.toFixed(2), +ALX.drone.z.toFixed(2), 2, 0); netSend({ t: 'al', k: 'bx', a }); } }
+function alCircSync() { if (netRole === 'host') netSend({ t: 'al', k: 'cc', a: ALX.circles.map(c => [+c.x.toFixed(2), +c.z.toFixed(2), +c.R.toFixed(2)]) }); }
+function alienBuildRecv(m) {
+  if (m.k === 'cc') { for (const c of ALX.circles) { scene.remove(c.m); scene.remove(c.dot); } ALX.circles = []; for (const [x, z, R] of m.a) addCircle(x, z, R); return true; }
+  if (m.k === 'wk') { if (m.a) setWreck(m.a[0], m.a[1], true); else if (ALX.wreck) { scene.remove(ALX.wreck.m); ALX.wreck = null; } return true; }
+  if (m.k === 'bx') { const seen = new Set(); for (let q = 0; q < m.a.length; q += 6) { const id = m.a[q], k = m.a[q + 4]; if (k === 2) { if (!ALX.drone) makeDrone(m.a[q + 1], m.a[q + 3]); const d = ALX.drone; d.x = m.a[q + 1]; d.z = m.a[q + 3]; continue; } seen.add(id); let o = ALX.gx.get(id); if (!o) { o = { x: m.a[q + 1], y: m.a[q + 2], z: m.a[q + 3], m: k ? probeMesh() : scoutMesh() }; scene.add(o.m); ALX.gx.set(id, o); } o.tx = m.a[q + 1]; o.ty = m.a[q + 2]; o.tz = m.a[q + 3]; if (k) { o.m.userData.beam.visible = !!m.a[q + 5]; if (m.a[q + 5]) { o.m.userData.beam.scale.y = o.ty; o.m.userData.beam.position.y = -o.ty / 2; } } else o.m.userData.cone.visible = !!m.a[q + 5]; }
+    for (const [id, o] of ALX.gx) if (!seen.has(id)) { scene.remove(o.m); burst(o.x, o.y, o.z, ALM.probe, 6, 2); ALX.gx.delete(id); } return true; }
+  return false; }
+function alienBuildReset() { for (const o of ALX.scouts.concat(ALX.probes)) scene.remove(o.m); for (const c of ALX.circles) { scene.remove(c.m); scene.remove(c.dot); } for (const [, o] of ALX.gx) scene.remove(o.m); if (ALX.wreck) scene.remove(ALX.wreck.m); if (ALX.drone) scene.remove(ALX.drone.m);
+  Object.assign(ALX, { scouts: [], probes: [], circles: [], scT: 14, ccT: 40, prT: 45, wreck: null, drone: null, gx: new Map() }); }
+function alienWildWreck() { if (ALX.wreck || ALX.drone || netRole === 'guest' || RND() >= 0.3) return; const sp = circleSpot(); if (!sp) return; setWreck(sp[0], sp[1], true); later(() => { banner('Something small crashed nearby', 'A damaged mini saucer. Repair it for a base drone', 3.6); tempMark(sp[0], sp[1], '#7dff9a', 'star', 18); }, 6000); }
+
+/* ---------- v1.52 Farmland: the alien storyline opens with a land shift that brings in a farm (barn, silo, fenced wheat fields).
+   As the invasion builds, big crop circles are pressed into the wheat, one per field, and probes come out of them. ---------- */
+let FARMF = [], WHEAT_G = null;
+const FARM_M = { wheat: new THREE.MeshLambertMaterial({ color: 0xd9b24a, flatShading: true }), dirt: M(0x7a5a34), barn: M(0xa8322a), barnD: M(0x7a2018), trim: M(0xf2ead8), roof: M(0x4a3a34), silo: M(0xb8bcc0), siloTop: M(0x8a3a2a), fence: M(0x8a6a44) };
+function farmReset() { for (const f of FARMF) scene.remove(f.g); FARMF = []; lurkReset(); }
+function farmClear(r) { for (const f of FARMF) if (f.r === r) scene.remove(f.g); FARMF = FARMF.filter(f => f.r !== r);
+  for (const c of ALX.circles) if (regionAt(tt(c.x), tt(c.z)) === r) { scene.remove(c.m); scene.remove(c.dot); c.gone = true; } ALX.circles = ALX.circles.filter(c => !c.gone); }
+function makeField(r, i0, j0, w, d) { const g = new THREE.Group(), WG = WHEAT_G || (WHEAT_G = new THREE.ConeGeometry(0.12, 0.8, 4).translate(0, 0.4, 0)), n = w * d * 2, im = new THREE.InstancedMesh(WG, FARM_M.wheat, n), m4 = new THREE.Matrix4(), pos = [];
+  let k = 0; for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) for (let q = 0; q < 2; q++) { const x = tc(i0 + i) + (RND() - 0.5) * 0.85, z = tc(j0 + j) + (RND() - 0.5) * 0.85, s = 0.85 + RND() * 0.35; m4.makeScale(s, s, s).setPosition(x, 0, z); im.setMatrixAt(k++, m4); pos.push([x, z, s]); }
+  const dirt = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), FARM_M.dirt); dirt.position.set(tc(i0) - 0.5 + w / 2, 0.015, tc(j0) - 0.5 + d / 2); dirt.receiveShadow = true; g.add(dirt, im);
+  const x0 = tc(i0) - 0.7, x1 = tc(i0 + w - 1) + 0.7, z0 = tc(j0) - 0.7, z1 = tc(j0 + d - 1) + 0.7, rail = (ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az); for (const y of [0.35, 0.65]) { const b = new THREE.Mesh(new THREE.BoxGeometry(L, 0.06, 0.05), FARM_M.fence); b.position.set((ax + bx) / 2, y, (az + bz) / 2); b.rotation.y = -Math.atan2(bz - az, bx - ax); g.add(b); } for (let t = 0; t <= L; t += 1.6) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.8, 0.08), FARM_M.fence); p.position.set(ax + (bx - ax) * t / L, 0.4, az + (bz - az) * t / L); g.add(p); } };
+  const mx = (x0 + x1) / 2; rail(x0, z0, x1, z0); rail(x0, z0, x0, z1); rail(x1, z0, x1, z1); rail(x0, z1, mx - 1, z1); rail(mx + 1, z1, x1, z1);
+  for (let q = 0; q < Math.max(1, Math.round(w * d / 300)); q++) { const sc = makeScare(); sc.position.set(tc(i0 + 2 + ((q * 11) % Math.max(1, w - 4))), 0, tc(j0 + 2 + ((q * 7) % Math.max(1, d - 4)))); g.add(sc); } scene.add(g); const f = { r, i0, j0, w, d, g, im, pos, cx: tc(i0) - 0.5 + w / 2, cz: tc(j0) - 0.5 + d / 2 }; FARMF.push(f); return f; }
+function flattenAt(x, z, R) { const m4 = new THREE.Matrix4(); for (const f of FARMF) { if (x + R < tc(f.i0) - 1 || x - R > tc(f.i0 + f.w) || z + R < tc(f.j0) - 1 || z - R > tc(f.j0 + f.d)) continue; let ch = false; f.pos.forEach(([px, pz, s], k) => { if (Math.hypot(px - x, pz - z) < R) { m4.makeScale(s * 1.1, 0.12, s * 1.1).setPosition(px, 0, pz); f.im.setMatrixAt(k, m4); ch = true; } }); if (ch) f.im.instanceMatrix.needsUpdate = true; } }
+function barnMesh() { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.BoxGeometry(5.4, 2.6, 3.4), FARM_M.barn); b.position.y = 1.3; b.castShadow = b.receiveShadow = true; g.add(b);
+  for (const s of [-1, 1]) { const r1 = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.14, 1.3), FARM_M.roof); r1.position.set(0, 2.85, s * 1.25); r1.rotation.x = s * 0.95; const r2 = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.14, 1.1), FARM_M.roof); r2.position.set(0, 3.45, s * 0.45); r2.rotation.x = s * 0.32; r1.castShadow = r2.castShadow = true; g.add(r1, r2); }
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.9, 0.06), FARM_M.barnD); door.position.set(0, 0.95, 1.72); g.add(door); for (const a of [0.8, -0.8]) { const x = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 0.05), FARM_M.trim); x.position.set(0, 0.95, 1.76); x.rotation.z = a; g.add(x); }
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.1, 0.06), FARM_M.trim); fr.position.set(0, 1.92, 1.74); g.add(fr); const loft = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 0.06), FARM_M.barnD); loft.position.set(0, 2.55, 1.72); g.add(loft); inkAll(g); return g; }
+function siloMesh() { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 4.2, 14), FARM_M.silo), d = new THREE.Mesh(new THREE.SphereGeometry(0.86, 14, 8, 0, 6.283, 0, Math.PI / 2), FARM_M.siloTop); c.position.y = 2.1; d.position.y = 4.2; c.castShadow = true; g.add(c, d); for (let y = 0.6; y < 4; y += 0.7) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.03, 4, 18), FARM_M.roof); r.rotation.x = Math.PI / 2; r.position.y = y; g.add(r); } inkAll(g); return g; }
+function genFarm(r, h) {
+  const b = h.site(7, 5); if (b) h.footprint(b[0], b[1], 6, 4, barnMesh());
+  const s = h.site(3, 3); if (s) h.footprint(s[0], s[1], 2, 2, siloMesh());
+  for (const [w, d] of [[36, 26], [30, 22], [24, 18], [18, 14]]) { const st = h.site(w + 1, d + 1); if (!st) continue; const [i, j] = st; for (let y = -1; y <= d + 1; y++) for (let x = -1; x <= w + 1; x++) h.keep.add(idx(i + x, j + y)); makeField(r, i, j, w, d); break; }
+  { const st = h.site(13, 10); if (st) { const [i, j] = st; for (let y = -1; y <= 10; y++) for (let x = -1; x <= 13; x++) h.keep.add(idx(i + x, j + y)); makeField(r, i, j, 12, 9); } }
+  h.scatter(12, () => h.line(1 + (RND() * 3 | 0), HAY)); h.scatter(4, () => h.grove(4, TREE)); h.scatter(6, () => h.put([h.rp()], ROCK)); h.scatter(8, () => h.put([h.rp()], SCRAPPILE)); h.scatter(4, () => h.put([h.rp()], BARREL)); }
+function farmArrive() { if (netRole === 'guest' || regionBiome.includes('farm')) return -1;
+  const outer = [0, 1, 2, 3, 5, 6, 7, 8].filter(q => regionBiome[q] !== 'orc' && regionBiome[q] !== 'volcano' && regionBiome[q] !== 'town' && q !== orcR && q !== AL.r && ronKeep(q) && !(crystal2.planted && regionAt(crystal2.i, crystal2.j) === q));
+  if (!outer.length) return -1; let r = -1, bs = 1e9; for (const q of outer) { let bt = 0; for (let n = 0; n < N * N; n += 3) if (built[n] && regionAt(n % N, (n / N) | 0) === q) bt++; const sc = bt + RND() * 6; if (sc < bs) { bs = sc; r = q; } }
+  const key = (RND() * 1e9) | 0; doSwap(r, 'farm', key); swaps.push([r, 'farm', key]); if (netRole === 'host') { netSend({ t: 'swap', r, nb: 'farm', key }); net.prevGrid && net.prevGrid.set(grid); } visited.delete(r); version++; computeFlow();
+  banner('The land has shifted ' + DIRS[r].split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' '), 'Farmland, with fields of golden wheat', 3.4); SFX.dusk(); tempMark(tc((r % 3) * REG + REG / 2), tc(((r / 3) | 0) * REG + REG / 2), '#e8d68c', 'star', 14); return r; }
+
+/* v1.52 at night, little aliens lurk in the farm's wheat while you're there: they rise out of the crop, stare, sink away and
+   pop up somewhere else, and bolt with a green flash if you get close. Harmless, local to each player (nothing to sync). */
+const LURK = { list: [], t: 2 };
+function lurkMesh() { const g = new THREE.Group(), grey = M(0x9aa49a), body = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.28, 4, 8), grey), head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), grey);
+  body.position.y = 0.32; head.position.y = 0.72; head.scale.set(1, 1.15, 0.95); g.add(body, head); for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), ALM.eye); e.position.set(0.09 * sx, 0.72, 0.17); e.scale.set(1.3, 0.75, 0.6); e.rotation.z = 0.5 * sx; g.add(e); const gl = new THREE.Mesh(new THREE.SphereGeometry(0.018, 5, 4), ALM.glow); gl.position.set(0.1 * sx, 0.74, 0.215); g.add(gl); } return g; }
+function lurkTick(dt) { const keep = phase === 'live' && !inBonus && FARMF.length && stage === 'night' && !P.dead, here = keep && regionBiome[regionAt(tt(P.x), tt(P.z))] === 'farm';
+  for (const L of LURK.list) { L.t += dt; const dp = Math.hypot(L.x - P.x, L.z - P.z);
+    if (!keep || (!here && L.mode !== 'flee')) L.mode = 'sink';
+    if (L.mode === 'rise') { L.y = Math.min(0, L.y + dt * 0.9); if (L.y >= 0) { L.mode = 'stare'; L.t = 0; L.stay = 3 + SYS_RAND() * 4; } }
+    else if (L.mode === 'stare') { L.m.rotation.y = Math.atan2(P.x - L.x, P.z - L.z); if (dp < 4.5) { L.mode = 'flee'; L.t = 0; const a = Math.atan2(L.z - P.z, L.x - P.x); L.vx = Math.cos(a) * 7; L.vz = Math.sin(a) * 7; L.m.rotation.y = Math.atan2(L.vx, L.vz); tone({ type: 'sine', f: 1800, f2: 2600, t: 0.15, v: 0.03 }); } else if (L.t > L.stay) L.mode = 'sink'; }
+    else if (L.mode === 'sink') { L.y -= dt * 0.9; if (L.y < -0.95) L.gone = true; }
+    else if (L.mode === 'flee') { L.x += L.vx * dt; L.z += L.vz * dt; L.y = Math.abs(Math.sin(L.t * 16)) * 0.08; if (L.t > 0.7) { puff(L.x, 0.5, L.z, 0x7dff9a); burst(L.x, 0.5, L.z, ALM.probe, 6, 2); L.gone = true; } }
+    L.m.position.set(L.x, L.y, L.z); if (L.gone) scene.remove(L.m); }
+  LURK.list = LURK.list.filter(L => !L.gone); if (!here || (LURK.t -= dt) > 0) return; LURK.t = 2.5 + SYS_RAND() * 4; if (LURK.list.length >= 3) return;
+  const f = FARMF[(SYS_RAND() * FARMF.length) | 0]; for (let t = 0; t < 12; t++) { const x = tc(f.i0) + SYS_RAND() * f.w, z = tc(f.j0) + SYS_RAND() * f.d, d = Math.hypot(x - P.x, z - P.z); if (d < 6 || d > 12) continue; const m = lurkMesh(); m.position.set(x, -0.95, z); scene.add(m); LURK.list.push({ x, z, y: -0.95, m, mode: 'rise', t: 0 }); if (SYS_RAND() < 0.5) tone({ type: 'sine', f: 520, f2: 480, t: 0.9, v: 0.02, vib: 7 }); break; } }
+function lurkReset() { for (const L of LURK.list) scene.remove(L.m); LURK.list = []; }
+
 let ALG = null; const alg = () => ALG || (ALG = { head: new THREE.SphereGeometry(0.27, 12, 10), eye: new THREE.SphereGeometry(0.085, 10, 8), ant: new THREE.CylinderGeometry(0.012, 0.012, 0.22, 4), tip: new THREE.SphereGeometry(0.035, 6, 5), belt: new THREE.TorusGeometry(0.2, 0.03, 5, 14), gun: new THREE.BoxGeometry(0.06, 0.07, 0.28), gtip: new THREE.SphereGeometry(0.045, 6, 5), disc: new THREE.CircleGeometry(0.34, 16).rotateX(-Math.PI / 2), probe: new THREE.SphereGeometry(0.06, 6, 5), plate: new THREE.BoxGeometry(0.9, 0.05, 0.9), spike: new THREE.ConeGeometry(0.08, 0.45, 5), hole: new THREE.BoxGeometry(0.22, 0.22, 0.05) }); /* shared, so hordes of aliens don't leak geometry */
 // alien parts sit in front of the body, so they must be transparent + late render order or the red see-through silhouette tints them
 const AL_T = { head: new THREE.MeshLambertMaterial({ color: 0x8fdf6a, transparent: true }), eye: new THREE.MeshBasicMaterial({ color: 0x05070a, transparent: true }), ring: new THREE.MeshLambertMaterial({ color: 0x3a4048, transparent: true }), glow: new THREE.MeshBasicMaterial({ color: 0x7dff9a, transparent: true }) };
@@ -6119,13 +6255,45 @@ function genShip(BLx, L) { // inside genBonus: a round maze to match the saucer 
   for (const [i, j] of BLx.pylons) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (A(i + a, j + b) === 0) { en.push(['alien', i + a, j + b]); break; }
   const chests = [[c - 2, c + 1, 2], [c + 2, c + 1, 2]]; for (let q = 0; q < 2 && cor.length; q++) chests.push([...cor.splice((RND() * cor.length) | 0, 1)[0], 1]);
   return { w, h, G, start, exit, chests, en }; }
+/* v1.52 the Big Brain: smashing the Overmind's tube blows the inner walls out into an arena, and the brain inside climbs out
+   to fight: psychic laser fans, a shockwave, a mind-pull, blinking away from melee, and probed zombies to help. */
+function bigBrainMesh() { const g = new THREE.Group(), robe = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.5, 1.1, 12), ALM.suit), head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), ALM.skin), brain = new THREE.Mesh(new THREE.SphereGeometry(0.62, 18, 14), SHM.brain), disc = new THREE.Mesh(new THREE.CircleGeometry(0.75, 20).rotateX(-Math.PI / 2), ALM.disc);
+  robe.position.y = 0.75; head.position.y = 1.45; head.scale.set(1, 0.95, 0.95); brain.position.y = 1.95; brain.scale.set(1.05, 0.8, 1.15); disc.position.y = 0.06; g.add(robe, head, brain, disc);
+  for (let q = 0; q < 5; q++) { const f = new THREE.Mesh(new THREE.TorusGeometry(0.5 - Math.abs(q - 2) * 0.08, 0.025, 4, 18), new THREE.MeshLambertMaterial({ color: 0xc8507a })); f.position.y = 1.95; f.rotation.set(Math.PI / 2, 0, 0); f.rotation.y = q * 0.6; f.scale.set(1.05, 1.15, 0.8); g.add(f); }
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), ALM.eye); e.position.set(0.16 * sx, 1.42, 0.34); e.scale.set(1, 1.4, 0.6); g.add(e); const h = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), ALM.glow); h.position.set(0.5 * sx, 0.9, 0.15); g.add(h); }
+  const aura = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff8ab8, transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending })); aura.position.y = 1.4; g.add(aura);
+  g.scale.setScalar(1.35); g.userData = { brain, aura }; inkAll(g); return g; }
+function shipArenaOpen() { const c = BL.c, wm = BL.wallIM, z0 = new THREE.Matrix4().makeScale(0, 0, 0); let k = 0; const opened = [];
+  for (let j = 0; j < BL.h; j++) for (let i = 0; i < BL.w; i++) { const n = j * BL.w + i; if (BL.G[n] !== 1) continue; if (Math.hypot(i - c, j - c) < 6.4) { BL.G[n] = 0; opened.push(n); if (wm) wm.setMatrixAt(k, z0); burst(bwx(i), 0.9, bwz(j), SHM.base, 3, 3); } k++; }
+  if (wm) wm.instanceMatrix.needsUpdate = true; if (BL.capIM) { const m4 = new THREE.Matrix4(); BL.capList.forEach(([i, j], q) => { if (Math.hypot(i - c, j - c) < 6.4) BL.capIM.setMatrixAt(q, z0); }); BL.capIM.instanceMatrix.needsUpdate = true; } if (BL.panIM) { BL.panList.forEach(([i, j], q) => { if (Math.hypot(i - c, j - c) < 6.4) BL.panIM.setMatrixAt(q, z0); }); BL.panIM.instanceMatrix.needsUpdate = true; }
+  shake = 0.8; SFX.boom(); noise({ t: 0.9, v: 0.18, f: 300, type: 'lowpass' }); return opened.length; }
+function bigBrainEmerge(om) { BL.bbStage = 1; BL.exitRing.visible = false; const x = om.x, z = om.z + 0.4; burst(x, 1.5, z, SHM.tank, 30, 6); burst(x, 1.5, z, SHM.brain, 12, 4); SFX.crumble(); tone({ type: 'sawtooth', f: 80, f2: 40, t: 1.2, v: 0.14 });
+  banner('THE TUBE SHATTERS', 'Something is climbing out...', 2.6); if (netRole === 'host') netSend({ t: 'sh2', k: 'open' }); shipArenaOpen();
+  later(() => { if (!inBonus || !BL || !BL.ship) return; bigBrainSpawn(x, z); }, 1800); }
+function bigBrainSpawn(x, z) { const b = spawnZombie('alien', x, z); if (!b) return; b.hoarde = false; b.ship = 'bb'; b.bb = true; b.inner.visible = false; const m = bigBrainMesh(); b.g.add(m); b.pm2 = m; b.g.scale.setScalar(1); b.r = 0.6;
+  b.hp = b.hp0 = b.maxHp = Math.round((2400 + 160 * level) * (1 + 0.5 * coopCount())); b.dmg = b.dps = 0; b.speed = 2.2; Object.assign(b, { cd: 2.2, cd2: 6, cd3: 9, cd4: 11, blink: 0, near: 0, face: 0 }); BL.bb = b; BL.bbStage = 2;
+  banner('THE BIG BRAIN', 'You destroyed its tank. Now it\'s angry', 3); SFX.raid(); shake = 0.6; puff(x, 1, z, 0xff8ab8); }
+function bigBrainAI(b, dt) { const u = b.pm2.userData, tg = nearestPlayer(b.x, b.z), dx = tg.x - b.x, dz = tg.z - b.z, dp = Math.hypot(dx, dz) || 1, K = 1 + 0.04 * level, p2 = b.hp < b.maxHp * 0.5;
+  if (b.flash > 0 && (b.flash -= dt) <= 0) b.body.material = b.baseMat; b.cd -= dt; b.cd2 -= dt; b.cd3 -= dt; b.cd4 -= dt; b.blink -= dt;
+  if (p2 && !b.p2) { b.p2 = true; banner('The Big Brain is overloading', 'Its attacks are faster', 2.4); u.brain.material = new THREE.MeshLambertMaterial({ color: 0xff4a6a, emissive: 0x801020 }); SFX.raid(); }
+  u.brain.scale.set(1.05 + Math.sin(time * 5) * 0.05, 0.8 + Math.sin(time * 5 + 1) * 0.04, 1.15); u.aura.material.opacity = 0.08 + Math.max(0, Math.sin(time * 3)) * 0.12;
+  if (tg !== NOBODY) { const want = 5, k = dp > want + 1 ? 1 : dp < want - 1.5 ? -0.6 : 0, st = Math.sin(time * 0.7) * 0.7, mx = dx / dp * k - dz / dp * st, mz = dz / dp * k + dx / dp * st;
+    b.vx += (mx * b.speed - b.vx) * Math.min(1, dt * 4); b.vz += (mz * b.speed - b.vz) * Math.min(1, dt * 4); moveEnt(b, b.vx * dt, b.vz * dt, b.r, false); b.face = angLerp(b.face, Math.atan2(dx, dz), Math.min(1, dt * 5)); }
+  b.g.position.set(b.x, 0.35 + Math.sin(time * 2) * 0.1, b.z); b.g.rotation.y = b.face; if (tg === NOBODY) return;
+  if (b.cd <= 0) { b.cd = p2 ? 2.4 : 3.3; const a0 = Math.atan2(dx, dz), n = p2 ? 5 : 3; for (let q = 0; q < n; q++) { const a = a0 + (q - (n - 1) / 2) * 0.42; bossTele('line', b.x, b.z, a, 0.5, 11, 0.9, () => { if (!BL || !BL.bb || b.dead) return; zap(b.x, 1.9, b.z, b.x + Math.sin(a) * 11, b.z + Math.cos(a) * 11, 0xff8ab8, 0.28, 0.7); bossLine(b.x, b.z, a, 0.5, 11, 18 * K, 1.6); }); } tone({ type: 'sawtooth', f: 260, f2: 980, t: 0.45, v: 0.06 }); }
+  if (b.cd2 <= 0) { b.cd2 = p2 ? 5 : 7; bossTele('ring', b.x, b.z, 0, 4.6, 0, 1.1, () => { if (!BL || !BL.bb || b.dead) return; burst(b.x, 1, b.z, SHM.brain, 20, 7); bossRing(b.x, b.z, 4.6, 22 * K, 3); shake = Math.max(shake, 0.4); tone({ type: 'sine', f: 140, f2: 40, t: 0.5, v: 0.12 }); }); }
+  if (b.cd3 <= 0 && dp > 3 && dp < 12 && !P.dead && tg === P) { b.cd3 = p2 ? 7 : 9.5; b.pull = 1.3; floater(b.x, b.z, 'Come closer...', '#ff8ab8'); tone({ type: 'sine', f: 200, f2: 700, t: 1.2, v: 0.06, vib: 12 }); }
+  if (b.pull > 0) { b.pull -= dt; if (!P.dead && P.dodgeT <= 0) { P.vx += (b.x - P.x) / dp * 22 * dt; P.vz += (b.z - P.z) / dp * 22 * dt; if (SYS_RAND() < dt * 20) zap(b.x, 1.9, b.z, P.x, P.z, 0xd59bff, 0.05, 0.08); } }
+  b.near = dp < 1.8 ? b.near + dt : 0; if (b.near > 1.4 && b.blink <= 0) { b.blink = 6; b.near = 0; const a = RND() * 6.283, c = BL.c; const [nx, nz] = [bwx(c) + Math.cos(a) * 4, bwz(c) + Math.sin(a) * 4]; puff(b.x, 1, b.z, 0xff8ab8); b.x = nx; b.z = nz; puff(nx, 1, nz, 0xff8ab8); tone({ type: 'sine', f: 1600, f2: 300, t: 0.25, v: 0.06 }); }
+  if (b.cd4 <= 0) { b.cd4 = p2 ? 9 : 12; for (let q = 0; q < (p2 ? 3 : 2); q++) { const a = RND() * 6.283, z = spawnZombie('walker', b.x + Math.cos(a) * 2.5, b.z + Math.sin(a) * 2.5); if (z) { z.hoarde = false; probeZombie(z); puff(z.x, 0.5, z.z, 0x9dffb0); } } } }
+
 function shipDecor() { // futuristic interior: glowing floor rings, neon wall caps, light panels and coloured lights
   const g = BL.group, c = BL.c, cx = bwx(c), cz = bwz(c), glowC = new THREE.MeshBasicMaterial({ color: 0x5fe0ff, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }), glowG = new THREE.MeshBasicMaterial({ color: 0x7dff9a, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending });
   for (const R of BL.rings) { const r = new THREE.Mesh(new THREE.RingGeometry(R - 0.06, R + 0.06, 96).rotateX(-Math.PI / 2), glowC); r.position.set(cx, 0.03, cz); g.add(r); }
   const hub = new THREE.Mesh(new THREE.RingGeometry(2.3, 2.6, 48).rotateX(-Math.PI / 2), glowG); hub.position.set(cx, 0.03, cz); g.add(hub);
   const m4 = new THREE.Matrix4(), caps = []; for (let j = 0; j < BL.h; j++) for (let i = 0; i < BL.w; i++) { if (BL.G[j * BL.w + i] !== 1) continue; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => BL.G[(j + b) * BL.w + i + a] === 0)) caps.push([i, j]); }
-  const cap = new THREE.InstancedMesh(new THREE.BoxGeometry(1.02, 0.06, 1.02), new THREE.MeshBasicMaterial({ color: 0x3fa8d8, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }), Math.max(1, caps.length)); caps.forEach(([i, j], k) => { m4.makeTranslation(bwx(i), 1.72, bwz(j)); cap.setMatrixAt(k, m4); }); g.add(cap);
-  const pan = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.5, 1.03), new THREE.MeshBasicMaterial({ color: 0x9fd8ff }), Math.max(1, caps.length)); let pn = 0; caps.forEach(([i, j], k) => { if ((i * 7 + j * 3) % 5) return; m4.makeTranslation(bwx(i), 0.9, bwz(j)); pan.setMatrixAt(pn++, m4); }); pan.count = pn; g.add(pan);
+  const cap = new THREE.InstancedMesh(new THREE.BoxGeometry(1.02, 0.06, 1.02), new THREE.MeshBasicMaterial({ color: 0x3fa8d8, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }), Math.max(1, caps.length)); caps.forEach(([i, j], k) => { m4.makeTranslation(bwx(i), 1.72, bwz(j)); cap.setMatrixAt(k, m4); }); g.add(cap); BL.capIM = cap; BL.capList = caps; BL.panList = [];
+  const pan = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.5, 1.03), new THREE.MeshBasicMaterial({ color: 0x9fd8ff }), Math.max(1, caps.length)); let pn = 0; caps.forEach(([i, j], k) => { if ((i * 7 + j * 3) % 5) return; m4.makeTranslation(bwx(i), 0.9, bwz(j)); pan.setMatrixAt(pn++, m4); BL.panList.push([i, j]); }); pan.count = pn; g.add(pan); BL.panIM = pan;
   for (const [col, x, z, I] of [[0x5fe0ff, cx, cz, 14], [0x7dff9a, cx - 9, cz - 6, 7], [0xa070ff, cx + 9, cz + 6, 7], [0x5fe0ff, cx, cz + 12, 6]]) { const L = new THREE.PointLight(col, I, 14, 1.6); L.position.set(x, 3, z); g.add(L); } }
 
 function shipStep(dt) {
@@ -6134,22 +6302,26 @@ function shipStep(dt) {
       const [ci, cj] = BL.core, om = spawnZombie('alien', bwx(ci), bwz(cj) - 0.4); om.hoarde = false; om.ship = 'core'; om.omind = true; om.hp = om.hp0 = om.maxHp = (1400 + 120 * level) * (1 + 0.5 * coopCount()); om.dmg = om.dps = 0; om.inner.visible = false; om.g.scale.setScalar(1); const m = omindMesh(); om.g.add(m); om.pm2 = m; BL.om = om; om.cd = 3; om.cd2 = 7; }
     else { BL.gparts = [...BL.pylons.map(([i, j]) => { const m = pylonMesh(); m.position.set(bwx(i), 0, bwz(j)); BL.group.add(m); return m; })]; const m = omindMesh(); m.position.set(bwx(BL.core[0]), 0, bwz(BL.core[1])); BL.group.add(m); BL.gom = m; }
     BL.exitRing.visible = false; }
-  if (!host) { if (BL.gom) { BL.gom.userData.brain.rotation.y += dt; BL.gom.userData.sh.visible = (BL.gpyl ?? 3) > 0; } return; }
-  BL.pyl = BL.parts.filter(z => !z.dead).length; const om = BL.om; BL.exitRing.visible = !!BL.done;
+  if (!host) { if (BL.gom) { BL.gom.userData.brain.rotation.y += dt; BL.gom.userData.sh.visible = (BL.gpyl ?? 3) > 0; } if (BL.gbb && BL.gbbT) { const p = BL.gbb.position, t = BL.gbbT; p.x += (t[0] - p.x) * Math.min(1, dt * 10); p.z += (t[1] - p.z) * Math.min(1, dt * 10); p.y = 0.35 + Math.sin(time * 2) * 0.1; BL.gbb.rotation.y = t[2]; BL.gbb.userData.brain.scale.set(1.05 + Math.sin(time * 5) * 0.05, 0.8, 1.15); } return; }
+  BL.pyl = BL.parts.filter(z => !z.dead).length; const om = BL.om; BL.exitRing.visible = !!BL.done; if (BL.exitBeam) BL.exitBeam.visible = !!BL.done;
   for (const z of BL.parts) if (!z.dead) { z.vx = z.vz = 0; z.pm2.userData.orb.position.y = 1.5 + Math.sin(time * 3 + z.x) * 0.08; if (om && !om.dead && SYS_RAND() < dt * 3) zap(z.x, 1.5, z.z, om.x, om.z, 0x7dff9a, 0.08, 2); }
   if (om && !om.dead) { om.vx = om.vz = 0; const u = om.pm2.userData; u.brain.rotation.y += dt * (BL.pyl ? 0.6 : 2); u.brain.scale.setScalar(1 + Math.sin(time * 4) * 0.04); u.sh.visible = BL.pyl > 0; BL.omHp = om.hp / om.maxHp;
     const tg = nearestPlayer(om.x, om.z), d = tg === NOBODY ? 99 : Math.hypot(tg.x - om.x, tg.z - om.z), K = 1 + 0.04 * level, rage = BL.pyl === 0;
     if (d < 16) { om.cd -= dt; om.cd2 -= dt;
       if (om.cd <= 0) { om.cd = rage ? 2.4 : 3.6; const a0 = Math.atan2(tg.x - om.x, tg.z - om.z), n = rage ? 3 : 1; for (let q = 0; q < n; q++) { const a = a0 + (q - (n - 1) / 2) * 0.5; bossTele('line', om.x, om.z, a, 0.55, 12, 1.0, () => { zap(om.x, 1.5, om.z, om.x + Math.sin(a) * 12, om.z + Math.cos(a) * 12, 0xff8ab8, 0.3, 0.8); bossLine(om.x, om.z, a, 0.55, 12, 20 * K, 1.8); }); } tone({ type: 'sawtooth', f: 300, f2: 900, t: 0.4, v: 0.06 }); }
       if (om.cd2 <= 0) { om.cd2 = rage ? 7 : 10; for (let q = 0; q < (rage ? 3 : 2); q++) { const a = RND() * 6.28, z = spawnZombie('alien', om.x + Math.cos(a) * 2, om.z + Math.sin(a) * 2); if (z) { z.hoarde = false; puff(z.x, 0.4, z.z, 0x7dff9a); } } } } }
-  setHidden('bossBar', !om || om.dead); if (om && !om.dead) { $('bossFill').style.width = (BL.pyl ? 100 : Math.max(0, om.hp / om.maxHp) * 100).toFixed(1) + '%'; $('bossFill').style.background = BL.pyl ? 'linear-gradient(90deg,#3a8fd8,#7fd8ff)' : 'linear-gradient(90deg,#c0392b,#ff6b3d)'; }
-  setText('bonusN', BL.done ? 'Exit open!' : BL.pyl ? 'Destroy the pylons ' + (3 - BL.pyl) + '/3' : 'Destroy the Overmind');
-  if ((BL.netT = (BL.netT || 0) - dt) <= 0 && netRole === 'host') { BL.netT = 0.5; netSend({ t: 'sh', p: BL.pyl, d: BL.done ? 1 : 0, h: +BL.omHp.toFixed(3) }); } }
+  const bb = BL.bb && !BL.bb.dead ? BL.bb : null; if (bb) { bigBrainAI(bb, dt); if (!inBonus) return; }
+  setHidden('bossBar', !bb && (!om || om.dead)); if (bb) { $('bossFill').style.width = (Math.max(0, bb.hp / bb.maxHp) * 100).toFixed(1) + '%'; $('bossFill').style.background = 'linear-gradient(90deg,#b0306a,#ff8ab8)'; } else if (om && !om.dead) { $('bossFill').style.width = (BL.pyl ? 100 : Math.max(0, om.hp / om.maxHp) * 100).toFixed(1) + '%'; $('bossFill').style.background = BL.pyl ? 'linear-gradient(90deg,#3a8fd8,#7fd8ff)' : 'linear-gradient(90deg,#c0392b,#ff6b3d)'; }
+  setText('bonusN', BL.done ? 'Exit open!' : bb ? 'Defeat the Big Brain' : BL.bbStage ? 'Something is coming...' : BL.pyl ? 'Destroy the pylons ' + (3 - BL.pyl) + '/3' : 'Destroy the Overmind');
+  if ((BL.netT = (BL.netT || 0) - dt) <= 0 && netRole === 'host') { BL.netT = bb ? 0.1 : 0.5; netSend({ t: 'sh', p: BL.pyl, d: BL.done ? 1 : 0, h: +BL.omHp.toFixed(3), s: BL.bbStage || 0, b: bb ? [+bb.x.toFixed(2), +bb.z.toFixed(2), +bb.face.toFixed(2), +(bb.hp / bb.maxHp).toFixed(3)] : null }); } }
 function shipPartDown(z) { if (!BL || !BL.ship) return; burst(z.x, 1, z.z, SHM.orb, 24, 5); SFX.boom(); shake = Math.max(shake, 0.4);
   if (z.ship === 'pylon') { const left = BL.parts.filter(q => !q.dead && q !== z).length; banner(left ? 'Pylon down' : 'THE SHIELD IS DOWN', left ? left + ' left' : 'Destroy the Overmind!', 2.4); return; }
-  BL.done = true; BL.exitRing.visible = true; AL.dead = true; for (const q of zombies) if (!q.dead && !q.ship) killZombie(q, 'boom'); shake = 1; SFX.hoardeWin(); banner('THE OVERMIND IS DEAD', 'The mothership powers down. Get to the exit!', 4);
+  if (z.ship === 'core' && !BL.bbStage) { bigBrainEmerge(z); return; } if (z.ship === 'bb') { BL.bb = null; burst(z.x, 1.8, z.z, SHM.brain, 30, 6); }
+  BL.done = true; BL.exitRing.visible = true; AL.dead = true; for (const q of zombies) if (!q.dead && !q.ship) killZombie(q, 'boom'); shake = 1; SFX.hoardeWin(); banner('THE BIG BRAIN IS DEAD', 'The mothership powers down. Get to the exit!', 4);
   const give = () => { const v = Math.round((500 + 30 * level) * lootK()); scrap += v; showLoot('gem', 'Alien treasure +' + v, 'No more saucers will come', '#7dff9a'); attGive(); }; give(); for (const G of liveGuests()) asGuestFull(G, give); dropGear(z.x, z.z, 2.8); setTimeout(() => dropGear(z.x, z.z, 2.8), 300); alienSync(); }
-function shipGuestRecv(m) { if (!BL || !BL.ship) return; BL.gpyl = m.p; BL.done = !!m.d; BL.omHp = m.h; if (BL.exitRing) BL.exitRing.visible = BL.done; setHidden('bossBar', BL.done); $('bossFill').style.width = (m.p ? 100 : m.h * 100).toFixed(1) + '%'; $('bossFill').style.background = m.p ? 'linear-gradient(90deg,#3a8fd8,#7fd8ff)' : 'linear-gradient(90deg,#c0392b,#ff6b3d)'; setText('bonusN', BL.done ? 'Exit open!' : m.p ? 'Destroy the pylons ' + (3 - m.p) + '/3' : 'Destroy the Overmind'); }
+function shipGuestRecv(m) { if (!BL || !BL.ship) return; BL.gpyl = m.p; BL.done = !!m.d; BL.omHp = m.h; if (BL.exitRing) BL.exitRing.visible = BL.done; if (BL.exitBeam) BL.exitBeam.visible = BL.done; setHidden('bossBar', BL.done || (m.s === 1));
+  if (m.s && BL.gom) BL.gom.visible = false; if (m.b) { if (!BL.gbb) { BL.gbb = bigBrainMesh(); BL.gbb.position.set(m.b[0], 0.35, m.b[1]); BL.group.add(BL.gbb); } BL.gbbT = m.b; } else if (BL.gbb) { burst(BL.gbb.position.x, 1.8, BL.gbb.position.z, SHM.brain, 30, 6); BL.group.remove(BL.gbb); BL.gbb = null; }
+  $('bossFill').style.width = (m.b ? m.b[3] * 100 : m.p ? 100 : m.h * 100).toFixed(1) + '%'; $('bossFill').style.background = m.b ? 'linear-gradient(90deg,#b0306a,#ff8ab8)' : m.p ? 'linear-gradient(90deg,#3a8fd8,#7fd8ff)' : 'linear-gradient(90deg,#c0392b,#ff6b3d)'; setText('bonusN', BL.done ? 'Exit open!' : m.b ? 'Defeat the Big Brain' : m.s ? 'Something is coming...' : m.p ? 'Destroy the pylons ' + (3 - m.p) + '/3' : 'Destroy the Overmind'); }
 function shipInteract(consider) { if (inBonus || AL.st !== 4 || AL.dead || !AL.ms) return; consider(AL.x, AL.z + 7.4, { label: 'Board the mothership', act: shipTryEnter }); }
 function shipTryEnter() { if (inBonus || AL.dead) return; const tell = s => { if (guestCtx) { try { guestCtx.conn.send({ t: 'fl', x: +P.x.toFixed(2), z: +P.z.toFixed(2), s, c: '#7dff9a' }); } catch (e) { } } else tip(s); };
   if (hoardeOn || (boss && !boss.dead)) { tell('Not while the horde is attacking'); return; } const ex = AL.x, ez = AL.z + 7.4, hx = guestCtx ? labyHostXZ[0] : P.x, hz = guestCtx ? labyHostXZ[1] : P.z;
@@ -7039,7 +7211,7 @@ const coopK = () => { const n = 1 + (netRole === 'host' ? coopCount() : 0); retu
 function addSite(kind, x, z, extra) { const st = Object.assign({ kind, x, z, done: new Set() }, extra || {}); sites.push(st); return st; }
 function siteDone(st) { const inf = SITE_INFO[st.kind]; return inf.team ? st.done.size > 0 : st.done.has(playerKey()); }
 function siteInteract(consider) {
-  ronInteract(consider);
+  ronInteract(consider); alInteract(consider);
   for (const st of sites) { if (Math.abs(st.x - P.x) + Math.abs(st.z - P.z) > 3) continue;
     if (st.kind === 'petrol' && st.fueled && !st.blown && !decoy) consider(st.x, st.z + 0.3, { label: 'Rig to blow', act: () => rigStation(st) });
     if (st.kind === 'mill' && st.bread > 0) consider(st.x, st.z + 0.2, { label: 'Collect bread (' + st.bread + ')', act: () => { const n = st.bread; st.bread = 0; bread += n; SFX.coin(); breadTip(); showLoot('bread', '+' + n + ' bread', 'Throw it near raiders to win them over. Traders swap it for gear.', '#f1c27d'); if (netRole === 'host') netActNow(); } });
@@ -9265,6 +9437,7 @@ function updateFx(dt) {
     const sx = b.vx * dt, sz = b.vz * dt, sl = sx * sx + sz * sz || 1;
     if (!b.dead) for (const z of zombies) { if (z.dead || (b.hits && b.hits.has(z))) continue; const u = Math.max(0, Math.min(1, ((z.x - b.x + sx) * sx + (z.z - b.z + sz) * sz) / sl)), dx = z.x - (b.x - sx + sx * u), dz = z.z - (b.z - sz + sz * u); if (dx * dx + dz * dz < (0.22 + (z.r || 0.26)) ** 2) { hitZombie(z, b.dmg || 30, b.vx / 20, b.vz / 20, b.pl === false ? 'auto' : 'gun'); if (z.dead && b.pl !== false && b.own !== undefined && !b.volley) rangedKill(b.own); if (b.pierce > 0) { b.pierce--; b.hits.add(z); } else { b.dead = true; break; } } }
     if (!b.dead && !b.foe) for (const n of npcs) { if (n.dead || !n.hostile || n.hero || (b.hits && b.hits.has(n))) continue; const u = Math.max(0, Math.min(1, ((n.x - b.x + sx) * sx + (n.z - b.z + sz) * sz) / sl)), dx = n.x - (b.x - sx + sx * u), dz = n.z - (b.z - sz + sz * u); if (dx * dx + dz * dz < (n.orc ? 0.5 : 0.36)) { hitNpc(n, b.dmg || 30, b.vx / 60, b.vz / 60, true); if (b.pierce > 0) { b.pierce--; b.hits.add(n); } else { b.dead = true; break; } } }
+    if (!b.dead && !b.foe && AL.st && (ALX.scouts.length || ALX.probes.length)) { const o = alBulletHit(b.x, b.z, sx, sz, sl); if (o) { alHurt(o, b.dmg || 30); b.dead = true; } }
     if (!b.dead && !b.foe) for (const nt of nests) { if (nt.dead) continue; if (Math.hypot(nt.x - b.x, nt.z - b.z) < 1.25) { hitNest(nt, (b.dmg || 30) * 0.12); b.dead = true; break; } }
     const i = tt(b.x), j = tt(b.z); if (inb(i, j) && grid[idx(i, j)] === BARREL) { lightFuse(idx(i, j), 0.15); b.dead = true; }
     if (!b.dead && !b.foe && WTOWER && WTOWER.hp > 0 && !inBonus && Math.abs(b.x - WTOWER.x) < 0.6 && Math.abs(b.z - WTOWER.z) < 0.6) { b.dead = true; if (gate('wtbul', 350)) wtHit(); }
