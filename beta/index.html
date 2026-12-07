@@ -668,7 +668,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.53</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.54</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -1074,8 +1074,8 @@ function tip(text, key) { if (TIP_SAY.test(text) && phase === 'live' && gate('ti
   if (/scrap/i.test(text) && !key) { const sp = $('scrap').closest('.pill'); if (sp) { sp.classList.remove('nope'); void sp.offsetWidth; sp.classList.add('nope'); } }
 }
 let bannerTimer = 0, overGuest = false, bossSpawning = false, crysBoom = null; /* overGuest (v1.32): a guest's game over, kept after the host's connection closes */
-const BANNER_OK = /^(Strange lights|Your base was scanned|A crop circle|It crashed in one piece|Something small crashed|Mini saucer drone|THE TUBE SHATTERS|THE BIG BRAIN|The Big Brain|Raider Ron|Ron's crew|Compiler unlocked|Workshop unlocked|Peace bell unlocked|A hole opened up|Airdrop incoming|A wandering trader|Here they come|Knocked out|Cavern destroyed|Night one|DEV|Aliens!|Connection lost|The Orc King|WAAAGH|The orcs retreat|Orc raid|Rogue orcs|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Something big stirs below|Dark (Warren|Anubis|Pat|Murray|Wendy)|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Protect your crystal|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|.* is enraged|The shield is back|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|Something cold waits|Something huge|A MOTHERSHIP|THE MOTHERSHIP HAS LANDED|The mothership is coming down|A rocket was shot down|A strange purple saucer|ABDUCTED|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Knocked out|The land has shifted|Labyrinth|The Crypt|Pyramid tomb|Old mine shaft|The mothership|The crypt is open|Signal sent|Shark!|THE CRYSTAL SHATTERED)/;
-const BANNER_SUB = /^(Strange lights|Your base was scanned|A crop circle|It crashed in one piece|Something small crashed|Mini saucer drone|THE TUBE SHATTERS|THE BIG BRAIN|The Big Brain|Raider Ron|Ron's crew|Compiler unlocked|Workshop unlocked|Peace bell unlocked|A hole opened up|Airdrop incoming|A wandering trader|Here they come|Knocked out|Cavern destroyed|Night one|DEV|Aliens!|Connection lost|The Orc King|WAAAGH|The orcs retreat|Orc raid|Rogue orcs|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Something big stirs below|Dark (Warren|Anubis|Pat|Murray|Wendy)|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|Horde in|The host left|Protect your crystal|Safari|Stealth|All quiet|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|THE MOTHERSHIP HAS LANDED|A strange purple saucer|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Labyrinth|The Crypt|Pyramid tomb|The mothership|The crypt is open|Signal sent|A rocket was shot down|A MOTHERSHIP)/;
+const BANNER_OK = /^(A FIRE SPIRIT|The Fire Spirit|THE VOLCANO IS ERUPTING|The volcano rumbles|A lava flow|The lava|Your moat cooled|Your defences stopped|The eruption is over|Strange lights|Your base was scanned|A crop circle|It crashed in one piece|Something small crashed|Mini saucer drone|THE TUBE SHATTERS|THE BIG BRAIN|The Big Brain|Raider Ron|Ron's crew|Compiler unlocked|Workshop unlocked|Peace bell unlocked|A hole opened up|Airdrop incoming|A wandering trader|Here they come|Knocked out|Cavern destroyed|Night one|DEV|Aliens!|Connection lost|The Orc King|WAAAGH|The orcs retreat|Orc raid|Rogue orcs|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Something big stirs below|Dark (Warren|Anubis|Pat|Murray|Wendy)|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Protect your crystal|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|.* is enraged|The shield is back|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|Something cold waits|Something huge|A MOTHERSHIP|THE MOTHERSHIP HAS LANDED|The mothership is coming down|A rocket was shot down|A strange purple saucer|ABDUCTED|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Knocked out|The land has shifted|Labyrinth|The Crypt|Pyramid tomb|Old mine shaft|The mothership|The crypt is open|Signal sent|Shark!|THE CRYSTAL SHATTERED)/;
+const BANNER_SUB = /^(A FIRE SPIRIT|The Fire Spirit|THE VOLCANO IS ERUPTING|The volcano rumbles|A lava flow|The lava|Your moat cooled|Your defences stopped|Strange lights|Your base was scanned|A crop circle|It crashed in one piece|Something small crashed|Mini saucer drone|THE TUBE SHATTERS|THE BIG BRAIN|The Big Brain|Raider Ron|Ron's crew|Compiler unlocked|Workshop unlocked|Peace bell unlocked|A hole opened up|Airdrop incoming|A wandering trader|Here they come|Knocked out|Cavern destroyed|Night one|DEV|Aliens!|Connection lost|The Orc King|WAAAGH|The orcs retreat|Orc raid|Rogue orcs|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Something big stirs below|Dark (Warren|Anubis|Pat|Murray|Wendy)|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|Horde in|The host left|Protect your crystal|Safari|Stealth|All quiet|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|THE MOTHERSHIP HAS LANDED|A strange purple saucer|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Labyrinth|The Crypt|Pyramid tomb|The mothership|The crypt is open|Signal sent|A rocket was shot down|A MOTHERSHIP)/;
 const BANNER_MINE = /^(Night one|Connection lost|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|YOU ARE DEATH|ABDUCTED|You came back|The Grim Scythe|25 orc souls|Knocked out|Level \d|DEV)/;
 function banner(text, sub, len) { if (crysBoom && text !== 'THE CRYSTAL SHATTERED') return; if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; if (netRole === 'host' && !guestCtx && !BANNER_MINE.test(text)) netSend({ t: 'bn', a: [text, sub || '', len || 0] }); const hs = BANNER_SUB.test(text), sb = hs ? (sub || '') : '', du = Math.min(hs && sub ? 3.6 : 2.2, len || 1.4);
   if (text === 'THE CRYSTAL SHATTERED') { bannerQ = []; bannerShow(text, sb, du); return; }
@@ -3149,7 +3149,8 @@ function levelUp() {
   banner('Level ' + level, '+1 upgrade point · more walls and pits allowed', 3.2); if (level === 3 && netRole !== 'guest' && ((counts[WALL] || 0) < 5 || (counts[PIT] || 0) < 2)) later(() => coach('thinbase', 'Your base is thin', 'Zombies get tougher every level. Build more walls and pits first', 'scrap', true), 3500); if (level % 7 === 0 && netRole !== 'guest') later(swapBiome, 4000);
   if (level >= 15 && orcR < 0 && netRole !== 'guest') later(orcArrive, level % 7 === 0 ? 9000 : 4500);
   if (level >= 8 && netRole !== 'guest' && !laby && !labyUsed && RND() < 0.1) later(() => labySpawn(), 6500);
-  if (level === 16 && netRole !== 'guest' && volcState.r < 0 && RND() < 0.5) later(volcanoArrive, 7500);
+  if (level >= 18 && netRole !== 'guest' && volcState.r < 0) later(volcanoArrive, 7500); /* v1.54 the volcano always comes at 18 */
+  if (volcState.r >= 0 && netRole !== 'guest') { if (!volcState.n) volcState.n = level + 1; else if (level >= volcState.n) { volcState.n = level + 3; later(() => volcErupt(false), 9000); } }
   if (level >= 22 && netRole !== 'guest' && !AL.st) later(alienStart, 6000);
   if (level >= 10 && netRole !== 'guest' && ronState.st === 0) later(ronArrive, level % 7 === 0 ? 9500 : 5500);
   if (level === 3) setTimeout(() => tip('Runners now join the horde.'), 3400);
@@ -3528,6 +3529,7 @@ function spawnZombie(kind, px, pz) {
   if (ZNEW[kind] && !seenZ.has(kind) && phase === 'live' && !attract && !loadingSave && netRole !== 'guest' && !inBonus) { seenZ.add(kind); later(() => toastAll('bone', ZNEW[kind][0], ZNEW[kind][1], '#ff8a7a', 3.5), 600); }
   z.g.position.set(z.x, 0, z.z); z.hp0 = z.hp; zombies.push(z); if (devNoZ && !z.boss && !bossSpawning && !inBonus && !z.ship) { z.dead = true; scene.remove(z.g); return z; } if (RND() < 0.1) z.sentryHunt = true;
   if (hoardeOn && !inBonus && kind !== 'alien' && !z.boss && !bossSpawning && AL.st >= 2 && RND() < probeShare()) probeZombie(z);
+  if (hoardeOn && !inBonus && kind !== 'alien' && !z.boss && !bossSpawning && !z.probed && volcState.m && RND() < magmaShare()) magmaZombie(z);
   if (kind === 'runner') tip('Runners! Fast but fragile.', 'runner');
   if (kind === 'brute') tip('Brute! It smashes walls.', 'brute');
   return z;
@@ -3565,7 +3567,7 @@ function endHoarde() {
 function killZombie(z, how) {
   if (z.dead) return; if (z.gold && !GOLD_SRC.has(how || 'scythe')) { z.hp = Math.max(1, z.hp); return; } z.dead = true; scene.remove(z.g); kills++; if (teslaOn) killTimes.push(time);
   if (z.ship) shipPartDown(z); if (z.kind === 'boomer' && how !== 'sink' && how !== 'pit') zBoom(z); if ((z.probed || z.kind === 'alien') && phase === 'live') { scrap += 3; if (z.kind === 'alien') burst(z.x, 0.6, z.z, ALM.probe, 8, 3); }
-  if (z.boss) bossDown(z); if (z.gold) goldDrop(z); if (z.anti) labyBossDown(z); if (z.ron) ronBossDown(z);
+  if (z.boss) bossDown(z); if (z.gold) goldDrop(z); if (z.anti) labyBossDown(z); if (z.ron) ronBossDown(z); if (z.magma && netRole !== 'guest') emberAt(z.x, z.z, 1.1, 4.5); if (z.spirit) spiritDown(z); if (z.golem) golemDown(z);
   if (z.hoarde && hoardeOn) { hoardeLeft--; if (hoardeLeft <= 0 && toSpawn === 0) endHoarde(); }
   if (how === 'sink') { burst(z.x, 0.05, z.z, mat.qsand, 6, 1.2); return; }
   const melee = how === 'scythe' || how === 'spin' || how === 'roll'; if (how === 'pit') cnt.pit++; else if (melee) cnt.melee++;
@@ -3575,24 +3577,24 @@ function killZombie(z, how) {
   if (how === 'pit') burst(z.x, 0.1, z.z, mat.zomb, 5, 1.5); else { burst(z.x, 0.5, z.z, z.gun || z.ron ? NPCM.dark : mat.zomb, 9); snd(z.x, z.z, () => SFX.kill()); if (!z.gun && RND() < (hoardeOn ? 0.012 : 0.03)) dropBone(z.x, z.z); }
   snd(z.x, z.z, () => SFX.coin());
 }
-const kbK = z => z.boss || z.gold || z.anti || z.ron || z.bb ? 0 : z.kind === 'brute' ? 0.4 : z.kind === 'jumper' ? 0.8 : z.kind === 'runner' ? 1.3 : 1;
+const kbK = z => z.boss || z.gold || z.anti || z.ron || z.bb || z.spirit || z.golem ? 0 : z.kind === 'brute' ? 0.4 : z.kind === 'jumper' ? 0.8 : z.kind === 'runner' ? 1.3 : 1;
 const GOLD_SRC = new Set(['scythe', 'spin', 'roll', 'swing', 'gun', 'ram']);
 const dazeK = z => (z.dazeT || 0) > time ? 1.25 : 1; // zombies that just landed from a jump pad take 25% more trap damage
 function hitZombie(z, dmg, nx, nz, how) {
   if (z.pm) { if (netRole !== 'guest' && foeNpc(z)) hitNpc(z, dmg, nx * 0.5, nz * 0.5, how === 'fire' || how === 'boom' ? how : true); return; } /* v1.42: an NPC passed in by a hero, pet, turret or power */
   if (z.abd) return;
-  if ((z.boss || z.ron || z.bb) && how === 'spin') { if (time < (z.spinT || 0)) return; z.spinT = time + 0.25; } /* v1.32: copter/spin hit a boss every frame (dead in ~0.6 s) */
+  if ((z.boss || z.ron || z.bb || z.spirit || z.golem) && how === 'spin') { if (time < (z.spinT || 0)) return; z.spinT = time + 0.25; } /* v1.32: copter/spin hit a boss every frame (dead in ~0.6 s) */
   if (z.gold && !GOLD_SRC.has(how || 'scythe')) return;
   if (lights.length && dazzled(z)) dmg *= 1.25;
   if (how === 'spike' || how === 'trap' || how === 'zap') dmg *= dazeK(z);
-  if (z.boss && z.maxHp) dmg = Math.min(dmg * 0.6, z.maxHp * 0.03); if (z.anti || z.ron || z.bb) dmg = Math.min(dmg, z.maxHp * 0.035);
+  if (z.boss && z.maxHp) dmg = Math.min(dmg * 0.6, z.maxHp * 0.03); if (z.anti || z.ron || z.bb || z.spirit || z.golem) dmg = Math.min(dmg, z.maxHp * 0.035);
   if (z.shieldHp > 0 && bossShieldHit(z, dmg)) return;
   if (z.ship) { if (z.omind && BL && BL.pyl > 0) { if (gate('omsh', 300)) { floater(z.x, z.z, 'Shielded! Destroy the pylons', '#7fd8ff'); snd(z.x, z.z, () => tone({ type: 'sine', f: 900, f2: 1200, t: 0.08, v: 0.05 })); } return; } dmg = Math.min(dmg, z.maxHp * 0.04); }
-  if ((z.boss || z.anti || z.ship || z.ron || z.bb) && dmg > 0) { z.dmgAcc = (z.dmgAcc || 0) + dmg; if ((z.dmgT || 0) < time) { z.dmgT = time + 0.22; floater(z.x + (SYS_RAND() - 0.5) * 0.8, z.z, String(Math.round(z.dmgAcc)), z.dmgAcc > 120 ? '#ffd166' : '#ffffff'); z.dmgAcc = 0; } }
+  if ((z.boss || z.anti || z.ship || z.ron || z.bb || z.spirit || z.golem) && dmg > 0) { z.dmgAcc = (z.dmgAcc || 0) + dmg; if ((z.dmgT || 0) < time) { z.dmgT = time + 0.22; floater(z.x + (SYS_RAND() - 0.5) * 0.8, z.z, String(Math.round(z.dmgAcc)), z.dmgAcc > 120 ? '#ffd166' : '#ffffff'); z.dmgAcc = 0; } }
   if (z.dead) return;
   z.hp -= dmg; z.flash = 0.08; z.climb = 0; if (how !== 'boom' && how !== 'fire') snd(z.x, z.z, () => SFX.hit()); z.body.material = mat.white; if (harvestT > 0 && (!how || how === 'scythe' || how === 'spin' || how === 'roll') && !(cbG && !guestCtx)) { P.hp = Math.min(100, P.hp + Math.min(6, dmg * 0.08)); if (!guestCtx && gate('hvfx', 160)) { burst(P.x, 0.9, P.z, mat.leaf, 3, 1.5); snd(z.x, z.z, () => tone({ type: 'sine', f: semi(1047, PENTA[(SYS_RAND() * 5) | 0] || 0), t: 0.07, v: 0.03 })); } } { const kb = 6 * kbK(z); z.vx += nx * kb; z.vz += nz * kb; } if (how !== 'fire') shake = Math.max(shake, 0.12);
   if (z.hp <= 0) killZombie(z, how || 'scythe');
-  else if ((!how || how === 'scythe' || how === 'roll' || how === 'ram') && (z.cut || 0) < 2 && !z.gold && !z.anti && !z.boss && !z.gun && !z.ron && !z.ship) {
+  else if ((!how || how === 'scythe' || how === 'roll' || how === 'ram') && (z.cut || 0) < 2 && !z.gold && !z.anti && !z.boss && !z.gun && !z.ron && !z.ship && !z.spirit && !z.golem) {
     z.cut = (z.cut || 0) + 1; z.speed *= 0.55; z.dmg *= 0.75; z.inner.scale.set(1, 1 - 0.27 * z.cut, 1); z.inner.rotation.x += 0.3; z.inner.position.y = -0.12 * z.cut;
     for (let q = 0; q < 2; q++) { const lx = z.x + (RND() - 0.5) * 0.4, lz = z.z + (RND() - 0.5) * 0.4; limbAdd(lx, lz, RND() * 3, RND() * 3, z.baseMat && z.baseMat.color); }
     burst(z.x, 0.3, z.z, z.baseMat, 5, 2);
@@ -3764,7 +3766,7 @@ function doSwing() {
   if (ALX.probes.length) alSwing(sR, sD, sC);
   for (const z of zombies) {
     if (z.dead || (!inBonus && !z.fly && !z.climb && solid(tt(z.x), tt(z.z), false))) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz);
-    if (d < sR && (d < 0.6 || (dx * P.ax + dz * P.az) / d > sC) && (!inBonus || d < 0.6 || losClear(P.x, P.z, z.x, z.z))) { hitZombie(z, sD, dx / (d || 1), dz / (d || 1)); swHit++; if (z.dead) { swKill++; burst(z.x + P.ax * 0.5, 0.45, z.z + P.az * 0.5, z.baseMat, 5, 4); } else z.tilt = 0.45; }
+    if (d < sR && (d < 0.6 || (dx * P.ax + dz * P.az) / d > sC) && (!inBonus || d < 0.6 || losClear(P.x, P.z, z.x, z.z))) { hitZombie(z, sD, dx / (d || 1), dz / (d || 1)); if (fireScy && !z.dead && !z.boss && !z.golem && !z.spirit) z.burn = Math.max(z.burn || 0, 2.5); swHit++; if (z.dead) { swKill++; burst(z.x + P.ax * 0.5, 0.45, z.z + P.az * 0.5, z.baseMat, 5, 4); } else z.tilt = 0.45; }
   }
   if (!guestCtx) swingJuice(swHit, swKill);
   if (reaperT > 0) reaperBeam(sR, sD);
@@ -3799,13 +3801,14 @@ function doSwing() {
       if (o.userData.hp <= 0) { removeTile(n); computeFlow(); }
     } else if (g === TREE || g === CACTUS || g === CHEST || g === CRATE || g === ORE) {
       const o = tileObj[n]; if (!o) continue; o.userData.hp = (o.userData.hp || 1) - 1; const x = tc(i), z = tc(j);
-      const hitGain = g === TREE ? 2 : g === CHEST ? 3 : g === ORE ? 4 : g === CACTUS ? 2 : 0;
+      const hitGain = g === TREE ? 2 : g === CHEST ? 3 : g === ORE ? (o.userData.obs ? 7 : 4) : g === CACTUS ? 2 : 0;
       if (hitGain) { scrap += hitGain; floater(x, z, '+' + hitGain); SFX.coin(); }
       burst(x, 0.5, z, g === TREE ? mat.leaf : g === CACTUS ? mat.cactus : g === ORE ? mat.gem : g === CHEST ? mat.sandMound : mat.crate, 5, 2); SFX.clank(); wobble(o);
       if (o.userData.hp <= 0) {
         if (g === CHEST) { scrap += 25; floater(x, z, '+25 chest!', '#ffe066'); SFX.coins(6); }
         if (g === CRATE) { const sup = o.userData.supply || o.userData.rich, v = o.userData.rich ? 40 : sup ? 30 : 15 + (RND() * 16 | 0); scrap += v; showLoot('scrap', '+' + v + ' scrap', o.userData.rich ? 'Hidden stash' : sup ? 'Supply crate' : 'Loot crate'); SFX.coins(4); if (RND() < (o.userData.rich ? 0.7 : sup ? 0.45 : 0.15)) setTimeout(() => dropGear(x, z, sup ? 1 : 0), 300); if (o.userData.supply) heli.crate = -1; cnt.crates++; }
         if (g === CHEST && RND() < 0.18) setTimeout(() => dropGear(x, z, 0.5), 300);
+        if (g === ORE && o.userData.obs) { const v = Math.round((25 + level) * lootK()); scrap += v; floater(x, z + 0.4, '+' + v + ' obsidian', '#c8a0ff'); burst(x, 0.6, z, OBS_M, 12, 3); if (RND() < 0.25) setTimeout(() => dropGear(x, z, 1), 300); }
         if (g === ORE) { const before = charge; charge += 15; if (levelCd > 0) charge = Math.min(charge, need(level)); floater(x, z, 'Crystal +' + Math.round(charge - before), '#8fe3f8'); burst(x, 0.6, z, mat.gem, 10, 3); }
         removeTile(n); computeFlow();
       } else o.scale.setScalar(0.85 + 0.15 * RND());
@@ -4162,7 +4165,7 @@ function newGame(opts) {
   if (netRole === 'guest' && !(opts && opts.seed !== undefined)) leaveRoom();
   clearBoard(); resetExtras();
   for (const rg of scareRings.values()) scene.remove(rg); scareRings.clear(); for (const cs of scareCrows.values()) cs.forEach(c => scene.remove(c.m)); scareCrows.clear();
-  const fromSave = opts && opts.seed !== undefined; worldSeed = fromSave ? opts.seed : (RND() * 1e9) | 0; swaps = []; genVer = fromSave ? opts.gv || 1 : 11; lavaReset(); alienReset(); angelReset(); pyrReset(); bossReset(); att = { mag: 0, barrel: 0, optic: 0, inn: 0, gl: 0 }; magN = -1; relT = 0; wallGuard = false; seenZ = new Set(); overGuest = false; profK0 = -1; burning = []; worldBitsReset(); gearMem.clear(); volcState = { r: -1, rp: 0 }; deathQ = 0; deathK = 0; reaperBandT = 120;
+  const fromSave = opts && opts.seed !== undefined; worldSeed = fromSave ? opts.seed : (RND() * 1e9) | 0; swaps = []; genVer = fromSave ? opts.gv || 1 : 11; lavaReset(); volcEventReset(); lavaWalk = fireScy = fireCharm = false; alienReset(); angelReset(); pyrReset(); bossReset(); att = { mag: 0, barrel: 0, optic: 0, inn: 0, gl: 0 }; magN = -1; relT = 0; wallGuard = false; seenZ = new Set(); overGuest = false; profK0 = -1; burning = []; worldBitsReset(); gearMem.clear(); volcState = { r: -1, rp: 0 }; deathQ = 0; deathK = 0; reaperBandT = 120;
   const sides = seeded(worldSeed + 7, () => [0, 1, 2, 3].rshuf().slice(0, 2));
   spawnTiles = [];
   for (const s of sides) {
@@ -4453,7 +4456,7 @@ function hostTick(dt) {
   if (!gs.length || phase === 'menu' || attract) return;
   if ((net.sendT -= dt) <= 0) {
     net.sendT = 0.066;
-    const zs = []; for (const z of zombies) if (!z.dead && !z.anti && !z.abd && !z.gun && !z.ron && !z.bb) zs.push(z.id, Math.max(0, ZK.indexOf(z.kind)) + 10 * (z.cut || 0), Math.round(z.x * 50) / 50, Math.round(z.z * 50) / 50, Math.round(z.face * 20) / 20, (z.flash > 0 ? 1 : 0) | (z.inPit || z.under ? 2 : 0) | (z.gold ? 4 : 0) | (Math.max(0, Math.min(20, Math.round(zPct(z) * 20))) << 3) | (z.burn > 0 ? 256 : 0) | ((z.swim || z.wade) && isWater(tt(z.x), tt(z.z)) ? 512 : 0) | (z.probed ? 1024 : 0) | (z.ghost ? 2048 : 0) | (z.boss ? 4096 : 0) | (z.shieldHp > 0 ? 8192 : 0) | (z.ship ? 16384 : 0));
+    const zs = []; for (const z of zombies) if (!z.dead && !z.anti && !z.abd && !z.gun && !z.ron && !z.bb) zs.push(z.id, Math.max(0, ZK.indexOf(z.kind)) + 10 * (z.cut || 0), Math.round(z.x * 50) / 50, Math.round(z.z * 50) / 50, Math.round(z.face * 20) / 20, (z.flash > 0 ? 1 : 0) | (z.inPit || z.under ? 2 : 0) | (z.gold ? 4 : 0) | (Math.max(0, Math.min(20, Math.round(zPct(z) * 20))) << 3) | (z.burn > 0 ? 256 : 0) | ((z.swim || z.wade) && isWater(tt(z.x), tt(z.z)) ? 512 : 0) | (z.probed ? 1024 : 0) | (z.ghost ? 2048 : 0) | (z.boss ? 4096 : 0) | (z.shieldHp > 0 ? 8192 : 0) | (z.ship ? 16384 : 0) | (z.magma ? 32768 : 0) | (z.spirit ? 65536 : 0) | (z.golem ? 131072 : 0));
     const r2 = v => Math.round(v * 50) / 50, pl = [[0, r2(P.x), r2(P.z), Math.round(P.face * 20) / 20, P.swingT > 0 ? 1 : 0, P.dodgeT > 0 ? 1 : 0, P.spin ? 1 : 0, +(P.y || 0).toFixed(2), P.dead ? 0 : 1, gearCode(gear), pFlags(deathQ, implant)]];
     for (const G of gs) pl.push([G.slot, r2(G.x), r2(G.z), Math.round(G.face * 20) / 20, G.swingT > 0 ? 1 : 0, G.rolling ? 1 : 0, G.spin ? 1 : 0, +(G.y || 0).toFixed(2), G.hp > 0 ? 1 : 0, gearCode(G.inv && G.inv.gear), pFlags(G.inv && G.inv.deathQ, G.inv && G.inv.implant)]);
     for (const G of gs) if (G.swingT > 0) G.swingT -= 0.066;
@@ -4511,7 +4514,8 @@ function guestRecv(m) { net.lastRx = performance.now(); if (m.t === 'away') { ne
   if (m.t === 'wait') { net.waitMsg = m.s; if (!$('lobby').hidden) renderLobby(); return; }
   if (typeof m.t === 'string' && m.t.startsWith('lb') && labyGuestRecv(m)) return;
   if (m.t === 'lk') { lakeGuestRecv(m); return; }
-  if (m.t === 'vc') { volcState = m.s; reaperSetup(); return; }
+  if (m.t === 'vc') { volcState = m.s; reaperSetup(); caveLook(); return; }
+  if (volcGuestRecv(m)) return; if (lavaGuestRecv(m)) return;
   if (m.t === 'al') { alienGuestRecv(m); return; }
   if (m.t === 'gy') { angelGuestRecv(m); return; }
   if ((m.t === 'bt' || m.t === 'kb') && bossGuestRecv(m)) return;
@@ -4554,6 +4558,9 @@ function guestRecv(m) { net.lastRx = performance.now(); if (m.t === 'away') { ne
       const id = zs[q]; seen.add(id); let e = net.gz.get(id);
       if (!e) { const k = zs[q + 1] % 10, bm = ZMAT()[k] || mat.zomb, p = makePerson(bm); zParts(p, bm); zLook(p, ZK[k]); p.g.scale.setScalar(ZSC[k] || 1); p.inner.rotation.x = 0.2; addSil(p); e = { p, bm, x: zs[q + 2], z: zs[q + 3], tx: zs[q + 2], tz: zs[q + 3], f: zs[q + 4], seed: RND() * 6 }; net.gz.set(id, e); }
       e.tx = zs[q + 2]; e.tz = zs[q + 3]; e.f = zs[q + 4]; e.gold = !!(zs[q + 5] & 4); e.p.body.material = zs[q + 5] & 1 ? mat.white : e.gold ? ((time * 8 | 0) % 2 ? GOLD_Z : SILVER_Z) : e.bm; e.inPit = !!(zs[q + 5] & 2); e.hpP = ((zs[q + 5] >> 3) & 31) / 20; e.burn = zs[q + 5] & 256 ? 1 : 0; e.wet = zs[q + 5] & 512 ? 1 : 0; e.boss = !!(zs[q + 5] & 4096); e.shd = !!(zs[q + 5] & 8192); e.shipP = !!(zs[q + 5] & 16384); if (e.shipP) e.p.g.visible = false; if (zs[q + 5] & 2048 && e.bm !== GYM.ghost) { e.bm = GYM.ghost; }
+      if (zs[q + 5] & 32768 && !e.magma) { e.magma = true; e.bm = MAGMA_M; magmaLook(e.p); }
+      if (zs[q + 5] & 131072 && !e.golem) { e.golem = true; if (e.p.inner) e.p.inner.visible = false; e.p.g.add(golemMesh()); }
+      if (zs[q + 5] & 65536 && !e.spirit) { e.spirit = true; if (e.p.inner) e.p.inner.visible = false; e.p.g.add(spiritMesh()); }
       if (zs[q + 5] & 1024 && e.bm !== ALM.probe) { e.bm = ALM.probe; const ant = new THREE.Mesh(alg().probe, ALM.glow); ant.position.set(0, 0.55, 0); e.p.roll.add(ant); } e.gid = id;
       const cut = (zs[q + 1] / 10) | 0; if (cut !== (e.cut || 0)) { e.cut = cut; e.p.inner.scale.set(1, 1 - 0.27 * cut, 1); e.p.inner.position.y = -0.12 * cut; e.p.inner.rotation.x = 0.2 + 0.3 * cut; burst(e.x, 0.3, e.z, e.bm, 5, 2); }
     }
@@ -4623,9 +4630,9 @@ function hostWaitTick() { const gap = netRole === 'guest' && net.conn && phase =
   if (gap > 25000 && net.conn) { net.lastRx = performance.now(); net.hostAway = false; try { net.conn.close(); } catch (e) { } } }
 function guestStep(dt) { hostWaitTick(); updateLoot(dt);
   if (phase === 'live' && !inBonus) { try { worldBitsTick(dt); if (burning.length) burnTick(dt); } catch (e) { } }
-  if (inBonus && BL && BL.guest && !BL.safari && !BL.laby && !BL.ship && !BL.tomb) { BL.t = (BL.t || 210) - dt; setText('bonusN', fmtT(Math.max(0, Math.ceil(BL.t)))); } /* v1.33: guests had a frozen bonus timer */
-  { let gb = null; for (const e of net.gz.values()) if (e.boss) { gb = e; break; } const sb = inBonus && BL && BL.ship && BL.omHp !== undefined; if (!(inBonus && BL && (BL.laby || BL.ron))) { setHidden('bossBar', !gb && !sb); if (gb) { $('bossFill').style.width = (gb.hpP * 100).toFixed(1) + '%'; $('bossFill').style.background = gb.shd ? 'linear-gradient(90deg,#3a8fd8,#7fd8ff)' : 'linear-gradient(90deg,#c0392b,#ff6b3d)'; } } } /* v1.31 guests see the boss bar */
-  if (inBonus) mineCart(dt); ronGuestStep(dt); if (!inBonus) yardTick(dt); if (inBonus && BL && BL.laby) labyGuestTick(dt); if (inBonus && BL && BL.tomb) tombStep(dt); if (inBonus && BL && BL.ship) shipStep(dt);
+  if (inBonus && BL && BL.guest && !BL.safari && !BL.laby && !BL.ship && !BL.tomb && !BL.lavaC) { BL.t = (BL.t || 210) - dt; setText('bonusN', fmtT(Math.max(0, Math.ceil(BL.t)))); } /* v1.33: guests had a frozen bonus timer */
+  { let gb = null; for (const e of net.gz.values()) if (e.boss) { gb = e; break; } const sb = inBonus && BL && BL.ship && BL.omHp !== undefined; if (!(inBonus && BL && (BL.laby || BL.ron || BL.lavaC))) { setHidden('bossBar', !gb && !sb); if (gb) { $('bossFill').style.width = (gb.hpP * 100).toFixed(1) + '%'; $('bossFill').style.background = gb.shd ? 'linear-gradient(90deg,#3a8fd8,#7fd8ff)' : 'linear-gradient(90deg,#c0392b,#ff6b3d)'; } } } /* v1.31 guests see the boss bar */
+  if (inBonus) mineCart(dt); ronGuestStep(dt); if (inBonus && BL && BL.lavaC) lavaGuestStep(dt); if (!inBonus) yardTick(dt); if (inBonus && BL && BL.laby) labyGuestTick(dt); if (inBonus && BL && BL.tomb) tombStep(dt); if (inBonus && BL && BL.ship) shipStep(dt);
   if (mg) mgTick(dt);
   if (treeOpen) { if (feeding) { feedT -= dt; if (feedT <= 0) { feedT = 0.11; netSend({ t: 'feed', m: treeMode }); suckFx(); } } updateTreeLive(); }
   setHidden('bPlant', !(phase === 'live' && guestPlantTile()));
@@ -4810,7 +4817,7 @@ function loadGame(given) {
     if (d.wp && wOwned(d.wp)) weapon = d.wp;
     if (d.oc && castle) { Object.assign(orcState, JSON.parse(JSON.stringify(d.oc))); orcApply(); }
     ronApply();
-    labySet(d.lb || null); labyUsed = !!d.lbu; LAKE.wreckOpen = !!d.lkw; if (d.vc && regionBiome[d.vc.r] === 'volcano') volcState = { r: d.vc.r, rp: d.vc.rp ? 1 : 0 }; if (Array.isArray(d.dq)) [deathQ, deathK] = d.dq; reaperSetup(); alienLoad(d.al); implant = d.im || 0; angelLoad(d.ag); if (d.bs) bossSeen = Object.assign({}, d.bs); att = Object.assign({ mag: 0, barrel: 0, optic: 0, inn: 0, gl: 0 }, d.at || {}); gunTier = Math.max(gunTier, d.gt || 0); wtDown = !!d.wt; if ((d.sy || 1) > scy) { scy = d.sy; setBladeLook(); } (d.py || []).forEach((v, q) => { if (PYRS[q]) { PYRS[q].done = !!v; pyrApply(PYRS[q]); } }); if (!net.conn) antiOwn = Array.isArray(d.aw) ? d.aw.filter(w => ANTI_W[w]) : [];
+    labySet(d.lb || null); labyUsed = !!d.lbu; LAKE.wreckOpen = !!d.lkw; if (d.vc && regionBiome[d.vc.r] === 'volcano') volcState = { r: d.vc.r, rp: d.vc.rp ? 1 : 0, m: d.vc.m ? 1 : 0, n: d.vc.n || 0, sp: d.vc.sp || 0, cv: d.vc.cv || 0, fc: d.vc.fc || 0, ce: Array.isArray(d.vc.ce) ? d.vc.ce : null }; fireCharm = !!volcState.fc; lavaWalk = fireScy = !!volcState.cv; caveLook(); if (volcState.m && !volcState.ce && !volcState.cv) later(caveOpen, 8000); if (volcState.sp === 1) { volcState.sp = 0; later(spiritSpawn, 20000); } if (Array.isArray(d.dq)) [deathQ, deathK] = d.dq; reaperSetup(); alienLoad(d.al); implant = d.im || 0; angelLoad(d.ag); if (d.bs) bossSeen = Object.assign({}, d.bs); att = Object.assign({ mag: 0, barrel: 0, optic: 0, inn: 0, gl: 0 }, d.at || {}); gunTier = Math.max(gunTier, d.gt || 0); wtDown = !!d.wt; if ((d.sy || 1) > scy) { scy = d.sy; setBladeLook(); } (d.py || []).forEach((v, q) => { if (PYRS[q]) { PYRS[q].done = !!v; pyrApply(PYRS[q]); } }); if (!net.conn) antiOwn = Array.isArray(d.aw) ? d.aw.filter(w => ANTI_W[w]) : [];
     graceT = 8; stage = 600 - hoardeT < 240 ? 'day' : 600 - hoardeT < 420 ? 'dusk' : 'night';
     /* v1.44 also kept across Save & quit: an open gateway, the lure cool-down, a second crystal */
     if (Array.isArray(d.gw) && !gateway) { const [gi, gj, gt2, gtt] = d.gw, side = gj === 4 ? 0 : gi === N - 5 ? 1 : gj === N - 5 ? 2 : 3, g = makeGateMesh(side); g.position.set(tc(gi), 0, tc(gj)); scene.add(g); gateway = { i: gi, j: gj, x: tc(gi), z: tc(gj), type: gt2, mesh: g, t: gtt || 300 }; }
@@ -4879,7 +4886,7 @@ function updateNests(dt) {
 
 /* ---------- v0.38 gateways + bonus levels ---------- */
 let gateway = null, inBonus = false, BL = null, savedZombies = null, safGate = null, safCd = 0, safLight = null;
-const BX = 300, BJ = 20, BONUS_NAME = { ship: 'The mothership', tomb: 'Pyramid tomb', laby: 'Labyrinth', mine: 'Old mine shaft', dungeon: 'Dungeon', city: 'Abandoned city', canyon: 'Raiders canyon', swamp: 'Swamp crawl', ice: 'Ice cave', grave: 'Graveyard', train: 'Train yard', stealth: 'Stealth', safari: 'Safari', ron: "Raider Ron's house" };
+const BX = 300, BJ = 20, BONUS_NAME = { ship: 'The mothership', tomb: 'Pyramid tomb', laby: 'Labyrinth', mine: 'Old mine shaft', dungeon: 'Dungeon', city: 'Abandoned city', canyon: 'Raiders canyon', swamp: 'Swamp crawl', ice: 'Ice cave', grave: 'Graveyard', train: 'Train yard', stealth: 'Stealth', safari: 'Safari', ron: "Raider Ron's house", lava: 'Lava cave' };
 const GOLD_M = new THREE.MeshLambertMaterial({ color: 0xe2b13a, emissive: 0x5a3a00, flatShading: true });
 const bwx = li => tc(BX + li), bwz = lj => tc(BJ + lj);
 function bSolid(i, j) { if (!BL) return true; const li = i - BX, lj = j - BJ; if (li < 0 || lj < 0 || li >= BL.w || lj >= BL.h) return true; const v = BL.G[lj * BL.w + li]; return v === 1 || v === 6; }
@@ -4950,6 +4957,8 @@ function genBonus(type) {
     BLx.guards = [[[X0 - 2, Y0 - 2], [X1 + 2, Y0 - 2]], [[X1 + 3, Y0 - 1], [X1 + 3, Y1 + 1]], [[X1 + 2, Y1 + 2], [X0 - 2, Y1 + 2]], [[X0 - 2, Y1 + 1], [X0 - 2, Y0 - 1]], [[X0 + 3, Y0 + 3], [X1 - 3, Y0 + 3]], [[X1 - 3, Y1 - 3], [X0 + 3, Y1 - 3]]];
   } else if (type === 'ron') {
     const r = genRon(at, set, pick, L); w = r.w; h = r.h; G = r.G; start = r.start; exit = r.exit; chests.push(...r.chests); BLx.gunmen = r.gunmen; BLx.ron = true; BLx.ronRoom = r.ronRoom; BLx.rfire = []; BLx.furn = r.furn;
+  } else if (type === 'lava') {
+    const r = genLavaCave(set, at, pick, L); w = r.w; h = r.h; G = r.G; start = r.start; exit = r.exit; en.push(...r.en); chests.push(...r.chests); BLx.lavaC = true; BLx.cave = true; BLx.arena = r.arena;
   } else if (type === 'ice') {
     w = h = 34; G = new Uint8Array(w * h).fill(3); for (let i = 0; i < w; i++) { set(i, 0, 1); set(i, h - 1, 1); set(0, i, 1); set(w - 1, i, 1); }
     for (let q = 0; q < 26; q++) { const ci = 3 + ((RND() * (w - 6)) | 0), cj = 3 + ((RND() * (h - 6)) | 0), r = 1 + ((RND() * 2) | 0); for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (a * a + b * b <= r * r + 0.5) set(ci + a, cj + b, 1); }
@@ -5009,12 +5018,12 @@ function genBonus(type) {
   return Object.assign({ type, w, h, G, start, exit, en, chests, shooters, heroes, pets }, BLx);
 }
 function buildBonusGeo(type) {
-  const g = new THREE.Group(), cfg = { ship: [0x121824, 0x6f7a8c, 1.7], tomb: [0x8a7048, 0xc8a86a, 2.0], laby: labyCK ? [0x262e2a, 0x48524c, 2.0] : [0x2a2530, 0x4a4252, 2.0], dungeon: [0x3a3440, 0x5a5262, 1.7], city: [0x55555a, 0x8a8478, 1.5], canyon: [0xc9a06a, 0xa6744a, 3.0], swamp: [0x4f5a34, 0x3d4a2a, 0.9], stealth: [0x5d6b3e, 0x6b5a48, 1.6], ice: [0x9fc8e0, 0x6f8fb0, 1.8], grave: [0x4a5240, 0x7d7f88, 0.9], train: [0x6a6258, 0x8a5a3a, 1.2], safari: [0x2f3a26, 0x3d4a32, 1.1], ron: [0x5a4030, 0xb3a184, 1.15], mine: [0x2a2220, 0x4a3a30, 2.2] }[type];
+  const g = new THREE.Group(), cfg = { lava: [0x2a2220, 0x3a2e2c, 2.2], ship: [0x121824, 0x6f7a8c, 1.7], tomb: [0x8a7048, 0xc8a86a, 2.0], laby: labyCK ? [0x262e2a, 0x48524c, 2.0] : [0x2a2530, 0x4a4252, 2.0], dungeon: [0x3a3440, 0x5a5262, 1.7], city: [0x55555a, 0x8a8478, 1.5], canyon: [0xc9a06a, 0xa6744a, 3.0], swamp: [0x4f5a34, 0x3d4a2a, 0.9], stealth: [0x5d6b3e, 0x6b5a48, 1.6], ice: [0x9fc8e0, 0x6f8fb0, 1.8], grave: [0x4a5240, 0x7d7f88, 0.9], train: [0x6a6258, 0x8a5a3a, 1.2], safari: [0x2f3a26, 0x3d4a32, 1.1], ron: [0x5a4030, 0xb3a184, 1.15], mine: [0x2a2220, 0x4a3a30, 2.2] }[type];
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(BL.w, BL.h).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: cfg[0] })); floor.position.set(bwx(0) - 0.5 + BL.w / 2, -0.01, bwz(0) - 0.5 + BL.h / 2); floor.receiveShadow = true; g.add(floor);
-  let walls = 0, water = 0; for (let q = 0; q < BL.G.length; q++) { if (BL.G[q] === 1) walls++; else if (BL.G[q] >= 2 && !BL.laby && !BL.ron) water++; }
+  let walls = 0, water = 0; for (let q = 0; q < BL.G.length; q++) { if (BL.G[q] === 1) walls++; else if (BL.G[q] >= 2 && !BL.laby && !BL.ron && !BL.lavaC) water++; }
   const wm = new THREE.InstancedMesh(type === 'safari' ? new THREE.DodecahedronGeometry(0.62, 0) : new THREE.BoxGeometry(1, cfg[2], 1), new THREE.MeshLambertMaterial({ color: cfg[1], flatShading: true }), Math.max(1, walls)), wtr = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: { swamp: 0x3e5a3a, ice: 0xdff3ff, grave: 0x3a2a22, train: 0x2e2a28, stealth: 0x3d6b2a, safari: 0x1d3550 }[type] || 0x3e5a3a, transparent: true, opacity: 0.9 }), Math.max(1, water));
   const m4 = new THREE.Matrix4(); let a = 0, b = 0;
-  for (let j = 0; j < BL.h; j++) for (let i = 0; i < BL.w; i++) { const v = BL.G[j * BL.w + i]; if (v === 1) { if (type === 'grave' && BL.G[(j + 1) * BL.w + i] === 4) { wm.setMatrixAt(a++, _zeroM); const gr = makeGrave(); gr.scale.setScalar(1.25); gr.position.set(bwx(i), 0, bwz(j) + 0.15); g.add(gr); continue; } m4.makeTranslation(bwx(i), cfg[2] / 2, bwz(j)); wm.setMatrixAt(a++, m4); } else if (v >= 2 && !BL.laby && !BL.ron) { m4.makeTranslation(bwx(i), 0.03, bwz(j)); wtr.setMatrixAt(b++, m4); } }
+  for (let j = 0; j < BL.h; j++) for (let i = 0; i < BL.w; i++) { const v = BL.G[j * BL.w + i]; if (v === 1) { if (type === 'grave' && BL.G[(j + 1) * BL.w + i] === 4) { wm.setMatrixAt(a++, _zeroM); const gr = makeGrave(); gr.scale.setScalar(1.25); gr.position.set(bwx(i), 0, bwz(j) + 0.15); g.add(gr); continue; } m4.makeTranslation(bwx(i), cfg[2] / 2, bwz(j)); wm.setMatrixAt(a++, m4); } else if (v >= 2 && !BL.laby && !BL.ron && !BL.lavaC) { m4.makeTranslation(bwx(i), 0.03, bwz(j)); wtr.setMatrixAt(b++, m4); } }
   if (type === 'train') for (const li of BL.lanes) { for (const sx of [-0.32, 0.32]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.08, BL.h - 2), mat.metalDark); rail.position.set(bwx(li) + sx, 0.06, bwz(0) - 0.5 + BL.h / 2); g.add(rail); } for (let j = 1; j < BL.h - 1; j++) { const tie = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.04, 0.18), mat.trunk); tie.position.set(bwx(li), 0.04, bwz(j)); g.add(tie); } }
   if (type === 'mine') { for (const sx of [-0.32, 0.32]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.08, BL.h - 2), mat.metalDark); rail.position.set(bwx(4) + sx, 0.06, bwz(0) - 0.5 + BL.h / 2); g.add(rail); }
     for (let j = 1; j < BL.h - 1; j += 2) { const tie = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 0.16), mat.trunk); tie.position.set(bwx(4), 0.03, bwz(j)); g.add(tie); }
@@ -5024,7 +5033,7 @@ function buildBonusGeo(type) {
   wm.castShadow = type !== 'safari'; wm.receiveShadow = true; g.add(wm, wtr);
   const ex = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.08, 8, 24), new THREE.MeshBasicMaterial({ color: 0xc86bff })); ex.rotation.x = -Math.PI / 2; ex.position.set(bwx(BL.exit[0]), 0.1, bwz(BL.exit[1])); g.add(ex); BL.exitRing = ex;
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 12, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xc86bff, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide })); beam.position.set(ex.position.x, 6, ex.position.z); g.add(beam); BL.exitBeam = beam;
-  scene.add(g); BL.group = g; BL.wallIM = wm; if (type === 'ron') ronDecor();
+  scene.add(g); BL.group = g; BL.wallIM = wm; if (type === 'ron') ronDecor(); if (BL.lavaC) lavaCaveGeo();
 }
 function startBonus() {
   if (!gateway || inBonus) return; const type = gateway.type, ret = { x: gateway.x, z: gateway.z }; if (gateway.site) { gateway.site.done.add(0); for (const G of liveGuests()) gateway.site.done.add(G.slot); } scene.remove(gateway.mesh); gateway = null;
@@ -5033,10 +5042,11 @@ function startBonus() {
   if (hostHasGuests()) { let q = 0; for (const G of liveGuests()) { q++; try { G.conn.send({ t: 'bonus', type, key: bkey, lv: level, ret, q, tl: BL.t, lb: type === 'laby' ? labyState() : undefined }); } catch (e) { } } }
   buildBonusGeo(type); const g = BL.group;
   savedZombies = zombies; zombies = []; inBonus = true;
-  for (const [k, i, j] of BL.en) { const kind = k === 'golden' || k === 'crawler' || k === 'frozen' || k === 'mummy' || k === 'probed' ? 'walker' : k; spawnZombie(kind, bwx(i), bwz(j)); const z = zombies[zombies.length - 1]; if (!z) continue; z.hoarde = false;
+  for (const [k, i, j] of BL.en) { const kind = k === 'golden' || k === 'crawler' || k === 'frozen' || k === 'mummy' || k === 'probed' || k === 'magma' ? 'walker' : k; spawnZombie(kind, bwx(i), bwz(j)); const z = zombies[zombies.length - 1]; if (!z) continue; z.hoarde = false;
     if (k === 'golden') { z.golden = true; z.hp *= 3; z.baseMat = GOLD_M; z.body.material = GOLD_M; z.g.scale.setScalar(1.15); }
     if (k === 'frozen') { z.ice = true; z.body.material = mat.ice; const blk = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.1, 0.7), new THREE.MeshLambertMaterial({ color: 0xcfeeff, transparent: true, opacity: 0.45 })); blk.position.y = 0.5; z.g.add(blk); z.blk = blk; }
     if (k === 'probed') probeZombie(z);
+    if (k === 'magma') magmaZombie(z);
     if (k === 'mummy') { z.mummy = true; z.hp *= 1.4; z.speed *= 0.85; z.baseMat = PYM.mummy; z.body.material = PYM.mummy; }
     if (k === 'crawler') { z.sub = true; z.cut = 2; z.inner.scale.set(1, 0.46, 1); z.inner.position.y = -0.24; z.speed *= 0.7; } }
   BL.chests = BL.chests.map(([i, j, tier]) => { const m = makeCrate(); if (tier === 2) { m.scale.setScalar(1.25); m.children[0].material = GOLD_M; } m.position.set(bwx(i), 0, bwz(j)); g.add(m); return { x: bwx(i), z: bwz(j), tier, mesh: m, open: false }; });
@@ -5062,7 +5072,7 @@ function startBonus() {
   if (BL.safari) { BL.t = 0; BL.sp = 0.5; BL.kills0 = kills; if (!safLight) safLight = new THREE.PointLight(0xffd9a0, 14, 13, 1.6); scene.add(safLight); }
   if (type === 'laby') labyBuild(labyState());
   if (type === 'ron') ronSetup();
-  banner(labyCK && type === 'laby' ? 'The Crypt' : BONUS_NAME[type], type === 'laby' ? (labyCK ? 'Find Dark Wendy in the depths' : 'Find the way out. Some walls sound hollow...') : BL.safari ? 'Kill 100 zombies to open the exit' : type === 'stealth' ? 'Free Bruce unseen. Hide in bushes' : type === 'ron' ? 'Clear out his crew room by room' : undefined, BL.safari || type === 'stealth' || type === 'laby' || type === 'ron' ? 3.2 : undefined); SFX.levelUp(); setHidden('bonusPill', false);
+  banner(labyCK && type === 'laby' ? 'The Crypt' : BONUS_NAME[type], type === 'laby' ? (labyCK ? 'Find Dark Wendy in the depths' : 'Find the way out. Some walls sound hollow...') : BL.safari ? 'Kill 100 zombies to open the exit' : type === 'stealth' ? 'Free Bruce unseen. Hide in bushes' : type === 'ron' ? 'Clear out his crew room by room' : type === 'lava' ? 'Beat the Magma Golem in the deepest chamber' : undefined, BL.safari || type === 'stealth' || type === 'laby' || type === 'ron' || type === 'lava' ? 3.2 : undefined); SFX.levelUp(); setHidden('bonusPill', false);
 }
 function startSafari() {
   if (!safGate || inBonus || hoardeOn || (boss && !boss.dead) || netRole || phase !== 'live' || P.dead || P.mount) return; const keep = gateway;
@@ -5076,7 +5086,7 @@ function openChest(c) {
 }
 const CANYON_SHOT_G = new THREE.SphereGeometry(0.14, 8, 6), CANYON_SHOT_M = B(0xffb03a);
 function endBonus(won) {
-  if (!inBonus) return; if (BL && BL.guest) { guestBonusEnd({ x: P.x, z: P.z }); return; } if (won && BL) profWin(BL.type); if (BL && BL.ron) ronOnEnd(won); if (BL && BL.tomb) tombEnd(won); if (BL && BL.laby) { labyOnEnd(won); setHidden('bossBar', true); } inBonus = false; const saf = BL && BL.safari, sT = BL ? BL.t : 0; if (saf) { if (safLight) scene.remove(safLight); safCd = 4; }
+  if (!inBonus) return; if (BL && BL.guest) { guestBonusEnd({ x: P.x, z: P.z }); return; } if (won && BL) profWin(BL.type); if (BL && BL.ron) ronOnEnd(won); if (BL && BL.lavaC) lavaOnEnd(won); if (BL && BL.tomb) tombEnd(won); if (BL && BL.laby) { labyOnEnd(won); setHidden('bossBar', true); } inBonus = false; const saf = BL && BL.safari, sT = BL ? BL.t : 0; if (saf) { if (safLight) scene.remove(safLight); safCd = 4; }
   for (const z of zombies) scene.remove(z.g); zombies = savedZombies || []; savedZombies = null;
   for (const sh of BL.shooters) scene.remove(sh.pm.g); scene.remove(BL.group); bonusDispose(BL.group); if (BL.guards) for (const gd of BL.guards) if (gd.pm) scene.remove(gd.pm.g); if (BL.bruceMesh) scene.remove(BL.bruceMesh);
   const freedBruce = BL.freed && won;
@@ -5098,7 +5108,7 @@ function guestBonus(m) {
   P.x = bwx(BL.start[0]) + (m.q % 2 ? 0.8 : -0.8); P.z = bwz(BL.start[1]) + 0.3 * m.q; P.vx = P.vz = 0; camTarget.set(P.x, 0, P.z); banner(labyCK && m.type === 'laby' ? 'The Crypt' : BONUS_NAME[m.type] || 'Bonus');
 }
 function bonusDispose(g) { if (!g) return; g.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry && o.geometry.dispose) o.geometry.dispose(); }); }
-function guestBonusEnd(m) { if (m.w && m.ty) profWin(m.ty); if (m.w && m.ty === 'ron') unlockSkin('ron'); ronShotsClear(); setHidden('bossBar', true); if (BL && BL.laby) { setHidden('labyMap', true); setHidden('bossBar', true); } if (BL && BL.group) { scene.remove(BL.group); bonusDispose(BL.group); } inBonus = false; BL = null; P.x = m.x; P.z = m.z; if (blocked(P.x, P.z, 0.3, true)) [P.x, P.z] = safeSpot(P.x, P.z); P.vx = P.vz = 0; camTarget.set(P.x, 0, P.z); }
+function guestBonusEnd(m) { if (m.w && m.ty) profWin(m.ty); if (m.w && m.ty === 'ron') unlockSkin('ron'); if (m.w && m.ty === 'lava') { unlockSkin('lava'); lavaWalk = fireScy = true; } ronShotsClear(); setHidden('bossBar', true); if (BL && BL.laby) { setHidden('labyMap', true); setHidden('bossBar', true); } if (BL && BL.group) { scene.remove(BL.group); bonusDispose(BL.group); } inBonus = false; BL = null; P.x = m.x; P.z = m.z; if (blocked(P.x, P.z, 0.3, true)) [P.x, P.z] = safeSpot(P.x, P.z); P.vx = P.vz = 0; camTarget.set(P.x, 0, P.z); }
 function bonusStep(dt) { reloadTick(dt); updateBeams(dt); /* v1.51 spin rings and beams fade in mini-games too (they were left on the ground) */
   if (BL.safari) { BL.t += dt; const sk = kills - BL.kills0; setText('bonusN', BL.done ? 'Exit open!' : Math.min(100, sk) + ' / 100'); BL.exitRing.visible = !!BL.done; if (!BL.done && sk >= 100) { BL.done = true; const rw = Math.round((120 + 12 * level) * lootK()); scrap += rw; banner('Safari'); SFX.levelUp(); showLoot('gem', '100 zombies down!', '+' + rw + ' scrap · the exit is open', '#8fa8ff'); BL.exitRing.position.set(P.x + 2, 0.1, P.z); } if (safLight) safLight.position.set(P.x, 2.4, P.z);
     if ((BL.sp -= dt) <= 0 && zombies.length < Math.min(110, 34 + BL.t / 5)) { BL.sp = Math.max(0.3, 1.3 - BL.t / 200); for (let tr = 0, got = 0, want = zombies.length < 18 ? 3 : 1; tr < 12 && got < want; tr++) { const an = RND() * 6.283, d = 15 + RND() * 8, x = P.x + Math.cos(an) * d, z = P.z + Math.sin(an) * d; if (bTile(x, z) !== 0) continue;
@@ -5107,13 +5117,14 @@ function bonusStep(dt) { reloadTick(dt); updateBeams(dt); /* v1.51 spin rings an
   if (BL.tomb) tombStep(dt);
   if (BL.ship) shipStep(dt);
   if (BL.ron) { ronStep(dt); if (!inBonus) return; }
-  if (!BL.safari && !BL.laby && !BL.ron) { BL.t -= dt; if (!BL.ship) setText('bonusN', fmtT(Math.max(0, Math.ceil(BL.t || 0)))); if (BL.t <= 0 && !BL.guest) { endBonus(false); return; } } /* v1.33: guests count down too (the host ends the level) */ /* v1.32: the timer applied to the wrong levels */
+  if (BL.lavaC) { lavaStep(dt); if (!inBonus) return; }
+  if (!BL.safari && !BL.laby && !BL.ron && !BL.lavaC) { BL.t -= dt; if (!BL.ship) setText('bonusN', fmtT(Math.max(0, Math.ceil(BL.t || 0)))); if (BL.t <= 0 && !BL.guest) { endBonus(false); return; } } /* v1.33: guests count down too (the host ends the level) */ /* v1.32: the timer applied to the wrong levels */
   if (!P.dead) updatePlayer(dt);
   for (const n of npcs) if (n.bonus && n.hero && !n.dead && !heroHid(n) && !(n.hired && n.mode !== 'follow')) { try { heroAI(n, dt, Math.hypot(P.x - n.x, P.z - n.z)); } catch (e) { } }
-  if (((!BL.safari && !BL.laby && !BL.ship && !BL.ron) || BL.done) && [P, ...(netRole === 'host' ? liveGuests() : [])].some(q => q.hp !== 0 && Math.hypot(q.x - BL.exitRing.position.x, q.z - BL.exitRing.position.z) < 0.9)) { endBonus(true); return; }
+  if (((!BL.safari && !BL.laby && !BL.ship && !BL.ron && !BL.lavaC) || BL.done) && [P, ...(netRole === 'host' ? liveGuests() : [])].some(q => q.hp !== 0 && Math.hypot(q.x - BL.exitRing.position.x, q.z - BL.exitRing.position.z) < 0.9)) { endBonus(true); return; }
   BL.exitRing.rotation.z += dt * 2;
   for (let a = 0; a < zombies.length; a++) {
-    const z = zombies[a]; if (z.dead || z.anti || z.ship || z.gun || z.ron) continue; z.hitCd -= dt; if (z.flash > 0 && (z.flash -= dt) <= 0) z.body.material = z.baseMat;
+    const z = zombies[a]; if (z.dead || z.anti || z.ship || z.gun || z.ron || z.golem) continue; z.hitCd -= dt; if (z.flash > 0 && (z.flash -= dt) <= 0) z.body.material = z.baseMat;
     const tg = hostHasGuests() ? nearestPlayer(z.x, z.z) : P, dx = tg.x - z.x, dz = tg.z - z.z, dp = Math.hypot(dx, dz);
     if (z.ice) { if (dp < 3.6) { z.ice = false; z.g.remove(z.blk); z.body.material = z.baseMat; burst(z.x, 0.6, z.z, mat.ice, 12, 3); SFX.crumble(); } else { z.g.position.set(z.x, 0, z.z); continue; } }
     if (z.sub) { if (dp < 4.2) { z.sub = false; burst(z.x, 0.2, z.z, M(0x3e5a3a), 8, 2); SFX.crumble(); } else { z.g.position.set(z.x, -0.75, z.z); continue; } }
@@ -5512,6 +5523,172 @@ function lakeGuestRecv(m) { if (m.k === 'spot' && LAKE.spots[m.i]) LAKE.spots[m.
 const LAVA = { mask: new Uint8Array(N * N), ims: {}, spot: {}, ash: null };
 const LVM = { core: new THREE.MeshBasicMaterial({ color: 0xff7a1a }), crust: new THREE.MeshBasicMaterial({ color: 0x8a2a0c }), rock: M(0x2e2626), rockD: M(0x1e1818), glow: new THREE.MeshBasicMaterial({ color: 0xffb040 }), ash: new THREE.MeshBasicMaterial({ color: 0x9a9090 }), robe: M(0x2c2438), robeD: M(0x0c0a10), bone: M(0xe8e2d4), eye: B(0x9ff0ff), aura: new THREE.MeshBasicMaterial({ color: 0x8a5aff, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }), grimBlade: new THREE.MeshLambertMaterial({ color: 0x3a2a4a, emissive: 0x3a1a66 }), grimH: M(0x141018), cloak: M(0x1a1420), cloakIn: M(0x2a1a3a) };
 let volcState = { r: -1, rp: 0 }, REAPER = null, deathQ = 0, deathK = 0, reaperBandT = 120;
+/* ---------- v1.54 the volcano event (always at level 18): a 2-minute eruption with lava bombs (red warning circles) and an ash-dark
+   sky, then a lava flow that creeps toward your base one tile at a time. It always moves to the tile nearest your crystal: a wall,
+   moat or any other build in its way stops it, trees and rocks just burn. Smaller eruptions return every 3 levels. After the first
+   eruption, magma zombies join the hordes: tough, they leave embers where they walk and burst into a lava puddle when they die. ---------- */
+let lavaWalk = false, fireScy = false, fireCharm = false;
+const VOLC = { erupt: 0, big: false, bombT: 0, flow: null, embers: [], emT: 0, vents: [] };
+const MAGMA_M = new THREE.MeshLambertMaterial({ color: 0x3a2622, emissive: 0x5a1a08 }), EMBER_G = new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2), EMBER_M = new THREE.MeshBasicMaterial({ color: 0xff6a1a, transparent: true, opacity: 0.6, depthWrite: false });
+const magmaShare = () => volcState.m ? Math.min(0.28, 0.12 + 0.015 * Math.max(0, level - 18)) : 0;
+function magmaLook(p) { p.body.material = MAGMA_M; for (let q = 0; q < 4; q++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16 + (q % 2) * 0.08, 0.02), zHandMat(LVM.core)); c.position.set(-0.12 + q * 0.08, 0.05 + (q % 3) * 0.08, 0.25); c.rotation.z = (q - 1.5) * 0.5; c.renderOrder = 6; p.roll.add(c); } }
+function magmaZombie(z) { if (z.magma || z.boss || z.anti || z.probed) return; z.magma = true; z.hp *= 1.35; z.hp0 = (z.hp0 || z.hp) * 1.35; z.baseMat = MAGMA_M; magmaLook(z); }
+function emberAt(x, z, r, t) { const m = new THREE.Mesh(EMBER_G, EMBER_M.clone()); m.scale.setScalar(r); m.position.set(x, 0.035, z); scene.add(m); VOLC.embers.push({ x, z, r, t, t0: t, m, tick: 0 }); if (netRole === 'host') netSend({ t: 'vem', a: [+x.toFixed(2), +z.toFixed(2), r, t] }); }
+function emberTick(dt) { for (const e of VOLC.embers) { e.t -= dt; e.m.material.opacity = 0.6 * Math.min(1, e.t / Math.min(1.5, e.t0)) * (0.8 + Math.sin(time * 14 + e.x) * 0.2); if (SYS_RAND() < dt * 3 * e.r) burst(e.x + (SYS_RAND() - 0.5) * e.r, 0.2, e.z + (SYS_RAND() - 0.5) * e.r, LVM.glow, 1, 1);
+    if (netRole !== 'guest' && (e.tick -= dt) <= 0) { e.tick = 0.5; if (!P.dead && !lavaWalk && P.dodgeT <= 0 && Math.hypot(P.x - e.x, P.z - e.z) < e.r) hurtPlayer(4 + 0.2 * level); for (const G of liveGuests()) if (G.hp > 0 && Math.hypot(G.x - e.x, G.z - e.z) < e.r) remoteHurt(G, 4 + 0.2 * level); } if (e.t <= 0) scene.remove(e.m); }
+  VOLC.embers = VOLC.embers.filter(e => e.t > 0); }
+function magmaTick(dt) { if (netRole === 'guest' || inBonus) return; if ((VOLC.emT -= dt) > 0) return; VOLC.emT = 1.3; for (const z of zombies) if (z.magma && !z.dead && Math.hypot(z.vx || 0, z.vz || 0) > 0.3 && VOLC.embers.length < 60) emberAt(z.x, z.z, 0.55, 3); }
+function volcSync() { if (netRole === 'host') netSend({ t: 'vo', e: Math.round(VOLC.erupt), f: VOLC.flow ? VOLC.flow.tiles : [] }); }
+function volcErupt(big) { if (netRole === 'guest' || volcState.r < 0 || phase !== 'live') return; VOLC.erupt = big ? 120 : 40; VOLC.big = big; VOLC.bombT = 3; volcState.m = 1; volcSync();
+  shake = Math.max(shake, big ? 1 : 0.5); buzz(big ? 300 : 150); tone({ type: 'sawtooth', f: 50, f2: 28, t: 2, v: 0.15 }); noise({ t: 1.6, v: 0.15, f: 260, type: 'lowpass' });
+  banner(big ? 'THE VOLCANO IS ERUPTING' : 'The volcano rumbles again', big ? 'Lava bombs are falling. Get out of the red circles' : 'More lava bombs are coming', 3.8);
+  if (big) { later(volcFlowStart, 50000); later(() => coach('magma', 'Magma zombies', 'From now on hordes bring magma zombies: tough, they leave burning embers, and burst into lava when they die', 'star', true), 9000); } }
+function volcBomb() { VOLC.nb = (VOLC.nb || 0) + 1; const cx = tc(crystal.i), cz = tc(crystal.j), near = !P.dead && RND() < 0.45, a = RND() * 6.283, d = 2 + RND() * 13, x = (near ? P.x : cx) + Math.cos(a) * d, z = (near ? P.z : cz) + Math.sin(a) * d, R = VOLC.big ? 1.7 : 1.4;
+  const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.4, 0), LVM.rock), glow = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), LVM.core); rock.add(glow); rock.position.set(x + 3, 16, z - 4); scene.add(rock); VOLC.rocks = (VOLC.rocks || []).concat([{ m: rock, x, z, t: 0 }]);
+  bossTele('ring', x, z, 0, R, 0, 1.4, () => { burst(x, 0.6, z, LVM.rock, 10, 5); burst(x, 0.6, z, LVM.core, 8, 4); snd(x, z, () => SFX.boom()); shake = Math.max(shake, 0.25); addFire(x, z); emberAt(x, z, R * 0.7, 4); blastAt(x, z, R, 30 + 3 * level, { player: false }); bossRing(x, z, R, 12 + 0.6 * level, 1.5); }); }
+function volcFlowStart() { if (netRole === 'guest' || volcState.r < 0 || !crystal.planted || VOLC.flow || phase !== 'live') return; let best = -1, bd = 1e9;
+  for (let n = 0; n < N * N; n++) if (LAVA.mask[n] === 1 && regionAt(n % N, (n / N) | 0) === volcState.r) { const d = Math.hypot((n % N) - crystal.i, ((n / N) | 0) - crystal.j); if (d < bd) { bd = d; best = n; } } if (best < 0) return;
+  VOLC.flow = { head: best, tiles: [], t: 1, stopped: false, cool: 0, g: new THREE.Group() }; scene.add(VOLC.flow.g); banner('A lava flow is heading for your base!', 'Put a wall or a moat in its path to stop it', 3.8); tempMark(tc(best % N), tc((best / N) | 0), '#ff6a1a', 'star', 14); volcSync(); }
+function flowMesh(n) { const g = VOLC.flow.g, x = tc(n % N), z = tc((n / N) | 0), co = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 1.02).rotateX(-Math.PI / 2), LVM.core); co.position.set(x, 0.035, z); g.add(co); for (let q = 0; q < 2; q++) { const c = new THREE.Mesh(new THREE.CircleGeometry(0.2, 6).rotateX(-Math.PI / 2), LVM.crust); c.position.set(x + (SYS_RAND() - 0.5) * 0.6, 0.045, z + (SYS_RAND() - 0.5) * 0.6); g.add(c); } puff(x, 0.3, z, 0x5a4a44); }
+function flowTick(dt) { const F = VOLC.flow; if (!F) return; if (F.stopped) { if ((F.cool -= dt) <= 0) flowCool(); return; } if ((F.t -= dt) > 0) return; F.t = 1.2;
+  const i = F.head % N, j = (F.head / N) | 0; let nx = -1, nd = 1e9; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (!inb(i + a, j + b)) continue; const m = idx(i + a, j + b); if (LAVA.mask[m]) continue; const d = Math.hypot(i + a - crystal.i, j + b - crystal.j) + RND() * 0.4; if (d < nd) { nd = d; nx = m; } }
+  const stop = msg => { F.stopped = true; F.cool = 75; banner(msg, 'It will cool down soon', 3); volcSync(); };
+  if (nx < 0 || nd < 7 || F.tiles.length >= 55) { stop('The lava flow has stopped'); return; }
+  if (built[nx] && grid[nx] !== EMPTY) { burst(tc(nx % N), 0.6, tc((nx / N) | 0), LVM.rockD, 14, 3); SFX.crumble(); stop(grid[nx] === MOAT ? 'Your moat cooled the lava!' : 'Your defences stopped the lava!'); return; }
+  if (grid[nx] === WATER) { stop('The lava hissed into the water'); return; } if (grid[nx] === CRYS || grid[nx] === LMK || spawnMask[nx]) { stop('The lava flow has stopped'); return; }
+  if (grid[nx] !== EMPTY) { if (grid[nx] === TREE || grid[nx] === HAY) igniteTree(nx); removeTile(nx); grid[nx] = EMPTY; version++; }
+  LAVA.mask[nx] = 1; F.tiles.push(nx); F.head = nx; flowMesh(nx); if (F.tiles.length % 3 === 0) snd(tc(nx % N), tc((nx / N) | 0), () => tone({ type: 'sawtooth', f: 70, f2: 45, t: 0.5, v: 0.05 })); volcSync(); }
+function flowCool() { const F = VOLC.flow; if (!F) return; for (const n of F.tiles) { LAVA.mask[n] = 0; if (SYS_RAND() < 0.4) puff(tc(n % N), 0.3, tc((n / N) | 0), 0x8a8a8a); } scene.remove(F.g); VOLC.flow = null; volcSync(); }
+function volcEventTick(dt) { emberTick(dt); ventTick(dt); salTick(dt); for (const r of VOLC.rocks || []) { r.t += dt / 1.4; const k = Math.min(1, r.t); r.m.position.set(r.x + 3 * (1 - k), 16 * (1 - k * k), r.z - 4 * (1 - k)); r.m.rotation.x += dt * 5; if (k >= 1) { scene.remove(r.m); r.done = true; } } VOLC.rocks = (VOLC.rocks || []).filter(r => !r.done);
+  if (netRole === 'guest' || inBonus || phase !== 'live') return; magmaTick(dt); flowTick(dt);
+  if (VOLC.erupt > 0) { VOLC.erupt -= dt; if ((VOLC.bombT -= dt) <= 0) { VOLC.bombT = (VOLC.big ? 1.5 : 2.4) + RND() * 0.8; volcBomb(); } if (SYS_RAND() < dt * 0.4) shake = Math.max(shake, 0.12); if (VOLC.erupt <= 0) { VOLC.erupt = 0; volcSync(); banner('The eruption is over', '', 2.4); if (VOLC.big) later(caveOpen, 4000); } } }
+function volcGuestRecv(m) { if (m.t === 'vem') { const [x, z, r, t] = m.a; const e = new THREE.Mesh(EMBER_G, EMBER_M.clone()); e.scale.setScalar(r); e.position.set(x, 0.035, z); scene.add(e); VOLC.embers.push({ x, z, r, t, t0: t, m: e, tick: 99 }); return true; }
+  if (m.t !== 'vo') return false; VOLC.erupt = m.e; const want = m.f || [], F = VOLC.flow; if (!want.length) { if (F) { scene.remove(F.g); VOLC.flow = null; } return true; }
+  if (!F) { VOLC.flow = { head: want[want.length - 1], tiles: [], g: new THREE.Group(), stopped: true, cool: 1e9 }; scene.add(VOLC.flow.g); } for (const n of want) if (!VOLC.flow.tiles.includes(n)) { VOLC.flow.tiles.push(n); flowMesh(n); } return true; }
+function volcEventReset() { for (const e of VOLC.embers) scene.remove(e.m); for (const r of VOLC.rocks || []) scene.remove(r.m); if (VOLC.flow) scene.remove(VOLC.flow.g); for (const v of VOLC.vents || []) scene.remove(v.m); salReset(); if (CAVE.m) { scene.remove(CAVE.m); CAVE.m = null; } Object.assign(VOLC, { erupt: 0, big: false, bombT: 0, flow: null, embers: [], emT: 0, rocks: [], vents: [] }); }
+
+/* v1.54 the Fire Spirit: when the Grim Reaper didn't come to this volcano, a flaming ghost rises from the crater two minutes after
+   the first eruption. It stays near the volcano: go and fight it. Fireball rings, a flame dash and ember trails. Beating it gives
+   the Fire Charm: your bullets and arrows set zombies alight. */
+function spiritMesh() { const g = new THREE.Group(), core = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 10), LVM.glow), shell = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 10), new THREE.MeshBasicMaterial({ color: 0xff5a1a, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending })), tail = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.4, 10), new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+  core.position.y = 1.4; shell.position.y = 1.4; tail.position.y = 0.6; tail.rotation.x = Math.PI; g.add(core, shell, tail); for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshBasicMaterial({ color: 0x2a0a04 })); e.position.set(0.16 * sx, 1.5, 0.48); e.scale.set(1, 1.5, 0.5); g.add(e); }
+  for (let q = 0; q < 3; q++) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.5, 6), LVM.core); h.position.set((q - 1) * 0.22, 2.0, -0.05); h.rotation.z = (q - 1) * 0.4; g.add(h); } g.userData = { shell, tail }; g.scale.setScalar(1.4); return g; }
+function spiritSpawn() { if (netRole === 'guest' || volcState.r < 0 || volcState.rp || volcState.sp >= 2 || phase !== 'live' || zombies.some(z => z.spirit && !z.dead)) return;
+  const r = volcState.r, cx = tc((r % 3) * REG + 36), cz = tc(((r / 3) | 0) * REG + 36), z = spawnZombie('walker', cx, cz + 3.5); if (!z) return; z.hoarde = false; z.spirit = true; z.inner.visible = false; const m = spiritMesh(); z.g.add(m); z.pm2 = m; z.r = 0.55;
+  z.hp = z.hp0 = z.maxHp = Math.round((1100 + 70 * level) * (1 + 0.5 * coopCount())); z.dmg = z.dps = 0; Object.assign(z, { hx: cx, hz: cz, cd: 2, cd2: 6, dash: 0, face: 0 }); volcState.sp = 1; if (netRole === 'host') netSend({ t: 'vc', s: volcState });
+  banner('A FIRE SPIRIT rises from the crater', 'Defeat it for the Fire Charm', 3.8); tempMark(cx, cz, '#ff7a1a', 'star', 30); SFX.raid(); burst(cx, 2, cz, LVM.core, 20, 6); }
+function spiritAI(z, dt) { const u = z.pm2.userData, tg = nearestPlayer(z.x, z.z), dx = tg.x - z.x, dz = tg.z - z.z, dp = Math.hypot(dx, dz) || 1, home = Math.hypot(z.x - z.hx, z.z - z.hz), K = 1 + 0.04 * level, angry = tg !== NOBODY && dp < 16 && Math.hypot(tg.x - z.hx, tg.z - z.hz) < 22;
+  if (z.flash > 0 && (z.flash -= dt) <= 0) z.flash = 0; z.cd -= dt; z.cd2 -= dt; u.shell.scale.setScalar(1 + Math.sin(time * 9) * 0.08); u.tail.scale.y = 1 + Math.sin(time * 12) * 0.15;
+  let tx = z.hx + Math.cos(time * 0.4) * 4, tz = z.hz + Math.sin(time * 0.4) * 4, sp = 2;
+  if (z.dash > 0) { z.dash -= dt; tx = z.dx; tz = z.dz; sp = 9; if (SYS_RAND() < dt * 12 && VOLC.embers.length < 70) emberAt(z.x, z.z, 0.6, 2.5); if (Math.hypot(tg.x - z.x, tg.z - z.z) < 1 && (z.hitT = (z.hitT || 0) - dt) <= 0) { z.hitT = 0.6; if (tg === P) hurtPlayer(14 * K); else if (tg !== NOBODY) remoteHurt(tg, 14 * K); } }
+  else if (angry) { const want = 5; tx = z.x + dx / dp * (dp - want) - dz / dp * 1.5; tz = z.z + dz / dp * (dp - want) + dx / dp * 1.5; sp = 3.2; if (home > 18) { tx = z.hx; tz = z.hz; } }
+  const ex = tx - z.x, ez = tz - z.z, el = Math.hypot(ex, ez); if (el > 0.1) { const k = Math.min(1, sp * dt / el); z.x += ex * k; z.z += ez * k; } z.face = angLerp(z.face, Math.atan2(dx, dz), Math.min(1, dt * 4)); z.g.position.set(z.x, Math.sin(time * 2) * 0.15, z.z); z.g.rotation.y = z.face;
+  if (!angry) return;
+  if (z.cd <= 0) { z.cd = z.hp < z.maxHp * 0.5 ? 2.4 : 3.2; const n = z.hp < z.maxHp * 0.5 ? 5 : 3; for (let q = 0; q < n; q++) { const a = RND() * 6.283, d = RND() * 2.2, x = tg.x + Math.cos(a) * d, zz = tg.z + Math.sin(a) * d; bossTele('ring', x, zz, 0, 1.3, 0, 1.1, () => { burst(x, 0.5, zz, LVM.core, 8, 4); emberAt(x, zz, 0.9, 3); bossRing(x, zz, 1.3, 11 * K, 1.2); }); } tone({ type: 'sawtooth', f: 300, f2: 120, t: 0.4, v: 0.06 }); }
+  if (z.cd2 <= 0 && dp < 11) { z.cd2 = 6.5; z.dash = 0.9; z.dx = tg.x + dx / dp * 3; z.dz = tg.z + dz / dp * 3; z.hitT = 0; bossTele('line', z.x, z.z, Math.atan2(dx, dz), 0.7, dp + 3, 0.6, null); floater(z.x, z.z, 'Burn!', '#ff8a3a'); } }
+function spiritDown(z) { volcState.sp = 2; fireCharm = true; volcState.fc = 1; if (netRole === 'host') netSend({ t: 'vc', s: volcState }); burst(z.x, 1.4, z.z, LVM.core, 30, 6); shake = 0.6; SFX.hoardeWin();
+  banner('The Fire Spirit is gone', 'Fire Charm: your bullets and arrows set zombies alight', 4); const v = Math.round((260 + 18 * level) * lootK()); scrap += v; showLoot('star', 'Fire Charm', '+' + v + ' scrap · burning shots', '#ff8a3a'); dropGear(z.x, z.z, 2.6); }
+
+/* v1.54 more to do in the volcano: obsidian (mine it with your scythe for scrap and crystal charge), steam vents that launch you
+   across the lava, and salamanders that scurry over the lava when you're near (just for looks). Placed by a position hash, not the
+   world's random numbers, so old volcano worlds get them too without changing anything else. */
+const volH = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7 + worldSeed * 0.001) * 43758.5453; return v - Math.floor(v); };
+const OBS_M = new THREE.MeshLambertMaterial({ color: 0x15121a, emissive: 0x0a0810 }), OBS_G = new THREE.OctahedronGeometry(0.22, 0);
+function obsidianMesh(i, j) { const g = new THREE.Group(); for (let q = 0; q < 5; q++) { const s = new THREE.Mesh(OBS_G, OBS_M); s.scale.set(0.8 + volH(i, j, q) * 0.6, 1.6 + volH(j, i, q) * 1.4, 0.8 + volH(i, j, q + 9) * 0.5); s.position.set((volH(i, j, q + 3) - 0.5) * 0.5, 0.25 + volH(j, i, q + 5) * 0.15, (volH(i, j, q + 7) - 0.5) * 0.5); s.rotation.set((volH(i, j, q + 1) - 0.5) * 0.7, volH(j, i, q + 2) * 3, (volH(i, j, q + 4) - 0.5) * 0.7); s.castShadow = true; g.add(s); }
+  const gl = new THREE.Mesh(new THREE.CircleGeometry(0.42, 10).rotateX(-Math.PI / 2), LVM.glow); gl.position.y = 0.03; g.add(gl); g.userData.hp = 3; g.userData.obs = true; return g; }
+function ventPadMesh() { const g = new THREE.Group(), ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.08, 6, 14), LVM.rockD), hole = new THREE.Mesh(new THREE.CircleGeometry(0.3, 12).rotateX(-Math.PI / 2), LVM.glow); ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; hole.position.y = 0.04; g.add(ring, hole); return g; }
+function volcExtras(r, h) { const rx = r % 3, rz = (r / 3) | 0, i0 = rx * REG + 4, j0 = rz * REG + 4, obs = [], vents = []; const far = (L, i, j, d) => L.every(([a, b]) => Math.abs(a - i) + Math.abs(b - j) >= d);
+  for (let j = j0; j < j0 + REG - 8; j++) for (let i = i0; i < i0 + REG - 8; i++) { if (!h.ok(i, j) || LAVA.mask[idx(i, j)]) continue; const nearLava = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => inb(i + a, j + b) && LAVA.mask[idx(i + a, j + b)]);
+    if (nearLava && vents.length < 6 && volH(i, j, 1) < 0.06 && far(vents, i, j, 7)) { vents.push([i, j]); continue; }
+    if (!nearLava && obs.length < 9 && volH(i, j, 2) < 0.012 && far(obs, i, j, 5)) obs.push([i, j]); }
+  for (const [i, j] of obs) { const n = idx(i, j); grid[n] = ORE; addObj(n, obsidianMesh(i, j)); }
+  for (const [i, j] of vents) { const m = ventPadMesh(); m.position.set(tc(i), 0, tc(j)); scene.add(m); VOLC.vents.push({ r, x: tc(i), z: tc(j), m, cd: 0 }); } }
+function ventsClear(r) { for (const v of VOLC.vents) if (v.r === r) scene.remove(v.m); VOLC.vents = VOLC.vents.filter(v => v.r !== r); }
+function ventTick(dt) { for (const v of VOLC.vents) { v.cd -= dt; if (SYS_RAND() < dt * 1.5) puff(v.x, 0.3, v.z, 0xd8d0c8); if (v.cd > 0 || inBonus || P.dead || P.air || P.mount || P.stuck || Math.hypot(P.x - v.x, P.z - v.z) > 0.5) continue;
+    const l = Math.hypot(P.vx || 0, P.vz || 0), dirs = []; if (l > 0.3) dirs.push([P.vx / l, P.vz / l]); const vi = tt(v.x), vj = tt(v.z); for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (inb(vi + a, vj + c) && LAVA.mask[idx(vi + a, vj + c)]) dirs.push([a, c]); dirs.push([Math.sin(P.face), Math.cos(P.face)]);
+    let ok = false; for (const [dx, dz] of dirs) { if (ok) break; for (let d = 6; d >= 2; d -= 0.5) { const ex = P.x + dx * d, ez = P.z + dz * d; if (!inb(tt(ex), tt(ez)) || blocked(ex, ez, 0.3, true) || LAVA.mask[idx(tt(ex), tt(ez))] || grid[idx(tt(ex), tt(ez))] === WATER) continue; P.air = { t: 0, dur: 0.75, sx: P.x, sz: P.z, ex, ez }; P.jumpCd = 1; v.cd = 1.2; for (let q = 0; q < 6; q++) puff(v.x, 0.3 + q * 0.3, v.z, 0xe8e0d8); tone({ type: 'sine', f: 200, f2: 900, t: 0.35, v: 0.06 }); noise({ t: 0.4, v: 0.08, f: 2400, type: 'highpass' }); if (gate('ventTip', 60000)) floater(P.x, P.z, 'Steam vent! It throws you over lava', '#ffd166'); ok = true; break; } } } }
+const SAL = { list: [], t: 1 };
+function salMesh() { const g = new THREE.Group(), c = M(0xff7a2a), body = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.28, 3, 6).rotateX(Math.PI / 2), c), head = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), c), tail = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 5).rotateX(-Math.PI / 2), M(0xffb040)); body.position.y = 0.08; head.position.set(0, 0.09, 0.22); tail.position.set(0, 0.07, -0.3); g.add(body, head, tail);
+  for (const [a, b] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.03), c); l.position.set(a * 0.09, 0.04, b * 0.1); g.add(l); } return g; }
+function salTick(dt) { const here = !inBonus && phase === 'live' && volcState.r >= 0 && regionAt(tt(P.x), tt(P.z)) === volcState.r;
+  for (const s of SAL.list) { s.t += dt; const dp = Math.hypot(s.x - P.x, s.z - P.z); if (!here || dp > 22) s.gone = true; else if (dp < 2.4 || s.flee) { s.flee = true; const a = Math.atan2(s.z - P.z, s.x - P.x); s.x += Math.cos(a) * 5 * dt; s.z += Math.sin(a) * 5 * dt; s.m.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); if (s.t > 0.8 && !LAVA.mask[idx(tt(s.x), tt(s.z))]) s.gone = true; }
+    else { if ((s.wt -= dt) <= 0) { s.wt = 1 + SYS_RAND() * 2; s.a = SYS_RAND() * 6.283; } const nx = s.x + Math.cos(s.a) * dt * 0.9, nz = s.z + Math.sin(s.a) * dt * 0.9; if (inb(tt(nx), tt(nz)) && LAVA.mask[idx(tt(nx), tt(nz))]) { s.x = nx; s.z = nz; s.m.rotation.y = Math.atan2(Math.cos(s.a), Math.sin(s.a)); } else s.wt = 0; }
+    s.m.position.set(s.x, 0.04, s.z); s.m.rotation.z = Math.sin(s.t * 14) * 0.08; if (s.gone) scene.remove(s.m); }
+  SAL.list = SAL.list.filter(s => !s.gone); if (!here || (SAL.t -= dt) > 0 || SAL.list.length >= 5) return; SAL.t = 1.5;
+  for (let t = 0; t < 20; t++) { const i = tt(P.x) + ((SYS_RAND() * 28) | 0) - 14, j = tt(P.z) + ((SYS_RAND() * 28) | 0) - 14; if (!inb(i, j) || LAVA.mask[idx(i, j)] !== 1 || Math.hypot(tc(i) - P.x, tc(j) - P.z) < 5) continue; const m = salMesh(); scene.add(m); SAL.list.push({ x: tc(i), z: tc(j), t: 0, wt: 0, a: 0, m }); break; } }
+function salReset() { for (const s of SAL.list) scene.remove(s.m); SAL.list = []; }
+
+/* v1.54 the lava cave: after the first big eruption a cave cracks open on the volcano's side. Inside: lava pools, lava rivers that
+   rise and fall (cross when they crust over), magma zombies, and the MAGMA GOLEM in the deep chamber. Beat it to become the Lava
+   Lord: walk on lava unhurt, and your scythe sets zombies on fire. */
+function genLavaCave(set, at, pick, L) { const w = 36, h = 46, G = new Uint8Array(w * h).fill(1), BLx = { lavaC: true, cave: true }, en = [], chests = [];
+  const S = (i, j, v) => { if (i > 0 && j > 0 && i < w - 1 && j < h - 1) G[j * w + i] = v; }, A = (i, j) => i >= 0 && j >= 0 && i < w && j < h ? G[j * w + i] : 1;
+  const blob = (ci, cj, r, v) => { for (let b = -r - 1; b <= r + 1; b++) for (let a = -r - 1; a <= r + 1; a++) if (a * a + b * b <= r * r + RND() * r) S(ci + a, cj + b, v); };
+  const pts = [[6, h - 6, 4], [10 + ((RND() * 6) | 0), h - 16, 5], [26 - ((RND() * 5) | 0), h - 25, 5], [12 + ((RND() * 5) | 0), h - 33, 4], [18, 9, 8]];
+  for (const [i, j, r] of pts) blob(i, j, r, 0);
+  const rivers = []; for (let k = 0; k < pts.length - 1; k++) { const [a0, b0] = pts[k], [a1, b1] = pts[k + 1], n = Math.max(Math.abs(a1 - a0), Math.abs(b1 - b0)); for (let s = 0; s <= n; s++) { const x = Math.round(a0 + (a1 - a0) * s / n), y = Math.round(b0 + (b1 - b0) * s / n); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) S(x + a, y + b, 0); if (s === (n >> 1)) rivers.push([x, y, Math.abs(a1 - a0) > Math.abs(b1 - b0)]); } }
+  for (const [x, y, hor] of rivers) for (let q = -4; q <= 4; q++) for (let t = -1; t <= 0; t++) { const i = hor ? x + t : x + q, j = hor ? y + q : y + t; if (A(i, j) === 0) S(i, j, 8); }
+  for (let k = 1; k < pts.length - 1; k++) { const [ci, cj, r] = pts[k]; for (let q = 0; q < 2; q++) { const a = RND() * 6.283, d = r * 0.6, pi = Math.round(ci + Math.cos(a) * d), pj = Math.round(cj + Math.sin(a) * d); for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) if (A(pi + c, pj + b) === 0 && RND() < 0.8) S(pi + c, pj + b, 5); } }
+  const [ai, aj] = [18, 9]; for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2 + Math.PI / 4, pi = Math.round(ai + Math.cos(a) * 5), pj = Math.round(aj + Math.sin(a) * 5); for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) if (A(pi + c, pj + b) === 0) S(pi + c, pj + b, 5); }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (A(i, j) === 0 && Math.hypot(i - ai, j - aj) > 7 && Math.hypot(i - ai, j - aj) < 8.6 && j > aj - 3) S(i, j, 8);
+  const start = [6, h - 4], exit = [ai, 3]; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { S(start[0] + a, start[1] + b, 0); S(exit[0] + a, exit[1] + b, 0); } for (let j = 3; j <= aj; j++) S(ai, j, 0);
+  const o = []; for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) if (A(i, j) === 0 && Math.hypot(i - start[0], j - start[1]) > 8 && Math.hypot(i - ai, j - aj) > 9) o.push([i, j]);
+  for (let q = 0; q < 9 + Math.min(10, L >> 1) && o.length; q++) en.push([RND() < 0.7 ? 'magma' : 'runner', ...pick(o)]);
+  for (let q = 1; q < 4; q++) { const [ci, cj] = pts[q], c = o.filter(([i, j]) => Math.hypot(i - ci, j - cj) < 4); if (c.length) chests.push([...c[(RND() * c.length) | 0], 1]); } chests.push([ai + 3, 4, 2]);
+  return Object.assign(BLx, { w, h, G, start, exit, en, chests, arena: [ai, aj] }); }
+const GOLEM_M = new THREE.MeshLambertMaterial({ color: 0x2a2220, flatShading: true });
+function golemMesh() { const g = new THREE.Group(), rk = (r, x, y, z) => { const o = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), GOLEM_M); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+  const body = rk(0.62, 0, 1.15, 0); body.scale.set(1.15, 1.05, 0.85); const head = rk(0.32, 0, 2.0, 0.08); rk(0.3, 0, 0.45, 0).scale.set(1.4, 0.7, 1); const arms = [-1, 1].map(s => { const a = new THREE.Group(); a.position.set(0.78 * s, 1.5, 0); const u = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3, 0), GOLEM_M); u.position.y = -0.3; const f = new THREE.Mesh(new THREE.DodecahedronGeometry(0.36, 0), GOLEM_M); f.position.y = -0.8; a.add(u, f); g.add(a); return a; });
+  for (const s of [-1, 1]) rk(0.26, 0.32 * s, 0.2, 0);
+  const cracks = []; for (let q = 0; q < 9; q++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3 + (q % 3) * 0.12, 0.05), LVM.core); const a = q * 0.7; c.position.set(Math.sin(a) * 0.62, 0.85 + (q % 4) * 0.18, Math.cos(a) * 0.5); c.rotation.z = (q % 3 - 1) * 0.6; g.add(c); cracks.push(c); }
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.05), LVM.glow); e.position.set(0.11 * s, 2.03, 0.38); g.add(e); }
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), LVM.glow); core.position.set(0, 1.25, 0.55); g.add(core); g.userData = { arms, head, core, cracks }; g.scale.setScalar(1.5); return g; }
+function golemSpawn() { const [ai, aj] = BL.arena, x = bwx(ai), z = bwz(aj), K = 1 + 0.5 * liveGuests().length; spawnZombie('walker', x, z); const b = zombies[zombies.length - 1]; if (!b) return; b.hoarde = false; b.golem = true; b.inner.visible = false; const m = golemMesh(); b.g.add(m); b.pm2 = m; b.r = 0.6;
+  b.hp = b.hp0 = b.maxHp = Math.round((1800 + 160 * level) * K); b.dmg = b.dps = 0; Object.assign(b, { cd: 2.5, cd2: 5, face: 0, swing: 0 }); BL.golem = b; BL.golemSeen = true; shake = 0.6; SFX.raid(); burst(x, 1, z, LVM.core, 24, 6); banner('The MAGMA GOLEM', 'It wakes up. Watch the lava rise', 3.2); }
+function golemAI(b, dt) { const u = b.pm2.userData, tg = nearestPlayer(b.x, b.z), dx = tg.x - b.x, dz = tg.z - b.z, dp = Math.hypot(dx, dz) || 1, K = 1 + 0.04 * level, p2 = b.hp < b.maxHp * 0.5;
+  if (b.flash > 0 && (b.flash -= dt) <= 0) b.flash = 0; b.cd -= dt; b.cd2 -= dt; b.hitCd -= dt; const glow = 0.6 + 0.4 * Math.sin(time * (p2 ? 9 : 4)); u.core.scale.setScalar(0.8 + glow * 0.5); for (const c of u.cracks) c.scale.x = 0.7 + glow;
+  if (p2 && !b.p2) { b.p2 = true; banner('The golem is cracking', 'The cave is flooding with lava', 2.8); SFX.raid(); shake = 0.5; BL.tide.fast = true; for (let q = 0; q < 3; q++) { const a = q * 2.1; spawnZombie('walker', b.x + Math.cos(a) * 3, b.z + Math.sin(a) * 3); const z = zombies[zombies.length - 1]; if (z) { z.hoarde = false; magmaZombie(z); } } }
+  let mx = 0, mz = 0; if (tg !== NOBODY && b.swing <= 0) { mx = dx / dp; mz = dz / dp; } b.vx = (b.vx || 0) + (mx * (p2 ? 2.0 : 1.5) - (b.vx || 0)) * Math.min(1, dt * 4); b.vz = (b.vz || 0) + (mz * (p2 ? 2.0 : 1.5) - (b.vz || 0)) * Math.min(1, dt * 4); if (dp > 1.4) moveEnt(b, b.vx * dt, b.vz * dt, b.r, false);
+  b.face = angLerp(b.face, Math.atan2(dx, dz), Math.min(1, dt * 3)); b.g.position.set(b.x, 0, b.z); b.g.rotation.y = b.face; const walk = Math.hypot(b.vx, b.vz) > 0.3 ? Math.sin(time * 5) : 0; u.arms[0].rotation.x = walk * 0.4 - b.swing * 2; u.arms[1].rotation.x = -walk * 0.4 - b.swing * 2; if (b.swing > 0) b.swing -= dt;
+  if (tg === NOBODY) return;
+  if (dp < 1.7 && b.hitCd <= 0) { b.hitCd = 1.3; b.swing = 0.5; later(() => { if (!b.dead) { ronHurtAt(b.x + dx / dp * 0.9, b.z + dz / dp * 0.9, 1.3, 16 * K); SFX.crumble(); shake = Math.max(shake, 0.3); } }, 250); }
+  if (b.cd <= 0) { b.cd = p2 ? 4.2 : 5.5; b.swing = 1.1; const x = b.x, z = b.z; bossTele('ring', x, z, 0, 3.4, 0, 1.1, () => { burst(x, 0.3, z, LVM.core, 20, 6); bossRing(x, z, 3.4, 15 * K, 1.6); shake = Math.max(shake, 0.5); SFX.boom(); for (let q = 0; q < 6; q++) { const a = q * 1.047; emberAt(x + Math.cos(a) * 2.2, z + Math.sin(a) * 2.2, 0.8, 3); } }); floater(b.x, b.z, 'SLAM!', '#ff8a3a'); }
+  if (b.cd2 <= 0) { b.cd2 = p2 ? 3.4 : 4.6; const n = p2 ? 5 : 3; for (let q = 0; q < n; q++) { const a = RND() * 6.283, d = q ? 1 + RND() * 2.5 : 0, x = tg.x + Math.cos(a) * d, zz = tg.z + Math.sin(a) * d; bossTele('ring', x, zz, 0, 1.4, 0, 1.3, () => { burst(x, 0.5, zz, LVM.core, 10, 4); emberAt(x, zz, 1, 3.5); bossRing(x, zz, 1.4, 12 * K, 1.2); snd(x, zz, () => SFX.boom()); }); } tone({ type: 'sawtooth', f: 160, f2: 60, t: 0.4, v: 0.08 }); } }
+function golemDown(b) { if (!BL || !BL.lavaC) return; BL.done = true; BL.golem = null; BL.golemDead = true; burst(b.x, 1.2, b.z, LVM.core, 36, 7); burst(b.x, 1, b.z, GOLEM_M, 20, 5); shake = 0.9; SFX.hoardeWin(); setHidden('bossBar', true);
+  banner('The Magma Golem crumbles', 'The lava cools. The exit is open', 3.4); BL.tide.on = 0; BL.tide.t = 999; lavaTideSync();
+  const give = () => { const v = Math.round((340 + 28 * level) * lootK()); scrap += v; showLoot('star', 'Golem heart', '+' + v + ' scrap', '#ff8a3a'); }; give(); for (const G of liveGuests()) asGuestFull(G, give); dropGear(b.x, b.z, 3); }
+function lavaCaveGeo() { const g = BL.group, pool = [], tide = []; for (let j = 0; j < BL.h; j++) for (let i = 0; i < BL.w; i++) { const v = BL.G[j * BL.w + i]; if (v === 5) pool.push([i, j]); else if (v === 8) tide.push([i, j]); }
+  const m4 = new THREE.Matrix4(), mk = (cells, m, y) => { const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.02, 1.02).rotateX(-Math.PI / 2), m, Math.max(1, cells.length)); cells.forEach(([i, j], k) => { m4.makeTranslation(bwx(i), y, bwz(j)); im.setMatrixAt(k, m4); }); im.count = cells.length; g.add(im); return im; };
+  mk(pool, LVM.core, 0.03); mk(tide, LVM.crust, 0.02); BL.tideM = new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0, depthWrite: false }); mk(tide, BL.tideM, 0.035);
+  for (let q = 0; q < 26; q++) { const i = 1 + ((volH(q, 3, 1) * (BL.w - 2)) | 0), j = 1 + ((volH(q, 7, 2) * (BL.h - 2)) | 0); if (BL.G[j * BL.w + i] !== 1) continue; const s = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.9, 5), LVM.rockD); s.position.set(bwx(i), 2.0, bwz(j)); s.rotation.x = Math.PI; g.add(s); }
+  for (const [i, j] of pool.filter((c, k) => k % 6 === 0)) { const l = new THREE.PointLight(0xff6a1a, 4, 6, 1.6); l.position.set(bwx(i), 0.8, bwz(j)); g.add(l); }
+  BL.tide = { on: 0, t: 6, fast: false }; }
+function lavaTideSync() { if (netRole === 'host') netSend({ t: 'lvt', on: BL.tide.on, tt: +BL.tide.t.toFixed(2), f: BL.tide.fast ? 1 : 0 }); }
+function lavaTideTick(dt) { const T = BL.tide; T.t -= dt; if (!BL.guest && T.t <= 0 && !BL.golemDead) { T.on = (T.on + 1) % 3; T.t = T.on === 0 ? (T.fast ? 3.5 : 6) : T.on === 1 ? 1.6 : (T.fast ? 5 : 4); if (T.on === 1 && gate('tideTip', 20000)) floater(P.x, P.z, 'The lava is rising!', '#ff8a3a'); if (T.on === 2) snd(P.x, P.z, () => tone({ type: 'sawtooth', f: 70, f2: 50, t: 0.6, v: 0.06 })); lavaTideSync(); }
+  BL.tideM.opacity = T.on === 2 ? 0.92 + Math.sin(time * 6) * 0.06 : T.on === 1 ? 0.25 + 0.25 * Math.abs(Math.sin(time * 10)) : 0; }
+const lavaHot = (x, z) => { const v = bTile(x, z); return v === 5 || (v === 8 && BL.tide && BL.tide.on === 2); };
+function lavaStep(dt) { lavaTideTick(dt); const K = 7 + level * 0.25;
+  if (!P.dead && !lavaWalk && P.dodgeT <= 0 && !P.air && lavaHot(P.x, P.z) && (P.lavaT = (P.lavaT || 0) - dt) <= 0) { P.lavaT = 0.25; hurtPlayer(K); if (!inBonus) return; if (gate('lavaTip', 8000)) floater(P.x, P.z, 'Lava! Get out!', '#ff8a3a'); }
+  for (const G of liveGuests()) if (G.hp > 0 && !G.rolling && lavaHot(G.x, G.z) && (G.lavaT = (G.lavaT || 0) - dt) <= 0) { G.lavaT = 0.25; remoteHurt(G, K); }
+  if (!BL.golemSeen && [P, ...liveGuests()].some(q => Math.hypot(q.x - bwx(BL.arena[0]), q.z - bwz(BL.arena[1])) < 10)) golemSpawn();
+  for (const z of zombies) if (z.golem && !z.dead) { golemAI(z, dt); if (!inBonus) return; }
+  const b = BL.golem; setHidden('bossBar', !b || b.dead); if (b && !b.dead) $('bossFill').style.width = (Math.max(0, b.hp / b.maxHp) * 100).toFixed(1) + '%';
+  BL.exitRing.visible = BL.exitBeam.visible = !!BL.done; const live = zombies.filter(z => !z.dead && !z.golem).length; setText('bonusN', BL.done ? 'Exit open!' : b ? 'Magma Golem' : live + ' in the cave'); }
+function lavaGuestStep(dt) { if (!BL || !BL.lavaC || !BL.tide) return; lavaTideTick(dt); let gb = null; for (const e of net.gz.values()) if (e.golem) gb = e; setHidden('bossBar', !gb || !!BL.done); if (gb) $('bossFill').style.width = (gb.hpP * 100).toFixed(1) + '%'; BL.exitRing.visible = BL.exitBeam.visible = !!BL.done; setText('bonusN', BL.done ? 'Exit open!' : gb ? 'Magma Golem' : 'Lava cave'); }
+function lavaGuestRecv(m) { if (m.t !== 'lvt') return false; if (inBonus && BL && BL.tide) { BL.tide.on = m.on; BL.tide.t = m.tt; BL.tide.fast = !!m.f; if (m.on === 0 && m.tt > 100) BL.done = true; } return true; }
+function lavaInteractIn() { if (!BL || !BL.lavaC || netRole === 'guest' || BL.done) return null; if (Math.hypot(bwx(BL.start[0]) - P.x, bwz(BL.start[1]) - P.z) < 1.3) return { label: 'Leave the cave', act: () => endBonus(false) }; return null; }
+function lavaOnEnd(won) { setHidden('bossBar', true); if (won && BL && BL.golemDead) { volcState.cv = 1; lavaWalk = fireScy = true; unlockSkin('lava'); if (netRole === 'host') netSend({ t: 'vc', s: volcState }); caveLook(); later(() => showLoot('star', 'You are the LAVA LORD', 'Walk on lava unhurt · your scythe sets zombies on fire', '#ff8a3a'), 1200); } }
+/* the cave mouth on the volcano */
+const CAVE = { m: null };
+function caveSpot() { const r = volcState.r, cx = (r % 3) * REG + 36, cy = ((r / 3) | 0) * REG + 36; let best = null, bs = 9; for (let j = cy - 12; j <= cy + 12; j++) for (let i = cx - 12; i <= cx + 12; i++) { const d = Math.hypot(i - cx, j - cy); if (d < 7 || d > 11 || !inb(i, j) || grid[idx(i, j)] !== EMPTY || LAVA.mask[idx(i, j)] || built[idx(i, j)] || !inb(i, j - 1) || grid[idx(i, j - 1)] !== EMPTY || LAVA.mask[idx(i, j - 1)]) continue; const s = volH(i, j, 11); if (s < bs) { bs = s; best = [i, j]; } } return best; }
+function caveMouthMesh() { const g = new THREE.Group(); for (let q = 0; q < 7; q++) { const a = Math.PI * q / 6, o = new THREE.Mesh(new THREE.DodecahedronGeometry(0.5 + (q % 2) * 0.15, 0), LVM.rockD); o.position.set(Math.cos(a) * 1.15, Math.sin(a) * 1.4, -0.2); o.castShadow = true; g.add(o); }
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(0.95, 16, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x1a0804 })); hole.position.set(0, 0.02, -0.15); g.add(hole); const glow = new THREE.Mesh(new THREE.CircleGeometry(0.6, 14, 0, Math.PI), LVM.core); glow.position.set(0, 0.01, -0.17); glow.scale.set(1, 0.5, 1); g.add(glow);
+  const l = new THREE.PointLight(0xff6a1a, 5, 6, 1.6); l.position.set(0, 0.8, 0.6); g.add(l); return g; }
+function caveLook() { if (CAVE.m) { scene.remove(CAVE.m); CAVE.m = null; } if (volcState.r < 0 || !volcState.ce || volcState.cv) return; const [i, j] = volcState.ce; CAVE.m = caveMouthMesh(); CAVE.m.position.set(tc(i), 0, tc(j) - 0.4); scene.add(CAVE.m); }
+function caveOpen() { if (netRole === 'guest' || volcState.ce || volcState.cv) return; const s = caveSpot(); if (!s) return; volcState.ce = s; caveLook(); if (netRole === 'host') netSend({ t: 'vc', s: volcState }); banner('A LAVA CAVE cracked open', 'Something big sleeps inside', 3.4); tempMark(tc(s[0]), tc(s[1]), '#ff7a1a', 'star', 30); SFX.crumble(); }
+function caveInteract(consider) { if (inBonus || !CAVE.m || netRole === 'guest' || volcState.cv) return; const [i, j] = volcState.ce, x = tc(i), z = tc(j); if (Math.hypot(x - P.x, z - P.z) > 2) return; consider(x, z, { label: 'Enter the lava cave', act: caveEnter }); }
+function caveEnter() { if (netRole === 'guest' || inBonus || volcState.cv || !volcState.ce) return; if (hoardeOn) { floater(P.x, P.z, 'Not during a horde!', '#ff8a7a'); return; } const [i, j] = volcState.ce; const keep = gateway; gateway = { type: 'lava', x: tc(i), z: tc(j) + 1.6, mesh: new THREE.Group() }; startBonus(); gateway = keep; }
+
 function volcanoMesh() { const g = new THREE.Group(), cone = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 3.0, 3.2, 9, 1, true), LVM.rock); cone.position.y = 1.6; cone.castShadow = true; const top = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.1, 9), LVM.core); top.position.y = 3.05; const rim = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.16, 5, 9), LVM.rockD); rim.rotation.x = Math.PI / 2; rim.position.y = 3.15; g.add(cone, top, rim); for (let q = 0; q < 5; q++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.4, 0.06), LVM.core); const a = q * 1.26 + 0.3; s.position.set(Math.cos(a) * 1.7, 1.35, Math.sin(a) * 1.7); s.rotation.set(0, -a, 0.12); s.lookAt(0, 3.2, 0); s.rotateX(Math.PI / 2); g.add(s); } return g; }
 function ventMesh() { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.5, 7, 1, true), LVM.rockD); c.position.y = 0.25; const gl = new THREE.Mesh(new THREE.CircleGeometry(0.16, 8).rotateX(-Math.PI / 2), LVM.glow); gl.position.y = 0.45; g.add(c, gl); return g; }
 function genVolcano(r, h) { // called from genRegion inside the seeded swap
@@ -5524,12 +5701,12 @@ function genVolcano(r, h) { // called from genRegion inside the seeded swap
   h.scatter(18, () => h.put([h.rp()], ROCK)); h.scatter(6, () => h.line(3 + ((RND() * 3) | 0), CLIFF));
   h.scatter(7, () => { const [i, j] = h.rp(); if (!h.ok(i, j) || LAVA.mask[idx(i, j)]) return; grid[idx(i, j)] = LMK; addObj(idx(i, j), ventMesh()); animLm.push({ kind: 'smoke', obj: tileObj[idx(i, j)], x: tc(i), z: tc(j), y: 0.5, t: 0, col: 0x6a6262 }); });
   let spot = null; for (let t = 0; t < 60 && !spot; t++) { const a = RND() * 6.283, d = 4.5 + RND() * 2, i = Math.round(cx + Math.cos(a) * d), j = Math.round(cy + Math.sin(a) * d); if (h.ok(i, j) && !LAVA.mask[idx(i, j)]) spot = [tc(i), tc(j)]; } LAVA.spot[r] = spot;
-  lavaMeshes(r, lava);
+  lavaMeshes(r, lava); volcExtras(r, h);
 }
 function lavaMeshes(r, cells) { lavaClear(r); if (!cells.length) return; const g = new THREE.Group(), m4 = new THREE.Matrix4(), co = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.02, 1.02).rotateX(-Math.PI / 2), LVM.core, cells.length), cr = new THREE.InstancedMesh(new THREE.CircleGeometry(0.22, 6).rotateX(-Math.PI / 2), LVM.crust, cells.length * 2), h = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5; return v - Math.floor(v); };
   cells.forEach(([i, j], k) => { m4.makeTranslation(tc(i), 0.03, tc(j)); co.setMatrixAt(k, m4); for (let q = 0; q < 2; q++) { const sc = 0.5 + h(i, j, q) * 1.1; m4.makeScale(sc, 1, sc * (0.6 + h(j, i, q) * 0.6)).setPosition(tc(i) + (h(i, j, q + 3) - 0.5) * 0.7, 0.04, tc(j) + (h(j, i, q + 5) - 0.5) * 0.7); cr.setMatrixAt(k * 2 + q, m4); } }); g.add(cr, co); scene.add(g); LAVA.ims[r] = g; }
 function lavaClear(r) { const g = LAVA.ims[r]; if (g) { scene.remove(g); g.traverse(o => o.isInstancedMesh && o.dispose()); delete LAVA.ims[r]; } }
-function lavaClearRegion(r) { lavaClear(r); for (let n = 0; n < N * N; n++) if (LAVA.mask[n] && regionAt(n % N, (n / N) | 0) === r) LAVA.mask[n] = 0; delete LAVA.spot[r]; }
+function lavaClearRegion(r) { lavaClear(r); ventsClear(r); for (let n = 0; n < N * N; n++) if (LAVA.mask[n] && regionAt(n % N, (n / N) | 0) === r) LAVA.mask[n] = 0; delete LAVA.spot[r]; }
 function lavaReset() { for (const r in LAVA.ims) lavaClear(+r); LAVA.mask.fill(0); LAVA.spot = {}; reaperRemove(); }
 const onLava = (x, z) => { const i = tt(x), j = tt(z); return inb(i, j) && LAVA.mask[idx(i, j)] === 1; };
 function volcanoArrive() {
@@ -5540,6 +5717,7 @@ function volcanoArrive() {
   shake = Math.max(shake, 0.9); buzz(260); tone({ type: 'sawtooth', f: 55, f2: 30, t: 1.6, v: 0.16 }); noise({ t: 1.4, v: 0.14, f: 300, type: 'lowpass' });
   bigEvH = hoardes; banner('A VOLCANO ERUPTED', 'The ' + DIRS[r] + ' lands are burning. Lava hurts — roll across it', 4.5); tempMark(tc((r % 3) * REG + REG / 2), tc(((r / 3) | 0) * REG + REG / 2), '#ff6a1a', 'star', 40);
   if (volcState.rp) setTimeout(() => banner('Something cold waits by the lava...', '', 3), 6000);
+  volcState.n = level + 3; later(() => volcErupt(true), 5000); if (!volcState.rp) later(spiritSpawn, 125000);
 }
 // ---- the Grim Reaper ----
 function reaperMesh() { const g = new THREE.Group(), robe = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.7, 9, 1, true), LVM.robe); robe.position.y = 0.95; robe.castShadow = true; const inside = new THREE.Mesh(new THREE.ConeGeometry(0.46, 1.68, 9, 1, true), LVM.robeD); inside.material.side = THREE.BackSide; inside.position.y = 0.95;
@@ -5585,12 +5763,12 @@ function updateDeathLook() { const bl = player.blade, hd = player.scythe.childre
   if (deathQ === 2 && !deathCloak) { deathCloak = makeCloak(); player.roll.add(deathCloak); }
   if (deathCloak) deathCloak.visible = deathQ === 2; if (deathQ === 2) { for (const h of player.hatParts) h.visible = false; gearMesh.helm.visible = false; } }
 function volcTick(dt) {
-  updateDeathLook(); if (REAPER) { REAPER.mesh.position.y = 0.1 + Math.sin(time * 1.6) * 0.06; REAPER.mesh.userData.ring.rotation.z += dt * 0.6; const dx = P.x - REAPER.x, dz = P.z - REAPER.z; if (dx * dx + dz * dz < 64) REAPER.mesh.rotation.y = angLerp(REAPER.mesh.rotation.y, Math.atan2(dx, dz), 1 - Math.exp(-dt * 2)); if (SYS_RAND() < dt * 2) puff(REAPER.x + (SYS_RAND() - 0.5) * 0.8, 0.2, REAPER.z + (SYS_RAND() - 0.5) * 0.8, 0x2a2030); }
+  volcEventTick(dt); updateDeathLook(); if (REAPER) { REAPER.mesh.position.y = 0.1 + Math.sin(time * 1.6) * 0.06; REAPER.mesh.userData.ring.rotation.z += dt * 0.6; const dx = P.x - REAPER.x, dz = P.z - REAPER.z; if (dx * dx + dz * dz < 64) REAPER.mesh.rotation.y = angLerp(REAPER.mesh.rotation.y, Math.atan2(dx, dz), 1 - Math.exp(-dt * 2)); if (SYS_RAND() < dt * 2) puff(REAPER.x + (SYS_RAND() - 0.5) * 0.8, 0.2, REAPER.z + (SYS_RAND() - 0.5) * 0.8, 0x2a2030); }
   if (deathQ === 2 && !P.dead && SYS_RAND() < dt * 3) puff(P.x + (SYS_RAND() - 0.5) * 0.5, 0.15, P.z + (SYS_RAND() - 0.5) * 0.5, 0x2a2030);
   if (volcState.r < 0 && !Object.keys(LAVA.ims).length) return; const k = 0.5 + 0.5 * Math.sin(time * 1.7); LVM.core.color.setRGB(1, 0.42 + 0.14 * k, 0.08 + 0.05 * k);
   const inV = !inBonus && regionBiome[regionAt(tt(P.x), tt(P.z))] === 'volcano'; ashTick(dt, inV); if (inBonus) return;
   if (netRole !== 'guest') {
-    if (onLava(P.x, P.z) && !P.dead && P.dodgeT <= 0 && !P.air && !(P.mount && P.mount.fly) && (P.lavaT = (P.lavaT || 0) - dt) <= 0) { P.lavaT = 0.25; hurtPlayer(7 + level * 0.25); if (gate('lavaTip', 8000)) floater(P.x, P.z, 'Lava! Roll across', '#ff8a3a'); puff(P.x, 0.2, P.z, 0xff8a3a); }
+    if (onLava(P.x, P.z) && !P.dead && !lavaWalk && P.dodgeT <= 0 && !P.air && !(P.mount && P.mount.fly) && (P.lavaT = (P.lavaT || 0) - dt) <= 0) { P.lavaT = 0.25; hurtPlayer(7 + level * 0.25); if (gate('lavaTip', 8000)) floater(P.x, P.z, 'Lava! Roll across', '#ff8a3a'); puff(P.x, 0.2, P.z, 0xff8a3a); }
     for (const G of liveGuests()) if (onLava(G.x, G.z) && (G.lavaT = (G.lavaT || 0) - dt) <= 0) { G.lavaT = 0.25; remoteHurt(G, 7 + level * 0.25); }
     for (const z of zombies) if (!z.dead && !z.fly && !z.under && onLava(z.x, z.z) && (z.lavaT = (z.lavaT || 0) - dt) <= 0) { z.lavaT = 0.4; z.burn = 3; hitZombie(z, 14 + level, 0, 0, 'fire'); }
     for (const n of npcs) if (!n.dead && n.hostile && onLava(n.x, n.z) && (n.lavaT = (n.lavaT || 0) - dt) <= 0) { n.lavaT = 0.5; n.burn = 2; hitNpc(n, 10 + level, 0, 0, 'fire'); }
@@ -7263,7 +7441,7 @@ const coopK = () => { const n = 1 + (netRole === 'host' ? coopCount() : 0); retu
 function addSite(kind, x, z, extra) { const st = Object.assign({ kind, x, z, done: new Set() }, extra || {}); sites.push(st); return st; }
 function siteDone(st) { const inf = SITE_INFO[st.kind]; return inf.team ? st.done.size > 0 : st.done.has(playerKey()); }
 function siteInteract(consider) {
-  ronInteract(consider); alInteract(consider);
+  ronInteract(consider); alInteract(consider); caveInteract(consider);
   for (const st of sites) { if (Math.abs(st.x - P.x) + Math.abs(st.z - P.z) > 3) continue;
     if (st.kind === 'petrol' && st.fueled && !st.blown && !decoy) consider(st.x, st.z + 0.3, { label: 'Rig to blow', act: () => rigStation(st) });
     if (st.kind === 'mill' && st.bread > 0) consider(st.x, st.z + 0.2, { label: 'Collect bread (' + st.bread + ')', act: () => { const n = st.bread; st.bread = 0; bread += n; SFX.coin(); breadTip(); showLoot('bread', '+' + n + ' bread', 'Throw it near raiders to win them over. Traders swap it for gear.', '#f1c27d'); if (netRole === 'host') netActNow(); } });
@@ -8634,7 +8812,7 @@ function getInteract() {
   if (netRole === 'guest' && P.mount) return { label: 'Get off', act: () => { const v = P.mount; P.mount = null; v.x = P.x; v.z = P.z; P.x += Math.cos(P.face) * 0.6; P.z -= Math.sin(P.face) * 0.6; netSend({ t: 'unride', x: +v.x.toFixed(2), z: +v.z.toFixed(2) }); SFX.climb(); } };
   if (netRole === 'guest') return net.ia ? { label: net.ia, act: () => { netSend({ t: 'act' }); net.ia = ''; } } : null;
   if (inBonus && BL && BL.cage && !BL.freed && !BL.alarm && Math.hypot(bwx(BL.cage[0]) - P.x, bwz(BL.cage[1]) - P.z) < 1.5) return { label: 'Free Bruce', act: () => { BL.freed = true; BL.cageMesh.visible = false; banner('Bruce freed'); SFX.levelUp(); hearts(P.x, P.z); } };
-  { const li = inBonus ? labyInteract() || ronInteractIn() : null; if (li) return li; }
+  { const li = inBonus ? labyInteract() || ronInteractIn() || lavaInteractIn() : null; if (li) return li; }
   if (inBonus && BL) { let bc = null, bd = 1.4; for (const c of BL.chests) { if (c.open) continue; const d = Math.hypot(c.x - P.x, c.z - P.z); if (d < bd) { bd = d; bc = c; } } if (bc) return { label: 'Open', act: () => openChest(bc) }; }
   if (P.mount && P.mount.water) { let gd = null, gb = 1.7; for (const d of gearDrops) { if (d.dead) continue; const dd = Math.hypot(d.x - P.x, d.z - P.z); if (dd < gb) { gb = dd; gd = d; } } if (gd) return { label: 'Grab', act: () => equipDrop(gd) }; }
   if (P.mount && P.mount.water) { let li = null; lakeInteract((x, z, o) => { const d = Math.hypot(x - P.x, z - P.z); if (d < 1.7 && (!li || d < li.d)) li = { d, o }; }); if (li) return li.o; }
@@ -9314,7 +9492,7 @@ function updateZombies(dt) {
   updateHoles(dt);
   scaredCats = pets.filter(pt => pt.tamed && pt.kind === 'cat');
   for (let a = 0; a < zombies.length; a++) {
-    const z = zombies[a]; if (z.dead || z.abd) continue; if (z.boss && z.btype && !inBonus) { bossTick(z, dt); if (z.charge || z.dead) continue; }
+    const z = zombies[a]; if (z.dead || z.abd) continue; if (z.spirit) { spiritAI(z, dt); continue; } if (z.boss && z.btype && !inBonus) { bossTick(z, dt); if (z.charge || z.dead) continue; }
     if (!isFinite(z.x) || !isFinite(z.z)) { z.dead = true; scene.remove(z.g); if (z.hoarde && hoardeOn) hoardeLeft--; continue; }
     if (z.fly) { const f = z.fly; f.t += dt / (f.dur || 0.9); const k = Math.min(1, f.t); z.x = f.x0 + (f.x1 - f.x0) * k; z.z = f.z0 + (f.z1 - f.z0) * k; z.g.position.set(z.x, Math.sin(k * Math.PI) * (f.h || 3.2), z.z); z.g.rotation.x += dt * 9; if (k >= 1) { z.fly = null; z.g.rotation.x = 0; z.dazeT = time + 2.5; if (!z.boss) burst(z.x, 1, z.z, mat.hat, 4, 1.2); if (f.ramp !== undefined) { if (grid[f.ramp] === PIT && fill[f.ramp] < CAP && !inBonus) { rampSlam(z, f.ramp); continue; } } { const cn = inb(tt(z.x), tt(z.z)) ? idx(tt(z.x), tt(z.z)) : -1; if (cn >= 0 && grid[cn] === CANYON && !inBonus) { canyonFall(cn); killZombie(z, 'pit'); continue; } if (cn >= 0 && grid[cn] === PIT && fill[cn] >= CAP && !inBonus && (z.bnc || 0) < time) { z.bnc = time + 2; const bx = f.x1 - f.x0, bz = f.z1 - f.z0, bl = Math.hypot(bx, bz) || 1; let ti = -1, tj = -1; for (let q = 3; q >= 1; q--) { const a = tt(z.x + bx / bl * q), b = tt(z.z + bz / bl * q); if (!inb(a, b)) continue; const m = idx(a, b); if (zPass(m) && grid[m] !== JUMPPAD && grid[m] !== GRAVPAD && !(grid[m] === PIT && fill[m] >= CAP)) { ti = a; tj = b; break; } } if (ti >= 0) { z.fly = { x0: z.x, z0: z.z, x1: tc(ti), z1: tc(tj), t: 0 }; snd(z.x, z.z, () => tone({ type: 'sine', f: 180, f2: 700, t: 0.14, v: 0.12 })); snd(z.x, z.z, () => tone({ type: 'sine', f: 700, f2: 300, t: 0.18, v: 0.08, delay: 0.14 })); if (gate('pitboing', 1500)) floater(z.x, z.z, 'Boing!', '#ffe066'); continue; } } } burst(z.x, 0.2, z.z, mat.dirt || mat.white, 6, 2); let pn = -1; for (let dj = -1; dj <= 1 && pn < 0; dj++) for (let di = -1; di <= 1; di++) { const a = tt(z.x) + di, b = tt(z.z) + dj; if (!inb(a, b)) continue; const m = idx(a, b); if (grid[m] === PIT && fill[m] < CAP && Math.hypot(tc(a) - z.x, tc(b) - z.z) < 1.0) { pn = m; break; } } if (pn >= 0 && z.kind !== 'jumper') { z.x = tc(pn % N); z.z = tc((pn / N) | 0); fill[pn] = Math.min(CAP, fill[pn] + (z.kind === 'brute' ? 2 : 1)); setPitVisual(pn); killZombie(z, 'pit'); snd(z.x, z.z, () => SFX.pitFall(fill[pn])); if (fill[pn] >= CAP) { version++; flowDirty = true; } } else hitZombie(z, 8 + level, 0, 0, 'boom'); } continue; }
     if (!z.boss && !z.gold && z.kind !== 'brute') { const gi = tt(z.x), gj = tt(z.z); if (inb(gi, gj)) { const gn = idx(gi, gj), gv = grid[gn] === GRAVPAD; if ((gv || grid[gn] === JUMPPAD) && (z.padCd || 0) < time) { let d; if (gv) d = padDir.get(gn) || [0, 1]; else { const C0 = crystalFor(z.x, z.z), ddx = C0.i - gi, ddj = C0.j - gj, dl = Math.hypot(ddx, ddj) || 1; d = [ddx / dl, ddj / dl]; } const D = gv ? 6 : 4; let ti = gi, tj = gj; for (let q = D; q >= 1; q--) { const a = Math.round(gi + d[0] * q), b = Math.round(gj + d[1] * q); if (inb(a, b) && ((grid[idx(a, b)] === CANYON && z.kind === 'walker') || (zPass(idx(a, b)) && grid[idx(a, b)] !== JUMPPAD && grid[idx(a, b)] !== GRAVPAD))) { ti = a; tj = b; break; } } ti = Math.max(2, Math.min(N - 3, ti)); tj = Math.max(2, Math.min(N - 3, tj)); z.fly = { x0: z.x, z0: z.z, x1: tc(ti), z1: tc(tj), t: 0 }; z.padWise = true; z.padCd = time + 2; if (gate('grav', 120)) snd(z.x, z.z, () => tone({ type: SQ, f: 200, f2: 900, t: 0.2, v: 0.06 })); continue; } } }
@@ -9488,7 +9666,7 @@ function updateFx(dt) {
     { const wi = tt(b.x), wj = tt(b.z); if (shotWall(wi, wj) && idx(wi, wj) !== b.st) { b.dead = true; b.x -= b.vx * dt * 0.5; b.z -= b.vz * dt * 0.5; if (gate('wspark', 50)) { burst(b.x, 0.55, b.z, mat.bullet, 3, 1.6); if (Math.hypot(b.x - P.x, b.z - P.z) < 12 && gate('wtick', 90)) tone({ type: SQ, f: 2600, f2: 900, t: 0.03, v: 0.025, a: 0.001 }); } } }
     if (netRole === 'guest') { if (b.dead) { scene.remove(b.m); continue; } if (b.t > (b.life || 0.55)) { scene.remove(b.m); b.dead = true; } continue; }
     const sx = b.vx * dt, sz = b.vz * dt, sl = sx * sx + sz * sz || 1;
-    if (!b.dead) for (const z of zombies) { if (z.dead || (b.hits && b.hits.has(z))) continue; const u = Math.max(0, Math.min(1, ((z.x - b.x + sx) * sx + (z.z - b.z + sz) * sz) / sl)), dx = z.x - (b.x - sx + sx * u), dz = z.z - (b.z - sz + sz * u); if (dx * dx + dz * dz < (0.22 + (z.r || 0.26)) ** 2) { hitZombie(z, b.dmg || 30, b.vx / 20, b.vz / 20, b.pl === false ? 'auto' : 'gun'); if (z.dead && b.pl !== false && b.own !== undefined && !b.volley) rangedKill(b.own); if (b.pierce > 0) { b.pierce--; b.hits.add(z); } else { b.dead = true; break; } } }
+    if (!b.dead) for (const z of zombies) { if (z.dead || (b.hits && b.hits.has(z))) continue; const u = Math.max(0, Math.min(1, ((z.x - b.x + sx) * sx + (z.z - b.z + sz) * sz) / sl)), dx = z.x - (b.x - sx + sx * u), dz = z.z - (b.z - sz + sz * u); if (dx * dx + dz * dz < (0.22 + (z.r || 0.26)) ** 2) { hitZombie(z, b.dmg || 30, b.vx / 20, b.vz / 20, b.pl === false ? 'auto' : 'gun'); if (fireCharm && b.pl !== false && !z.dead && !z.boss) z.burn = Math.max(z.burn || 0, 2.5); if (z.dead && b.pl !== false && b.own !== undefined && !b.volley) rangedKill(b.own); if (b.pierce > 0) { b.pierce--; b.hits.add(z); } else { b.dead = true; break; } } }
     if (!b.dead && !b.foe) for (const n of npcs) { if (n.dead || !n.hostile || n.hero || (b.hits && b.hits.has(n))) continue; const u = Math.max(0, Math.min(1, ((n.x - b.x + sx) * sx + (n.z - b.z + sz) * sz) / sl)), dx = n.x - (b.x - sx + sx * u), dz = n.z - (b.z - sz + sz * u); if (dx * dx + dz * dz < (n.orc ? 0.5 : 0.36)) { hitNpc(n, b.dmg || 30, b.vx / 60, b.vz / 60, true); if (b.pierce > 0) { b.pierce--; b.hits.add(n); } else { b.dead = true; break; } } }
     if (!b.dead && !b.foe && AL.st && (ALX.scouts.length || ALX.probes.length)) { const o = alBulletHit(b.x, b.z, sx, sz, sl); if (o) { alHurt(o, b.dmg || 30); b.dead = true; } }
     if (!b.dead && !b.foe) for (const nt of nests) { if (nt.dead) continue; if (Math.hypot(nt.x - b.x, nt.z - b.z) < 1.25) { hitNest(nt, (b.dmg || 30) * 0.12); b.dead = true; break; } }
@@ -9541,10 +9719,12 @@ const LIGHT = {
   night: { bg: new THREE.Color(0x17142a), sun: new THREE.Color(0x8ea2ff), si: 0.8, hi: 0.85, gem: 16 },
   laby: { bg: new THREE.Color(0x040306), sun: new THREE.Color(0x6a5a7a), si: 0.07, hi: 0.14, gem: 2 },
   mine: { bg: new THREE.Color(0x060508), sun: new THREE.Color(0x8a7a6a), si: 0.12, hi: 0.22, gem: 2 },
-  blood: { bg: new THREE.Color(0x3a0f18), sun: new THREE.Color(0xff5a4a), si: 1.1, hi: 0.95, gem: 18 }
+  blood: { bg: new THREE.Color(0x3a0f18), sun: new THREE.Color(0xff5a4a), si: 1.1, hi: 0.95, gem: 18 },
+  ash: { bg: new THREE.Color(0x3a2a26), sun: new THREE.Color(0xff8a4a), si: 1.3, hi: 1.15, gem: 11 },
+  cave: { bg: new THREE.Color(0x120806), sun: new THREE.Color(0xff7a3a), si: 0.35, hi: 0.4, gem: 4 }
 };
 function updateLight(dt) {
-  const L = inBonus && BL && BL.laby ? LIGHT.laby : inBonus && BL && BL.mine ? LIGHT.mine : inBonus && BL && BL.safari ? LIGHT.night : LIGHT[phase === 'live' ? (bloodMoon && stage === 'night' ? 'blood' : stage) : phase === 'placing' ? 'day' : 'dusk'], k = 1 - Math.exp(-dt * 0.6);
+  const L = inBonus && BL && BL.laby ? LIGHT.laby : inBonus && BL && BL.mine ? LIGHT.mine : inBonus && BL && BL.safari ? LIGHT.night : inBonus && BL && BL.cave ? LIGHT.cave : !inBonus && VOLC.erupt > 0 && phase === 'live' && stage !== 'night' ? LIGHT.ash : LIGHT[phase === 'live' ? (bloodMoon && stage === 'night' ? 'blood' : stage) : phase === 'placing' ? 'day' : 'dusk'], k = 1 - Math.exp(-dt * 0.6);
   scene.background.lerp(L.bg, k); scene.fog.color.copy(scene.background); sun.color.lerp(L.sun, k);
   sun.intensity += (L.si - sun.intensity) * k; hemi.intensity += (L.hi - hemi.intensity) * k; gemLight.intensity += (L.gem - gemLight.intensity) * k;
 }
@@ -9624,6 +9804,7 @@ const SKINS = [
   { id: 'stunt', n: 'Stuntman', b: 0xd8302a, h: 0xf2f2f2, how: 'Ramp-jump the bike, buggy and truck, and roll over a ramp', acc: 'helm' },
   { id: 'offroad', n: 'Offroad Biker', b: 0x7a5a2a, h: 0x2a2326, how: 'Ride a bike trail all the way to its treasure', acc: 'helm' },
   { id: 'hero', n: 'Local Hero', b: 0x2f6fae, h: 0xf2c230, how: 'Reach the best reputation (help raiders and traders)', acc: 'cap', fx: 'sparkle' },
+  { id: 'lava', n: 'Lava Lord', b: 0x3a1a12, h: 0xff7a1a, how: 'Beat the Magma Golem in the lava cave', acc: 'crown', fx: 'embers' },
   { id: 'ron', n: 'Raider Ron', b: 0x5a3a2a, h: 0xd8302a, how: 'Beat Raider Ron in his boarded-up house', acc: 'band' },
   { id: 'combo', n: 'Combo Master', b: 0xff3d7f, h: 0xffd166, how: 'Reach a 100-kill scythe combo', acc: 'band', fx: 'embers' },
   { id: 'bandit', n: 'Bandit', b: 0x2a2326, h: 0x8a1a1a, how: 'Reach the worst reputation', acc: 'band' },
