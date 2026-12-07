@@ -668,7 +668,7 @@ body.attract #menu .card{background:rgba(30,20,40,.72);border-radius:22px;paddin
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.52</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.53</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -1033,6 +1033,7 @@ const ghostWallM = new THREE.MeshBasicMaterial({ color: 0xf2b632, transparent: t
 const ghostWall = new THREE.Mesh(geo.wall, ghostWallM); ghostWall.position.y = 0.35;
 const ghostPit = new THREE.Mesh(geo.tile, ghostWallM); ghostPit.position.y = 0.02;
 ghost.add(ghostWall, ghostPit); ghost.visible = false; scene.add(ghost);
+const ghostYard = new THREE.Mesh(new THREE.PlaneGeometry(5, 3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.22, depthWrite: false })); ghostYard.position.set(-3, 0.03, 0); ghostYard.visible = false; ghost.add(ghostYard);
 
 /* ---------- state ---------- */
 const P = { extend: 0, wasRolling: false, x: 0, z: 0, y: 0, vx: 0, vz: 0, ax: 0, az: 1, face: 0, hp: 100, hurtT: 9, dodgeT: 0, dodgeCd: 0, dx: 0, dz: 1, swingCd: 0, swingT: 0, buffer: 0, mvx: 0, mvz: 1, onWall: false };
@@ -2699,6 +2700,7 @@ function canPlace(i, j, type) {
   if (type === FARM && (siloAt < 0 || Math.max(Math.abs(i - siloAt % N), Math.abs(j - ((siloAt / N) | 0))) > 3)) return 'nosilo';
   if (Math.hypot(tc(i) - P.x, tc(j) - P.z) > 16) return 'far';
   if (type !== ERASE && Math.hypot(i - crystal.i, j - crystal.j) < keepOut(type)) return 'crys';
+  if (type !== ERASE && YARD.tiles && YARD.tiles.has(idx(i, j))) return 'yard';
   if (ONCE_T.has(type)) for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if ((a || b) && inb(i + a, j + b) && ONCE_T.has(grid[idx(i + a, j + b)])) return 'gap';
   const cx = tc(i), cz = tc(j);
   if (Math.abs(P.x - cx) < 0.82 && Math.abs(P.z - cz) < 0.82) return 'no';
@@ -2722,6 +2724,7 @@ function place(i, j, type) {
   if (why === 'nocact') { if (gate('nobuild', 600)) { SFX.bonk(); floater(tc(i), tc(j), 'Swing at cactus to collect some', '#ffd166'); } return false; }
   if (why === 'gap') { if (gate('nobuild', 600)) { SFX.bonk(); floater(tc(i), tc(j), 'Keep 2 tiles clear around buildings', '#ff6b6b'); } return false; }
   if (why === 'crys') { if (gate('nobuild', 400)) { SFX.bonk(); floater(tc(i), tc(j), 'Too close to the crystal', '#ff6b6b'); } return false; }
+  if (why === 'yard') { if (gate('nobuild', 400)) { SFX.bonk(); floater(tc(i), tc(j), 'Keep clear: scrap yard', '#ffd166'); } return false; }
   if (why === 'nomoat') { if (gate('nobuild', 400)) { SFX.bonk(); floater(tc(i), tc(j), 'Place bridges on moat', '#ff6b6b'); } return false; }
   if (why === 'seal' || why === 'far' || why === 'nosilo') { if (gate('nobuild', 250)) { SFX.bonk(); floater(tc(i), tc(j), '✕', '#ff6b6b'); } return false; }
   if (why === 'nosilo') { tip(siloAt < 0 ? 'Build a silo first.' : 'Farms must be within 3 tiles of the silo.'); return false; }
@@ -2749,7 +2752,7 @@ function place(i, j, type) {
   } else if (type === GRAVPAD) {
     obj = makeJumpPad(true); if (!padDir.has(n)) { const f = Math.abs(P.ax) > Math.abs(P.az) ? [Math.sign(P.ax), 0] : [0, Math.sign(P.az) || 1]; padDir.set(n, f); } setTimeout(() => padArrow(n), 0);
   } else if (type === COMPILER) {
-    obj = makeCompiler(); compAt = n; setTimeout(() => { if (buildMode === COMPILER) setBuild(0); updateBuildButtons(); }, 0);
+    obj = makeCompiler(); compAt = n; if (!loadingSave && phase === 'live') try { yardHint(n); } catch (e) { } setTimeout(() => { if (buildMode === COMPILER) setBuild(0); updateBuildButtons(); }, 0);
   } else if (type === BELL) {
     obj = makeBell(); bellAt = n; setTimeout(() => { if (buildMode === BELL) setBuild(0); updateBuildButtons(); }, 0);
   } else if (type === TITAN) {
@@ -2958,6 +2961,9 @@ const UPG = [
     ['bell1', 'Long peace', 'The peace bell lasts 2:20', () => { peaceLen = 140; }],
     ['bell2', 'Longer peace', 'The peace bell lasts 2:40', () => { peaceLen = 160; }],
     ['bell3', 'Healing lull', 'The peace bell lasts 3:00 and slowly heals your crystal by 20%', () => { peaceLen = 180; bellHeal = true; }]] },
+  { name: 'Yard', nodes: [
+    ['yard', 'Scrap yard', 'The compiler gets a long conveyor with 2 work stations. Leashed zombies at base and hired heroes work it between hordes for scrap', () => { YARD.lv = Math.max(YARD.lv, 1); }],
+    ['yard2', 'Big scrap yard', 'A longer belt with 4 work stations, and each one makes scrap faster', () => { YARD.lv = 2; }]] },
   { name: 'Roll', nodes: [
     ['shoulder', 'Shoulder roll', 'Rolling into zombies knocks them back', () => { rollHit = Math.max(rollHit, 1); }],
     ['bowl', 'Bowling roll', 'Rolls send zombies flying and hurt them', () => { rollHit = Math.max(rollHit, 2); }],
@@ -3006,7 +3012,7 @@ function nodeState(bi, ni) {
   if (NEED_RIDE[id] && !(NEED_RIDE[id] === 'bow' ? bowOwned : rode.has(NEED_RIDE[id])) && (ni === 0 || owned.has(UPG[bi].nodes[ni - 1][0]))) return 'ride';
   return ni === 0 || owned.has(UPG[bi].nodes[ni - 1][0]) ? 'can' : 'lock';
 }
-const TAB_OF = { Hover: 2, Spin: 0, Respawn: 0, Bell: 0, Lure: 2, Truck: 2, Bike: 2, Armory: 2, Hangar: 2, Launch: 1, Speed: 0, Workshop: 2, Powers: 0, Scarecrow: 1, Offence: 2, Roll: 0, Mobility: 0, Walls: 1, Pits: 1, Traps: 1, Moat: 1, Gadgets: 1, Base: 1, Crystal: 1, Farm: 2, Garage: 2, Kennel: 2 };
+const TAB_OF = { Yard: 0, Hover: 2, Spin: 0, Respawn: 0, Bell: 0, Lure: 2, Truck: 2, Bike: 2, Armory: 2, Hangar: 2, Launch: 1, Speed: 0, Workshop: 2, Powers: 0, Scarecrow: 1, Offence: 2, Roll: 0, Mobility: 0, Walls: 1, Pits: 1, Traps: 1, Moat: 1, Gadgets: 1, Base: 1, Crystal: 1, Farm: 2, Garage: 2, Kennel: 2 };
 let treeTab = 0;
 const tabBranches = t => UPG.map((b, q) => q).filter(q => TAB_OF[UPG[q].name] === t);
 function nodePos(bi, ni) {
@@ -4619,7 +4625,7 @@ function guestStep(dt) { hostWaitTick(); updateLoot(dt);
   if (phase === 'live' && !inBonus) { try { worldBitsTick(dt); if (burning.length) burnTick(dt); } catch (e) { } }
   if (inBonus && BL && BL.guest && !BL.safari && !BL.laby && !BL.ship && !BL.tomb) { BL.t = (BL.t || 210) - dt; setText('bonusN', fmtT(Math.max(0, Math.ceil(BL.t)))); } /* v1.33: guests had a frozen bonus timer */
   { let gb = null; for (const e of net.gz.values()) if (e.boss) { gb = e; break; } const sb = inBonus && BL && BL.ship && BL.omHp !== undefined; if (!(inBonus && BL && (BL.laby || BL.ron))) { setHidden('bossBar', !gb && !sb); if (gb) { $('bossFill').style.width = (gb.hpP * 100).toFixed(1) + '%'; $('bossFill').style.background = gb.shd ? 'linear-gradient(90deg,#3a8fd8,#7fd8ff)' : 'linear-gradient(90deg,#c0392b,#ff6b3d)'; } } } /* v1.31 guests see the boss bar */
-  if (inBonus) mineCart(dt); ronGuestStep(dt); if (inBonus && BL && BL.laby) labyGuestTick(dt); if (inBonus && BL && BL.tomb) tombStep(dt); if (inBonus && BL && BL.ship) shipStep(dt);
+  if (inBonus) mineCart(dt); ronGuestStep(dt); if (!inBonus) yardTick(dt); if (inBonus && BL && BL.laby) labyGuestTick(dt); if (inBonus && BL && BL.tomb) tombStep(dt); if (inBonus && BL && BL.ship) shipStep(dt);
   if (mg) mgTick(dt);
   if (treeOpen) { if (feeding) { feedT -= dt; if (feedT <= 0) { feedT = 0.11; netSend({ t: 'feed', m: treeMode }); suckFx(); } } updateTreeLive(); }
   setHidden('bPlant', !(phase === 'live' && guestPlantTile()));
@@ -5841,6 +5847,51 @@ function lurkTick(dt) { const keep = phase === 'live' && !inBonus && FARMF.lengt
   const f = FARMF[(SYS_RAND() * FARMF.length) | 0]; for (let t = 0; t < 12; t++) { const x = tc(f.i0) + SYS_RAND() * f.w, z = tc(f.j0) + SYS_RAND() * f.d, d = Math.hypot(x - P.x, z - P.z); if (d < 6 || d > 12) continue; const m = lurkMesh(); m.position.set(x, -0.95, z); scene.add(m); LURK.list.push({ x, z, y: -0.95, m, mode: 'rise', t: 0 }); if (SYS_RAND() < 0.5) tone({ type: 'sine', f: 520, f2: 480, t: 0.9, v: 0.02, vib: 7 }); break; } }
 function lurkReset() { for (const L of LURK.list) scene.remove(L.m); LURK.list = []; }
 
+/* ---------- v1.53 Scrap yard (compiler upgrades): the compiler's conveyor grows into a long belt with work stations.
+   Leashed zombies at base and hired heroes on guard duty go and work it between hordes, making scrap. When a horde or
+   boss comes they drop their tools and fight. ---------- */
+const YARD = { lv: 0, spots: [], g: null, key: '', t: 0, asT: 0 };
+/* v1.53 the yard always plans for the big version (5 tiles × 3 wide), on the compiler's west side by default (that is the gold strip
+   shown when you place the compiler). Once you own a yard upgrade those tiles are kept clear of builds. If your own builds are in
+   the way, the yard tries the other sides; if every side is blocked it marks the tiles to clear. Trees, rocks and the like are
+   cleared for you. */
+const YARD_DIRS = [[-1, 0], [1, 0], [0, 1], [0, -1]];
+function yardFoot(ci, cj, dx, dz) { const t = []; for (let k = 1; k <= 5; k++) for (const s2 of [-1, 0, 1]) { const i = ci + dx * k + (dz ? s2 : 0), j = cj + dz * k + (dx ? s2 : 0); t.push(inb(i, j) ? idx(i, j) : -1); } return t; }
+const yardFixed = n => n < 0 || grid[n] === CRYS || grid[n] === WATER || grid[n] === LMK || grid[n] === CANYON || spawnMask[n] || Math.hypot((n % N) - crystal.i, ((n / N) | 0) - crystal.j) < 2.5;
+const yardMine = n => n >= 0 && built[n] && grid[n] !== EMPTY;
+function yardClearMarks() { if (YARD.marks) scene.remove(YARD.marks); YARD.marks = null; }
+function yardBuild(dt) { const key = YARD.lv + ':' + compAt; if (YARD.key !== key) { YARD.key = key; if (YARD.g) scene.remove(YARD.g); YARD.g = null; YARD.spots = []; YARD.tiles = null; YARD.chk = 0; yardClearMarks(); }
+  if (YARD.g || !YARD.lv || compAt < 0 || (YARD.chk -= dt) > 0) return; YARD.chk = 1;
+  const ci = compAt % N, cj = (compAt / N) | 0; let pick = null, fix = null, fb = 1e9;
+  for (const [dx, dz] of YARD_DIRS) { const ft = yardFoot(ci, cj, dx, dz); if (ft.some(yardFixed)) continue; const mine = ft.filter(yardMine); if (!mine.length) { pick = [dx, dz, ft]; break; } if (mine.length < fb) { fb = mine.length; fix = mine; } }
+  if (!pick) { yardClearMarks(); if (!fix) { if (gate('yardMove', 45000)) tip('No room for the scrap yard. Move your compiler to open ground'); return; }
+    const g = new THREE.Group(); for (const n of fix) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, opacity: 0.45, depthWrite: false })); m.position.set(tc(n % N), 0.06, tc((n / N) | 0)); g.add(m); } scene.add(g); YARD.marks = g;
+    if (gate('yardClear', 45000)) { tip('Clear the red tiles next to your compiler for the scrap yard'); floater(tc(ci), tc(cj), 'Scrap yard needs space', '#ffd166'); } return; }
+  yardClearMarks(); const [dx, dz, ft] = pick; let cut = 0; if (netRole !== 'guest') for (const n of ft) if (grid[n] !== EMPTY && !built[n]) { removeTile(n); grid[n] = EMPTY; cut++; } if (cut) { version++; computeFlow(); }
+  YARD.tiles = new Set(ft); const L = YARD.lv >= 2 ? 5 : 3, g = new THREE.Group(), x0 = tc(ci), z0 = tc(cj), len = L + 0.2, mx = x0 + dx * (L + 1) / 2, mz = z0 + dz * (L + 1) / 2, ry = dx ? 0 : Math.PI / 2;
+  const belt = new THREE.Mesh(new THREE.BoxGeometry(len, 0.12, 0.42), M(0x2a2326)); belt.position.set(mx, 0.3, mz); belt.rotation.y = ry; g.add(belt);
+  for (let k = 0; k <= L * 3; k++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.44, 8).rotateX(Math.PI / 2), mat.metalDark); const t = k / (L * 3) - 0.5; r.position.set(mx + (dx ? t * len : 0), 0.22, mz + (dz ? t * len : 0)); r.rotation.y = ry; g.add(r); }
+  for (let k = 0; k <= L; k += 2) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.4), mat.metalDark); const t = k / L - 0.5; leg.position.set(mx + (dx ? t * len : 0), 0.12, mz + (dz ? t * len : 0)); leg.rotation.y = ry; g.add(leg); }
+  const junk = new THREE.Group(); for (let q = 0; q < L * 2; q++) { const j2 = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.13), q % 2 ? mat.junk : mat.junk2); junk.add(j2); } g.add(junk); g.userData = { junk, dx, dz, x0, z0, L };
+  const edge = new THREE.Mesh(new THREE.PlaneGeometry(dx ? 5 : 3, dx ? 3 : 5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x7a6a4a, transparent: true, opacity: 0.25, depthWrite: false })); edge.position.set(x0 + dx * 3, 0.015, z0 + dz * 3); g.add(edge);
+  const n = YARD.lv >= 2 ? 4 : 2; for (let q = 0; q < n; q++) { const k = 1.2 + (q >> 1) * 2 + (n === 2 ? 0.8 : 0), s2 = q % 2 ? 1 : -1, x = x0 + dx * k + (dz ? s2 * 0.85 : 0), z = z0 + dz * k + (dx ? s2 * 0.85 : 0); const mt = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.04, 14), M(0x7a6a4a)); mt.position.set(x, 0.02, z); g.add(mt);
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.26, 0.22), M(0x5a4a3a)); bench.position.set(x, 0.13, z); g.add(bench); YARD.spots.push({ x, z, fx: x0 + dx * k, fz: z0 + dz * k, who: null, t: 0 }); }
+  scene.add(g); YARD.g = g; }
+function yardHint(n) { const i = n % N, j = (n / N) | 0; let d = YARD_DIRS[0]; for (const [dx, dz] of YARD_DIRS) if (!yardFoot(i, j, dx, dz).some(q => yardFixed(q) || yardMine(q))) { d = [dx, dz]; break; }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(d[0] ? 5 : 3, d[0] ? 3 : 5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.3, depthWrite: false })); m.position.set(tc(i) + d[0] * 3, 0.05, tc(j) + d[1] * 3); scene.add(m);
+  floater(tc(i) + d[0] * 3, tc(j) + d[1] * 3, 'Scrap yard space: keep it clear', '#ffd166'); later(() => scene.remove(m), 9000); }
+function yardWorkers() { return pets.filter(p => p.tamed && p.kind === 'zombie' && !p.follow && !p.dead && !(p.down > 0)).concat(npcs.filter(n => n.hired && !n.dead && n.mode !== 'follow' && !n.seat && !n.heroHid)); }
+function yardTick(dt) { if (!YARD.lv) return; yardBuild(dt); if (!YARD.g) return; const u = YARD.g.userData, len = u.L + 0.2;
+  u.junk.children.forEach((j2, q) => { const t = ((time * 0.3 + q / u.junk.children.length) % 1) - 0.5; j2.position.set(u.x0 + u.dx * (u.L + 1) / 2 + (u.dx ? t * len : 0), 0.4, u.z0 + u.dz * (u.L + 1) / 2 + (u.dz ? t * len : 0)); });
+  if (netRole === 'guest') return; const fight = hoardeOn || (boss && !boss.dead) || phase !== 'live';
+  if ((YARD.asT -= dt) <= 0) { YARD.asT = 1; for (const s of YARD.spots) if (fight || !s.who || s.who.dead || s.who.follow || s.who.mode === 'follow' || s.who.down > 0) { if (s.who) s.who.work = -1; s.who = null; }
+    if (!fight) { const busy = new Set(YARD.spots.map(s => s.who).filter(Boolean)); for (const w of yardWorkers()) { if (busy.has(w)) continue; const k = YARD.spots.findIndex(s => !s.who); if (k < 0) break; YARD.spots[k].who = w; w.work = k; busy.add(w); } } }
+  if (fight) return; for (const s of YARD.spots) { const w = s.who; if (!w) continue; if (Math.hypot(w.x - s.x, w.z - s.z) > 0.6) { s.t = 0; continue; } s.t += dt;
+    if (s.t >= (YARD.lv >= 2 ? 12 : 15)) { s.t = 0; const v = Math.max(1, Math.round((1 + level * 0.12) * (YARD.lv >= 2 ? 1.25 : 1))); scrap += v; floater(s.x, s.z, '+' + v, '#ffd166'); if (gate('yardSnd', 1200)) snd(s.x, s.z, () => SFX.gear()); burst(s.fx, 0.45, s.fz, mat.junk, 3, 1.5); } } }
+function yardSpotFor(e) { if (!(e.work >= 0)) return null; const s = YARD.spots[e.work]; return s && s.who === e && !hoardeOn ? s : null; }
+function yardAnim(e, mesh, s) { mesh.rotation.y = Math.atan2(s.fx - e.x, s.fz - e.z); if (Math.hypot(e.x - s.x, e.z - s.z) < 0.6) mesh.position.y = Math.abs(Math.sin(time * 6 + (e.x * 3))) * 0.06; }
+function yardReset() { if (YARD.g) scene.remove(YARD.g); yardClearMarks(); Object.assign(YARD, { lv: 0, spots: [], g: null, key: '', t: 0, asT: 0, tiles: null, chk: 0 }); }
+
 let ALG = null; const alg = () => ALG || (ALG = { head: new THREE.SphereGeometry(0.27, 12, 10), eye: new THREE.SphereGeometry(0.085, 10, 8), ant: new THREE.CylinderGeometry(0.012, 0.012, 0.22, 4), tip: new THREE.SphereGeometry(0.035, 6, 5), belt: new THREE.TorusGeometry(0.2, 0.03, 5, 14), gun: new THREE.BoxGeometry(0.06, 0.07, 0.28), gtip: new THREE.SphereGeometry(0.045, 6, 5), disc: new THREE.CircleGeometry(0.34, 16).rotateX(-Math.PI / 2), probe: new THREE.SphereGeometry(0.06, 6, 5), plate: new THREE.BoxGeometry(0.9, 0.05, 0.9), spike: new THREE.ConeGeometry(0.08, 0.45, 5), hole: new THREE.BoxGeometry(0.22, 0.22, 0.05) }); /* shared, so hordes of aliens don't leak geometry */
 // alien parts sit in front of the body, so they must be transparent + late render order or the red see-through silhouette tints them
 const AL_T = { head: new THREE.MeshLambertMaterial({ color: 0x8fdf6a, transparent: true }), eye: new THREE.MeshBasicMaterial({ color: 0x05070a, transparent: true }), ring: new THREE.MeshLambertMaterial({ color: 0x3a4048, transparent: true }), glow: new THREE.MeshBasicMaterial({ color: 0x7dff9a, transparent: true }) };
@@ -6576,6 +6627,7 @@ function heroAI(n, dt, dp) {
   let tx = n.x, tz = n.z, spd = H.speed;
   if (!n.hired) { if ((n.wanderT -= dt) <= 0) { n.wanderT = 2 + RND() * 4; const a = RND() * 6.28, r = RND() * 3; n.tx = n.hx + Math.cos(a) * r; n.tz = n.hz + Math.sin(a) * r; } tx = n.tx; tz = n.tz; spd = 1.3; if (dp < 3.5) { tx = n.x; tz = n.z; n.face = angLerp(n.face, Math.atan2(P.x - n.x, P.z - n.z), 1 - Math.exp(-dt * 6)); } }
   else if (n.mode === 'follow' && (() => { if (n.owner && !(n.owner.conn && net.guests.has(n.owner.conn))) n.owner = null; const L = n.owner || P; return n.owner ? n.owner.hp > 0 : !P.dead; })()) { const L = n.owner || P, dl = Math.hypot(L.x - n.x, L.z - n.z); if (dl > 34) { n.x = L.x - 1; n.z = L.z + 1; } tx = L.x - Math.sin(L.face) * 1.6; tz = L.z - Math.cos(L.face) * 1.6; if (Math.hypot(tx - n.x, tz - n.z) < 0.8) { tx = n.x; tz = n.z; } }
+  else if (yardSpotFor(n)) { const ys = yardSpotFor(n); tx = ys.x; tz = ys.z; spd = 2; if (Math.hypot(ys.x - n.x, ys.z - n.z) < 0.3) { tx = n.x; tz = n.z; n.face = angLerp(n.face, Math.atan2(ys.fx - n.x, ys.fz - n.z), 1 - Math.exp(-dt * 6)); } }
   else { if ((n.wanderT -= dt) <= 0 || Math.hypot(n.tx - cx, n.tz - cz) > 4.5) { n.wanderT = 3 + RND() * 3; const a = RND() * 6.28; n.tx = cx + Math.cos(a) * 4.5; n.tz = cz + Math.sin(a) * 4.5; } tx = n.tx; tz = n.tz; spd = 2; }
   // abilities (hired only)
   if (n.heroType === 'bruce' && n.hired) { bruceAI(n, dt); return; }
@@ -8874,7 +8926,7 @@ function updateExtras(dt) { if (P.dodgeT > 0 && !P.mount && ramps.length) for (c
   updateHeli(dt);
   if ((dogT -= dt) <= 0) { dogT = 1; if (phase === 'live' && !inBonus && RND() < 0.01) { const rb = regionBiome[regionAt(tt(P.x), tt(P.z))]; if (rb === 'forest' && pets.filter(q => q.kind === 'dog' && !q.tamed && !q.dead).length < 2) { for (let q = 0; q < 12; q++) { const a = RND() * 6.28, d = 10 + RND() * 8, x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d; if (inb(tt(x), tt(z)) && !blocked(x, z, 0.3, true) && grid[idx(tt(x), tt(z))] === EMPTY) { addPet('dog', x, z); break; } } } } }
   if (stage === 'night' && !hoardeOn) { roamT -= dt; if (roamT <= 0) { roamT = 35; if (regionAt(tt(P.x), tt(P.z)) !== 4 && !lightNear(P.x, P.z, SAFE_R)) { const cnt = 3 + (RND() * 3 | 0), a = RND() * 6.28, d = 14 + RND() * 8; for (let q = 0; q < cnt; q++) { const x = P.x + Math.cos(a) * d + (RND() - 0.5) * 3, z = P.z + Math.sin(a) * d + (RND() - 0.5) * 3; if (inb(tt(x), tt(z)) && !SOLID_Z[grid[idx(tt(x), tt(z))]] && grid[idx(tt(x), tt(z))] !== WATER && !lightNear(x, z, SAFE_R) && !devNoZ) spawnZombie(undefined, x, z); } tip('Something stirs in the dark...', 'roam'); } } }
-  updateSites(dt); updatePets(dt); updateNpcs(dt); ronTick(dt); updateAllies(dt); updateGraveyard(dt); updateStragglers(dt); updateFarms(dt); updateBreads(dt); updateRadio(dt);
+  updateSites(dt); updatePets(dt); updateNpcs(dt); ronTick(dt); yardTick(dt); updateAllies(dt); updateGraveyard(dt); updateStragglers(dt); updateFarms(dt); updateBreads(dt); updateRadio(dt);
   if (stage === 'day' && !hoardeOn && (wandT -= dt) <= 0) { wandT = 900 + RND() * 600; spawnWanderer(); }
   if (!hoardeOn && (slingT -= dt) <= 0) { slingT = 600 + RND() * 400; if (RND() < 0.3) spawnGunslinger(); }
   updateGun(dt);
@@ -8912,6 +8964,7 @@ function updatePets(dt) {
         if (d < 1.1) { spd = 0; pt.eatT = (pt.eatT || 0) + dt; pt.mesh.userData.legs.forEach(l => { l.rotation.x = 0; }); pt.mesh.rotation.x = Math.sin(time * 16) * 0.12;
           if (pt.eatT > 1.0) { pt.eatT = 0; pt.mesh.rotation.x = 0; if (fill[q] > 0) { const was = fill[q]; fill[q]--; setPitVisual(q); burst(px, 0.2, pz, mat.zomb, 5, 1.5); snd(pt.x, pt.z, () => SFX.crumble()); if (was === CAP) { version++; flowDirty = true; } } if (!fill[q]) pt.pit = -1; } }
       }
+      else if (yardSpotFor(pt)) { const ys = yardSpotFor(pt); tx = ys.x; tz = ys.z; spd = Math.hypot(ys.x - pt.x, ys.z - pt.z) < 0.3 ? 0 : 2.6; }
       else { if (pt.wanderT <= 0 || Math.hypot(pt.tx - cx, pt.tz - cz) > 5) { pt.wanderT = 3 + RND() * 4; const a = RND() * 6.28; pt.tx = cx + Math.cos(a) * 3; pt.tz = cz + Math.sin(a) * 3; } pt.wanderT -= dt; tx = pt.tx; tz = pt.tz; spd = 2.5; }
     } else if (pt.tamed && pt.kind === 'cat') {
       if (pt === carried) { pt.x = P.x; pt.z = P.z; pt.mesh.position.set(P.x, 1.15 + P.y, P.z); pt.mesh.rotation.y = P.face; if (pt.aura) pt.aura.visible = false; continue; }
@@ -8932,7 +8985,7 @@ function updatePets(dt) {
     if (Math.hypot(pt.vx, pt.vz) > 0.2) pt.face = angLerp(pt.face, Math.atan2(pt.vx, pt.vz), 1 - Math.exp(-dt * 8));
     if (pt.tamed && !pt.post) { const far = Math.hypot(tx - pt.x, tz - pt.z) > 2.5; if ((pt.chkT = (pt.chkT || 0) - dt) <= 0) { pt.chkT = 1; const mv = Math.hypot(pt.x - (pt.lx || 0), pt.z - (pt.ly || 0)); pt.lx = pt.x; pt.ly = pt.z; pt.stuckT = far && mv < 0.35 ? (pt.stuckT || 0) + 1 : 0; if (pt.stuckT === 3 || pt.stuckT === 6) breakAhead(pt, tx, tz);
         if (pt.stuckT >= 10) { pt.stuckT = 0; const cx = tc(crystal.i), cz = tc(crystal.j); for (let q = 0; q < 30; q++) { const a = q * 0.9, r = 2 + q * 0.1, nx2 = cx + Math.cos(a) * r, nz2 = cz + Math.sin(a) * r; if (!blocked(nx2, nz2, 0.25, true)) { puff(pt.x, 0.4, pt.z, 0xe8e2d4); pt.x = nx2; pt.z = nz2; puff(nx2, 0.4, nz2, 0xe8e2d4); break; } } } } }
-    pt.mesh.position.set(pt.x, 0, pt.z); pt.mesh.rotation.y = pt.face; animPet(pt, Math.hypot(pt.vx, pt.vz), dt);
+    pt.mesh.position.set(pt.x, 0, pt.z); pt.mesh.rotation.y = pt.face; animPet(pt, Math.hypot(pt.vx, pt.vz), dt); { const ys = pt.work >= 0 ? yardSpotFor(pt) : null; if (ys) yardAnim(pt, pt.mesh, ys); }
   }
 }
 function wander(pt, dt) { pt.wanderT -= dt; if (pt.wanderT <= 0) { pt.wanderT = 2 + RND() * 5; const a = RND() * 6.28, r = RND() * 6; pt.tx = pt.hx + Math.cos(a) * r; pt.tz = pt.hz + Math.sin(a) * r; } }
@@ -8949,7 +9002,7 @@ function resetExtras() {
   for (const n of npcs) { scene.remove(n.pm.g); if (n.mule) scene.remove(n.mule.mesh); } npcs = []; closeTrade(); repu = 0; wandT = 420; heliMesh.visible = false; for (const el of markEls.values()) el.remove(); markEls.clear();
   vehicles = []; pets = []; junks = []; totems = []; mystery = null; P.mount = null; P.air = null; P.pitStuck = null; P.stuck = false; heliShadow.visible = false;
   airStock = 0; airT = 0; reaperT = 0; harvestT = 0; goldCd = 0; combo = 0; comboT = 0; gunAmmo = 0; gunTier = 0; chainOn = false; weapon = 'scythe'; bowOwned = false; fuel = 0; molotovs = 0; slingT = 420; spinCharges = 0; nextSpinAt = 5; if (spinAim) setSpinAim(false); P.spin = null; for (const f of fires) scene.remove(f.m); fires = []; gear = { head: 0, chest: 0, legs: 0, feet: 0 }; fish = 0; bones = 0; bagNew = false; lootQ.length = 0; $('bag').hidden = true; $('bagDot').hidden = true; rollBase = 0.6; rollSpeedBase = 12.5; dropT = 300; roamT = 35; heli = { t: -1, next: 200 + RND() * 120, crate: -1, smokeT: 0 }; lavaT = 3;
-  bellHeal = false; tarOn = false; jumpOn = false; totemMax = 0; lavaPits = false; samOn = false; samKills = 0; respawnT = 30; peaceLen = 120; spinOn = false; spinLong = false; landOn = false; cactusBag = 0; hoardeWait = false; buggyGun = false; truckGun = false; truckRam = false; hoverDrone = false; droneOn = false; rollHit = 0; kennelOn = false; leashOn = false; petCap = 3; kennelAt = -1; scareLv = 0; scareCrowLv = -1; scares.clear(); peaceT = 0; peaceCd = 0; peaceFree = false; bossPeace = false; lureOn = false; lureT = 0; lureCd = 0; frenzyOn = false; frenzyCharge = 0; frenzyT = 0; copterOn = false; copterLong = false; copterCharge = 0; copterT = 0; powerT = 0; for (const pt of pets) if (pt.aura) scene.remove(pt.aura); bearOn = false; spinnerMax = 0; spinFast = false; reaperBlades = false; roadOn = false; roadSeen = -1; shedAt = -1; vetOn = false; titanOn = false; shedLv = 1; shedPay = 0; SL.w = { lv: 1, ch: 0, pts: 0, cd: 0 }; SL.c = { lv: 1, ch: 0, pts: 0, cd: 0 }; compAt = -1; bellAt = -1; structHp = new Map(); samKills = 0; jetOn = false; jetCharge = 0; jetT = 0; if (ship) { scene.remove(ship.shadow); if (ship.rocket) scene.remove(ship.rocket); } ship = null; spdTier = 0; jumpMax = 4; gravOn = false; padDir = new Map(); quakeCd = 0; dashOn = false; scyRare = 0; heirOn = false; teslaOn = false; teslaCd = 0; killTimes = []; towerOn = false; samT = -1; if (sam) scene.remove(sam.g); sam = null; setBladeLook(); uziOn = false; uziAuto = false; heliGun = false; skyOn = false; mechWolf = false; for (const b of beams) scene.remove(b.m); beams = []; moatOn = false; drawOn = false; deepMoat = false; bears.clear(); spinners = []; drawbs = []; siloOn = false; bakeOn = false; farmSpeed = 1; siloAt = -1; wheat = 0; bread = 0; pies = 0; farms.clear(); for (const b of breads) scene.remove(b.m); breads = []; applyGear();
+  yardReset(); bellHeal = false; tarOn = false; jumpOn = false; totemMax = 0; lavaPits = false; samOn = false; samKills = 0; respawnT = 30; peaceLen = 120; spinOn = false; spinLong = false; landOn = false; cactusBag = 0; hoardeWait = false; buggyGun = false; truckGun = false; truckRam = false; hoverDrone = false; droneOn = false; rollHit = 0; kennelOn = false; leashOn = false; petCap = 3; kennelAt = -1; scareLv = 0; scareCrowLv = -1; scares.clear(); peaceT = 0; peaceCd = 0; peaceFree = false; bossPeace = false; lureOn = false; lureT = 0; lureCd = 0; frenzyOn = false; frenzyCharge = 0; frenzyT = 0; copterOn = false; copterLong = false; copterCharge = 0; copterT = 0; powerT = 0; for (const pt of pets) if (pt.aura) scene.remove(pt.aura); bearOn = false; spinnerMax = 0; spinFast = false; reaperBlades = false; roadOn = false; roadSeen = -1; shedAt = -1; vetOn = false; titanOn = false; shedLv = 1; shedPay = 0; SL.w = { lv: 1, ch: 0, pts: 0, cd: 0 }; SL.c = { lv: 1, ch: 0, pts: 0, cd: 0 }; compAt = -1; bellAt = -1; structHp = new Map(); samKills = 0; jetOn = false; jetCharge = 0; jetT = 0; if (ship) { scene.remove(ship.shadow); if (ship.rocket) scene.remove(ship.rocket); } ship = null; spdTier = 0; jumpMax = 4; gravOn = false; padDir = new Map(); quakeCd = 0; dashOn = false; scyRare = 0; heirOn = false; teslaOn = false; teslaCd = 0; killTimes = []; towerOn = false; samT = -1; if (sam) scene.remove(sam.g); sam = null; setBladeLook(); uziOn = false; uziAuto = false; heliGun = false; skyOn = false; mechWolf = false; for (const b of beams) scene.remove(b.m); beams = []; moatOn = false; drawOn = false; deepMoat = false; bears.clear(); spinners = []; drawbs = []; siloOn = false; bakeOn = false; farmSpeed = 1; siloAt = -1; wheat = 0; bread = 0; pies = 0; farms.clear(); for (const b of breads) scene.remove(b.m); breads = []; applyGear();
 }
 
 /* ---------- update ---------- */
@@ -9387,7 +9440,7 @@ function updateBuild() {
   if (!buildMode || buildMode === ERASE || phase === 'over' || phase === 'menu' || lastInput !== 'mouse' || !mouse.has || !screenGround(mouse.x, mouse.y)) return;
   const i = tt(hit.x), j = tt(hit.z); if (!inb(i, j)) return;
   const why = canPlace(i, j, buildMode);
-  ghost.visible = true; ghost.position.set(tc(i), 0, tc(j));
+  ghost.visible = true; ghost.position.set(tc(i), 0, tc(j)); ghostYard.visible = buildMode === COMPILER;
   const flat = buildMode === PIT || buildMode === WIRE || buildMode === TAR || buildMode === JUMPPAD || buildMode === GRAVPAD || buildMode === FARM || buildMode === MOAT || buildMode === DRAWB || buildMode === BEAR; ghostWall.visible = !flat; ghostPit.visible = flat;
   ghostWallM.color.set(why === 'ok' ? 0xf2b632 : 0xe2483d);
 }
