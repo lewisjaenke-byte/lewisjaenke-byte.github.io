@@ -712,7 +712,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.58</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.59</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -1041,6 +1041,7 @@ function crystalFor(x, z) { if (decoy) return decoy; if (!crystal2.planted) retu
 /* v1.44 new players: until the first level-up (or 4 minutes) the main crystal can't fall. It drops to 25%, throws zombies back and says why */
 const starterGuard = () => ((liveTime < 240 && level <= 2) || (level < 2 && liveTime < 360) || (gameMode === 'tutorial' && hoardes <= 1)) && !inBonus && netRole !== 'guest' && !attract && phase === 'live';
 function crystalFell(CR) {
+  if (CR && CR.armyK) { armyDown(CR, false); return; }
   if (CR && CR.decoy) { endDecoy(); return; }
   if ((CR === crystal || !CR) && starterGuard()) { crystal.hp = crystal.max * 0.25; crystal.hitT = 0.4; blastAt(tc(crystal.i), tc(crystal.j), 3.8, 25, { chain: false, player: false, nest: 0, fire: false }); floater(tc(crystal.i), tc(crystal.j), 'Crystal nearly fell!', '#ff8a7a'); coach('starterg', 'Your crystal nearly fell!', 'Stay close and slice zombies off it. It is protected for your first few minutes', 'heart', true); SFX.crystalHit(0.2); return; }
   if (CR === crystal2) { loseCrystal2(); if (netRole === 'host') netSend({ t: 'lost' }); banner('Crystal lost'); return; }
@@ -1118,8 +1119,8 @@ function tip(text, key) { if (TIP_SAY.test(text) && phase === 'live' && gate('ti
   if (/scrap/i.test(text) && !key) { const sp = $('scrap').closest('.pill'); if (sp) { sp.classList.remove('nope'); void sp.offsetWidth; sp.classList.add('nope'); } }
 }
 let bannerTimer = 0, overGuest = false, bossSpawning = false, crysBoom = null; /* overGuest (v1.32): a guest's game over, kept after the host's connection closes */
-const BANNER_OK = /^(The horde is still here|Crystal event roller|THE CORRUPTION HAS BEGUN|The corruption spreads|YOUR CRYSTAL WAS STOLEN|CORRUPTED CORDON|Corrupted Cordon|YOU TOOK YOUR CRYSTAL BACK|Corruption core|THE ARMY HAS ARRIVED|ARMY JETS|An army drone|STORM THE COMPOUND|THE HQ IS OPEN|PATRIOT PAT|Patriot Pat|THE SERGEANT|The Sergeant|COMMANDER CORDON|Commander Cordon|CORDON ESCAPED|Army compound|A LAVA CAVE|The MAGMA GOLEM|The golem is cracking|The Magma Golem|Lava cave|A FIRE SPIRIT|The Fire Spirit|THE VOLCANO IS ERUPTING|The volcano rumbles|A lava flow|The lava|Your moat cooled|Your defences stopped|The eruption is over|Strange lights|Your base was scanned|A crop circle|It crashed in one piece|Something small crashed|Mini saucer drone|THE TUBE SHATTERS|THE BIG BRAIN|The Big Brain|Raider Ron|Ron's crew|Compiler unlocked|Workshop unlocked|Peace bell unlocked|A hole opened up|Airdrop incoming|A wandering trader|Here they come|Knocked out|Cavern destroyed|Night one|DEV|Aliens!|Connection lost|The Orc King|WAAAGH|The orcs retreat|Orc raid|Rogue orcs|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Something big stirs below|Dark (Warren|Anubis|Pat|Murray|Wendy)|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Protect your crystal|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|.* is enraged|The shield is back|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|Something cold waits|Something huge|A MOTHERSHIP|THE MOTHERSHIP HAS LANDED|The mothership is coming down|A rocket was shot down|A strange purple saucer|ABDUCTED|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Knocked out|The land has shifted|Labyrinth|The Crypt|Pyramid tomb|Old mine shaft|The mothership|The crypt is open|Signal sent|Shark!|THE CRYSTAL SHATTERED)/;
-const BANNER_SUB = /^(The horde is still here|Crystal event roller|THE CORRUPTION HAS BEGUN|The corruption spreads|YOUR CRYSTAL WAS STOLEN|CORRUPTED CORDON|Corrupted Cordon|YOU TOOK YOUR CRYSTAL BACK|THE ARMY HAS ARRIVED|ARMY JETS|An army drone|STORM THE COMPOUND|THE HQ IS OPEN|PATRIOT PAT|Patriot Pat|THE SERGEANT|The Sergeant|COMMANDER CORDON|Commander Cordon|CORDON ESCAPED|A LAVA CAVE|The MAGMA GOLEM|The golem is cracking|The Magma Golem|A FIRE SPIRIT|The Fire Spirit|THE VOLCANO IS ERUPTING|The volcano rumbles|A lava flow|The lava|Your moat cooled|Your defences stopped|Strange lights|Your base was scanned|A crop circle|It crashed in one piece|Something small crashed|Mini saucer drone|THE TUBE SHATTERS|THE BIG BRAIN|The Big Brain|Raider Ron|Ron's crew|Compiler unlocked|Workshop unlocked|Peace bell unlocked|A hole opened up|Airdrop incoming|A wandering trader|Here they come|Knocked out|Cavern destroyed|Night one|DEV|Aliens!|Connection lost|The Orc King|WAAAGH|The orcs retreat|Orc raid|Rogue orcs|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Something big stirs below|Dark (Warren|Anubis|Pat|Murray|Wendy)|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|Horde in|The host left|Protect your crystal|Safari|Stealth|All quiet|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|THE MOTHERSHIP HAS LANDED|A strange purple saucer|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Labyrinth|The Crypt|Pyramid tomb|The mothership|The crypt is open|Signal sent|A rocket was shot down|A MOTHERSHIP)/;
+const BANNER_OK = /^(MILITARY RAID|The horde is still here|Crystal event roller|THE CORRUPTION HAS BEGUN|The corruption spreads|YOUR CRYSTAL WAS STOLEN|CORRUPTED CORDON|Corrupted Cordon|YOU TOOK YOUR CRYSTAL BACK|Corruption core|THE ARMY HAS ARRIVED|ARMY JETS|An army drone|STORM THE COMPOUND|THE HQ IS OPEN|PATRIOT PAT|Patriot Pat|THE SERGEANT|The Sergeant|COMMANDER CORDON|Commander Cordon|CORDON ESCAPED|Army compound|A LAVA CAVE|The MAGMA GOLEM|The golem is cracking|The Magma Golem|Lava cave|A FIRE SPIRIT|The Fire Spirit|THE VOLCANO IS ERUPTING|The volcano rumbles|A lava flow|The lava|Your moat cooled|Your defences stopped|The eruption is over|Strange lights|Your base was scanned|A crop circle|It crashed in one piece|Something small crashed|Mini saucer drone|THE TUBE SHATTERS|THE BIG BRAIN|The Big Brain|Raider Ron|Ron's crew|Compiler unlocked|Workshop unlocked|Peace bell unlocked|A hole opened up|Airdrop incoming|A wandering trader|Here they come|Knocked out|Cavern destroyed|Night one|DEV|Aliens!|Connection lost|The Orc King|WAAAGH|The orcs retreat|Orc raid|Rogue orcs|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Something big stirs below|Dark (Warren|Anubis|Pat|Murray|Wendy)|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|The host left|Horde in|Here they come|.* incoming!|Tank disabled|Sentry knocked out|THE HORDE|Level \d|Surge|Raiders|Cavern|Horde survived|Blood moon|Crystal lost|The land shifts|Signal locked|A gateway opened|Dungeon|Abandoned city|Raiders canyon|Swamp crawl|Safari|Escaped|BOSS|Lure|Ice cave|Graveyard|Train yard|Decoy planted|Golden hour|Tesla pulse|Sniper Sam arrived|Cosmic chest|Stealth|Alarm|All quiet|Protect your crystal|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|Bruce freed|Crash landing|Earthquake|Workshop knocked out|Compiler knocked out|Silo knocked out|Building knocked out|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|.* is enraged|The shield is back|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|Something cold waits|Something huge|A MOTHERSHIP|THE MOTHERSHIP HAS LANDED|The mothership is coming down|A rocket was shot down|A strange purple saucer|ABDUCTED|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Knocked out|The land has shifted|Labyrinth|The Crypt|Pyramid tomb|Old mine shaft|The mothership|The crypt is open|Signal sent|Shark!|THE CRYSTAL SHATTERED)/;
+const BANNER_SUB = /^(MILITARY RAID|Army compound|Corruption core|Lava cave|The horde is still here|Crystal event roller|THE CORRUPTION HAS BEGUN|The corruption spreads|YOUR CRYSTAL WAS STOLEN|CORRUPTED CORDON|Corrupted Cordon|YOU TOOK YOUR CRYSTAL BACK|THE ARMY HAS ARRIVED|ARMY JETS|An army drone|STORM THE COMPOUND|THE HQ IS OPEN|PATRIOT PAT|Patriot Pat|THE SERGEANT|The Sergeant|COMMANDER CORDON|Commander Cordon|CORDON ESCAPED|A LAVA CAVE|The MAGMA GOLEM|The golem is cracking|The Magma Golem|A FIRE SPIRIT|The Fire Spirit|THE VOLCANO IS ERUPTING|The volcano rumbles|A lava flow|The lava|Your moat cooled|Your defences stopped|Strange lights|Your base was scanned|A crop circle|It crashed in one piece|Something small crashed|Mini saucer drone|THE TUBE SHATTERS|THE BIG BRAIN|The Big Brain|Raider Ron|Ron's crew|Compiler unlocked|Workshop unlocked|Peace bell unlocked|A hole opened up|Airdrop incoming|A wandering trader|Here they come|Knocked out|Cavern destroyed|Night one|DEV|Aliens!|Connection lost|The Orc King|WAAAGH|The orcs retreat|Orc raid|Rogue orcs|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Something big stirs below|Dark (Warren|Anubis|Pat|Murray|Wendy)|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|Zombie orcs|THE ORCS|The gate is open|Puzzle solved|Horde in|The host left|Protect your crystal|Safari|Stealth|All quiet|Radiation!|A golden zombie|Land Exchange|Discount|Air strike|BRUTE KING|ZOMBIE ORC WARLORD|ALIEN OVERLORD|A NEW BOSS|Shield broken|THE SHIELD IS DOWN|Pylon down|THE OVERMIND IS DEAD|A VOLCANO ERUPTED|THE MOTHERSHIP HAS LANDED|A strange purple saucer|You came back|YOU ARE DEATH|The Grim Scythe|25 orc souls|Rogue warband|Labyrinth|The Crypt|Pyramid tomb|The mothership|The crypt is open|Signal sent|A rocket was shot down|A MOTHERSHIP)/;
 const BANNER_MINE = /^(Night one|Connection lost|A cat joined you|A dog joined you|The boar is yours|The wolf is yours|A raider joined you|Training shield off|Training over|Tutorial ended|Practice run|This corner moves you|You held the line|YOU ARE DEATH|ABDUCTED|You came back|The Grim Scythe|25 orc souls|Knocked out|Level \d|DEV)/;
 function banner(text, sub, len) { if (crysBoom && text !== 'THE CRYSTAL SHATTERED') return; if (/^(A gateway opened|Crash landing|Golden hour|Signal locked|Cosmic chest|Sniper Sam arrived|Tesla pulse)/.test(text)) musEventT = 22; if (!BANNER_OK.test(text)) return; if (netRole === 'host' && !guestCtx && !BANNER_MINE.test(text)) netSend({ t: 'bn', a: [text, sub || '', len || 0] }); const hs = BANNER_SUB.test(text), sb = hs ? (sub || '') : '', du = Math.min(hs && sub ? 3.6 : 2.2, len || 1.4);
   if (text === 'THE CRYSTAL SHATTERED') { bannerQ = []; bannerShow(text, sb, du); return; }
@@ -1711,7 +1712,7 @@ function ronHouse(r) { const X0 = (r % 3) * REG, Y0 = ((r / 3) | 0) * REG; retur
 function ronDoorAt() { const h = ronHouse(ronState.r); return { x: tc(h.i0 + 4), z: tc(h.j0 + 6) + 0.5 }; }
 const ronLive = () => ronState.st >= 1 && ronState.st < 4;
 const corState = { st: 0, regs: [], n: 0, th: 0, fb: 0 }, milState = { st: 0, r: -1, pat: 0 }, MIL = { built: -1, g: null, heli: null, guards: [], watch: [], bar: null, flag: null, droneT: 150, jets: [], patT: 5 }; let airOn = false, airRe = 0;
-const ronKeep = q => !(q === ronState.r && ronLive()) && !(q === milState.r && milState.st >= 1);
+const ronKeep = q => !(q === ronState.r && ronLive()) && !(q === milState.r && milState.st >= 1) && !(corState.lab && q === corState.regs[0]);
 function ronReset(s) { ronUnbuild(); RON.shots = []; RON.spawned = false; Object.assign(ronState, { st: 0, r: -1, win: [1, 1, 1, 1], rt: 240 }); if (s && typeof s === 'object' && s.r >= 0) Object.assign(ronState, { st: s.st | 0, r: s.r | 0, win: Array.isArray(s.win) ? s.win.slice(0, 4) : [1, 1, 1, 1], rt: s.rt || 240 }); }
 function ronUnbuild() { if (RON.g) { scene.remove(RON.g); bonusDispose(RON.g); } RON.g = null; RON.door = null; RON.wpl = []; RON.built = -1;
   if (netRole !== 'guest') { for (const n of npcs) if (n.sniper && !n.dead) { n.dead = true; scene.remove(n.pm.g); } npcs = npcs.filter(n => !n.dead || n.bar); } RON.spawned = false; }
@@ -1916,7 +1917,7 @@ function orcInteract(consider) {
     consider(pz.gob.x, pz.gob.z, gunTier < 5 ? { label: 'Goblin hand-cannon (1200)', act: () => buy(1200, () => { gunTier = 5; bowOwned = true; weapon = 'bow'; showLoot('star', 'Goblin hand-cannon', 'Explosive shells. Switch to your bow slot', '#9fc24a'); }) } : scy < 5 ? { label: 'Orc cleaver scythe (1000)', act: () => buy(1000, () => { scy = 5; showLoot('star', 'Orc cleaver', 'Your scythe hits harder and wider', '#9fc24a'); }) } : { label: 'Goblin: nothing left to sell', act: () => { } });
     consider(pz.gob.sx, pz.gob.sz, { label: 'Goblin ammo crate (300)', act: () => buy(300, () => { gunAmmo += 250; fuel += 100; molotovs += 5; showLoot('scrap', 'Ammo crate', '+250 rounds, +100 fuel, +5 molotovs', '#9fc24a'); }) }); }
   if (!orcState.door) pz.levers.forEach((lv, k) => consider(lv.x, lv.z, { label: 'Pull the lever', act: () => orcLever(k) }));
-  if (orcState.gate && !orcState.door && pz.levers.some(lv => Math.hypot(lv.x - P.x, lv.z - P.z) < 10) && gate('levmark', 45000)) pz.levers.forEach(lv => tempMark(lv.x, lv.z, '#ffd166', 'star', 40)); /* v1.50 levers marked on screen: walls can hide them */
+  if (orcState.gate && !orcState.door && orcState.king === 'alive' && pz.levers.some(lv => Math.hypot(lv.x - P.x, lv.z - P.z) < 10) && gate('levmark', 45000)) pz.levers.forEach(lv => tempMark(lv.x, lv.z, '#ffd166', 'star', 40)); /* v1.50 levers marked on screen: walls can hide them */
   { const kg = npcs.find(q => q.kind === 'orcking' && !q.dead && q.kneel); if (kg) consider(kg.x, kg.z, { label: 'Decide his fate', act: kingAsk }); }
   consider(pz.chest[0], pz.chest[1], { label: orcState.king === 'alive' || orcState.king === 'yield' ? 'Royal chest (locked)' : 'Open the royal chest', act: orcChest });
 }
@@ -2730,9 +2731,13 @@ function generateWorld() {
   clearBridgeEnds(); paintWorld();
   buildDecor(); visited = new Set(); lastRegion = -1; buildRamps();
 }
-function doSwap(r, nb, key) { worldGen++; clearRegion(r); regionBiome[r] = nb; seeded(key, () => { genRegion(r); ronGenHook(r); milGenHook(r); clearBridgeEnds(); paintWorld(); buildDecor(); }); ronAfterSwap(r); if (!loadingSave) refishHeroes(r); if (!inBonus && !loadingSave && phase === 'live' && !P.dead && blocked(P.x, P.z, 0.3, true)) [P.x, P.z] = safeSpot(P.x, P.z); const rx = r % 3, rz = (r / 3) | 0; for (let j = Math.max(0, rz * 72 - 10); j < Math.min(N, rz * 72 + 82); j++) for (let i = Math.max(0, rx * 72 - 10); i < Math.min(N, rx * 72 + 82); i++) { const n = idx(i, j); if (regionAt(i, j) === r) genGrid[n] = built[n] ? 0 : grid[n]; } }
+/* v1.59 a repaired boat left on dry land by a land shift moves to the nearest water (it used to sit on the new mountain) */
+function boatRehome(r) { for (const v of vehicles) { if (!VEH[v.kind] || !VEH[v.kind].water || v === P.mount || v.riderG || v.rider >= 0) continue; const vi = tt(v.x), vj = tt(v.z); if (regionAt(vi, vj) !== r || (inb(vi, vj) && grid[idx(vi, vj)] === WATER)) continue;
+  let best = null, bd = 1e9; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { if (grid[idx(i, j)] !== WATER) continue; const d = (i - vi) * (i - vi) + (j - vj) * (j - vj); if (d < bd) { bd = d; best = [i, j]; } }
+  if (!best) continue; v.x = tc(best[0]); v.z = tc(best[1]); v.vx = v.vz = 0; if (v.gx !== undefined) { v.gx = v.x; v.gz2 = v.z; } if (v.mesh) { v.mesh.position.x = v.x; v.mesh.position.z = v.z; } } }
+function doSwap(r, nb, key) { worldGen++; clearRegion(r); regionBiome[r] = nb; seeded(key, () => { genRegion(r); ronGenHook(r); milGenHook(r); clearBridgeEnds(); paintWorld(); buildDecor(); }); ronAfterSwap(r); boatRehome(r); if (!loadingSave) refishHeroes(r); if (!inBonus && !loadingSave && phase === 'live' && !P.dead && blocked(P.x, P.z, 0.3, true)) [P.x, P.z] = safeSpot(P.x, P.z); const rx = r % 3, rz = (r / 3) | 0; for (let j = Math.max(0, rz * 72 - 10); j < Math.min(N, rz * 72 + 82); j++) for (let i = Math.max(0, rx * 72 - 10); i < Math.min(N, rx * 72 + 82); i++) { const n = idx(i, j); if (regionAt(i, j) === r) genGrid[n] = built[n] ? 0 : grid[n]; } }
 function swapBiome() {
-  const outer = [0, 1, 2, 3, 5, 6, 7, 8].filter(q => regionBiome[q] !== 'orc' && regionBiome[q] !== 'volcano' && ronKeep(q)), r = outer[(RND() * outer.length) | 0], nb = pickBiome(regionBiome[r]), key = (RND() * 1e9) | 0;
+  const outer = [0, 1, 2, 3, 5, 6, 7, 8].filter(q => regionBiome[q] !== 'orc' && regionBiome[q] !== 'volcano' && regionBiome[q] !== 'farm' && !(AL.st >= 2 && q === AL.r) && ronKeep(q)), r = outer[(RND() * outer.length) | 0], nb = pickBiome(regionBiome[r]), key = (RND() * 1e9) | 0;
   doSwap(r, nb, key); swaps.push([r, nb, key]); if (netRole === 'host') { netSend({ t: 'swap', r, nb, key }); net.prevGrid && net.prevGrid.set(grid); } visited.delete(r); version++; computeFlow();
   setTimeout(() => { banner('The land has shifted ' + DIRS[r].split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' '), 'It is now ' + BIOMES[nb].name, 3.4); SFX.dusk(); tempMark(tc((r % 3) * REG + REG / 2), tc(((r / 3) | 0) * REG + REG / 2), '#8fe3f8', 'star', 12); }, 3400);
 }
@@ -3040,7 +3045,7 @@ const UPG = [
     ['landscape', 'Landscaping', 'Swing at cactus to collect it and plant it around your base: it pricks zombies and they slowly wear it down. Rocks near your base can be rolled 3 tiles with your scythe before they break', () => { landOn = true; updateBuildButtons(); }],
     ['bakery', 'Bakery', 'The silo bakes 2 wheat into bread', () => { bakeOn = true; }],
     ['fertile', 'Rich soil', 'Wheat grows twice as fast', () => { farmSpeed = farmSpeed > 1 ? 3 : 2; }],
-    ['heir', 'Buried relics', 'Harvesting wheat can dig up rare scythes: Farmer\'s scythe (0.3%) or the Ancient scythe (extremely rare)', () => { heirOn = true; }]] },
+    ['heir', 'Buried relics', 'Harvesting wheat can dig up buried treasure: coins, bones, crystal shards, rare and orc armour, a rusty jetpack, war medals (+1 upgrade point) and the rare scythes', () => { heirOn = true; }]] },
   { name: 'Workshop', nodes: [
     ['gtower', 'Guard tower', 'Turn the workshop roof into a lookout tower', () => { towerOn = true; refreshShed(); }],
     ['sam', 'Sniper Sam', 'Sniper Sam moves into the tower within a couple of minutes and picks off zombies from the top', () => { samOn = true; if (!sam && samT < 0) { samT = loadingSave ? 4 : 40 + RND() * 80; samQuiet = loadingSave; } }],
@@ -3068,18 +3073,33 @@ const UPG = [
   { name: 'Arsenal', nodes: [
     ['airon', 'Air strike on call', 'Call in the attack helicopter whenever you need it (the gold Air button). It recharges 4 minutes after each strike', () => { airOn = true; airRe = Math.max(airRe, 239); }]] }
 ];
-const NEED_RIDE = { hdrone: 'hover', gpistol: 'bow', tgun: 'truck', tram: 'truck', uzi: 'bike', uziauto: 'bike', gunner: 'buggy', drone: 'buggy', heligun: 'heli', sky: 'heli' }, RIDE_TXT = { hover: 'Ride the hovercraft first', bow: 'Find or buy a bow first', truck: 'Drive the army truck first', bike: 'Ride a bike first', buggy: 'Drive a buggy first', heli: 'Fix the helicopter first' };
+const NEED_RIDE = { lava: 'volcano', hdrone: 'hover', gpistol: 'bow', tgun: 'truck', tram: 'truck', uzi: 'bike', uziauto: 'bike', gunner: 'buggy', drone: 'buggy', heligun: 'heli', sky: 'heli' }, RIDE_TXT = { volcano: 'Unlocks when the volcano appears', hover: 'Ride the hovercraft first', bow: 'Find or buy a bow first', truck: 'Drive the army truck first', bike: 'Ride a bike first', buggy: 'Drive a buggy first', heli: 'Fix the helicopter first' };
 let rode = new Set();
 function nodeState(bi, ni) {
   const id = UPG[bi].nodes[ni][0]; if (owned.has(id)) return 'own';
-  if (NEED_RIDE[id] && !(NEED_RIDE[id] === 'bow' ? bowOwned : rode.has(NEED_RIDE[id])) && (ni === 0 || owned.has(UPG[bi].nodes[ni - 1][0]))) return 'ride';
+  if (NEED_RIDE[id] && !(NEED_RIDE[id] === 'bow' ? bowOwned : NEED_RIDE[id] === 'volcano' ? volcState.r >= 0 || lavaPits : rode.has(NEED_RIDE[id])) && (ni === 0 || owned.has(UPG[bi].nodes[ni - 1][0]))) return 'ride';
   return ni === 0 || owned.has(UPG[bi].nodes[ni - 1][0]) ? 'can' : 'lock';
 }
 const TAB_OF = { Arsenal: 0, Yard: 0, Hover: 2, Spin: 0, Respawn: 0, Bell: 0, Lure: 2, Truck: 2, Bike: 2, Armory: 2, Hangar: 2, Launch: 1, Speed: 0, Workshop: 2, Powers: 0, Scarecrow: 1, Offence: 2, Roll: 0, Mobility: 0, Walls: 1, Pits: 1, Traps: 1, Moat: 1, Gadgets: 1, Base: 1, Crystal: 1, Farm: 2, Garage: 2, Kennel: 2 };
 let treeTab = 0;
 const brHidden = br => br.name === 'Arsenal' && !rode.has('cordon'); /* v1.55 appears after the army compound */
 const tabBranches = t => UPG.map((b, q) => q).filter(q => TAB_OF[UPG[q].name] === t && !brHidden(UPG[q]));
+/* v1.59 nodes never overlap: start from the fan layout, then push apart any two closer than a node's on-screen size (phones force 36px nodes) */
+const TL = { key: '', pos: null };
 function nodePos(bi, ni) {
+  const t = TAB_OF[UPG[bi].name], vis = tabBranches(t), b = $('treeBody'), w = (b && b.offsetWidth) || 340, D = Math.max(8.6, (window.matchMedia && matchMedia('(pointer:coarse)').matches ? 36 : 0) / w * 100) + 8 / w * 100 + 1, key = t + '|' + vis.join(',') + '|' + D.toFixed(2);
+  if (TL.key !== key) { TL.key = key; TL.pos = new Map(); const P = [];
+    for (const q of vis) for (let n = 0; n < UPG[q].nodes.length; n++) { const [x, y] = nodePos0(q, n); P.push({ q, n, x, y, ox: x, oy: y }); }
+    const lo = D / 2 + 0.5, hi = 100 - lo, cr = 9.5 + D / 2 + 1;
+    for (let it = 0; it < 400; it++) { let moved = 0;
+      for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const A = P[i], B = P[j]; let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy); if (d >= D) continue; if (d < 1e-3) { dx = 1; dy = 0; d = 1; } const k = (D - d) / 2 / d * 1.02; A.x -= dx * k; A.y -= dy * k; B.x += dx * k; B.y += dy * k; moved++; }
+      if (it < 300) for (const A of P) { if (!moved) break; A.x += (A.ox - A.x) * 0.01; A.y += (A.oy - A.y) * 0.01; }
+      for (const A of P) { const dx = A.x - 50, dy = A.y - 50, d = Math.hypot(dx, dy) || 1; if (d < cr) { A.x = 50 + dx / d * cr; A.y = 50 + dy / d * cr; } A.x = Math.max(lo, Math.min(hi, A.x)); A.y = Math.max(lo, Math.min(hi, A.y)); }
+      if (!moved && it > 2) break; }
+    for (const A of P) TL.pos.set(A.q + ':' + A.n, [+A.x.toFixed(2), +A.y.toFixed(2)]); }
+  return TL.pos.get(bi + ':' + ni) || nodePos0(bi, ni);
+}
+function nodePos0(bi, ni) {
   const vis = tabBranches(TAB_OF[UPG[bi].name]), k = vis.indexOf(bi), off = vis.length === 2 ? 0 : -90;
   const base = (off + k * 360 / vis.length) * Math.PI / 180, bend = Math.min(0.42, (Math.PI * 2 / vis.length) * 0.27), ang = base + (ni >= 3 ? (ni - 2) * bend : 0), r = ni >= 3 ? 0.42 : 0.215 + ni * 0.093;
   return [50 + Math.cos(ang) * r * 100, 50 + Math.sin(ang) * r * 100];
@@ -3468,6 +3488,7 @@ function updateOcclusion(dt) {
   for (const o of fadeSet) if (!next.has(o)) setFade(o, false); for (const o of next) if (!fadeSet.has(o)) setFade(o, true); fadeSet = next;
 }
 // v1.26 the crystal visibly cracks as it loses health (3 more cracks at 80/60/40/20%), and heals clean again
+const DECOY_C = new THREE.Color(0xb36bff), DECOY_E = new THREE.Color(0x401a66);
 const CRACK_M = new THREE.MeshBasicMaterial({ color: 0xffa060 }), GEM_RED = new THREE.Color(0xe0282a), GEM_HIT = new THREE.Color(0xff6040); let crackSet = null;
 function mkCracks(gm) { const out = [], Z = new THREE.Vector3(0, 0, 1); let sd = 7; const rr = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
   for (let q = 0; q < 12; q++) { const sx = rr() < 0.5 ? -1 : 1, sy = q % 2 ? 1 : -1, sz = rr() < 0.5 ? -1 : 1, a = 0.08 + rr() * 0.2, b = 0.06 + rr() * (0.32 - a - 0.06), c = 0.4 - a - b, nrm = new THREE.Vector3(sx, sy, sz).normalize();
@@ -3485,7 +3506,7 @@ function updateGemGlow() {
   const f = crystal.max && crystal.planted ? crystal.hp / crystal.max : 1, pl = 0.5 + 0.5 * Math.sin(time * 7); CRACK_M.color.setRGB(1, 0.55 + 0.2 * pl, 0.3 + 0.15 * pl);
   /* v1.40 the colour shift starts with the first damage (blue → purple → red) instead of only below half, and pulses below 35% */
   if (f < 0.98) { const k = Math.min(1, (1 - f) / 0.85); m.color.lerp(GEM_RED, k * 0.92); if (m.emissive) m.emissive.lerp(GEM_RED, k * (f < 0.35 ? 0.3 + 0.4 * pl : 0.12 + 0.2 * k)); if (!upA) gemLight.color.lerp(GEM_RED, f < 0.35 ? 0.7 + 0.3 * pl : k * 0.8); }
-  if (corState.th === 2) { m.color.lerp(COR_GREY, 0.7); if (m.emissive) m.emissive.multiplyScalar(0.4); gemLight.color.lerp(COR_GREY, 0.6); } /* v1.56 the decoy crystal */
+  if (corState.th === 2) { m.color.lerp(DECOY_C, 0.85); if (m.emissive) m.emissive.lerp(DECOY_E, 0.8); gemLight.color.lerp(DECOY_C, 0.7); } /* v1.56 the decoy crystal (v1.59 purple, like the decoys you plant at campfires) */
   if (crystal.hitT > 0 && crystal.planted) { const h = Math.min(1, crystal.hitT / 0.15); if (m.emissive) m.emissive.lerp(GEM_HIT, 0.55 * h); gem.scale.x *= 1 + 0.07 * h; gem.scale.z *= 1 + 0.07 * h; }
 }
 /* v1.40 the crystal shatters when it falls: freeze-frame, white flash, shockwave, flying shards, nearby zombies thrown back, camera swings to it */
@@ -3597,6 +3618,7 @@ function spawnZombie(kind, px, pz) {
   if (hoardeOn && !inBonus && kind !== 'alien' && !z.boss && !bossSpawning && AL.st >= 2 && RND() < probeShare()) probeZombie(z);
   if (hoardeOn && !inBonus && kind !== 'alien' && !z.boss && !bossSpawning && !z.probed && volcState.m && RND() < magmaShare()) magmaZombie(z);
   if (hoardeOn && !inBonus && kind !== 'alien' && !z.boss && !bossSpawning && !z.probed && !z.magma && milState.st >= 1 && RND() < armorShare()) armorZombie(z);
+  if (hoardeOn && !inBonus && !z.boss && !bossSpawning) armyAssign(z);
   if (hoardeOn && !inBonus && kind !== 'alien' && !z.boss && !bossSpawning && !COR.split && !z.corr && corState.st >= 1 && RND() < corShare()) corZombie(z, false);
   if (kind === 'runner') tip('Runners! Fast but fragile.', 'runner');
   if (kind === 'brute') tip('Brute! It smashes walls.', 'brute');
@@ -3845,7 +3867,7 @@ function doSwing() {
   if (inBonus) labySwingWalls();
   if (!inBonus) for (let i = pi - 2; i <= pi + 2; i++) for (let j = pj - 2; j <= pj + 2; j++) {
     if (!inb(i, j)) continue; const n = idx(i, j), g = grid[n];
-    if (g === FARM) { const f = farms.get(n), dxf = tc(i) - P.x, dzf = tc(j) - P.z; if (f && f.g >= 1 && Math.hypot(dxf, dzf) < 1.8) { f.g = 0; wheat++; if (heirOn) { const rr = RND(); if (rr < 0.00083) spawnGearItem('scythe', 2, tc(i), tc(j)); else if (rr < 0.00383) spawnGearItem('scythe', 1, tc(i), tc(j)); if (rr < 0.00383) { SFX.levelUp(); showLoot('chest', rr < 0.00083 ? 'Ancient scythe' : 'Farmer\'s scythe', 'Dug up! Pick it up', rr < 0.00083 ? '#c86bff' : '#d9a24a'); } } floater(tc(i), tc(j), '+1 wheat', '#f2d16a'); burst(tc(i), 0.3, tc(j), FARMM.ripe, 5, 2); SFX.coin(); gotItem(); setFarmLook(n); tip('Wheat! Trade it, or bake it into bread.', 'wheat'); } continue; }
+    if (g === FARM) { const f = farms.get(n), dxf = tc(i) - P.x, dzf = tc(j) - P.z; if (f && f.g >= 1 && Math.hypot(dxf, dzf) < 1.8) { f.g = 0; wheat++; if (heirOn) heirDig(tc(i), tc(j)); floater(tc(i), tc(j), '+1 wheat', '#f2d16a'); burst(tc(i), 0.3, tc(j), FARMM.ripe, 5, 2); SFX.coin(); gotItem(); setFarmLook(n); tip('Wheat! Trade it, or bake it into bread.', 'wheat'); } continue; }
     if (g === BRIDGE) { const dxb = tc(i) - P.x, dzb = tc(j) - P.z, db = Math.hypot(dxb, dzb); if (db < 1.5 && (db < 0.7 || (dxb * P.ax + dzb * P.az) / db > 0.5) && !(tt(P.x) === i && tt(P.z) === j)) { hitBridge(n); break; } continue; }
     if (g === ROCK && (iceMask[n] || (!landOn && tileObj[n] && tileObj[n].userData.pz))) { const dx0 = tc(i) - P.x, dz0 = tc(j) - P.z, d0 = Math.hypot(dx0, dz0); if (d0 < 1.7 && (d0 < 0.9 || (dx0 * P.ax + dz0 * P.az) / d0 > 0.3) && gate('pzrock', 900)) { floater(tc(i), tc(j), iceMask[n] ? 'Frozen into the ice' : 'Needs Landscaping to push', '#ffd166'); SFX.bonk(); } continue; }
     if (landOn && (g === CACTUS || g === ROCK)) { const dx0 = tc(i) - P.x, dz0 = tc(j) - P.z, d0 = Math.hypot(dx0, dz0); if (!(d0 < 1.7 && (d0 < 0.9 || (dx0 * P.ax + dz0 * P.az) / d0 > 0.3))) continue;
@@ -3959,7 +3981,7 @@ function playerDown() {
   }
 }
 function makeDeathBag(x, z, gr, t) {
-  { if (deathBag) scene.remove(deathBag.mesh);
+  { if (deathBag) { scene.remove(deathBag.mesh); for (const k in deathBag.gear) gr[k] = Math.max(gr[k] || 0, deathBag.gear[k] || 0); t = Math.max(t, deathBag.t); } /* v1.59 dying again before you got your bag back merged nothing: the new bag (often weaker gear) replaced the old one */
     const g = new THREE.Group(), sack = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), M(0x8a6a3e)); sack.scale.y = 0.8; sack.position.y = 0.25; const tie = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.2, 6), M(0x6b4a2b)); tie.position.y = 0.55;
     const gl = new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), B(0xffffff)); gl.position.y = 0.95; g.add(sack, tie, gl); g.position.set(x, 0, z); scene.add(g);
     deathBag = { x, z, gear: gr, t, mesh: g, gl };
@@ -4254,7 +4276,7 @@ function newGame(opts) {
     const off = SPAWN_R; strip.position.set(s === 2 ? tc(HALF - off) : s === 3 ? tc(HALF + off) : 0.5, 0.008, s === 0 ? tc(HALF - off) : s === 1 ? tc(HALF + off) : 0.5);
     strip.position.y = 2.32; strip.renderOrder = 6; strip.material.fog = false; scene.add(strip); spawnStrips.push(strip);
   }
-  ronReset(fromSave ? opts.rr : null); milReset(fromSave ? opts.ml : null); corReset(); rollReset(0); farmReset();
+  ronReset(fromSave ? opts.rr : null); milReset(fromSave ? opts.ml : null); storySeen = new Set(fromSave && Array.isArray(opts.cs) ? opts.cs : []); corReset(); rollReset(0); farmReset();
   forceBiomes = fromSave && Array.isArray(opts.gbm) && opts.gbm.length === 9 ? opts.gbm : null; try { seeded(worldSeed, generateWorld); } finally { forceBiomes = null; } if (fromSave) for (const [r, nb, key] of opts.swaps || []) { doSwap(r, nb, key); swaps.push([r, nb, key]); } snapGen(); resetFog();
   Object.assign(P, { x: 0.5, z: 2.5, y: 0, vx: 0, vz: 0, hp: 100, hurtT: 9, dodgeT: 0, dodgeCd: 0, swingCd: 0, swingT: 0, buffer: 0, ax: 0, az: 1, onWall: false });
   crystal.planted = false; crystal.hp = crystal.max; zone.visible = true; glow.visible = false; plinth.visible = false;
@@ -4827,12 +4849,12 @@ function buildSave() {
     const fogA = new Uint8Array(N * N); for (let q = 0; q < N * N; q++) fogA[q] = fogData[q * 4 + 3];
     const mv = P.mount;
     const d = {
-      v: SAVE_VER, gv: genVer, gbm: genBiomes, oc: castle ? orcState : null, lb: labyState(), lbu: labyUsed ? 1 : 0, aw: antiOwn, lkw: LAKE.wreckOpen ? 1 : 0, vc: volcState.r >= 0 ? volcState : null, cor: corState.st || corState.th ? corState : null, rl: ROLL.cd > 1 ? Math.round(ROLL.cd) : 0, rlb: ROLL.blood ? 1 : 0, ml: milState.st ? { st: milState.st, r: milState.r, pat: milState.pat } : null, rr: ronState.st ? { st: ronState.st, r: ronState.r, win: ronState.win, rt: Math.round(ronState.rt) } : null, dq: [deathQ, deathK], al: alienSave(), im: implant, ag: angelSave(), at: att, bs: bossSeen, gt: gunTier, sy: scy, wt: wtDown ? 1 : 0, py: PYRS.map(A => A.done ? 1 : 0), cb: cactusBag, ua: [...unlockAnn], gd: guide ? guide.s : -1, gb: guide ? guide.base || 0 : 0, hd: hoardeDir, hd2: hoardeDir2, sz: [...seenZ], seed: worldSeed, swaps, level, charge, points, owned: [...owned], scrap, hp: P.hp, px: P.x, pz: P.z,
+      v: SAVE_VER, gv: genVer, gbm: genBiomes, oc: castle ? orcState : null, lb: labyState(), lbu: labyUsed ? 1 : 0, aw: antiOwn, lkw: LAKE.wreckOpen ? 1 : 0, vc: volcState.r >= 0 ? volcState : null, cor: corState.st || corState.th ? corState : null, rl: ROLL.cd > 1 ? Math.round(ROLL.cd) : 0, rlb: ROLL.blood ? 1 : 0, ml: milState.st ? milSaveObj() : null, cs: [...storySeen], rr: ronState.st ? { st: ronState.st, r: ronState.r, win: ronState.win, rt: Math.round(ronState.rt) } : null, dq: [deathQ, deathK], al: alienSave(), im: implant, ag: angelSave(), at: att, bs: bossSeen, gt: gunTier, sy: scy, wt: wtDown ? 1 : 0, py: PYRS.map(A => A.done ? 1 : 0), cb: cactusBag, ua: [...unlockAnn], gd: guide ? guide.s : -1, gb: guide ? guide.base || 0 : 0, hd: hoardeDir, hd2: hoardeDir2, sz: [...seenZ], seed: worldSeed, swaps, level, charge, points, owned: [...owned], scrap, hp: P.hp, px: P.x, pz: P.z,
       wp: weapon, ast: airStock, sbu: sabCamps.map((c, q) => c.used ? q : -1).filter(q => q >= 0), frt: Math.round(forcedRaidT), pzs: puzzles.filter(q => q.save && q.solved).map(q => q.id), bh: (() => { const a = []; for (let n = 0; n < N * N; n++) if (grid[n] === HAY && built[n]) a.push(n); return a; })(), cr: [crystal.i, crystal.j, crystal.hp, crystal.max], bm: bloodMoon ? 1 : 0, tt: tradeTax, pd: [...padDir], rd: [...rode], qc: Math.round(quakeCd), sh: [...structHp].map(([n, st]) => [n, Math.round(st.hp), st.off ? 1 : 0]), sr: scyRare, sl: shedLv, sw: [SL.w.lv, +SL.w.ch.toFixed(1), SL.w.pts, Math.round(SL.w.cd)], sc: [SL.c.lv, +SL.c.ch.toFixed(1), SL.c.pts, Math.round(SL.c.cd)], pb: bellAt, cp: compAt, jp: jetOn ? 1 : 0, cc: cosmic ? [+cosmic.x.toFixed(2), +cosmic.z.toFixed(2), Math.round(cosmic.t)] : null, peaceCd: Math.round(peaceCd + (peaceT > 0 ? 300 : 0)), scares: [...scares].map(([n, sc]) => [n, Math.round(sc.hp)]), levelCd, hoardeT: hoardeOn ? hoardeT : hoardeT, hoardes, hz: hordeSnap(), gw: gateway ? [gateway.i, gateway.j, gateway.type, Math.round(gateway.t)] : null, lcd: Math.round(lureCd || 0), c2: crystal2.planted ? [crystal2.i, crystal2.j, Math.round(crystal2.hp), crystal2.max] : null, hr: hoardeOn ? [toSpawn + zombies.filter(z => !z.dead && z.hoarde && !z.boss).length, hoardeCount, hoardeLeft] : null, liveTime, kills, nights, gear, fish, bones, wheat, bread, pies, repu, spinCharges, gunAmmo, bowOwned, fuel: Math.round(fuel), molotovs, nestNextLv, best: [bestLevel, bestTime],
       diff, fills, walls, fog: b64(fogA), visited: [...visited], farms: [...farms].map(([n, f]) => [n, +f.g.toFixed(2)]),
       veh: vehicles.map(v => [v.kind, +v.x.toFixed(2), +v.z.toFixed(2), +(v.face || 0).toFixed(2), v.fixed ? 1 : 0]),
       pets: pets.map(pt => [pt.kind, +pt.x.toFixed(2), +pt.z.toFixed(2), pt.tamed ? 1 : 0, pt.prog, +pt.hx.toFixed(1), +pt.hz.toFixed(1)]),
-      npcs: npcs.filter(n => !n.dead && !n.sniper && !n.wanderer && !n.raid && !n.leaving && !n.orcRaid && !n.fisher && !n.reaper).map(n => n.hero ? ['hero', +n.x.toFixed(2), +n.z.toFixed(2), +n.hx.toFixed(1), +n.hz.toFixed(1), 0, 0, 0, 0, null, n.heroType, n.hired ? 1 : 0, n.mode, n.free ? 1 : 0] : [n.kind, +n.x.toFixed(2), +n.z.toFixed(2), +n.hx.toFixed(1), +n.hz.toFixed(1), n.hostile ? 1 : 0, n.angry ? 1 : 0, n.camp || n.campR ? 1 : 0, n.calm ? 1 : 0, n.stock ? n.stock.map(st => [OFFERS.indexOf(st.o), st.left, st.o.get[0]]) : null]),
+      npcs: npcs.filter(n => !n.dead && !n.sniper && !n.armyK && !n.wanderer && !n.raid && !n.leaving && !n.orcRaid && !n.fisher && !n.reaper).map(n => n.hero ? ['hero', +n.x.toFixed(2), +n.z.toFixed(2), +n.hx.toFixed(1), +n.hz.toFixed(1), 0, 0, 0, 0, null, n.heroType, n.hired ? 1 : 0, n.mode, n.free ? 1 : 0] : [n.kind, +n.x.toFixed(2), +n.z.toFixed(2), +n.hx.toFixed(1), +n.hz.toFixed(1), n.hostile ? 1 : 0, n.angry ? 1 : 0, n.camp || n.campR ? 1 : 0, n.calm ? 1 : 0, n.stock ? n.stock.map(st => [OFFERS.indexOf(st.o), st.left, st.o.get[0]]) : null]),
       junks: junks.map(jk => [+jk.x.toFixed(2), +jk.z.toFixed(2), jk.hp]),
       pick: pickups.filter(pk => !pk.dead).map(pk => [pk.kind, +pk.x.toFixed(2), +pk.z.toFixed(2)]),
       mys: mystery ? [mystery.x, mystery.z] : null, scl: scareCrowLv, gm: gameMode, sht: Math.round(shieldT), rp: ramps.map(r => [r.x, r.z]), cf: [...canyonFill].filter(([n]) => grid[n] === CANYON), wg: wendyGrave ? [+wendyGrave.x.toFixed(2), +wendyGrave.z.toFixed(2)] : null, db: deathBag ? [+deathBag.x.toFixed(2), +deathBag.z.toFixed(2), deathBag.gear, Math.round(deathBag.t)] : null, mysteryT, radio: radio ? [radio.fixed ? 1 : 0, Math.round(radio.cd), radio.used ? 1 : 0] : null, ms: sites.filter(o => o.done.size || o.fueled || o.blown).map(o => [o.kind, Math.round(o.x * 10), Math.round(o.z * 10), [...o.done], o.fueled ? 1 : 0, o.blown ? 1 : 0, o.bread || 0]), lt: lights.map(l => [+l.x.toFixed(2), +l.z.toFixed(2)]), ls: lightStock, jf: jetFound ? 1 : 0, mo: millOn ? 1 : 0, mt: Math.round(millT), rb: rocketBoost, fs: farmSpeed,
@@ -4858,7 +4880,7 @@ function loadGame(given) {
   const d = given || readSave(); if (!d) return;
   const wasMuted = muted; muted = true;
   try {
-    newGame({ seed: d.seed, swaps: d.swaps, gv: d.gv, gbm: d.gbm, rr: d.rr, ml: d.ml });
+    newGame({ seed: d.seed, swaps: d.swaps, gv: d.gv, gbm: d.gbm, rr: d.rr, ml: d.ml, cs: d.cs });
     wipeDynamic();
     P.x = d.cr[0] - HALF + 0.5; P.z = d.cr[1] - HALF + 2.5; plantAt(d.cr[0], d.cr[1]); wipeDynamic();
     d.veh = d.veh || []; d.pets = d.pets || []; d.npcs = d.npcs || []; d.junks = d.junks || []; d.pick = d.pick || []; d.diff = d.diff || []; d.fills = d.fills || []; d.walls = d.walls || []; d.farms = d.farms || []; d.nests = d.nests || []; d.owned = d.owned || []; d.visited = d.visited || [];
@@ -5051,7 +5073,7 @@ function genBonus(type) {
   } else if (type === 'core') {
     const r = genCore(L); w = r.w; h = r.h; G = r.G; start = r.start; exit = r.exit; en.push(...r.en); chests.push(...r.chests); Object.assign(BLx, { corC: true, tents: r.tents, arena: r.arena });
   } else if (type === 'mil') {
-    const r = genMilBase(L); w = r.w; h = r.h; G = r.G; start = r.start; exit = r.exit; chests.push(...r.chests); Object.assign(BLx, { mil: true, gunmen: r.gunmen, crys: r.crys, mines: r.mines, door: r.door, tank: r.tank, arena: r.arena });
+    const r = genMilBase(L); w = r.w; h = r.h; G = r.G; start = r.start; exit = r.exit; chests.push(...r.chests); Object.assign(BLx, { mil: true, gunmen: r.gunmen, crys: r.crys, mines: r.mines, door: r.door, tank: r.tank, arena: r.arena, tube: r.tube });
   } else if (type === 'lava') {
     const r = genLavaCave(set, at, pick, L); w = r.w; h = r.h; G = r.G; start = r.start; exit = r.exit; en.push(...r.en); chests.push(...r.chests); BLx.lavaC = true; BLx.cave = true; BLx.arena = r.arena;
   } else if (type === 'ice') {
@@ -5113,7 +5135,7 @@ function genBonus(type) {
   return Object.assign({ type, w, h, G, start, exit, en, chests, shooters, heroes, pets }, BLx);
 }
 function buildBonusGeo(type) {
-  const g = new THREE.Group(), cfg = { core: [0x2a1a30, 0x3a2442, 2.2], mil: [0x7a7258, 0x8a8a82, 2.0], lava: [0x2a2220, 0x3a2e2c, 2.2], ship: [0x121824, 0x6f7a8c, 1.7], tomb: [0x8a7048, 0xc8a86a, 2.0], laby: labyCK ? [0x262e2a, 0x48524c, 2.0] : [0x2a2530, 0x4a4252, 2.0], dungeon: [0x3a3440, 0x5a5262, 1.7], city: [0x55555a, 0x8a8478, 1.5], canyon: [0xc9a06a, 0xa6744a, 3.0], swamp: [0x4f5a34, 0x3d4a2a, 0.9], stealth: [0x5d6b3e, 0x6b5a48, 1.6], ice: [0x9fc8e0, 0x6f8fb0, 1.8], grave: [0x4a5240, 0x7d7f88, 0.9], train: [0x6a6258, 0x8a5a3a, 1.2], safari: [0x2f3a26, 0x3d4a32, 1.1], ron: [0x5a4030, 0xb3a184, 1.15], mine: [0x2a2220, 0x4a3a30, 2.2] }[type];
+  const g = new THREE.Group(), cfg = { core: [0x2a1a30, 0x3a2442, 2.2], mil: [0x7a7258, 0x8a8a82, 2.0], lava: [0x5a4234, 0x7a5e52, 2.2], ship: [0x121824, 0x6f7a8c, 1.7], tomb: [0x8a7048, 0xc8a86a, 2.0], laby: labyCK ? [0x262e2a, 0x48524c, 2.0] : [0x2a2530, 0x4a4252, 2.0], dungeon: [0x3a3440, 0x5a5262, 1.7], city: [0x55555a, 0x8a8478, 1.5], canyon: [0xc9a06a, 0xa6744a, 3.0], swamp: [0x4f5a34, 0x3d4a2a, 0.9], stealth: [0x5d6b3e, 0x6b5a48, 1.6], ice: [0x9fc8e0, 0x6f8fb0, 1.8], grave: [0x4a5240, 0x7d7f88, 0.9], train: [0x6a6258, 0x8a5a3a, 1.2], safari: [0x2f3a26, 0x3d4a32, 1.1], ron: [0x5a4030, 0xb3a184, 1.15], mine: [0x2a2220, 0x4a3a30, 2.2] }[type];
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(BL.w, BL.h).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: cfg[0] })); floor.position.set(bwx(0) - 0.5 + BL.w / 2, -0.01, bwz(0) - 0.5 + BL.h / 2); floor.receiveShadow = true; g.add(floor);
   let walls = 0, water = 0; for (let q = 0; q < BL.G.length; q++) { if (BL.G[q] === 1) walls++; else if (BL.G[q] >= 2 && !BL.laby && !BL.ron && !BL.lavaC && !BL.mil) water++; }
   const wm = new THREE.InstancedMesh(type === 'safari' ? new THREE.DodecahedronGeometry(0.62, 0) : new THREE.BoxGeometry(1, cfg[2], 1), new THREE.MeshLambertMaterial({ color: cfg[1], flatShading: true }), Math.max(1, walls)), wtr = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: { core: 0x8a3ab0, swamp: 0x3e5a3a, ice: 0xdff3ff, grave: 0x3a2a22, train: 0x2e2a28, stealth: 0x3d6b2a, safari: 0x1d3550 }[type] || 0x3e5a3a, transparent: true, opacity: 0.9 }), Math.max(1, water));
@@ -5793,11 +5815,30 @@ function caveEnter() { if (netRole === 'guest' || inBonus || volcState.cv || !vo
    it is still up, Patriot Pat walks out on you IF he is hired, a supply chopper drops Cordon's note, a drone keeps flying over your
    base, and armoured soldier zombies start turning up in hordes. At level 28 the camp gate opens: storm the compound. */
 const MILM = { olive: M(0x56663a), oliveD: M(0x3b4628), tan: M(0xb8a27a), bag: M(0xa89870), bagD: M(0x8a7a56), steel: M(0x5f6468), dark: M(0x2a2c2e), canvas: M(0x6d7448), pad: M(0x4a4a46), white: M(0xe8e4d8), red: new THREE.MeshBasicMaterial({ color: 0xff3a2a }), flag: M(0x2f6fae), skin: mat.skin, glass: new THREE.MeshBasicMaterial({ color: 0x9fd0ff, transparent: true, opacity: 0.6 }), cone: new THREE.MeshBasicMaterial({ color: 0xff4a3a, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }) };
-const MIL_S = 14; /* camp size in tiles */
-function milSite(r) { const i0 = (r % 3) * REG + 29, j0 = ((r / 3) | 0) * REG + 29; return { i0, j0, gi: i0 + 6, gj: j0 + MIL_S - 1 }; }
-function milGatePos() { const s = milSite(milState.r); return { x: tc(s.gi) + 0.5, z: tc(s.gj) }; }
-function milLMK(s, i, j) { return i === s.i0 || j === s.j0 || i === s.i0 + MIL_S - 1 || j === s.j0 + MIL_S - 1 || (j === s.j0 + 1 && (i === s.i0 + 1 || i === s.i0 + MIL_S - 2)) || (j >= s.j0 + 6 && j <= s.j0 + 7 && ((i >= s.i0 + 2 && i <= s.i0 + 4) || (i >= s.i0 + 9 && i <= s.i0 + 11))); }
-function milGateTile(s, i, j) { return j === s.gj && (i === s.gi || i === s.gi + 1); }
+/* v1.59 the army base takes over a whole outer region: a 56x56 sandbag fort with four gates, Cordon's HQ in the middle, their own 3
+   crystals (shielded until level 28), watchtowers, gate guards, auto-turrets, minefields and spike strips at the gates. From level 28
+   the shields drop: you and the zombie hordes can wreck the crystals (some horde zombies go for them). With all 3 gone the HQ opens:
+   inside are the Sergeant (or Patriot Pat), the alien brain, the scientists and Cordon. Once he escapes the base is left as ruins
+   with crates to scavenge. Soldiers, turrets and crystals are NPCs (armyP), so heroes, turrets and zombies fight them too. */
+const MIL_S = 56;
+function milSite(r) { const i0 = (r % 3) * REG + 8, j0 = ((r / 3) | 0) * REG + 8; return { i0, j0, gi: i0 + 27, gj: j0 + 27 }; }
+function milGatePos() { const s = milSite(milState.r); return { x: tc(s.i0 + 27) + 0.5, z: tc(s.j0 + 27) + 0.6 }; } /* the HQ door */
+const ARMY_HQ = [23, 20, 10, 7]; /* a, b, w, d inside the fort */
+const ARMY_POSTS = [
+  ['cry', 13, 13], ['cry', 42, 13], ['cry', 27, 42],
+  ['tow', 2, 2], ['tow', 53, 2], ['tow', 2, 53], ['tow', 53, 53],
+  ['sol', 25, 2], ['sol', 31, 2], ['sol', 25, 53], ['sol', 31, 53], ['sol', 2, 25], ['sol', 2, 31], ['sol', 53, 25], ['sol', 53, 31],
+  ['tur', 16, 16], ['tur', 39, 16], ['tur', 30, 45], ['tur', 24, 30], ['tur', 33, 30], ['tur', 27, 8]];
+const ARMY_CRATES = [[8, 20], [47, 20], [20, 47], [36, 48], [8, 40], [47, 40]];
+function armyGateTile(a, b) { const m = a >= 26 && a <= 29, n = b >= 26 && b <= 29; return ((b === 0 || b === MIL_S - 1) && m) || ((a === 0 || a === MIL_S - 1) && n); }
+function armyWall(a, b) { return (a === 0 || b === 0 || a === MIL_S - 1 || b === MIL_S - 1) && !armyGateTile(a, b); }
+let _aMines = null, _aSpikes = null;
+function armyMines() { if (_aMines) return _aMines; const out = _aMines = []; for (let q = 0; q < 80 && out.length < 16; q++) { const a = 4 + ((volH(q, 3, 41) * (MIL_S - 8)) | 0), b = 4 + ((volH(q, 5, 42) * (MIL_S - 8)) | 0); if (armySolidAB(a, b) || (a >= 24 && a <= 31) || (b >= 24 && b <= 31) || out.some(([x, y]) => Math.abs(x - a) + Math.abs(y - b) < 4) || ARMY_POSTS.some(([, x, y]) => Math.abs(x - a) + Math.abs(y - b) < 3)) continue; out.push([a, b]); } return out; }
+function armySpikes() { if (_aSpikes) return _aSpikes; const out = _aSpikes = []; for (let k = 26; k <= 29; k++) out.push([k, 3], [k, MIL_S - 4], [3, k], [MIL_S - 4, k]); return out; }
+function armyHQTile(a, b) { const [x, y, w, d] = ARMY_HQ; return a >= x && a < x + w && b >= y && b < y + d; }
+function armySolidAB(a, b) { return armyWall(a, b) || armyHQTile(a, b) || ARMY_POSTS.some(([k, x, y]) => k !== 'sol' && x === a && y === b); }
+const armyOn = () => milState.st >= 1 && milState.st < 3 && milState.r >= 0;
+const armyLive = () => milState.st === 2 && !milState.hq && npcs.some(n => n.armyK === 'cry' && !n.dead);
 function makeSoldierMesh(rank) { const pm = makePerson(rank === 'cordon' ? MILM.oliveD : MILM.olive), r = pm.roll;
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), MILM.skin); head.position.y = 0.36; r.add(head);
   for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo.eye, mat.black); e.position.set(0.07 * sx, 0.4, 0.18); r.add(e); }
@@ -5811,53 +5852,73 @@ function makeSoldierMesh(rank) { const pm = makePerson(rank === 'cordon' ? MILM.
 function milHeliMesh() { const g = new THREE.Group(), body = new THREE.Mesh(new THREE.CapsuleGeometry(0.55, 1.1, 4, 10).rotateX(Math.PI / 2), MILM.oliveD), win = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), MILM.glass), tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 1.6), MILM.oliveD), fin = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, 0.3), MILM.oliveD), rot = new THREE.Group();
   win.rotation.x = Math.PI / 2; win.position.set(0, 0.05, 0.7); tail.position.set(0, 0.15, -1.4); fin.position.set(0, 0.35, -2.1); for (let q = 0; q < 2; q++) { const b = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.03, 0.16), MILM.dark); b.rotation.y = q * Math.PI / 2; rot.add(b); } rot.position.y = 0.7; for (const sx of [-1, 1]) { const sk = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 1.4), MILM.dark); sk.position.set(0.45 * sx, -0.62, 0); g.add(sk); }
   g.add(body, win, tail, fin, rot); g.userData.rot = rot; return g; }
-function milBuild(r) { if (MIL.built === r) return; milUnbuild(); const s = milSite(r), g = new THREE.Group(); MIL.built = r; MIL.g = g;
-  for (let j = s.j0 - 1; j <= s.j0 + MIL_S + 1; j++) for (let i = s.i0 - 1; i <= s.i0 + MIL_S; i++) { if (!inb(i, j) || regionAt(i, j) !== r) continue; const n = idx(i, j); if (built[n] || spawnMask[n]) continue; road[n] = 0; if (grid[n] !== EMPTY) { removeTile(n); grid[n] = EMPTY; } }
-  const bags = []; for (let j = s.j0; j < s.j0 + MIL_S; j++) for (let i = s.i0; i < s.i0 + MIL_S; i++) { if (!milLMK(s, i, j)) continue; const n = idx(i, j); if (built[n]) continue; if (!milGateTile(s, i, j)) grid[n] = LMK; if ((i === s.i0 || j === s.j0 || i === s.i0 + MIL_S - 1 || j === s.j0 + MIL_S - 1) && !milGateTile(s, i, j)) bags.push([i, j]); }
-  const bg = new THREE.CapsuleGeometry(0.16, 0.5, 3, 6).rotateZ(Math.PI / 2), im = new THREE.InstancedMesh(bg, MILM.bag, bags.length * 3), m4 = new THREE.Matrix4(); bags.forEach(([i, j], k) => { for (let q = 0; q < 3; q++) { const side = i === s.i0 || i === s.i0 + MIL_S - 1; m4.makeRotationY(side ? Math.PI / 2 : 0).setPosition(tc(i) + (side ? 0 : (q - 1) * 0.3), 0.16 + (q === 1 ? 0.3 : 0), tc(j) + (side ? (q - 1) * 0.3 : 0)); if (q === 1) m4.setPosition(tc(i), 0.44, tc(j)); im.setMatrixAt(k * 3 + q, m4); } }); im.castShadow = true; g.add(im);
-  const bx = (w, h, d, x, y, z, m, ry) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); if (ry) b.rotation.y = ry; b.castShadow = true; g.add(b); return b; };
-  MIL.watch = []; for (const ti of [s.i0 + 1, s.i0 + MIL_S - 2]) { const x = tc(ti), z = tc(s.j0 + 1); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) bx(0.08, 2.6, 0.08, x + a * 0.36, 1.3, z + b * 0.36, MILM.steel); bx(1.0, 0.1, 1.0, x, 2.6, z, MILM.bagD); bx(1.0, 0.35, 0.06, x, 2.82, z + 0.47, MILM.olive); bx(1.1, 0.06, 1.1, x, 3.5, z, MILM.oliveD); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) bx(0.05, 0.85, 0.05, x + a * 0.48, 3.08, z + b * 0.48, MILM.steel); const sg = makeSoldierMesh(); sg.g.position.set(x, 2.65, z); sg.g.rotation.y = 0; g.add(sg.g); MIL.watch.push(sg.g); }
-  for (const ti of [s.i0 + 3, s.i0 + 10]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 1.35, 1.5, 4, 1).rotateY(Math.PI / 4), MILM.canvas); t.scale.set(1.15, 1, 0.75); t.position.set(tc(ti), 0.75, tc(s.j0 + 6) + 0.5); t.castShadow = true; g.add(t); const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.8), MILM.dark); fl.position.set(tc(ti), 0.4, tc(s.j0 + 7) + 0.56); g.add(fl); }
-  const pad = new THREE.Mesh(new THREE.CircleGeometry(1.8, 24).rotateX(-Math.PI / 2), MILM.pad); pad.position.set(tc(s.i0 + 6) + 0.5, 0.02, tc(s.j0 + 3) + 0.5); g.add(pad); bx(0.18, 0.02, 1.2, pad.position.x - 0.4, 0.03, pad.position.z, MILM.white); bx(0.18, 0.02, 1.2, pad.position.x + 0.4, 0.03, pad.position.z, MILM.white); bx(0.62, 0.02, 0.18, pad.position.x, 0.03, pad.position.z, MILM.white);
-  MIL.heli = milHeliMesh(); MIL.heli.position.set(pad.position.x, 0.75, pad.position.z); MIL.heli.rotation.y = 0.6; g.add(MIL.heli);
-  const fx = tc(s.i0 + 4), fz = tc(s.j0 + MIL_S - 3); bx(0.06, 3, 0.06, fx, 1.5, fz, MILM.steel); const flg = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.5), MILM.oliveD); flg.material = MILM.oliveD.clone(); flg.material.side = THREE.DoubleSide; flg.position.set(fx + 0.42, 2.7, fz); g.add(flg); MIL.flag = flg;
-  for (let q = 0; q < 4; q++) bx(0.5, 0.45, 0.5, tc(s.i0 + 8 + (q % 2) * 0.6), 0.23 + (q > 1 ? 0.45 : 0), tc(s.j0 + 10), q % 2 ? MILM.oliveD : MILM.olive);
-  const gx = tc(s.gi) + 0.5, gz = tc(s.gj); MIL.bar = new THREE.Group(); const arm = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.1, 0.1), MILM.white); arm.position.set(0, 0.9, 0); const strip = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.11, 0.11), MILM.red); strip.position.set(0.3, 0.9, 0); const strip2 = strip.clone(); strip2.position.x = -0.4; MIL.bar.add(arm, strip, strip2); MIL.bar.position.set(gx, 0, gz); g.add(MIL.bar); bx(0.16, 1.1, 0.16, gx - 1.05, 0.55, gz, MILM.steel); bx(0.16, 1.1, 0.16, gx + 1.05, 0.55, gz, MILM.steel);
-  MIL.guards = []; for (const sx of [-1, 1]) { const sg = makeSoldierMesh(); sg.g.position.set(gx + sx * 1.6, 0, gz + 0.9); g.add(sg.g); MIL.guards.push(sg.g); }
-  scene.add(g); milLook(); }
-function milUnbuild() { if (MIL.g) { scene.remove(MIL.g); bonusDispose(MIL.g); } MIL.g = null; MIL.built = -1; MIL.heli = null; MIL.guards = []; MIL.watch = []; MIL.bar = null; }
+function milBuild(r) { if (MIL.built === r && MIL.ruin === (milState.st >= 3)) return; milUnbuild(); const s = milSite(r), g = new THREE.Group(), ruin = milState.st >= 3; MIL.built = r; MIL.g = g; MIL.ruin = ruin;
+  const T = (a, b) => [s.i0 + a, s.j0 + b], okT = (i, j) => inb(i, j) && regionAt(i, j) === r;
+  for (let b = -1; b <= MIL_S; b++) for (let a = -1; a <= MIL_S; a++) { const [i, j] = T(a, b); if (!okT(i, j)) continue; const n = idx(i, j); if (built[n] || spawnMask[n]) continue; road[n] = 0; if (grid[n] !== EMPTY) { removeTile(n); grid[n] = EMPTY; } }
+  for (let b = 0; b < MIL_S; b++) for (let a = 0; a < MIL_S; a++) { if (!armySolidAB(a, b)) continue; const [i, j] = T(a, b); if (!okT(i, j)) continue; const n = idx(i, j); if (!built[n]) grid[n] = LMK; }
+  const bx = (w, h, d, x, y, z, m, ry) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); if (ry) o.rotation.y = ry; o.castShadow = true; g.add(o); return o; }, X = a => tc(s.i0 + a), Z = b => tc(s.j0 + b);
+  /* sandbag walls (gaps where the ruins have been blown apart) */
+  const bags = []; for (let b = 0; b < MIL_S; b++) for (let a = 0; a < MIL_S; a++) if (armyWall(a, b) && okT(...T(a, b)) && !(ruin && volH(a, b, 43) < 0.12)) bags.push([a, b]);
+  const im = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.16, 0.5, 3, 6).rotateZ(Math.PI / 2), MILM.bag, Math.max(1, bags.length * 3)), m4 = new THREE.Matrix4();
+  bags.forEach(([a, b], k) => { const side = a === 0 || a === MIL_S - 1; for (let q = 0; q < 3; q++) { m4.makeRotationY(side ? Math.PI / 2 : 0).setPosition(X(a) + (side ? 0 : (q - 1) * 0.3), 0.16 + (q === 1 ? 0.3 : 0), Z(b) + (side ? (q - 1) * 0.3 : 0)); if (q === 1) m4.setPosition(X(a), 0.44, Z(b)); im.setMatrixAt(k * 3 + q, m4); } });
+  im.count = bags.length * 3; im.castShadow = true; g.add(im);
+  /* HQ */
+  { const [a0, b0, w, d] = ARMY_HQ, cx = X(a0) - 0.5 + w / 2, cz = Z(b0) - 0.5 + d / 2, fz = Z(b0) - 0.5 + d, H = 2.6; bx(w - 0.1, H, d - 0.1, cx, H / 2, cz, MILM.olive); bx(w + 0.3, 0.2, d + 0.3, cx, H + 0.1, cz, MILM.oliveD); bx(w - 0.05, 0.35, d - 0.05, cx, 0.17, cz, MILM.oliveD);
+    for (const sx of [-3.4, -2, 2, 3.4]) bx(0.8, 0.5, 0.06, cx + sx, 1.7, fz + 0.01, MILM.glass); bx(2.6, 0.45, 0.1, cx, 2.25, fz + 0.04, MILM.dark); bx(0.7, 0.3, 0.12, cx, 2.25, fz + 0.08, MILM.red);
+    const open = milState.hq || ruin; if (open) bx(1.7, 1.8, 0.06, cx, 0.9, fz + 0.04, MILM.dark); else { for (const sx of [-1, 1]) bx(0.84, 1.8, 0.1, cx + sx * 0.43, 0.9, fz + 0.05, MILM.steel); bx(1.6, 0.1, 0.14, cx, 1.2, fz + 0.1, MILM.red); }
+    MIL.hqDoor = { x: cx, z: fz + 0.6 }; const dish = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 8, 0, Math.PI * 2, 0, 1.0), MILM.white); dish.rotation.x = -0.9; dish.position.set(cx + 3, H + 1.1, cz); g.add(dish); bx(0.08, 0.9, 0.08, cx + 3, H + 0.5, cz, MILM.steel); bx(0.05, 2.2, 0.05, cx - 3.5, H + 1.1, cz - 1.5, MILM.steel);
+    if (ruin) for (let q = 0; q < 6; q++) bx(0.6 + volH(q, 1, 44) * 0.8, 0.3, 0.5, cx - 4 + q * 1.6, H + 0.25, cz + (volH(q, 2, 44) - 0.5) * 3, MILM.dark, volH(q, 3, 44) * 3); }
+  /* crystal pads, tower frames, turret bases (the shooters themselves are NPCs) */
+  for (const [k, a, b] of ARMY_POSTS) { const x = X(a), z = Z(b);
+    if (k === 'cry') { const pad = new THREE.Mesh(new THREE.CircleGeometry(1.5, 20).rotateX(-Math.PI / 2), MILM.pad); pad.position.set(x, 0.02, z); g.add(pad); for (let q = 0; q < 8; q++) { const a2 = q * 0.785; bx(0.5, 0.4, 0.3, x + Math.cos(a2) * 2.1, 0.2, z + Math.sin(a2) * 2.1, MILM.bag, -a2); }
+      if (ruin) for (let q = 0; q < 5; q++) { const sh = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), new THREE.MeshLambertMaterial({ color: 0x8a2a2a, flatShading: true })); sh.position.set(x + (volH(a, q, 45) - 0.5) * 1.6, 0.12, z + (volH(b, q, 46) - 0.5) * 1.6); sh.rotation.set(q, q * 2, 0); g.add(sh); } }
+    else if (k === 'tow') { for (const [p, q] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) bx(0.08, 2.6, 0.08, x + p * 0.36, 1.3, z + q * 0.36, MILM.steel); bx(1.0, 0.1, 1.0, x, 2.6, z, MILM.bagD); if (!ruin) { bx(1.1, 0.06, 1.1, x, 3.5, z, MILM.oliveD); for (const [p, q] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) bx(0.05, 0.85, 0.05, x + p * 0.48, 3.08, z + q * 0.48, MILM.steel); } }
+    else if (k === 'tur') { bx(0.8, 0.3, 0.8, x, 0.15, z, MILM.dark); if (ruin) bx(0.5, 0.35, 0.9, x + 0.2, 0.3, z, MILM.oliveD, 0.7); } }
+  /* gate barriers, spike strips, mines */
+  if (!ruin) { for (const [a, b] of armySpikes()) { const x = X(a), z = Z(b); for (let q = 0; q < 4; q++) { const sp = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.28, 4), MILM.steel); sp.position.set(x - 0.36 + (q % 2) * 0.72, 0.14, z - 0.36 + (q > 1 ? 0.72 : 0)); g.add(sp); } bx(0.95, 0.04, 0.95, x, 0.02, z, MILM.dark); }
+    MIL.mineM = []; armyMines().forEach(([a, b], k) => { const m = new THREE.Group(), d = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.08, 10), MILM.dark), l = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 5), MILM.red); d.position.y = 0.04; l.position.y = 0.1; m.add(d, l); m.position.set(X(a), 0, Z(b)); m.visible = !((milState.mn || 0) & (1 << k)); g.add(m); MIL.mineM.push(m); }); }
+  else MIL.mineM = [];
+  /* camp life: tents, trucks, helipad, flag, crates */
+  for (const [a, b] of [[8, 6], [12, 6], [44, 6], [48, 6], [8, 48], [47, 48]]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 1.35, 1.5, 4, 1).rotateY(Math.PI / 4), ruin ? MILM.dark : MILM.canvas); t.scale.set(1.15, ruin ? 0.5 : 1, 0.75); t.position.set(X(a), ruin ? 0.35 : 0.75, Z(b)); t.castShadow = true; g.add(t); }
+  for (const [a, b, ry] of [[20, 12, 0.3], [36, 38, -0.4], [12, 30, 1.4]]) { const tg = new THREE.Group(); const c = ruin ? MILM.dark : MILM.olive; const body = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.7, 2.2), c); body.position.y = 0.6; const cab = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.6, 0.7), c); cab.position.set(0, 0.55, 1.4); const cv = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 2.1, 8, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(Math.PI / 2), MILM.canvas); cv.position.y = 0.95; tg.add(body, cab); if (!ruin) tg.add(cv); for (const [p, q] of [[-0.5, -0.7], [0.5, -0.7], [-0.5, 1.3], [0.5, 1.3]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.15, 10).rotateZ(Math.PI / 2), MILM.dark); w.position.set(p, 0.22, q); tg.add(w); } tg.position.set(X(a), 0, Z(b)); tg.rotation.y = ry; g.add(tg); }
+  const pad = new THREE.Mesh(new THREE.CircleGeometry(1.8, 24).rotateX(-Math.PI / 2), MILM.pad); pad.position.set(X(42), 0.02, Z(30)); g.add(pad); bx(0.18, 0.02, 1.2, pad.position.x - 0.4, 0.03, pad.position.z, MILM.white); bx(0.18, 0.02, 1.2, pad.position.x + 0.4, 0.03, pad.position.z, MILM.white); bx(0.62, 0.02, 0.18, pad.position.x, 0.03, pad.position.z, MILM.white);
+  MIL.heli = milHeliMesh(); MIL.heli.position.set(pad.position.x, 0.75, pad.position.z); MIL.heli.rotation.y = 0.6; MIL.heli.visible = !ruin; g.add(MIL.heli);
+  const fx = X(20), fz = Z(27); bx(0.06, 3.4, 0.06, fx, 1.7, fz, MILM.steel); const flg = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.55), MILM.oliveD.clone()); flg.material.side = THREE.DoubleSide; flg.position.set(fx + 0.47, 3.0, fz); g.add(flg); MIL.flag = ruin ? null : flg; if (ruin) flg.rotation.z = 1.2;
+  MIL.crates = []; if (ruin) ARMY_CRATES.forEach(([a, b], k) => { if ((milState.lt || 0) & (1 << k)) return; const c = new THREE.Group(); const o = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.55, 0.7), MILM.olive); o.position.y = 0.28; const l = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.08, 0.72), MILM.tan); l.position.y = 0.58; c.add(o, l); c.position.set(X(a), 0, Z(b)); g.add(c); MIL.crates.push({ k, m: c, x: X(a), z: Z(b) }); });
+  else for (const [a, b] of ARMY_CRATES) for (let q = 0; q < 2; q++) bx(0.5, 0.45, 0.5, X(a) + q * 0.6, 0.23, Z(b), q ? MILM.oliveD : MILM.olive);
+  scene.add(g); }
+function milUnbuild() { if (MIL.g) { scene.remove(MIL.g); bonusDispose(MIL.g); } MIL.g = null; MIL.built = -1; MIL.heli = null; MIL.mineM = []; MIL.crates = []; MIL.flag = null; MIL.ruin = null; }
 function milGenHook(r) { if (r === milState.r && milState.st >= 1) milBuild(r); }
-function milLook() { if (!MIL.g) return; const s = milSite(milState.r), open = milState.st >= 2, gone = milState.st >= 3;
-  for (const i of [s.gi, s.gi + 1]) { const n = idx(i, s.gj); if (!built[n]) grid[n] = open ? EMPTY : LMK; }
-  if (MIL.bar) MIL.bar.rotation.z = open ? 1.3 : 0; for (const q of MIL.guards.concat(MIL.watch)) q.visible = !gone; if (MIL.heli) MIL.heli.visible = !gone; }
-function milApply() { if (milState.st >= 1 && milState.r >= 0) { milBuild(milState.r); milLook(); if (netRole !== 'guest') { version++; computeFlow(); if (netRole === 'host' && net.prevGrid) net.prevGrid.set(grid); } } else milUnbuild(); }
-function milSync() { if (netRole === 'host') netSend({ t: 'ml', s: { st: milState.st, r: milState.r, pat: milState.pat } }); }
+function milLook() { }
+function milApply() { if (milState.st >= 1 && milState.r >= 0) { if (MIL.built === milState.r && (MIL.hqOpen !== !!milState.hq)) MIL.built = -1; MIL.hqOpen = !!milState.hq; milBuild(milState.r); if (milState.st >= 3) for (const n of npcs) if (n.armyP !== undefined && !n.dead) { n.dead = true; scene.remove(n.pm.g); } for (const n of npcs) if (n.armyK === 'cry' && !n.dead) armyShield(n); if (netRole !== 'guest') { version++; computeFlow(); if (netRole === 'host' && net.prevGrid) net.prevGrid.set(grid); } } else milUnbuild(); }
+function milSync() { if (netRole === 'host') netSend({ t: 'ml', s: milSaveObj() }); }
+function milSaveObj() { const ac = [0, 1, 2].map(id => { if ((milState.sd || 0) & (1 << id)) return 0; const n = npcs.find(o => o.armyP === id && !o.dead); return n ? +(n.hp / n.mhp).toFixed(3) : milState.ac ? milState.ac[id] : 1; }); milState.ac = ac; return { st: milState.st, r: milState.r, pat: milState.pat, ac, sd: milState.sd || 0, mn: milState.mn || 0, lt: milState.lt || 0, hq: milState.hq || 0 }; }
 function milRecv(s) { Object.assign(milState, s); milApply(); }
-function milReset(s) { milUnbuild(); MILX.drone = null; Object.assign(milState, { st: 0, r: -1, pat: 0 }); MIL.droneT = 150; MIL.jets = []; MIL.patT = 5; airOn = false; airRe = 0; if (s && typeof s === 'object' && s.r >= 0) Object.assign(milState, { st: s.st | 0, r: s.r | 0, pat: s.pat ? 1 : 0 }); }
+function milReset(s) { milUnbuild(); for (const n of npcs) if (n.armyK && !n.dead) { n.dead = true; scene.remove(n.pm.g); } MILX.drone = null; Object.assign(milState, { st: 0, r: -1, pat: 0, ac: null, sd: 0, mn: 0, lt: 0, hq: 0 }); MIL.droneT = 150; MIL.jets = []; MIL.patT = 5; MIL.warned = false; airOn = false; airRe = 0; if (s && typeof s === 'object' && s.r >= 0) Object.assign(milState, { st: s.st | 0, r: s.r | 0, pat: s.pat ? 1 : 0, ac: Array.isArray(s.ac) ? s.ac.slice(0, 3) : null, sd: s.sd | 0, mn: s.mn | 0, lt: s.lt | 0, hq: s.hq ? 1 : 0 }); }
 const milKeep = q => !(q === milState.r && milState.st >= 1);
 function milArrive() {
   if (milState.st || phase !== 'live' || netRole === 'guest' || inBonus || attract || !crystal.planted || level < 26) return;
   const avoid = q => regionBiome[q] === 'orc' || regionBiome[q] === 'volcano' || regionBiome[q] === 'farm' || q === orcR || q === AL.r || !ronKeep(q) || (crystal2.planted && regionAt(crystal2.i, crystal2.j) === q);
   const outer = [0, 1, 2, 3, 5, 6, 7, 8].filter(q => !avoid(q)); if (!outer.length) return;
-  const bScore = q => { const s = milSite(q); let b = 0; for (let j = s.j0 - 1; j <= s.j0 + MIL_S + 1; j++) for (let i = s.i0 - 1; i <= s.i0 + MIL_S; i++) if (inb(i, j) && (built[idx(i, j)] || spawnMask[idx(i, j)] || grid[idx(i, j)] === CRYS)) b++; return b; };
-  let r = -1, bs = 1e9; for (const q of outer.filter(o => regionBiome[o] === 'army' || regionBiome[o] === 'airstrip')) { const s = bScore(q); if (s < 4 && s < bs) { bs = s; r = q; } }
+  const bScore = q => { const s = milSite(q); let b = 0; for (let j = s.j0 - 1; j <= s.j0 + MIL_S; j++) for (let i = s.i0 - 1; i <= s.i0 + MIL_S; i++) if (inb(i, j) && (built[idx(i, j)] || spawnMask[idx(i, j)] || grid[idx(i, j)] === CRYS)) b++; return b; };
+  let r = -1, bs = 1e9; for (const q of outer.filter(o => regionBiome[o] === 'army' || regionBiome[o] === 'airstrip')) { const s = bScore(q); if (s < 12 && s < bs) { bs = s; r = q; } }
   const swap = r < 0; if (swap) { for (const q of outer) { const s = bScore(q) * 10 + RND() * 5; if (s < bs) { bs = s; r = q; } } }
-  Object.assign(milState, { st: 1, r, pat: 0 });
+  Object.assign(milState, { st: 1, r, pat: 0, ac: null, sd: 0, mn: 0, lt: 0, hq: 0 });
   if (swap) { const key = (RND() * 1e9) | 0; doSwap(r, 'army', key); swaps.push([r, 'army', key]); if (netRole === 'host') { netSend({ t: 'swap', r, nb: 'army', key }); net.prevGrid && net.prevGrid.set(grid); } visited.delete(r); }
   milApply(); milSync(); cutPlay('army'); const gp = milGatePos(); tempMark(gp.x, gp.z + 1, '#c8d08a', 'skull', 20); SFX.raid(); shake = Math.max(shake, 0.4);
-  banner('THE ARMY HAS ARRIVED', 'Commander Cordon set up camp ' + compass(gp.x - tc(crystal.i), gp.z - tc(crystal.j)) + ' of your base', 4);
-  if (AL.st >= 2 && !AL.dead) later(milJets, 5500);
+  banner('THE ARMY HAS ARRIVED', 'Commander Cordon took over the land ' + compass(gp.x - tc(crystal.i), gp.z - tc(crystal.j)) + ' of your base', 4);
+  if (AL.st >= 2 && !AL.dead) later(milJets, 5500); else if (AL.dead) later(() => cutPlay('brain'), 30000);
   later(milPatLeaves, 9500); later(milNote, AL.st >= 2 && !AL.dead ? 16000 : 13000);
-  later(() => coach('milcamp', 'The army camp', 'Commander Cordon wants your crystal. His soldiers stay in camp for now. At level 28 the gate opens: storm the compound', 'star', true), 21000); }
+  later(() => coach('milcamp', 'The army base', 'Commander Cordon wants your crystal. His soldiers, turrets and mines hit anyone who comes close. At level 28 the shields on his 3 crystals drop: destroy them to get into his HQ', 'star', true), 21000); }
 function milNote() { if (phase !== 'live' || inBonus) return; const x = tc(crystal.i) + 2, z = tc(crystal.j) + 2; puff(x, 0.5, z, 0xc8d08a); burst(x, 1, z, MILM.olive, 8, 3); SFX.drop();
-  showLoot('star', 'A note from the army', '"Hand over your crystal. It\'s safer with us." – Commander Cordon', '#c8d08a', 5); }
+  showLoot('star', 'A note from the army', '"Our crystals are dying. Yours isn\'t. Hand it over." – Commander Cordon', '#c8d08a', 5); }
 function milPatLeaves() { if (netRole === 'guest') return; const p = npcs.find(n => n.hero && n.heroType === 'pat' && n.hired && !n.dead); if (!p) return; milState.pat = 1; milSync(); cutPlay('pat');
   floater(p.x, p.z + 0.4, 'Pat: "Sorry, mate. The army needs me."', '#ffd166'); later(() => { if (p.dead) return; puff(p.x, 0.6, p.z, 0xc8d08a); burst(p.x, 0.8, p.z, MILM.olive, 10, 3); p.dead = true; scene.remove(p.pm.g); showLoot('heart', 'Patriot Pat left you', 'He walked off to join Commander Cordon\'s army', '#ff8a7a', 4.5); }, 2600); }
 function milJets() { if (!AL.ms || AL.dead) return; const tx = AL.x, tz = AL.z; for (let q = 0; q < 2; q++) { const m = new THREE.Group(), f = new THREE.Mesh(new THREE.ConeGeometry(0.35, 2.6, 8).rotateX(Math.PI / 2), MILM.steel), w = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 0.8), MILM.steel), t = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.6, 0.5), MILM.steel); w.position.z = -0.3; t.position.set(0, 0.3, -1.0); m.add(f, w, t); scene.add(m); MIL.jets.push({ m, t: -q * 0.5, x0: tx - 60, z0: tz + (q ? 3 : -3), x1: tx + 60, z1: tz + (q ? 3 : -3), hit: false, tx, tz }); }
   banner('ARMY JETS INCOMING', 'They\'re going for the mothership', 2.6); SFX.surge(); }
 function milJetTick(dt) { for (const j of MIL.jets) { j.t += dt; const k = Math.max(0, j.t) / 3.2, x = j.x0 + (j.x1 - j.x0) * k, z = j.z0 + (j.z1 - j.z0) * k; j.m.position.set(x, 9, z); j.m.rotation.y = Math.PI / 2; if (SYS_RAND() < dt * 20) puff(x - 1.4, 9, z, 0xd8d0c8);
     if (!j.hit && k >= 0.5) { j.hit = true; for (let q = 0; q < 5; q++) later(() => { const ex = j.tx + (SYS_RAND() - 0.5) * 6, ez = j.tz + (SYS_RAND() - 0.5) * 6; burst(ex, 3, ez, mat.fire || LVM.core, 18, 6); puff(ex, 3, ez, 0x3a3a3a); SFX.boom(); shake = Math.max(shake, 0.6); }, q * 220);
-      if (j === MIL.jets[0] && !AL.dead) later(() => { if (AL.dead) return; AL.jet = true; for (const q of zombies) if (!q.dead && q.kind === 'alien' && Math.hypot(q.x - j.tx, q.z - j.tz) < 14) killZombie(q, 'boom'); banner('ARMY JETS HIT THE MOTHERSHIP', 'It\'s crippled. Board it and finish it off', 3.6); }, 900); }
+      if (j === MIL.jets[0] && !AL.dead) later(() => { if (AL.dead) return; AL.jet = true; if (AL.st === 2) { AL.st = 3; AL.t = 4; } alienSync(); cutPlay('jets'); for (const q of zombies) if (!q.dead && q.kind === 'alien' && Math.hypot(q.x - j.tx, q.z - j.tz) < 14) killZombie(q, 'boom'); banner('ARMY JETS HIT THE MOTHERSHIP', 'It\'s crippled. Cordon\'s men are stripping the wreck. Board it and finish it off', 4); }, 900); }
     if (k >= 1) { scene.remove(j.m); j.done = true; } } MIL.jets = MIL.jets.filter(j => !j.done); }
 /* drone over your base (everyone sees their own; looks only) */
 const MILX = { drone: null };
@@ -5877,31 +5938,97 @@ function armorBreak(z) { for (const m of z.armP || []) if (m.parent) m.parent.re
 function grenTick(z, dt) { if (z.arm === undefined) return; z.gcd = (z.gcd === undefined ? 3 + RND() * 3 : z.gcd) - dt; if (z.gcd > 0) return; const tg = nearestPlayer(z.x, z.z), d = Math.hypot(tg.x - z.x, tg.z - z.z); if (tg === NOBODY || d > 9 || d < 2.5) { z.gcd = 0.6; return; }
   z.gcd = 6 + RND() * 2; const x = tg.x + (RND() - 0.5) * 1.2, zz = tg.z + (RND() - 0.5) * 1.2, K = 1 + 0.04 * Math.min(level, 30); floater(z.x, z.z, 'Grenade!', '#c8d08a'); bossTele('ring', x, zz, 0, 1.5, 0, 1.3, () => { burst(x, 0.4, zz, LVM.core, 12, 4); puff(x, 0.5, zz, 0x5a5a5a); snd(x, zz, () => SFX.boom()); bossRing(x, zz, 1.5, 10 * K, 1.2); }); }
 function airOnTick(dt) { if (!airOn || netRole === 'guest' || airStock > 0 || airT > 0 || phase !== 'live') return; if ((airRe += dt) >= 240) { airRe = 0; airStock = 1; banner('Air strike', 'Ready again. Tap the gold Air button', 2.4); SFX.levelUp(); } }
-function milTick(dt) { milJetTick(dt); milDroneTick(dt); airOnTick(dt); if (MIL.heli && MIL.heli.visible) MIL.heli.userData.rot.rotation.y += dt * 0.6; if (MIL.flag) MIL.flag.rotation.y = Math.sin(time * 2) * 0.2;
+/* army NPCs: crystals, watchtower snipers, gate guards and auto-turrets */
+const ARMY_KIND = { acry: 'cry', atow: 'tow', asol: 'sol', atur: 'tur' }, ARMY_NAME = { cry: 'Army crystal', tow: 'Tower sniper', sol: 'Guard', tur: 'Army turret' };
+const ARMY_SHIELD = new THREE.MeshBasicMaterial({ color: 0x8ad0ff, transparent: true, opacity: 0.25, depthWrite: false });
+function armyMesh(kind) { const k = ARMY_KIND[kind];
+  if (k === 'cry') { const pm = milCrysMesh(); scene.add(pm.g); const top = pm.roll.children[pm.roll.children.length - 1]; pm.roll.remove(top); pm.cry.scale.set(1.5, 2.4, 1.5); pm.cry.position.y = 0.8; const gl = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.05, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4a4a, transparent: true, opacity: 0.5, depthWrite: false })); gl.position.y = -0.46; pm.roll.add(gl); const d = new THREE.Mesh(new THREE.SphereGeometry(1.15, 18, 12), ARMY_SHIELD); d.position.y = 0.2; pm.roll.add(d); pm.dome = d; return pm; }
+  if (k === 'tur') { const pm = milPm(p => { const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 0.4, 10), MILM.steel); base.position.y = -0.15; const head = new THREE.Group(), box = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.32, 0.55), MILM.olive), br = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 6).rotateX(Math.PI / 2), MILM.dark), eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), MILM.red); br.position.set(0, 0, 0.5); eye.position.set(0, 0.1, 0.28); head.add(box, br, eye); head.position.y = 0.2; p.roll.add(base, head); p.body = box; p.tur = head; }); scene.add(pm.g); return pm; }
+  const pm = makeSoldierMesh(); if (k === 'tow') pm.inner.position.y = 2.15; return pm; }
+function armyShield(n) { if (n.pm.dome) n.pm.dome.visible = milState.st < 2; n.hostile = milState.st >= 2 || n.armyK !== 'cry'; }
+function armySpawn() { if (netRole === 'guest' || !armyOn() || MIL.built !== milState.r) return; const s = milSite(milState.r), K = milK(), sd = milState.sd || 0;
+  ARMY_POSTS.forEach(([k, a, b], id) => { if (sd & (1 << id)) return; if (npcs.some(n => n.armyP === id && !n.dead)) return; if (k === 'cry' && milState.hq) return; const x = tc(s.i0 + a), z = tc(s.j0 + b), kind = { cry: 'acry', tow: 'atow', sol: 'asol', tur: 'atur' }[k], n = addNpc(kind, x, z);
+    const H = Math.round((k === 'cry' ? 1500 + 80 * level : k === 'tur' ? 260 + 14 * level : k === 'tow' ? 110 + 8 * level : 130 + 9 * level) * K), f = milState.ac && k === 'cry' ? milState.ac[id] : 1;
+    Object.assign(n, { armyP: id, armyK: k, hp: Math.max(1, H * (f ?? 1)), mhp: H, max: H, i: s.i0 + a, j: s.j0 + b, hx: x, hz: z, face: k === 'sol' ? Math.atan2(28 - a, 28 - b) + Math.PI : 0, cd: 1 + RND() * 1.5, scanT: RND() * 0.3, hitT: 0, planted: true, bm0: n.pm.body.material });
+    if (k === 'sol') n.face = b < 5 ? Math.PI : b > MIL_S - 6 ? 0 : a < 5 ? -Math.PI / 2 : Math.PI / 2; armyShield(n); }); }
+function armyPostAI(n, dt) { n.vx = n.vz = 0; n.x = n.hx; n.z = n.hz; if (n.flash > 0 && (n.flash -= dt) <= 0) n.pm.body.material = n.bm0;
+  const k = n.armyK; n.pm.g.position.set(n.x, 0, n.z);
+  if (k === 'cry') { n.pm.cry.rotation.y += dt * 1.5; n.pm.cry.position.y = 0.8 + Math.sin(time * 2 + n.armyP) * 0.08; if (n.pm.dome) n.pm.dome.rotation.y += dt * 0.4; return; }
+  if (netRole === 'guest' || inBonus || phase !== 'live') { n.pm.g.rotation.y = n.face; return; }
+  n.cd -= dt; if ((n.scanT -= dt) <= 0) { n.scanT = 0.3; const R = k === 'tow' ? 11 : k === 'tur' ? 9.5 : 8.5; let T = null, td = R;
+    for (const q of [P, ...liveGuests()]) { if (q === P ? P.dead || P.air : q.hp <= 0) continue; const d = Math.hypot(q.x - n.x, q.z - n.z); if (d < td && (k === 'tow' || losClear(n.x, n.z, q.x, q.z))) { td = d; T = q; } }
+    for (const z of zombies) { if (z.dead || z.under || z.boss) continue; const d = Math.hypot(z.x - n.x, z.z - n.z); if (d < td - (k === 'tur' ? 2 : 0) && (k === 'tow' || losClear(n.x, n.z, z.x, z.z))) { td = d; T = z; } } n.tgt = T; n.td = td; }
+  const T = n.tgt && !(T0 => T0.dead || (T0 === P && P.dead))(n.tgt) ? n.tgt : null; if (!T) { n.pm.g.rotation.y = n.face; if (n.pm.tur) n.pm.tur.rotation.y = 0; return; }
+  const ax = Math.atan2(T.x - n.x, T.z - n.z); n.face = angLerp(n.face, ax, Math.min(1, dt * (k === 'tur' ? 4 : 6))); n.pm.g.rotation.y = n.face;
+  if (n.cd > 0) return; const zb = zombies.includes(T), d = Math.hypot(T.x - n.x, T.z - n.z) || 1, ox = (T.x - n.x) / d, oz = (T.z - n.z) / d, L = 1 + 0.04 * Math.min(level, 30);
+  n.cd = k === 'tur' ? 0.55 : k === 'tow' ? 1.9 + RND() * 0.6 : 1.4 + RND() * 0.8; burst(n.x + ox * 0.45, k === 'tow' ? 3.0 : 0.9, n.z + oz * 0.45, mat.bullet, 2, 2);
+  if (zb) { zap(n.x, k === 'tow' ? 2.9 : 0.9, n.z, T.x, T.z, 0xffd27a, 0.04, 0.1); hitZombie(T, (k === 'tur' ? 18 : 26) + 2 * level, ox * 0.5, oz * 0.5, 'npc'); snd(n.x, n.z, () => SFX.gun()); }
+  else { const o = k === 'tow' ? Math.min(1.6, d - 0.6) : 0.45; ronShot(n.x + ox * o, n.z + oz * o, T.x, T.z, (k === 'tur' ? 3 : 5) * L, k === 'tur' ? 14 : 12, (RND() - 0.5) * 0.12); if (!MIL.warned && T === P) { MIL.warned = true; floater(P.x, P.z, "Cordon's soldiers are shooting!", '#ff8a7a'); } } }
+function armyHit(n, dmg, gun) { if (n.dead) return; const k = n.armyK;
+  if (k === 'cry' && milState.st < 2) { if (gate('armyShield', 1500)) floater(n.x, n.z, 'Shielded until level 28', '#8ad0ff'); burst(n.x, 1, n.z, ARMY_SHIELD, 3, 2); return; }
+  if (k === 'tow' && !gun) { if (gate('snipM', 1200)) floater(n.x, n.z, 'Out of reach. Use a ranged weapon', '#ffd166'); return; }
+  if (!gun) { if (n.hitCd > 0) return; n.hitCd = 0.15; } n.hp -= dmg; n.flash = 0.1; n.pm.body.material = mat.white; SFX.hit(); npcHitFx(n, dmg, 0, 0, gun); if (n.hp <= 0) armyDown(n, true); }
+function armyZHit(n, d) { if (n.dead) return; if (n.armyK === 'cry' && milState.st < 2) return; n.hp -= d; n.flash = 0.08; n.pm.body.material = mat.white; if (n.hp <= 0) armyDown(n, false); }
+function armyDown(n, byP) { if (n.dead) return; n.dead = true; scene.remove(n.pm.g); const k = n.armyK; milState.sd = (milState.sd || 0) | (1 << n.armyP);
+  burst(n.x, 0.8, n.z, k === 'cry' ? new THREE.MeshLambertMaterial({ color: 0xff4a4a }) : MILM.olive, k === 'cry' ? 26 : 10, k === 'cry' ? 6 : 3); SFX.kill();
+  if (byP) { const v = Math.round((k === 'cry' ? 260 + 15 * level : k === 'tur' ? 45 : 25) * lootK()); scrap += v; floater(n.x, n.z, '+' + v, '#ffe066'); if (RND() < (k === 'cry' ? 1 : 0.2)) setTimeout(() => dropGear(n.x, n.z, k === 'cry' ? 1.5 : 0.6), 250); }
+  if (k === 'cry') { SFX.boom(); shake = Math.max(shake, 0.6); puff(n.x, 1, n.z, 0x5a3a3a); blastAt(n.x, n.z, 3, 60, { chain: false, player: false, nest: 0, fire: false });
+    if (!milState.ac) milState.ac = [1, 1, 1]; milState.ac[n.armyP] = 0; const left = ARMY_POSTS.filter(([kk], id) => kk === 'cry' && !(milState.sd & (1 << id))).length;
+    if (left) banner('Army crystal destroyed', left + ' left. ' + (byP ? 'Keep going!' : 'The zombies got that one!'), 3); else armyHQOpen(); version++; flowDirty = true; }
+  milSync(); }
+function armyHQOpen() { if (milState.hq) return; milState.hq = 1; milApply(); milSync(); const g = milGatePos(); tempMark(g.x, g.z, '#ff6b6b', 'skull', 40); SFX.raid(); shake = Math.max(shake, 0.5); banner('THE HQ IS OPEN', 'All 3 army crystals are down. Cordon is inside his HQ', 4); }
+/* traps: mines (anyone who steps on one) and spike strips at the gates */
+function armyTraps(dt) { if (netRole === 'guest' || inBonus || phase !== 'live' || !armyOn() || MIL.built !== milState.r || MIL.ruin) return; const s = milSite(milState.r), L = 1 + 0.04 * Math.min(level, 30);
+  if ((MIL.trapT = (MIL.trapT || 0) - dt) > 0) return; MIL.trapT = 0.2;
+  armyMines().forEach(([a, b], k) => { if ((milState.mn || 0) & (1 << k)) return; const x = tc(s.i0 + a), z = tc(s.j0 + b); let hit = [P, ...liveGuests()].some(q => (q === P ? !P.dead && !P.air && !P.mount : q.hp > 0) && Math.hypot(q.x - x, q.z - z) < 0.55); if (!hit) hit = zombies.some(q => !q.dead && !q.under && Math.hypot(q.x - x, q.z - z) < 0.5); if (!hit) return;
+    milState.mn = (milState.mn || 0) | (1 << k); const m = MIL.mineM[k]; floater(x, z, 'MINE!', '#ff6b6b'); tone({ type: SQ, f: 1400, t: 0.08, v: 0.08 }); tone({ type: SQ, f: 1400, t: 0.08, v: 0.08, delay: 0.2 }); milSync();
+    bossTele('ring', x, z, 0, 1.7, 0, 0.6, () => { if (m) m.visible = false; burst(x, 0.4, z, LVM.core, 18, 5); puff(x, 0.5, z, 0x4a4a4a); snd(x, z, () => SFX.boom()); shake = Math.max(shake, 0.35); bossRing(x, z, 1.7, 18 * L, 1.6); blastAt(x, z, 1.8, 80 + 4 * level, { chain: false, player: false, nest: 0, fire: false }); }); });
+  const sp = armySpikes().map(([a, b]) => [tc(s.i0 + a), tc(s.j0 + b)]), on = (o) => sp.some(([x, z]) => Math.abs(o.x - x) < 0.55 && Math.abs(o.z - z) < 0.55);
+  for (const z of zombies) if (!z.dead && !z.under && !z.boss && on(z)) hitZombie(z, (20 + 2 * level) * 0.2, 0, 0, 'npc');
+  if (!P.dead && !P.air && !P.mount && P.dodgeT <= 0 && on(P) && gate('armySpike', 600)) { hurtPlayer(3 + 0.2 * level); floater(P.x, P.z, 'Spikes!', '#ff8a7a'); } }
+/* some horde zombies go for the army crystals: their own flow field toward the closest live army crystal */
+let aDist = null, aNext = null, aVer = -1;
+function armyFlow() { if (!armyLive()) return; if (aVer === version && aDist) return; aVer = version; if (!aDist) { aDist = new Int32Array(N * N); aNext = new Int32Array(N * N); } aDist.fill(-1); aNext.fill(-1);
+  const q = new Int32Array(N * N); let h = 0, t = 0; for (const n of npcs) if (n.armyK === 'cry' && !n.dead) { const s = idx(n.i, n.j); aDist[s] = 0; q[t++] = s; }
+  while (h < t) { const c = q[h++], ci = c % N, cj = (c / N) | 0; for (let d = 0; d < 4; d++) { const ni = ci + D8X[d], nj = cj + D8Z[d]; if (ni < 0 || nj < 0 || ni >= N || nj >= N) continue; const m = nj * N + ni; if (aDist[m] !== -1 || !zPass(m)) continue; aDist[m] = aDist[c] + 1; aNext[m] = c; q[t++] = m; } } }
+function armyAssign(z) { if (!armyLive() || z.boss || z.kind === 'alien' || inBonus) return; const s = milSite(milState.r), bx0 = tc(s.i0 + 28), bz0 = tc(s.j0 + 28), db = Math.hypot(z.x - bx0, z.z - bz0), dc = Math.hypot(z.x - tc(crystal.i), z.z - tc(crystal.j));
+  if (RND() > (db < dc ? 0.65 : 0.12)) return; let best = null, bd = 1e9; for (const n of npcs) if (n.armyK === 'cry' && !n.dead) { const d = Math.hypot(n.x - z.x, n.z - z.z); if (d < bd) { bd = d; best = n; } } if (best) z.armyC = best; }
+function armyNt(z, n) { if (!z.armyC) return null; if (z.armyC.dead || !armyLive()) { z.armyC = null; return null; } armyFlow(); return aNext && n >= 0 ? aNext[n] : -1; }
+function armyLoot(consider) { if (!MIL.ruin || !MIL.crates.length || netRole === 'guest') return; for (const c of MIL.crates) { if (Math.hypot(c.x - P.x, c.z - P.z) > 1.6) continue; consider(c.x, c.z, { label: 'Scavenge army crate', act: () => { milState.lt = (milState.lt || 0) | (1 << c.k); MIL.g.remove(c.m); MIL.crates = MIL.crates.filter(o => o !== c); const v = Math.round((120 + 10 * level) * lootK()); scrap += v; SFX.coins(3); showLoot('scrap', 'Army supplies', '+' + v + ' scrap', '#c8d08a'); if (RND() < 0.4) dropGear(c.x, c.z, 1); milSync(); } }); } }
+function armyTick(dt) { if (!armyOn()) return; if (netRole !== 'guest' && !inBonus && MIL.built === milState.r && (MIL.spT = (MIL.spT || 0) - dt) <= 0) { MIL.spT = 1; armySpawn(); } armyTraps(dt);
+  if (MIL.mineM) for (const m of MIL.mineM) { const l = m.children[1]; if (l) l.visible = Math.sin(time * 4 + m.position.x) > 0.3; } }
+function milTick(dt) { armyTick(dt);
+  /* v1.59 the jets also come if the mothership lands after the army (they used to fly only once, at arrival), and a crippled ship smokes */
+  if (netRole !== 'guest' && milState.st >= 1 && AL.st >= 2 && AL.ms && !AL.dead && !AL.jet && !MIL.jets.length && !inBonus && phase === 'live' && (MIL.jetT = (MIL.jetT ?? 8) - dt) <= 0) { MIL.jetT = 30; milJets(); }
+  if (AL.jet && !AL.dead && AL.ms && AL.ms.visible !== false && SYS_RAND() < dt * 4) { const a = SYS_RAND() * 6.28; puff(AL.x + Math.cos(a) * 2.5, AL.ms.position.y + 1, AL.z + Math.sin(a) * 2.5, SYS_RAND() < 0.5 ? 0x3a3a3a : 0x5a5450); if (SYS_RAND() < 0.25) burst(AL.x + Math.cos(a) * 2.5, AL.ms.position.y + 0.8, AL.z + Math.sin(a) * 2.5, mat.fire || LVM.core, 4, 2); } milJetTick(dt); milDroneTick(dt); airOnTick(dt); if (MIL.heli && MIL.heli.visible) MIL.heli.userData.rot.rotation.y += dt * 0.6; if (MIL.flag) MIL.flag.rotation.y = Math.sin(time * 2) * 0.2;
   if (netRole === 'guest' || !milState.pat || (MIL.patT -= dt) > 0) return; MIL.patT = 5; for (const n of npcs) if (n.hero && n.heroType === 'pat' && !n.dead) { n.dead = true; scene.remove(n.pm.g); } }
-function milInteract(consider) { if (inBonus || milState.st !== 2 || netRole === 'guest' || MIL.built !== milState.r) return; const g = milGatePos(); if (Math.hypot(g.x - P.x, g.z + 0.6 - P.z) > 2.4) return; consider(g.x, g.z + 0.6, { label: 'Storm the compound', act: milEnter }); }
-function milEnter() { if (netRole === 'guest' || inBonus || milState.st !== 2) return; if (hoardeOn) { floater(P.x, P.z, 'Not during a horde!', '#ff8a7a'); return; } const g = milGatePos(), keep = gateway; gateway = { type: 'mil', x: g.x, z: g.z + 2.2, mesh: new THREE.Group() }; startBonus(); gateway = keep; }
-function milLevel() { if (netRole === 'guest') return; if (level >= 26 && !milState.st) later(milArrive, 9000); if (level >= 28 && milState.st === 1) later(() => { if (milState.st !== 1) return; milState.st = 2; milApply(); milSync(); const g = milGatePos(); tempMark(g.x, g.z + 1, '#ff6b6b', 'skull', 40); SFX.raid(); banner('STORM THE COMPOUND', 'Cordon has run out of patience. Hit him first: the camp gate is open', 4); }, 9000); }
+function milInteract(consider) { if (inBonus || netRole === 'guest' || MIL.built !== milState.r) return; armyLoot(consider); if (milState.st !== 2 || !milState.hq) return; const g = milGatePos(); if (Math.hypot(g.x - P.x, g.z - P.z) > 2.4) return; consider(g.x, g.z, { label: 'Storm Cordon\'s HQ', act: milEnter }); }
+function milEnter() { if (netRole === 'guest' || inBonus || milState.st !== 2 || !milState.hq) return; if (hoardeOn) { floater(P.x, P.z, 'Not during a horde!', '#ff8a7a'); return; } const g = milGatePos(), keep = gateway; gateway = { type: 'mil', x: g.x, z: g.z + 2.2, mesh: new THREE.Group() }; startBonus(); gateway = keep; }
+function milLevel() { if (netRole === 'guest') return; if (level >= 26 && !milState.st) later(milArrive, 9000); if (level >= 28 && milState.st === 1) later(() => { if (milState.st !== 1) return; milState.st = 2; milApply(); milSync(); const g = milGatePos(); tempMark(g.x, g.z + 1, '#ff6b6b', 'skull', 40); SFX.raid(); banner('STORM THE BASE', 'The army crystal shields are down. Destroy all 3 to get into Cordon\'s HQ. The zombies are going for them too', 4.5); }, 9000);
+  if (level >= 30 && milState.st === 2) later(milRaid, 25000); }
+/* v1.59 leave the army alone after level 28 and Cordon sends raids: a squad of soldiers marches on your base every level from 30,
+   shooting you and pulling your walls apart, until you storm his HQ */
+function milRaid() { if (netRole === 'guest' || milState.st !== 2 || !crystal.planted) return; if (inBonus || hoardeOn || phase !== 'live' || peaceT > 0) { later(milRaid, 20000); return; }
+  const s = milSite(milState.r), bx = tc(s.i0 + 28), bz = tc(s.j0 + 28), cx = crystal.i, cz = crystal.j, a0 = Math.atan2(bz - tc(cz), bx - tc(cx));
+  for (let t = 0; t < 80; t++) { const a = a0 + (RND() - 0.5) * (0.8 + t * 0.05), d = 20 + RND() * 6, i = Math.round(cx + Math.cos(a) * d), j = Math.round(cz + Math.sin(a) * d);
+    if (!inb(i, j) || grid[idx(i, j)] !== EMPTY || nextT[idx(i, j)] < 0) continue; const c = Math.min(10, 4 + Math.floor((level - 28) / 2)), L = 1 + 0.04 * Math.min(level, 40);
+    for (let q = 0; q < c; q++) { const r2 = addNpc('msol', tc(i) + (RND() - 0.5) * 1.5, tc(j) + (RND() - 0.5) * 1.5); Object.assign(r2, { raid: true, crew: true, gunR: q % 3 !== 2, sabo: true, mil: true }); r2.hostile = true; r2.baseMat = r2.pm.body.material; r2.hp = r2.mhp = Math.round(190 * L); }
+    SFX.raid(); SFX.dusk(); tempMark(tc(i), tc(j), '#ff6b6b', 'skull', 12); banner('MILITARY RAID', 'Cordon is done waiting. Storm his HQ to stop the raids', 3.6); later(() => coach('milraid', 'Military raids', 'Cordon sends a squad every level until you destroy his 3 army crystals and storm his HQ', 'skull', true), 4000); return; } }
 
 /* v1.55 the military arc, part 2: the army compound (bonus type 'mil'). Get through the gate, destroy the three crystal pylons
    (soldiers, sandbag cover, a patrolling tank, a strafing chopper and mines in the dirt), then the HQ opens. Inside: Patriot Pat if
    he walked out on you, otherwise the Sergeant. Then Commander Cordon. When he's beaten down he calls his chopper and escapes with
    the alien brain. Reward: the Arsenal upgrade (air strike on call), the Rebel skin, and the camp goes quiet. */
-function genMilBase(L) { const w = 46, h = 50, G = new Uint8Array(w * h), S = (i, j, v) => { if (i > 0 && j > 0 && i < w - 1 && j < h - 1) G[j * w + i] = v; }, A = (i, j) => i >= 0 && j >= 0 && i < w && j < h ? G[j * w + i] : 1;
+function genMilBase(L) { /* v1.59 just Cordon's HQ now: the crystals, mines and soldiers are outside in the army region */
+  const w = 46, h = 18, G = new Uint8Array(w * h), S = (i, j, v) => { if (i > 0 && j > 0 && i < w - 1 && j < h - 1) G[j * w + i] = v; };
   for (let i = 0; i < w; i++) { G[i] = 1; G[(h - 1) * w + i] = 1; } for (let j = 0; j < h; j++) { G[j * w] = 1; G[j * w + w - 1] = 1; }
-  const JW = h - 12, JH = 12, door = []; for (let i = 1; i < w - 1; i++) { if (i < 20 || i > 25) S(i, JW, 1); if (i < 21 || i > 24) S(i, JH, 1); else { S(i, JH, 6); door.push([i, JH]); } }
-  const crys = [[8, 31], [37, 31], [23, 18]], near = (i, j, d) => crys.some(([a, b]) => Math.hypot(i - a, j - b) < d);
-  for (const [ci, cj] of crys) for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { const d = Math.hypot(a, b); if (d > 2.5 && d < 3.5 && b < 2) S(ci + a, cj + b, 6); }
-  for (let q = 0; q < 18; q++) { const i = 3 + ((RND() * (w - 6)) | 0), j = 14 + ((RND() * (JW - 16)) | 0); if (near(i, j, 5) || (j >= 23 && j <= 27) || (i >= 20 && i <= 26 && j > JW - 4)) continue; const hor = RND() < 0.5, len = 2 + ((RND() * 2) | 0); for (let k = 0; k < len; k++) { const a = hor ? i + k : i, b = hor ? j : j + k; if (A(a, b) === 0 && !(b >= 23 && b <= 27)) S(a, b, 6); } }
-  const mines = []; for (let q = 0; q < 60 && mines.length < 14; q++) { const i = 2 + ((RND() * (w - 4)) | 0), j = 14 + ((RND() * (JW - 15)) | 0); if (A(i, j) !== 0 || near(i, j, 3.4) || (i >= 21 && i <= 25) || (j >= 24 && j <= 26) || mines.some(([a, b]) => Math.abs(a - i) + Math.abs(b - j) < 3)) continue; S(i, j, 9); mines.push([i, j]); }
-  const start = [23, h - 3], exit = [23, 2], gunmen = [[20, JW + 2, 0], [26, JW + 2, 0]]; for (const [ci, cj] of crys) gunmen.push([ci - 2, cj + 3, 0], [ci + 2, cj + 3, RND() < 0.4 ? 1 : 0]);
-  const o = []; for (let j = 14; j < JW - 1; j++) for (let i = 2; i < w - 2; i++) if (A(i, j) === 0 && !near(i, j, 4) && !(j >= 24 && j <= 26)) o.push([i, j]);
-  for (let q = 0; q < 8 + Math.min(8, (L / 3) | 0) && o.length; q++) { const [i, j] = o.splice((RND() * o.length) | 0, 1)[0]; gunmen.push([i, j, RND() < 0.3 ? 1 : 0]); }
-  return { w, h, G, start, exit, chests: [[3, 14, 1], [w - 4, 14, 1], [4, JW - 2, 1], [27, 3, 2]], gunmen, crys, mines, door, tank: [6, 25, 40], arena: [23, 6] }; }
-function milDecor() { const g = BL.group, W = BL.w, door = new Set(BL.door.map(([i, j]) => j * W + i)), bags = [], m4 = new THREE.Matrix4();
+  for (const [i, j] of [[9, 10], [10, 10], [35, 10], [36, 10], [16, 13], [17, 13], [28, 13], [29, 13], [5, 6], [40, 6]]) S(i, j, 6); S(33, 3, 6);
+  const gunmen = [[8, 13, 0], [38, 13, 1], [13, 5, 0], [32, 7, 1]]; if (L >= 32) gunmen.push([20, 11, 1], [26, 11, 0]);
+  return { w, h, G, start: [23, h - 3], exit: [23, 2], chests: [[27, 3, 2], [3, 3, 1], [42, 3, 1]], gunmen, crys: [], mines: [], door: [], tank: null, arena: [23, 7], tube: [33, 3] }; }
+function milDecor() { const g = BL.group, W = BL.w, door = new Set(BL.door.map(([i, j]) => j * W + i)), bags = [], m4 = new THREE.Matrix4(); if (BL.tube) { door.add(BL.tube[1] * W + BL.tube[0]); milTubeDecor(g); }
   for (let j = 0; j < BL.h; j++) for (let i = 0; i < W; i++) if (BL.G[j * W + i] === 6 && !door.has(j * W + i)) bags.push([i, j]);
   const im = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.17, 0.52, 3, 6).rotateZ(Math.PI / 2), MILM.bag, Math.max(1, bags.length * 3)); bags.forEach(([i, j], k) => { for (let q = 0; q < 3; q++) { m4.makeTranslation(bwx(i) + (q === 2 ? 0 : (q - 0.5) * 0.5), q === 2 ? 0.48 : 0.17, bwz(j)); im.setMatrixAt(k * 3 + q, m4); } }); im.count = bags.length * 3; im.castShadow = true; g.add(im);
-  const dg = new THREE.Group(); for (const [i, j] of BL.door) { const b = new THREE.Mesh(new THREE.BoxGeometry(1, 1.6, 0.18), MILM.steel); b.position.set(bwx(i), 0.8, bwz(j)); dg.add(b); for (let q = 0; q < 3; q++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.5, 0.22), MILM.dark); r.position.set(bwx(i) - 0.3 + q * 0.3, 0.8, bwz(j)); dg.add(r); } } const sign = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.5, 0.1), MILM.red); sign.position.set(bwx(22.5), 2.0, bwz(BL.door[0][1]) + 0.15); dg.add(sign); g.add(dg); BL.doorM = dg;
+  const dg = new THREE.Group(); for (const [i, j] of BL.door) { const b = new THREE.Mesh(new THREE.BoxGeometry(1, 1.6, 0.18), MILM.steel); b.position.set(bwx(i), 0.8, bwz(j)); dg.add(b); for (let q = 0; q < 3; q++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.5, 0.22), MILM.dark); r.position.set(bwx(i) - 0.3 + q * 0.3, 0.8, bwz(j)); dg.add(r); } } const sign = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.5, 0.1), MILM.red); sign.position.set(bwx(22.5), 2.0, bwz(BL.door.length ? BL.door[0][1] : -5) + 0.15); sign.visible = !!BL.door.length; dg.add(sign); g.add(dg); BL.doorM = dg;
   BL.mineM = new Map(); const mg = new THREE.CylinderGeometry(0.2, 0.24, 0.08, 10); for (const [i, j] of BL.mines) { const m = new THREE.Group(), d = new THREE.Mesh(mg, MILM.dark), l = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 5), MILM.red); d.position.y = 0.04; l.position.y = 0.1; m.add(d, l); m.position.set(bwx(i), 0, bwz(j)); g.add(m); BL.mineM.set(j * W + i, m); }
   for (const [i, j] of [[3, 3], [42, 3], [3, 9], [42, 9]]) { for (let q = 0; q < 3; q++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.6, 0.7), q % 2 ? MILM.oliveD : MILM.olive); c.position.set(bwx(i) + (q === 2 ? 0.35 : q * 0.75), 0.3 + (q === 2 ? 0.6 : 0), bwz(j)); g.add(c); } }
   const fp = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.4, 0.06), MILM.steel); fp.position.set(bwx(19), 1.7, bwz(3)); const fl = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.6), MILM.oliveD); fl.position.set(bwx(19) + 0.52, 3.0, bwz(3)); g.add(fp, fl);
@@ -5912,14 +6039,32 @@ function milCrysMesh() { return milPm(pm => { const base = new THREE.Mesh(new TH
 function milTankMesh() { return milPm(pm => { const hull = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.5, 1.9), MILM.olive); hull.position.y = -0.05; hull.castShadow = true; pm.roll.add(hull); for (const sx of [-1, 1]) { const tr = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 2.05), MILM.dark); tr.position.set(0.72 * sx, -0.18, 0); pm.roll.add(tr); }
   const tur = new THREE.Group(), dome = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 0.38, 10), MILM.oliveD), barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.4, 8).rotateX(Math.PI / 2), MILM.dark); barrel.position.set(0, 0.05, 0.85); tur.add(dome, barrel); tur.position.y = 0.38; pm.roll.add(tur); pm.tur = tur; pm.body = hull; pm.g.scale.setScalar(1.1); }); }
 function milPatMesh() { const pm = makeHeroMesh('pat'); const helm = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), MILM.oliveD); helm.position.y = 0.44; helm.scale.y = 0.8; pm.roll.add(helm); pm.g.scale.setScalar(1.35); return pm; }
+/* v1.59 Cordon's HQ: the alien brain floats in a tube while two scientists experiment on it. When Cordon fights, they heal him with
+   green beams and throw vials at you. Kill them first. */
+function milTubeDecor(g) { const [i, j] = BL.tube, x = bwx(i), z = bwz(j), base = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.7, 0.3, 14), MILM.steel), glass = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1.7, 16), new THREE.MeshLambertMaterial({ color: 0x9ad8ff, transparent: true, opacity: 0.35 })), cap = base.clone();
+  base.position.set(x, 0.15, z); glass.position.set(x, 1.15, z); cap.position.set(x, 2.1, z); const br = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 10), CORM.brain); br.scale.set(1, 0.85, 1.15); br.position.set(x, 1.15, z); const l = new THREE.PointLight(0xc860ff, 4, 6, 1.6); l.position.set(x, 1.2, z); g.add(base, glass, cap, br, l); BL.brainM = br;
+  for (const [a, b] of [[-1.3, 0.2], [1.3, 0.3]]) { const desk = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.5), MILM.steel); desk.position.set(x + a, 0.25, z + b); const scr = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.05), CORM.glow); scr.position.set(x + a, 0.72, z + b - 0.15); g.add(desk, scr); }
+  for (let q = 0; q < 4; q++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.6, 5), MILM.dark); c.rotation.z = Math.PI / 2; c.rotation.y = q * 0.8; c.position.set(x + Math.cos(q * 0.8) * 0.8, 0.05, z + Math.sin(q * 0.8) * 0.8); g.add(c); } }
+const SCI_COAT = M(0xf0efe8);
+function sciMesh() { const pm = makePerson(SCI_COAT), r = pm.roll; const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), MILM.skin); head.position.y = 0.36; r.add(head);
+  const gog = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.08), CORM.glow); gog.position.set(0, 0.4, 0.17); const hair = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 6, 0, Math.PI * 2, 0, 1.2), M(0xd8d8d8)); hair.position.y = 0.4; r.add(gog, hair);
+  const vial = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 6), new THREE.MeshBasicMaterial({ color: 0x6aff8a })); vial.position.set(0.28, 0.05, 0.12); r.add(vial); return pm; }
+function milSciSpawn() { if (!BL || !BL.tube) return; const [i, j] = BL.tube, H = Math.round((70 + 7 * level) * milK()); for (const a of [-2, 2]) { const pm = sciMesh(); milEnt(pm, { mil: true, sci: true, x: bwx(i + a), z: bwz(j + 1), hp: H, maxHp: H, speed: 2.6, r: 0.3, cd: 2 + RND(), hcd: 2 + RND(), hx: bwx(i + a), hz: bwz(j + 1) }); } }
+function milSciAI(e, dt) { if (e.flash > 0 && (e.flash -= dt) <= 0) e.body.material = e.baseMat; e.cd -= dt; e.hcd -= dt; e.hitCd -= dt;
+  const c = BL && BL.mb && BL.mb.mv === 'cordon' && !BL.mb.dead && !BL.mb.esc ? BL.mb : null, tg = nearestPlayer(e.x, e.z), dx = tg.x - e.x, dz = tg.z - e.z, dp = Math.hypot(dx, dz) || 1; let mx = 0, mz = 0, fx = dx, fz = dz;
+  if (!c) { if (BL.brainM) { fx = BL.brainM.position.x - e.x; fz = BL.brainM.position.z - e.z; } e.roll.position.y = 0.5 + Math.abs(Math.sin(time * 3 + e.seed)) * 0.03; }
+  else { const cx = c.x - e.x, cz = c.z - e.z, cd = Math.hypot(cx, cz) || 1; if (tg !== NOBODY && dp < 3.5) { mx = -dx / dp; mz = -dz / dp; } else if (cd > 5) { mx = cx / cd; mz = cz / cd; } else { const st = Math.sin(time * 0.8 + e.seed); mx = -cz / cd * st * 0.6; mz = cx / cd * st * 0.6; }
+    if (e.hcd <= 0 && cd < 9 && c.hp < c.maxHp * 0.98) { e.hcd = 3; const hv = c.maxHp * 0.02; c.hp = Math.min(c.maxHp, c.hp + hv); zap(e.x, 1.0, e.z, c.x, c.z, 0x6aff8a, 0.07, 0.35); floater(c.x, c.z, '+' + Math.round(hv), '#6aff8a'); fx = cx; fz = cz; }
+    if (tg !== NOBODY && e.cd <= 0 && dp < 9 && losClear(e.x, e.z, tg.x, tg.z)) { e.cd = 2.4 + RND(); ronShot(e.x + dx / dp * 0.4, e.z + dz / dp * 0.4, tg.x, tg.z, 4 + 0.3 * level, 8, (RND() - 0.5) * 0.15); } }
+  ronMove(e, mx, mz, e.speed, dt); e.face = angLerp(e.face, Math.atan2(fx, fz), Math.min(1, dt * 6)); e.g.position.set(e.x, 0, e.z); e.g.rotation.y = e.face; }
 function milEnt(pm, o) { if (!pm.body) pm.body = pm.roll.children[0]; return ronEnt(pm, o); }
 function milSoldierSpawn(x, z, brawl) { const pm = makeSoldierMesh(); if (brawl) ronArm(pm, true); const H = Math.round((brawl ? 90 : 75) + (brawl ? 9 : 7) * level); return ronEnt(pm, { gun: true, sol: true, brawl: !!brawl, x, z, hp: H, maxHp: H, speed: brawl ? 3.4 : 2.6, dmg: brawl ? 7 + 0.45 * level : 5 + 0.35 * level }); }
 const milK = () => 1 + 0.5 * liveGuests().length;
 function milSetup() { ronShotsClear(); BL.flowT = 0; BL.rflow = new Int16Array(BL.w * BL.h); BL.mineOut = []; BL.doorOpen = false; BL.patB = !!milState.pat;
   for (const [i, j, br] of BL.gunmen) milSoldierSpawn(bwx(i), bwz(j), br); const K = milK();
   for (const [i, j] of BL.crys) { const H = Math.round((380 + 30 * level) * K); milEnt(milCrysMesh(), { mil: true, mcry: true, x: bwx(i), z: bwz(j), hp: H, maxHp: H, speed: 0, r: 0.5 }); }
-  { const [i, j, i1] = BL.tank, H = Math.round((800 + 60 * level) * K); milEnt(milTankMesh(), { mil: true, tank: true, x: bwx(i), z: bwz(j), hp: H, maxHp: H, speed: 1.3, r: 0.75, lx0: bwx(i), lx1: bwx(i1), dir: 1, cd: 3, ta: 0 }); }
-  const hm = milHeliMesh(); BL.group.add(hm); BL.hel = { m: hm, a: 0, mode: 'circle', cd: 6, x: bwx(23), z: bwz(27), y: 5.5, ry: 0 }; }
+  { if (BL.tank) { const [i, j, i1] = BL.tank, H = Math.round((800 + 60 * level) * K); milEnt(milTankMesh(), { mil: true, tank: true, x: bwx(i), z: bwz(j), hp: H, maxHp: H, speed: 1.3, r: 0.75, lx0: bwx(i), lx1: bwx(i1), dir: 1, cd: 3, ta: 0 }); } }
+  milSciSpawn(); const hm = milHeliMesh(); BL.group.add(hm); hm.visible = false; BL.hel = { m: hm, a: 0, mode: 'gone', cd: 6, x: bwx(23), z: bwz(-10), y: 7, ry: 0 }; if (!BL.door.length) BL.doorOpen = true; }
 function milCrysAI(z, dt) { if (z.flash > 0 && (z.flash -= dt) <= 0) z.body.material = z.baseMat; z.cry.rotation.y += dt * 1.5; z.cry.position.y = 0.55 + Math.sin(time * 2 + z.seed) * 0.06; z.g.position.set(z.x, 0, z.z); }
 function milTankAI(t, dt) { if (t.flash > 0 && (t.flash -= dt) <= 0) t.body.material = t.baseMat; t.cd -= dt; const nx = t.x + t.dir * t.speed * dt; if (nx > t.lx1 || nx < t.lx0 || bSolid(tt(nx + t.dir * 1.1), tt(t.z))) t.dir *= -1; else t.x = nx; t.face = t.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
   const tg = nearestPlayer(t.x, t.z), dx = tg.x - t.x, dz = tg.z - t.z, dp = Math.hypot(dx, dz); if (tg !== NOBODY && dp < 16) t.ta = angLerp(t.ta, Math.atan2(dx, dz), Math.min(1, dt * 2.5)); t.g.position.set(t.x, 0, t.z); t.g.rotation.y = t.face; t.tur.rotation.y = t.ta - t.face;
@@ -5939,20 +6084,24 @@ function milDoorOpen() { if (BL.doorOpen) return; BL.doorOpen = true; for (const
   burst(bwx(22.5), 1, bwz(BL.door[0][1]), MILM.steel, 16, 4); SFX.crumble(); shake = 0.5; banner('THE HQ IS OPEN', 'The pylons are down. Commander Cordon is inside', 3.4); tempMark(bwx(BL.arena[0]), bwz(BL.arena[1]), '#ff6b6b', 'skull', 20); if (BL.hel) { BL.hel.mode = 'away'; } }
 function milMiniBoss() { const [ai, aj] = BL.arena, K = milK(), H = Math.round((1300 + 110 * level) * K), pat = BL.patB, b = milEnt(pat ? milPatMesh() : makeSoldierMesh('sarge'), { mil: true, mboss: true, mv: pat ? 'pat' : 'sarge', x: bwx(ai), z: bwz(aj), hp: H, maxHp: H, speed: 2.7, r: 0.42, cd: 1.6, cd2: 4, cd3: 5, dash: 0, burst: 0, bt: 0 });
   BL.mb = b; BL.mb1 = true; SFX.raid(); shake = 0.4; if (pat) banner('PATRIOT PAT', '"Nothing personal, mate. Orders are orders."', 3.4); else banner('THE SERGEANT', '"Nobody gets past me, maggot!"', 3); }
-function milCordonSpawn() { if (!inBonus || !BL || !BL.mil || BL.cord) return; const [ai, aj] = BL.arena, K = milK(), H = Math.round((2600 + 200 * level) * K); const b = milEnt(makeSoldierMesh('cordon'), { mil: true, mboss: true, mv: 'cordon', x: bwx(ai), z: bwz(aj - 3), hp: H, maxHp: H, speed: 2.5, r: 0.45, cd: 1.6, cd2: 4.5, cd3: 7, dash: 0, burst: 0, bt: 0 });
+function milCordonSpawn() { if (!inBonus || !BL || !BL.mil || BL.cord) return; const [ai, aj] = BL.arena, K = milK(), H = Math.round((2600 + 200 * level) * K * 1.4); const b = milEnt(makeSoldierMesh('cordon'), { mil: true, mboss: true, mv: 'cordon', x: bwx(ai), z: bwz(aj - 3), hp: H, maxHp: H, speed: 2.5, r: 0.45, cd: 1.6, cd2: 4.5, cd3: 7, dash: 0, burst: 0, bt: 0 });
   BL.mb = b; BL.cord = true; puff(b.x, 0.6, b.z, 0x6a6a5a); SFX.raid(); shake = 0.5; banner('COMMANDER CORDON', '"That crystal belongs to the army now."', 3.6); }
 function milGren(x, z, dmg) { bossTele('ring', x, z, 0, 1.6, 0, 1.3, () => { burst(x, 0.4, z, LVM.core, 12, 4); puff(x, 0.5, z, 0x5a5a5a); snd(x, z, () => SFX.boom()); bossRing(x, z, 1.6, dmg, 1.3); }); }
 function milBossAI(b, dt) { if (b.flash > 0 && (b.flash -= dt) <= 0) b.body.material = b.baseMat; b.cd -= dt; b.cd2 -= dt; b.cd3 -= dt; b.hitCd -= dt; b.g.position.set(b.x, 0, b.z); if (b.esc) return;
   const tg = nearestPlayer(b.x, b.z), dx = tg.x - b.x, dz = tg.z - b.z, dp = Math.hypot(dx, dz) || 1, ax = dx / dp, az = dz / dp, p2 = b.hp < b.maxHp * 0.5, K = 1 + 0.04 * Math.min(level, 30), see = tg !== NOBODY && losClear(b.x, b.z, tg.x, tg.z), pat = b.mv === 'pat', cord = b.mv === 'cordon';
   if (cord && b.hp <= b.maxHp * 0.25) { milCordonEscape(b); return; }
-  if (cord && b.hp < b.maxHp * 0.6 && !b.calls) { b.calls = true; floater(b.x, b.z, 'Backup! NOW!', '#c8d08a'); for (const sx of [-1, 1]) milSoldierSpawn(bwx(BL.arena[0] + sx * 8), bwz(BL.arena[1] - 2), sx > 0 ? 1 : 0).aware = true; }
+  /* v1.59 Cordon was easy to kite with a rifle: at 80%, 55% and 35% he calls backup and hides behind a riot shield until they're down (15s at most) */
+  if (cord) { const W = [0.8, 0.55, 0.35], w = b.calls | 0; if (w < W.length && b.hp < b.maxHp * W[w] && !b.guard) { b.calls = w + 1; floater(b.x, b.z, w ? 'Cover me!' : 'Backup! NOW!', '#c8d08a'); b.guard = []; b.gT = 15; b.invul = true;
+      for (let q = 0; q < 2 + (w > 1 ? 1 : 0); q++) { const sx = q === 2 ? 0 : q ? 1 : -1, e = milSoldierSpawn(bwx(BL.arena[0] + sx * 8), bwz(BL.arena[1] - 2 + (q === 2 ? -4 : 0)), q === 1 ? 1 : 0); e.aware = true; b.guard.push(e); }
+      if (!b.dome) { b.dome = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 10), new THREE.MeshBasicMaterial({ color: 0x8ad0ff, transparent: true, opacity: 0.28, depthWrite: false })); b.dome.position.y = 0.6; b.g.add(b.dome); } b.dome.visible = true; SFX.surge(); }
+    if (b.guard && ((b.gT -= dt) <= 0 || b.guard.every(e => e.dead))) { b.guard = null; b.invul = false; if (b.dome) b.dome.visible = false; floater(b.x, b.z, 'His shield is down!', '#ffd166'); } }
   if (!pat && p2 && !b.p2) { b.p2 = true; floater(b.x, b.z, cord ? 'You\'re making a big mistake!' : 'Grenades out!', '#c8d08a'); } if (pat && p2 && !b.p2) { b.p2 = true; floater(b.x, b.z, 'Pat: "Don\'t make me do this!"', '#ffd166'); }
   let mx = 0, mz = 0, sp = b.speed * (p2 ? 1.15 : 1);
   if (tg !== NOBODY) { if (!see) { const f = ronFlowDir(b); if (f) [mx, mz] = f; } else if (b.dash > 0) { b.dash -= dt; mx = ax; mz = az; sp = 5.8; } else { const want = cord ? 5 : 4.2, k = dp > want + 0.8 ? 1 : dp < want - 0.8 ? -1 : 0, st = Math.sin(time * 0.9 + b.seed) * 0.8; mx = ax * k - az * st; mz = az * k + ax * st; if (pat && dp > 7 && b.cd3 <= 0) { b.cd3 = 5; b.dash = 0.9; floater(b.x, b.z, 'Hoo-rah!', '#ffd166'); } } }
   ronMove(b, mx, mz, sp, dt); b.face = angLerp(b.face, Math.atan2(dx, dz), Math.min(1, dt * 7)); b.g.position.set(b.x, 0, b.z); b.g.rotation.y = b.face; b.roll.position.y = 0.5 + Math.abs(Math.sin(time * 6)) * 0.04;
   if (tg === NOBODY) return;
   if (dp < 1.1 && b.hitCd <= 0) { b.hitCd = 0.9; ronHurtAt(b.x + ax * 0.6, b.z + az * 0.6, 1.0, 12 * K); SFX.swing(); }
-  if (b.burst > 0 && (b.bt -= dt) <= 0) { b.bt = pat ? 0.08 : 0.12; b.burst--; ronShot(b.x + ax * 0.6, b.z + az * 0.6, tg.x, tg.z, 4 * K, 12, (RND() - 0.5) * (pat ? 0.22 : 0.12)); }
+  if (b.burst > 0 && (b.bt -= dt) <= 0) { b.bt = pat ? 0.08 : 0.12; b.burst--; { const ld = cord ? dp / 12 * 0.85 : 0; ronShot(b.x + ax * 0.6, b.z + az * 0.6, tg.x + (tg.vx || 0) * ld, tg.z + (tg.vz || 0) * ld, 4 * K, 12, (RND() - 0.5) * (pat ? 0.22 : 0.12)); } }
   if (see && b.cd <= 0 && dp < 10) { if (b.mv === 'sarge') { b.cd = p2 ? 1.4 : 1.9; for (let q = 0; q < 6; q++) ronShot(b.x + ax * 0.7, b.z + az * 0.7, tg.x, tg.z, 5 * K, 11.5, (q / 5 - 0.5) * 0.62); burst(b.x + ax * 0.8, 1, b.z + az * 0.8, mat.bullet, 6, 3); tone({ type: 'sawtooth', f: 90, f2: 40, t: 0.25, v: 0.12 }); }
     else { b.cd = pat ? (p2 ? 1.5 : 2.1) : 2.0; b.burst = pat ? 8 : 5; b.bt = 0; } }
   if (b.cd2 <= 0) { if (pat) { if (p2) { b.cd2 = 4.5; for (let q = 0; q < 16; q++) { const a = q / 16 * 6.283; ronShot(b.x, b.z, b.x + Math.cos(a), b.z + Math.sin(a), 5 * K, 8, 0); } SFX.boom(); } else b.cd2 = 1; }
@@ -5966,23 +6115,23 @@ function milCordonEscape(b) { b.esc = true; b.invul = true; b.dash = 0; b.burst 
   const H = BL.hel; H.mode = 'pick'; H.who = b; H.m.visible = true; H.x = b.x; H.z = bwz(-10); H.y = 7; }
 function milCordonGone(b) { if (BL.done) return; b.dead = true; scene.remove(b.g); BL.mb = null; BL.done = true; BL.cordEsc = true; BL.hel.mode = 'leave'; BL.exitRing.visible = true; setHidden('bossBar', true); shake = 0.6; SFX.hoardeWin();
   for (const z of zombies) if (z.sol && !z.dead) { z.dead = true; scene.remove(z.g); puff(z.x, 0.6, z.z, 0x8a8a7a); }
-  cutPlay('escape'); banner('CORDON ESCAPED', 'He got away with the alien brain. This isn\'t over... The exit is open', 4.2);
+  cutPlay('escape'); banner('CORDON ESCAPED', 'He got away with a piece of the Big Brain. This isn\'t over... The exit is open', 4.2);
   const give = () => { const v = Math.round((420 + 30 * level) * lootK()); scrap += v; showLoot('star', "Cordon's war chest", '+' + v + ' scrap', '#c8d08a'); }; give(); for (const G of liveGuests()) asGuestFull(G, give); dropGear(b.x, b.z, 3); }
 function milStep(dt) { const live = zombies.filter(z => z.mcry && !z.dead).length;
   if (BL.flowT <= 0) { BL.flowT = 0.4; ronFlowBuild(nearestPlayer(bwx(23), bwz(30))); } BL.flowT -= dt;
-  for (const z of zombies) { if (z.dead) continue; if (z.gun) ronGunAI(z, dt); else if (z.mboss) milBossAI(z, dt); else if (z.tank) milTankAI(z, dt); else if (z.mcry) milCrysAI(z, dt); if (!inBonus) return; }
+  for (const z of zombies) { if (z.dead) continue; if (z.gun) ronGunAI(z, dt); else if (z.sci) milSciAI(z, dt); else if (z.mboss) milBossAI(z, dt); else if (z.tank) milTankAI(z, dt); else if (z.mcry) milCrysAI(z, dt); if (!inBonus) return; }
   ronShotsTick(dt); if (!inBonus) return; milMineTick(); if (!inBonus) return; milMineLook(); milHeliTick(dt); if (!inBonus) return;
   if (!BL.doorOpen && live === 0) milDoorOpen();
   if (BL.doorOpen && !BL.mb1 && [P, ...liveGuests()].some(q => Math.hypot(q.x - bwx(BL.arena[0]), q.z - bwz(BL.arena[1])) < 9)) milMiniBoss();
   const b = BL.mb && !BL.mb.dead ? BL.mb : null; setHidden('bossBar', !b); if (b) $('bossFill').style.width = (Math.max(0, b.hp / b.maxHp) * 100).toFixed(1) + '%';
-  BL.exitRing.visible = BL.exitBeam.visible = !!BL.done; setText('bonusN', BL.done ? 'Exit open!' : b ? (b.mv === 'pat' ? 'Patriot Pat' : b.mv === 'sarge' ? 'The Sergeant' : 'Commander Cordon') : live ? live + ' crystal pylon' + (live === 1 ? '' : 's') + ' left' : 'Get into the HQ');
-  if (netRole === 'host' && (BL.sendT = (BL.sendT || 0) - dt) <= 0) { BL.sendT = 0.1; const e = []; for (const z of zombies) if ((z.gun || z.mil) && !z.dead) e.push(z.id, +z.x.toFixed(2), +z.z.toFixed(2), +z.face.toFixed(2), (z.flash > 0 ? 1 : 0) | (z.mboss ? 2 : 0) | (z.brawl ? 4 : 0) | (z.mcry ? 8 : 0) | (z.tank ? 16 : 0) | (z.mv === 'pat' ? 32 : z.mv === 'sarge' ? 64 : z.mv === 'cordon' ? 128 : 0), Math.round(z.hp / z.maxHp * 100), +(z.ta || 0).toFixed(2));
+  BL.exitRing.visible = BL.exitBeam.visible = !!BL.done; setText('bonusN', BL.done ? 'Exit open!' : b ? (b.mv === 'pat' ? 'Patriot Pat' : b.mv === 'sarge' ? 'The Sergeant' : 'Commander Cordon') : live ? live + ' crystal pylon' + (live === 1 ? '' : 's') + ' left' : 'Find Cordon');
+  if (netRole === 'host' && (BL.sendT = (BL.sendT || 0) - dt) <= 0) { BL.sendT = 0.1; const e = []; for (const z of zombies) if ((z.gun || z.mil) && !z.dead) e.push(z.id, +z.x.toFixed(2), +z.z.toFixed(2), +z.face.toFixed(2), (z.flash > 0 ? 1 : 0) | (z.mboss ? 2 : 0) | (z.brawl ? 4 : 0) | (z.mcry ? 8 : 0) | (z.tank ? 16 : 0) | (z.mv === 'pat' ? 32 : z.mv === 'sarge' ? 64 : z.mv === 'cordon' ? 128 : 0) | (z.guard ? 256 : 0) | (z.sci ? 512 : 0), Math.round(z.hp / z.maxHp * 100), +(z.ta || 0).toFixed(2));
     const H = BL.hel; netSend({ t: 'mlx', e, d: BL.done ? 1 : 0, o: BL.doorOpen ? 1 : 0, mi: BL.mineOut, s: RON.out || [], h: H ? [+H.x.toFixed(2), +H.y.toFixed(2), +H.z.toFixed(2), +H.ry.toFixed(2), H.mode === 'gone' ? 0 : 1] : null }); RON.out = []; BL.mineOut = []; } }
 function milGuestRecv(m) { if (!inBonus || !BL || !BL.mil) return; BL.done = !!m.d; if (m.o && !BL.doorOpen) milDoorOpen(); for (const n of m.mi || []) { BL.G[n] = 0; const mm = BL.mineM && BL.mineM.get(n); if (mm) { mm.userData.arm = true; setTimeout(() => { mm.visible = false; }, 600); } }
   const seen = new Set(), M2 = BL.gml || (BL.gml = new Map());
   for (let q = 0; q < m.e.length; q += 7) { const id = m.e[q], fl = m.e[q + 4]; seen.add(id); let e = M2.get(id);
-    if (!e) { const pm = fl & 8 ? milCrysMesh() : fl & 16 ? milTankMesh() : fl & 32 ? milPatMesh() : fl & 64 ? makeSoldierMesh('sarge') : fl & 128 ? makeSoldierMesh('cordon') : makeSoldierMesh(); if (!pm.body) pm.body = pm.roll.children[0]; if (fl & 4) ronArm(pm, true); BL.group.add(pm.g); e = Object.assign(pm, { x: m.e[q + 1], z: m.e[q + 2], bm: pm.body.material, boss: !!(fl & 2), cord: !!(fl & 128) }); M2.set(id, e); }
-    e.tgt = [m.e[q + 1], m.e[q + 2], m.e[q + 3]]; e.hpP = m.e[q + 5] / 100; e.ta = m.e[q + 6]; e.body.material = fl & 1 ? mat.white : e.bm; }
+    if (!e) { const pm = fl & 8 ? milCrysMesh() : fl & 16 ? milTankMesh() : fl & 32 ? milPatMesh() : fl & 64 ? makeSoldierMesh('sarge') : fl & 128 ? makeSoldierMesh('cordon') : fl & 512 ? sciMesh() : makeSoldierMesh(); if (!pm.body) pm.body = pm.roll.children[0]; if (fl & 4) ronArm(pm, true); BL.group.add(pm.g); e = Object.assign(pm, { x: m.e[q + 1], z: m.e[q + 2], bm: pm.body.material, boss: !!(fl & 2), cord: !!(fl & 128) }); M2.set(id, e); }
+    e.tgt = [m.e[q + 1], m.e[q + 2], m.e[q + 3]]; e.hpP = m.e[q + 5] / 100; e.ta = m.e[q + 6]; e.body.material = fl & 1 ? mat.white : e.bm; if ((fl & 256) && !e.dome) { e.dome = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 10), new THREE.MeshBasicMaterial({ color: 0x8ad0ff, transparent: true, opacity: 0.28, depthWrite: false })); e.dome.position.y = 0.6; e.g.add(e.dome); } if (e.dome) e.dome.visible = !!(fl & 256); }
   for (const [id, e] of M2) if (!seen.has(id)) { burst(e.x, 0.6, e.z, MILM.olive, 6, 2); BL.group.remove(e.g); M2.delete(id); }
   for (const [x, z, vx, vz] of m.s || []) { const s = ronShot(x, z, x + vx, z + vz, 0, Math.hypot(vx, vz), 0, true); s.vx = vx; s.vz = vz; }
   if (m.h) { if (!BL.hel) { const hm = milHeliMesh(); BL.group.add(hm); BL.hel = { m: hm, mode: 'net', x: m.h[0], y: m.h[1], z: m.h[2], ry: m.h[3] }; } BL.hel.tgt = m.h; } }
@@ -6006,8 +6155,22 @@ function corTex() { if (COR.tex) return COR.tex; const c = document.createElemen
   for (let q = 0; q < 26; q++) { let px = volH(q, 1, 3) * 256, py = volH(q, 2, 4) * 256; x.beginPath(); x.moveTo(px, py); for (let s = 0; s < 6; s++) { px += (volH(q, s, 5) - 0.5) * 70; py += (volH(s, q, 6) - 0.5) * 70; x.lineTo(px, py); } x.stroke(); }
   for (let q = 0; q < 40; q++) { x.fillStyle = 'rgba(30,5,40,0.5)'; x.beginPath(); x.arc(volH(q, 9, 1) * 256, volH(q, 8, 2) * 256, 4 + volH(q, 7, 3) * 14, 0, 6.283); x.fill(); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); COR.tex = t; return t; }
-function corRegionLook(r) { if (COR.ov[r]) return; const rx = r % 3, rz = (r / 3) | 0, m = new THREE.Mesh(new THREE.PlaneGeometry(REG, REG).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: corTex(), transparent: true, depthWrite: false }));
-  m.position.set(tc(rx * REG) - 0.5 + REG / 2, 0.022, tc(rz * REG) - 0.5 + REG / 2); m.renderOrder = 1; scene.add(m); COR.ov[r] = m;
+/* v1.59 the corruption creeps: each region's overlay reaches past its square in uneven tendrils into the neighbours (further into the
+   centre), fading out instead of stopping at a hard edge. Looks only: its effects still stay in the outer regions. */
+const COR_M = 32;
+function corOverlay(r) { const rx = r % 3, rz = (r / 3) | 0, T = REG + 2 * COR_M, S = 512, MS = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  corTex(); const pat = x.createPattern(COR.tex.image, 'repeat'), k = (REG / 4) / T * S / 256; pat.setTransform && pat.setTransform(new DOMMatrix().scale(k, k)); x.fillStyle = pat; x.fillRect(0, 0, S, S);
+  const mc = document.createElement('canvas'); mc.width = mc.height = MS; const mx = mc.getContext('2d'), im = mx.createImageData(MS, MS), D = im.data, i0 = rx * REG - COR_M, j0 = rz * REG - COR_M, others = new Set(corState.regs.filter(q => q !== r));
+  for (let py = 0; py < MS; py++) for (let px = 0; px < MS; px++) { const u = (px + 0.5) / MS * T - COR_M, v = (py + 0.5) / MS * T - COR_M, i = Math.floor(i0 + COR_M + u), j = Math.floor(j0 + COR_M + v); let a = 0;
+    if (inb(i, j)) { const q = regionAt(i, j); if (q === r) a = 1; else if (others.has(q)) { a = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([di, dj]) => inb(i + di, j + dj) && regionAt(i + di, j + dj) === r) ? 0.5 : 0; } else { const dx = Math.max(0, -u, u - REG), dz = Math.max(0, -v, v - REG), d = Math.hypot(dx, dz), th = Math.atan2(v - REG / 2, u - REG / 2),
+        n = Math.sin(th * 7 + r * 1.7) * 0.45 + Math.sin(th * 19 - r) * 0.3 + Math.sin(i * 0.23 + r) * Math.sin(j * 0.19 - r) * 0.45 + Math.sin(i * 0.61 - j * 0.53 + r) * 0.2, reach = Math.min(COR_M, Math.max(3, 13 * (1 + 0.65 * n) * (q === 4 ? 2.4 : 1)));
+        a = Math.max(0, Math.min(1, (reach - d) / (reach * 0.55))); a = a * a * (3 - 2 * a); } }
+    D[(py * MS + px) * 4 + 3] = a * 255; }
+  mx.putImageData(im, 0, 0); x.globalCompositeOperation = 'destination-in'; x.imageSmoothingEnabled = true; x.drawImage(mc, 0, 0, S, S);
+  const t = new THREE.CanvasTexture(c), m = new THREE.Mesh(new THREE.PlaneGeometry(T, T).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+  m.position.set(tc(rx * REG) - 0.5 + REG / 2, 0.022, tc(rz * REG) - 0.5 + REG / 2); m.renderOrder = 1; scene.add(m); return m; }
+function corOverlayClear() { for (const k in COR.ov) { const m = COR.ov[k]; scene.remove(m); m.geometry.dispose(); if (m.material.map && m.material.map !== COR.tex) m.material.map.dispose(); m.material.dispose(); } COR.ov = {}; COR.ovKey = ''; }
+function corRegionLook(r) { if (COR.ov[r]) return; COR.ov[r] = corOverlay(r); const rx = r % 3, rz = (r / 3) | 0;
   /* v1.57 pustules are remembered (corState.pus / .pg) so a reload restores the same ones instead of growing a fresh batch */
   if (!corState.pus) corState.pus = []; if (!corState.pg) corState.pg = [];
   if (!corState.pg.includes(r)) { if (netRole === 'guest') return; corState.pg.push(r); const pus = [];
@@ -6015,9 +6178,9 @@ function corRegionLook(r) { if (COR.ov[r]) return; const rx = r % 3, rz = (r / 3
     for (const [i, j] of pus) corState.pus.push(idx(i, j)); }
   for (const n of corState.pus) { const i = n % N, j = (n / N) | 0; if (regionAt(i, j) !== r || built[n]) continue; if (tileObj[n] && tileObj[n].userData.pus) continue; if (grid[n] !== EMPTY && grid[n] !== ORE) continue; if (grid[n] !== EMPTY) removeTile(n); grid[n] = ORE; addObj(n, pustuleMesh(i, j)); } }
 function pustuleMesh(i, j) { const g = new THREE.Group(); for (let q = 0; q < 4; q++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.16 + volH(i, j, q) * 0.14, 8, 6), q ? CORM.pur : CORM.glow); s.position.set((volH(i, j, q + 2) - 0.5) * 0.5, 0.15 + volH(j, i, q) * 0.15, (volH(i, j, q + 4) - 0.5) * 0.5); g.add(s); } g.userData.hp = 2; g.userData.pus = true; return g; }
-function corApply() { for (const r of corState.regs) corRegionLook(r); corDoorLook(); if (netRole !== 'guest') { version++; computeFlow(); if (netRole === 'host' && net.prevGrid) net.prevGrid.set(grid); } }
-function corReset() { for (const k in COR.ov) { scene.remove(COR.ov[k]); } COR.ov = {}; if (COR.door) { scene.remove(COR.door); COR.door = null; } Object.assign(corState, { st: 0, regs: [], n: 0, th: 0, fb: 0, pus: null, pg: null }); }
-function corLoad(d) { if (!d || !Array.isArray(d.regs)) return; Object.assign(corState, { st: d.st | 0, regs: d.regs.filter(r => r >= 0 && r < 9 && r !== 4), n: d.n | 0, th: d.th | 0, fb: d.fb | 0, pus: Array.isArray(d.pus) ? d.pus.filter(n => n >= 0 && n < N * N) : null, pg: Array.isArray(d.pg) ? d.pg.slice() : (d.regs || []).slice() }); if (corState.th === 1) corState.th = 0; corApply(); }
+function corApply() { const key = corState.regs.join(); if (COR.ovKey !== key) { corOverlayClear(); COR.ovKey = key; } for (const r of corState.regs) corRegionLook(r); corLabLook(); corDoorLook(); if (netRole !== 'guest') { version++; computeFlow(); if (netRole === 'host' && net.prevGrid) net.prevGrid.set(grid); } }
+function corReset() { corOverlayClear(); corLabClear(); if (COR.door) { scene.remove(COR.door); COR.door = null; } Object.assign(corState, { st: 0, regs: [], n: 0, th: 0, fb: 0, pus: null, pg: null, lab: null }); }
+function corLoad(d) { if (!d || !Array.isArray(d.regs)) return; Object.assign(corState, { st: d.st | 0, regs: d.regs.filter(r => r >= 0 && r < 9 && r !== 4), n: d.n | 0, th: d.th | 0, fb: d.fb | 0, pus: Array.isArray(d.pus) ? d.pus.filter(n => n >= 0 && n < N * N) : null, pg: Array.isArray(d.pg) ? d.pg.slice() : (d.regs || []).slice(), lab: Array.isArray(d.lab) && d.lab.length === 2 ? d.lab.slice() : null }); if (corState.th === 1) corState.th = 0; corApply(); }
 function corSync() { if (netRole === 'host') netSend({ t: 'cr', s: corState }); }
 function corRecv(s) { Object.assign(corState, s); corApply(); }
 function corNext() { const done = new Set(corState.regs); if (!done.size) { const m = milState.r >= 0 && COR_RING.includes(milState.r) ? milState.r : COR_RING[(RND() * 8) | 0]; return m; }
@@ -6027,14 +6190,37 @@ function corSpread(first) { if (netRole === 'guest' || corState.st === 2) return
   if (first) { cutPlay('corrupt'); banner('THE CORRUPTION HAS BEGUN', 'Cordon\'s experiment with the alien brain went wrong', 4); later(() => coach('corrupt', 'The corruption', 'It spreads to another outer region every 2 levels. It slowly eats your buildings out there. Smash the purple pustules for loot', 'star', true), 5000); }
   else banner('The corruption spreads', 'Another region has turned', 3); }
 function corLevel() { if (netRole === 'guest') return; if (level >= 30 && !corState.st && milState.st !== 3) { if (milState.st >= 1) later(() => coach('corwait', 'Cordon is still in his compound', 'Storm the army compound first. Something worse is coming after that...', 'star', true), 6000); return; } if (level >= 30 && !corState.st) later(() => corSpread(true), 6000); else if (corState.st === 1 && level >= corState.n) later(() => corSpread(false), 6000); if (level >= 35 && !corState.th && corState.st >= 1) { corState.th = 1; later(corTheft, 25000); } }
-function corTheft() { if (netRole !== 'guest' && corState.th === 1 && (inBonus || hoardeOn || phase !== 'live')) { later(corTheft, 20000); return; } if (netRole === 'guest' || corState.th !== 1 || phase !== 'live') { if (corState.th === 1) corState.th = 0; return; } corState.th = 2; corSync(); corDoorLook(); const x = tc(crystal.i), z = tc(crystal.j); burst(x, 1, z, CORM.pur, 24, 5); puff(x, 1, z, 0x6a2a8a); SFX.raid(); shake = 0.5;
+/* v1.59 the theft waits until everyone is away from the base (it felt disjointed happening in front of you). After 10 minutes of
+   waiting, 'away' shrinks so a player who never leaves still gets it. */
+function corAway() { corState.tw = (corState.tw || 0) + 10; const R = corState.tw > 600 ? 12 : 24, x = tc(crystal.i), z = tc(crystal.j); return [P, ...liveGuests()].every(q => Math.hypot(q.x - x, q.z - z) > R); }
+function corTheft() { if (netRole !== 'guest' && corState.th === 1 && (inBonus || hoardeOn || phase !== 'live' || !corAway())) { later(corTheft, inBonus || hoardeOn ? 20000 : 10000); return; } if (netRole === 'guest' || corState.th !== 1 || phase !== 'live') { if (corState.th === 1) corState.th = 0; return; } corState.th = 2; corSync(); corDoorLook(); const x = tc(crystal.i), z = tc(crystal.j); burst(x, 1, z, CORM.pur, 24, 5); puff(x, 1, z, 0x6a2a8a); SFX.raid(); shake = 0.5;
   cutPlay('theft'); banner('YOUR CRYSTAL WAS STOLEN', 'Cordon swapped it for a decoy. It only heals half as much', 4.2); const d = corDoorPos(); if (d) tempMark(d.x, d.z, '#c860ff', 'skull', 60);
   later(() => coach('decoy', 'The decoy crystal', 'You can keep playing with it, or follow the trail into the corruption core and take your real crystal back from Corrupted Cordon', 'star', true), 4500); }
 const corHealK = () => corState.th === 2 ? 0.5 : 1;
-function corDoorPos() { const r = corState.regs[0]; if (r === undefined) return null; const rx = r % 3, rz = (r / 3) | 0; for (let d = 0; d < 20; d++) for (let a = 0; a < 8; a++) { const i = rx * REG + 36 + Math.round(Math.cos(a * 0.785) * d), j = rz * REG + 36 + Math.round(Math.sin(a * 0.785) * d); if (inb(i, j) && grid[idx(i, j)] === EMPTY && !built[idx(i, j)] && !LAVA.mask[idx(i, j)]) return { x: tc(i), z: tc(j), i, j }; } return null; }
-function corDoorLook() { const want = corState.th === 2 && !corState.fb; if (!want) { if (COR.door) { scene.remove(COR.door); COR.door = null; } return; } if (COR.door) return; const d = corDoorPos(); if (!d) return;
+/* v1.59 Cordon's lab is a real building in the first corrupted region: a concrete block with tanks, a dish and purple growth. Its steel
+   doors are sealed until your crystal is stolen, then they burst open onto the corruption core. Its tiles are solid. */
+const LAB_W = 7, LAB_D = 5, LABM = { wall: M(0xb8b4ac), wallD: M(0x8a8680), roof: M(0x6a6660), steel: M(0x5a6068), glass: new THREE.MeshLambertMaterial({ color: 0x9ad8ff, transparent: true, opacity: 0.45 }), stripe: M(0xe8c23a), sign: M(0x2a2a30) };
+function corLabSpot() { const r = corState.regs[0]; if (r === undefined) return null; const rx = r % 3, rz = (r / 3) | 0, ok = (i0, j0) => { for (let j = j0 - 1; j <= j0 + LAB_D + 1; j++) for (let i = i0 - 1; i <= i0 + LAB_W; i++) { if (!inb(i, j) || regionAt(i, j) !== r) return false; const n = idx(i, j); if (grid[n] !== EMPTY || built[n] || spawnMask[n] || road[n] || LAVA.mask[n]) return false; } return true; };
+  for (let d = 0; d < 26; d++) for (let a = 0; a < 16; a++) { const i = rx * REG + 33 + Math.round(Math.cos(a * 0.3927) * d), j = rz * REG + 33 + Math.round(Math.sin(a * 0.3927) * d); if (ok(i, j)) return [i, j]; } return null; }
+function corLabClear() { if (COR.lab) { scene.remove(COR.lab); bonusDispose(COR.lab); COR.lab = null; } }
+function corLabLook() { if (!corState.st || !corState.regs.length) { corLabClear(); return; } if (!corState.lab) { if (netRole === 'guest') return; corState.lab = corLabSpot(); if (!corState.lab) return; corSync(); }
+  const [i0, j0] = corState.lab; for (let j = j0; j < j0 + LAB_D; j++) for (let i = i0; i < i0 + LAB_W; i++) { const n = idx(i, j); if (!built[n]) { if (grid[n] !== EMPTY && grid[n] !== LMK) removeTile(n); grid[n] = LMK; } }
+  const open = corState.th === 2 && !corState.fb; if (COR.lab && COR.lab.userData.open === open) return; corLabClear();
+  const g = new THREE.Group(), cx = tc(i0) - 0.5 + LAB_W / 2, cz = tc(j0) - 0.5 + LAB_D / 2, H = 2.2, bx = (w, h, d, x, y, z, m, ry) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); if (ry) b.rotation.y = ry; b.castShadow = b.receiveShadow = true; g.add(b); return b; };
+  bx(LAB_W - 0.1, H, LAB_D - 0.1, cx, H / 2, cz, LABM.wall); bx(LAB_W + 0.2, 0.18, LAB_D + 0.2, cx, H + 0.09, cz, LABM.roof); bx(LAB_W - 0.05, 0.3, LAB_D - 0.05, cx, 0.15, cz, LABM.wallD);
+  const fz = tc(j0) - 0.5 + LAB_D; for (const sx of [-2.4, -1.4, 1.4, 2.4]) { bx(0.7, 0.55, 0.06, cx + sx, 1.45, fz + 0.01, CORM.glow); bx(0.8, 0.08, 0.1, cx + sx, 1.12, fz + 0.03, LABM.wallD); }
+  bx(1.9, 1.7, 0.08, cx, 0.85, fz + 0.02, LABM.wallD); bx(2.2, 0.35, 0.1, cx, 2.0, fz + 0.04, LABM.sign); for (let q = 0; q < 5; q++) bx(0.22, 0.06, 0.12, cx - 0.9 + q * 0.45, 2.0, fz + 0.07, q % 2 ? LABM.stripe : CORM.glow);
+  if (open) { const rim = bx(1.5, 1.55, 0.06, cx, 0.8, fz + 0.06, new THREE.MeshBasicMaterial({ color: 0x1a0428 })); for (const sx of [-1, 1]) { const dr = bx(0.75, 1.5, 0.08, cx + sx * 1.15, 0.78, fz + 0.35, LABM.steel); dr.rotation.y = sx * 1.1; dr.rotation.z = sx * 0.12; } }
+  else for (const sx of [-1, 1]) { bx(0.74, 1.5, 0.08, cx + sx * 0.38, 0.78, fz + 0.06, LABM.steel); for (let q = 0; q < 3; q++) bx(0.7, 0.07, 0.1, cx + sx * 0.38, 0.35 + q * 0.45, fz + 0.1, q % 2 ? LABM.stripe : LABM.sign); }
+  for (const [tx, tz] of [[-2.3, -1.2], [-1.1, -1.4], [2.2, -1.0]]) { const tk = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.3, 12), LABM.glass); tk.position.set(cx + tx, H + 0.83, cz + tz); g.add(tk); const br = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), CORM.brain || CORM.glow); br.position.set(cx + tx, H + 0.75, cz + tz); g.add(br); bx(0.95, 0.14, 0.95, cx + tx, H + 0.25, cz + tz, LABM.steel); }
+  const dish = new THREE.Mesh(new THREE.SphereGeometry(0.75, 14, 8, 0, Math.PI * 2, 0, 1.0), LABM.wall); dish.material = LABM.wall; dish.rotation.x = -0.9; dish.position.set(cx + 1.3, H + 1.25, cz + 0.6); g.add(dish); bx(0.08, 0.9, 0.08, cx + 1.3, H + 0.6, cz + 0.6, LABM.steel);
+  for (let q = 0; q < 14; q++) { const a = volH(i0, q, 31) * 6.283, rr = 0.6 + volH(j0, q, 32) * 0.4, px = cx + Math.cos(a) * (LAB_W / 2) * rr, pz = cz + Math.sin(a) * (LAB_D / 2) * rr, t = new THREE.Mesh(new THREE.SphereGeometry(0.22 + volH(q, i0, 33) * 0.28, 8, 6), q % 3 ? CORM.pur : CORM.glow); t.position.set(px, 0.15 + volH(q, j0, 34) * (H + 0.2), pz); t.scale.y = 0.6; g.add(t); }
+  for (let q = 0; q < 5; q++) { const v = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, H + 0.4, 5), CORM.pur); v.position.set(cx - LAB_W / 2 + 0.6 + q * 1.4, (H + 0.4) / 2, fz - 0.02 - volH(q, 3, 35) * 0.05); v.rotation.z = (volH(q, 5, 36) - 0.5) * 0.5; g.add(v); }
+  const l = new THREE.PointLight(0xc860ff, open ? 7 : 3, 8, 1.6); l.position.set(cx, 1.4, fz + 1.2); g.add(l); g.userData.open = open; scene.add(g); COR.lab = g; }
+function corDoorPos() { if (corState.lab) { const [i0, j0] = corState.lab; return { x: tc(i0) - 0.5 + LAB_W / 2, z: tc(j0 + LAB_D) + 0.1, i: i0 + 3, j: j0 + LAB_D }; } const r = corState.regs[0]; if (r === undefined) return null; const rx = r % 3, rz = (r / 3) | 0; for (let d = 0; d < 20; d++) for (let a = 0; a < 8; a++) { const i = rx * REG + 36 + Math.round(Math.cos(a * 0.785) * d), j = rz * REG + 36 + Math.round(Math.sin(a * 0.785) * d); if (inb(i, j) && grid[idx(i, j)] === EMPTY && !built[idx(i, j)] && !LAVA.mask[idx(i, j)]) return { x: tc(i), z: tc(j), i, j }; } return null; }
+function corDoorLook() { corLabLook(); const want = corState.th === 2 && !corState.fb; if (!want) { if (COR.door) { scene.remove(COR.door); COR.door = null; } return; } if (COR.door) return; const d = corDoorPos(); if (!d) return;
   const g = new THREE.Group(), tear = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.22, 8, 20), CORM.pur), core = new THREE.Mesh(new THREE.CircleGeometry(0.95, 20), new THREE.MeshBasicMaterial({ color: 0x1a0428, side: THREE.DoubleSide })), sw = new THREE.Mesh(new THREE.CircleGeometry(0.6, 16), CORM.glow);
-  tear.position.y = 1.15; core.position.y = 1.15; sw.position.set(0, 1.15, 0.01); g.add(tear, core, sw); for (let q = 0; q < 6; q++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.12, 1.2, 5), CORM.pur); const a = q * 1.047; t.position.set(Math.cos(a) * 1.3, 0.5, Math.sin(a) * 0.5); t.rotation.z = Math.cos(a) * 0.6; g.add(t); }
+  tear.position.y = 1.15; core.position.y = 1.15; sw.position.set(0, 1.15, 0.01); g.add(tear, core, sw); if (corState.lab) g.scale.setScalar(0.72); for (let q = 0; q < 6; q++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.12, 1.2, 5), CORM.pur); const a = q * 1.047; t.position.set(Math.cos(a) * 1.3, 0.5, Math.sin(a) * 0.5); t.rotation.z = Math.cos(a) * 0.6; g.add(t); }
   const l = new THREE.PointLight(0xc860ff, 6, 7, 1.6); l.position.y = 1.2; g.add(l); g.position.set(d.x, 0, d.z); g.userData.sw = sw; scene.add(g); COR.door = g; }
 function corInteract(consider) { if (inBonus || !COR.door || netRole === 'guest' || corState.th !== 2) return; const x = COR.door.position.x, z = COR.door.position.z; if (Math.hypot(x - P.x, z - P.z) > 2.2) return; consider(x, z + 0.4, { label: 'Enter the corruption core', act: corEnter }); }
 function corEnter() { if (netRole === 'guest' || inBonus || corState.th !== 2) return; if (hoardeOn) { floater(P.x, P.z, 'Not during a horde!', '#ff8a7a'); return; } const keep = gateway; gateway = { type: 'core', x: COR.door.position.x, z: COR.door.position.z + 1.8, mesh: new THREE.Group() }; startBonus(); gateway = keep; }
@@ -6076,7 +6262,7 @@ function coreTentAI(t, dt) { if (t.flash > 0 && (t.flash -= dt) <= 0) t.body.mat
   bossTele('line', t.x, t.z, a, 0.6, 3.8, 0.7, () => { bossLine(t.x, t.z, a, 0.6, 3.8, 10 * K, 1.0); burst(t.x + Math.sin(a) * 2, 0.6, t.z + Math.cos(a) * 2, CORM.pur, 6, 3); snd(t.x, t.z, () => SFX.swing()); }); }
 function coreSlime(x, z) { if (!inBonus || !BL || !BL.corC) return; const li = tt(x) - BX, lj = tt(z) - BJ; if (li < 1 || lj < 1 || li >= BL.w - 1 || lj >= BL.h - 1) return; const n = lj * BL.w + li; if (BL.G[n] !== 0) return; BL.G[n] = 2; const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), CORM.slime); m.position.set(bwx(li), 0.035, bwz(lj)); BL.group.add(m); if (netRole === 'host') BL.slimeAdd.push(n); }
 function ccordSpawn() { const [ai, aj] = BL.arena, K = 1 + 0.5 * liveGuests().length, H = Math.round((3600 + 240 * level) * K); spawnZombie('walker', bwx(ai), bwz(aj)); const b = zombies[zombies.length - 1]; if (!b) return; b.hoarde = false; b.ccord = true; b.inner.visible = false; const pm = ccordMesh(); b.g.add(pm.g); b.pm2 = pm; b.r = 0.5;
-  b.hp = b.hp0 = b.maxHp = H; b.dmg = b.dps = 0; Object.assign(b, { cd: 2, cd2: 4, cd3: 3, face: 0, ph: 1, blinkT: 0 }); BL.cc = b; BL.ccSeen = true; SFX.raid(); shake = 0.7; burst(b.x, 1.4, b.z, CORM.pur, 30, 6); banner('CORRUPTED CORDON', '"The brain... it\'s inside me now. GIVE ME THE CRYSTAL!"', 4); }
+  b.hp = b.hp0 = b.maxHp = H; b.dmg = b.dps = 0; Object.assign(b, { cd: 2, cd2: 4, cd3: 3, face: 0, ph: 1, blinkT: 0 }); BL.cc = b; BL.ccSeen = true; SFX.raid(); shake = 0.7; burst(b.x, 1.4, b.z, CORM.pur, 30, 6); banner('CORRUPTED CORDON', '"The brain... it\'s inside me now. The crystal feeds it. You can\'t have it back!"', 4); }
 function ccordAI(b, dt) { const tg = nearestPlayer(b.x, b.z), dx = tg.x - b.x, dz = tg.z - b.z, dp = Math.hypot(dx, dz) || 1, K = 1 + 0.04 * Math.min(level, 30), f = b.hp / b.maxHp, ph = f > 0.66 ? 1 : f > 0.33 ? 2 : 3;
   if (b.flash > 0 && (b.flash -= dt) <= 0) b.flash = 0; b.cd -= dt; b.cd2 -= dt; b.cd3 -= dt; b.blinkT -= dt; b.hitCd -= dt; b.pm2.brain.scale.setScalar(1 + Math.sin(time * (ph * 3)) * 0.08);
   if (ph !== b.ph) { b.ph = ph; shake = 0.6; SFX.raid(); if (ph === 2) { banner('Corrupted Cordon', 'The brain takes over!', 2.6); for (let q = 0; q < 2; q++) { const a = RND() * 6.283; coreTent(tg.x + Math.cos(a) * 3, tg.z + Math.sin(a) * 3); } } else { banner('Corrupted Cordon', 'He\'s falling apart. Finish it!', 2.6); for (let q = 0; q < 3; q++) { const a = q * 2.1; spawnZombie('runner', b.x + Math.cos(a) * 2, b.z + Math.sin(a) * 2); const z = zombies[zombies.length - 1]; if (z) { z.hoarde = false; corZombie(z, true); } } } }
@@ -6125,7 +6311,7 @@ const cCord = (S, x, z, ry) => cAt(S, makeSoldierMesh('cordon'), x, z, ry);
 const cSol = (S, x, z, ry) => cAt(S, makeSoldierMesh(), x, z, ry);
 const cPat = (S, x, z, ry, helm) => cAt(S, helm ? milPatMesh() : makeHeroMesh('pat'), x, z, ry);
 const cZom = (S, x, z, ry, corr) => { const p = makePerson(mat.zomb); zParts(p, mat.zomb); zLook(p, 'walker'); if (corr) corLook(p, false); return cAt(S, p, x, z, ry); };
-function cCrys(S, x, z, decoy) { const g = new THREE.Group(), pl = new THREE.Mesh(plinth.geometry, mat.plinth), gm = new THREE.Mesh(gem.geometry, decoy ? new THREE.MeshLambertMaterial({ color: 0x8a7a96, flatShading: true }) : new THREE.MeshLambertMaterial({ color: 0x5fd4ff, emissive: 0x1a6a8a, flatShading: true })); pl.position.y = 0.12; gm.scale.y = 1.4; gm.position.y = 0.85; g.add(pl, gm); if (!decoy) { const l = new THREE.PointLight(0x5fd4ff, 6, 6, 1.6); l.position.y = 1; g.add(l); } return cAt(S, g, x, z); }
+function cCrys(S, x, z, decoy) { const g = new THREE.Group(), pl = new THREE.Mesh(plinth.geometry, mat.plinth), gm = new THREE.Mesh(gem.geometry, decoy ? new THREE.MeshLambertMaterial({ color: 0xb36bff, emissive: 0x401a66, flatShading: true }) : new THREE.MeshLambertMaterial({ color: 0x5fd4ff, emissive: 0x1a6a8a, flatShading: true })); pl.position.y = 0.12; gm.scale.y = 1.4; gm.position.y = 0.85; g.add(pl, gm); if (!decoy) { const l = new THREE.PointLight(0x5fd4ff, 6, 6, 1.6); l.position.y = 1; g.add(l); } return cAt(S, g, x, z); }
 function cGem(S, x, y, z) { const gm = new THREE.Mesh(gem.geometry, new THREE.MeshLambertMaterial({ color: 0x5fd4ff, emissive: 0x2a8aaa, flatShading: true })); gm.scale.set(0.7, 1, 0.7); const l = new THREE.PointLight(0x5fd4ff, 8, 5, 1.6); const g = new THREE.Group(); g.add(gm, l); return cAt(S, g, x, z, 0, y); }
 function cJar(S, x, y, z, bad) { const g = new THREE.Group(), glass = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.6, 14), new THREE.MeshBasicMaterial({ color: bad ? 0xc860ff : 0x9fffd8, transparent: true, opacity: 0.3 })), br = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), CORM.brain), cap = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.08, 14), MILM.steel); br.scale.set(1, 0.8, 1.15); cap.position.y = 0.32; g.add(glass, br, cap); const l = new THREE.PointLight(bad ? 0xc860ff : 0xff8ad8, 6, 5, 1.5); g.add(l); return cAt(S, g, x, z, 0, y); }
 function cNote(S, x, y, z) { const n = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.5), new THREE.MeshLambertMaterial({ color: 0xf2ead0, side: THREE.DoubleSide })); n.rotation.x = -0.5; return cAt(S, n, x, z, 0, y); }
@@ -6138,12 +6324,23 @@ const CUT_INTRO = {
   cordon: { intro: ['COMMANDER', 'CORDON'], kick: 'MEET', tag: 'HE TAKES WHAT HE WANTS', burst: ['#3f5a2a', '#5a7a36'], cam: [0, 1.25, 3.1], look: [0, 1.0, 0], build: S => { cCord(S, 0, 0, 0.3); } },
   pat: { intro: ['PATRIOT', 'PAT'], kick: 'TURNCOAT', tag: 'LOYAL TO THE HIGHEST BIDDER', burst: ['#1f3f8a', '#2c58b8'], cam: [0, 1.2, 3.0], look: [0, 0.95, 0], build: S => { cPat(S, 0, 0, 0.3, true); } },
   ccord: { intro: ['CORRUPTED', 'CORDON'], kick: 'BEHOLD', tag: 'HALF MAN. HALF BRAIN. ALL BAD.', burst: ['#3a1050', '#7a2aa0'], cam: [0, 1.9, 4.6], look: [0, 1.5, 0], build: S => { cAt(S, ccordMesh(), 0, 0, 0.3); } } };
+const cJet = (S, x, y, z, ry) => { const m = new THREE.Group(), f = new THREE.Mesh(new THREE.ConeGeometry(0.35, 2.6, 8).rotateX(Math.PI / 2), MILM.steel), w = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 0.8), MILM.steel), t = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.6, 0.5), MILM.steel); w.position.z = -0.3; t.position.set(0, 0.3, -1.0); m.add(f, w, t); return cAt(S, m, x, z, ry, y); };
+const cBoom = (S, x, y, z, r) => { for (let q = 0; q < 5; q++) { const b = new THREE.Mesh(new THREE.SphereGeometry(r * (0.5 + q * 0.15), 10, 8), new THREE.MeshBasicMaterial({ color: [0xffd86a, 0xff9a3a, 0xff5a2a, 0x5a4a44, 0x3a3434][q], transparent: q > 2, opacity: 0.8 })); b.position.set(x + (q - 2) * r * 0.35, y + q * r * 0.25, z); S.add(b); } };
+const cShip = (S, x, y, z, tilt) => { const m = motherMesh(); m.scale.setScalar(0.35); m.rotation.z = tilt || 0; return cAt(S, m, x, z, 0.3, y); };
+const CUT_WRECK = [
+  { cap: 'Cordon\'s men stripped the wreck...', bg: 0x8a8a90, sky: 0xc8c0b8, ground: 0x6a7050, cam: [3.2, 2.4, 5.2], look: [0, 0.8, 0], build: S => { cShip(S, -1.2, 0.2, -2.5, 0.18); cBoom(S, -2.4, 0.9, -2.2, 0.5); cSol(S, 0.6, 0.6, 0.9); cSol(S, 1.4, 0.2, 0.4); cJar(S, 1.0, 0.85, 0.6); } },
+  { who: 'Commander Cordon', say: 'A piece of the Big Brain. Get it to the lab.', bg: 0x8aa0aa, ground: 0x6a7548, cam: [0.6, 1.5, 3.2], look: [0, 1.1, 0], build: S => { cCord(S, -0.3, 0, 0.3); cJar(S, 0.6, 1.0, 0.3); cSol(S, 1.2, -0.8, -0.4); } }];
 const CUTS = {
+  jets: [
+    { cap: 'The army\'s jets found the mothership.', bg: 0x9ab8d0, sky: 0xd8e8f8, ground: 0x7a8a50, cam: [0, 2.2, 8.5], look: [0, 3, 0], build: S => { cShip(S, 0, 3.2, -2, 0.05); cJet(S, -3.5, 4.6, 0.5, 1.3); cJet(S, -5.2, 4.9, 1.6, 1.3); } },
+    { cap: 'BOOM.', bg: 0xffa060, sky: 0xffd0a0, ground: 0x6a6040, cam: [0, 2.2, 8.5], look: [0, 2.6, 0], build: S => { cShip(S, 0, 2.4, -2, 0.25); cBoom(S, -0.8, 2.6, -1.2, 1.0); cBoom(S, 1.4, 2.2, -1.6, 0.8); cJet(S, 4.5, 5, 0.8, 1.3); } },
+    ...CUT_WRECK],
+  brain: CUT_WRECK,
   army: [
     { cap: 'The army rolled in overnight.', bg: 0xa8c0cc, ground: 0x7a8550, cam: [6, 4, 9], look: [0, 0.6, 0], build: S => { cTent(S, -2.5, -2); cTent(S, 1.5, -3); cBags(S, -3, 2.2, 6); cAt(S, milHeliMesh(), 3.5, 0.5, 0.8, 0.8); cSol(S, -0.5, 1, 0.4); cSol(S, 0.8, 0.2, -0.3); cSol(S, -1.6, -0.2, 0.9); } },
     CUT_INTRO.cordon,
     { who: 'Commander Cordon', say: 'I am Commander Cordon. The army takes what it needs.', bg: 0x8aa0aa, ground: 0x6a7548, cam: [0.4, 1.6, 3.2], look: [0, 1.2, 0], build: S => { cCord(S, 0, 0, 0.15); cSol(S, -1.4, -1.6, 0.3); cSol(S, 1.5, -1.8, -0.3); cTent(S, 0, -5); } },
-    { cap: 'A note was left by your crystal...', say: '"Hand over your crystal. It\'s safer with us." – Commander Cordon', bg: 0xb8d0e0, ground: 0x8aa050, cam: [1.8, 2, 3.2], look: [0, 0.8, 0], build: S => { cCrys(S, 0, 0); cNote(S, 0.45, 0.32, 0.35); cYou(S, -0.9, 0.6, 1.1); } },
+    { cap: 'A note was left by your crystal...', say: '"Our crystals are dying. Yours isn\'t. Hand it over." – Commander Cordon', bg: 0xb8d0e0, ground: 0x8aa050, cam: [1.8, 2, 3.2], look: [0, 0.8, 0], build: S => { cCrys(S, 0, 0); cNote(S, 0.45, 0.32, 0.35); cYou(S, -0.9, 0.6, 1.1); } },
     { who: 'You', say: 'Not a chance.', bg: 0xffc890, ground: 0x8aa050, cam: [0.3, 1.3, 3.2], look: [0.5, 0.9, 0], build: S => { cYou(S, 0, 0, 0.1); cCrys(S, -1, -1.4); } }],
   pat: [
     CUT_INTRO.pat,
@@ -6152,7 +6349,7 @@ const CUTS = {
     { who: 'Commander Cordon', say: 'Welcome aboard, soldier.', bg: 0x8aa0aa, ground: 0x6a7548, cam: [0, 1.6, 3.8], look: [0, 1, 0], build: S => { cCord(S, -0.7, 0, 1.2); cPat(S, 0.7, 0, -1.2, true); cTent(S, 0, -4.5); } }],
   escape: [
     { who: 'Commander Cordon', say: 'This isn\'t over, farmer! Get me OUT of here!', bg: 0x7a8a8a, ground: 0x7a7258, cam: [0.6, 2.2, 5.2], look: [0.8, 1.7, 0], build: S => { kneel(cCord(S, 0, 0, 0.3)); cAt(S, milHeliMesh(), 0.6, -2.4, 0.4, 2.7); } },
-    { cap: 'Cordon got away... with the alien brain.', bg: 0xffa070, sky: 0xffd8b0, ground: 0x7a7258, cam: [0, 1, 5], look: [0, 3, -2], build: S => { const h = cAt(S, milHeliMesh(), 0, -2, 0.6, 4.2); h.rotation.z = 0.2; cJar(S, 0.2, 3.2, -2); } },
+    { cap: 'Cordon got away... with a piece of the Big Brain.', bg: 0xffa070, sky: 0xffd8b0, ground: 0x7a7258, cam: [0, 1, 5], look: [0, 3, -2], build: S => { const h = cAt(S, milHeliMesh(), 0, -2, 0.6, 4.2); h.rotation.z = 0.2; cJar(S, 0.2, 3.2, -2); } },
     { who: 'You', say: 'He\'ll be back. They always come back.', bg: 0xffa070, ground: 0x7a7258, cam: [0.5, 0.9, 3.4], look: [0.6, 1.1, 0], build: S => { cYou(S, 0, 0, 0.4); } }],
   corrupt: [
     { cap: 'In his lab, Cordon tried to use the alien brain...', bg: 0x2a2a3a, hemi: 0.8, sun: 0.8, ground: 0x3a3a40, cam: [1.4, 1.7, 3.4], look: [0, 1, 0], build: S => { const t = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 0.8), MILM.steel); t.position.set(0.6, 0.35, -0.4); S.add(t); cJar(S, 0.6, 1, -0.4); cCord(S, -0.5, 0.2, 0.9); cSol(S, -1.8, -1.5, 0.6); } },
@@ -6160,8 +6357,8 @@ const CUTS = {
     CUT_INTRO.ccord,
     { cap: 'Something went very, very wrong. The corruption began to spread.', bg: 0x4a2a5a, hemi: 1.0, sun: 0.9, ground: 0x4a2a58, cam: [0, 5, 9], look: [0, 0, -2], build: S => { cTrees(S, 16, 5, 7, true); cBlobs(S, 0, -2, 6, 40, 5); cZom(S, -1, 0, 0.3, true); cZom(S, 1.2, -1, -0.4, true); cZom(S, 0.2, -2.5, 0, true); } }],
   theft: [
-    { cap: 'That night...', bg: 0x101828, sky: 0x6a7aaa, hemi: 0.7, sun: 0.5, sunC: 0x8aa0ff, ground: 0x2a3a30, cam: [2.6, 1.8, 3.6], look: [0, 0.7, 0], build: S => { cCrys(S, 0.6, -0.4); kneel(cCord(S, -0.8, 0.6, 1.9)); } },
-    { who: 'Commander Cordon', say: 'Shhh... one little swap, and it\'s mine.', bg: 0x101828, sky: 0x6a7aaa, hemi: 0.7, sun: 0.5, sunC: 0x8aa0ff, ground: 0x2a3a30, cam: [0.6, 1.5, 3.2], look: [0, 1, 0], build: S => { cCrys(S, 1, -0.6, true); cCord(S, -0.3, 0, 0.5); cGem(S, 0.1, 1.15, 0.45); } },
+    { cap: 'That night...', bg: 0x101828, sky: 0x6a7aaa, hemi: 0.7, sun: 0.5, sunC: 0x8aa0ff, ground: 0x2a3a30, cam: [2.6, 1.8, 3.6], look: [0, 0.7, 0], build: S => { cCrys(S, 0.6, -0.4); kneel(cAt(S, ccordMesh(), -0.8, 0.6, 1.9)); } },
+    { who: 'Corrupted Cordon', say: 'Shhh... one little swap, and it\'s mine.', bg: 0x101828, sky: 0x6a7aaa, hemi: 0.7, sun: 0.5, sunC: 0x8aa0ff, ground: 0x2a3a30, cam: [0.6, 1.5, 3.2], look: [0, 1, 0], build: S => { cCrys(S, 1, -0.6, true); cAt(S, ccordMesh(), -0.3, 0, 0.5); cGem(S, 0.1, 1.15, 0.45); } },
     { who: 'You', say: '...Wait. This isn\'t my crystal!', bg: 0xffd8a0, ground: 0x8aa050, cam: [1.4, 1.5, 3], look: [0, 0.9, 0], build: S => { cCrys(S, 0.5, -0.3, true); cYou(S, -0.7, 0.4, 0.8); } }],
   win: [
     { who: 'Corrupted Cordon', say: 'No... the brain... it was supposed to make me... unstoppable...', bg: 0x2a1430, hemi: 0.9, sun: 0.7, ground: 0x2a1a30, cam: [0.4, 2.1, 5], look: [0.8, 1.3, 0], build: S => { kneel(cAt(S, ccordMesh(), 0, 0, 0.3)); cBlobs(S, 0, 0, 2.5, 18, 9); } },
@@ -7946,7 +8143,7 @@ function updateMarkers() {
   for (const n of npcs) if (n.wanderer && !n.dead && !n.hostile) list.push(['w' + n.hx, n.x, n.z, n.sling ? '#ff9f43' : '#ffd166', 'coin']);
   for (const n of npcs) if (n.hero && !n.hired && !n.dead && !heroHid(n) && Math.hypot(n.x - P.x, n.z - P.z) < 13) list.push(['h' + n.heroType + n.hx, n.x, n.z, '#ffd166', 'star']);
   for (const z of netRole === 'guest' ? [...net.gz.values()].filter(e => e.gold) : zombies.filter(z => z.gold && !z.dead)) list.push(['gold' + (z.id || ''), z.x, z.z, '#ffd166', 'star']);
-  for (const pz of puzzles) if (!pz.solved && !pz.noMark && Math.hypot(pz.x - P.x, pz.z - P.z) < 34) list.push(['pz' + pz.id, pz.x, pz.z, '#7fe3c4', 'star']);
+  for (const pz of puzzles) if (!pz.solved && !pz.noMark && !(pz.kind === 'orc' && orcState.king !== 'alive') && Math.hypot(pz.x - P.x, pz.z - P.z) < 34) list.push(['pz' + pz.id, pz.x, pz.z, '#7fe3c4', 'star']);
   if (inBonus && BL) { list.length = 0; if ((!BL.safari && !BL.laby) || BL.done) list.push(['exit', BL.exitRing.position.x, BL.exitRing.position.z, '#c86bff', 'gate']); }
   else if (gateway) list.push(['gate', gateway.x, gateway.z, '#c86bff', 'gate']);
   if (!inBonus && laby && Math.hypot(laby.x - P.x, laby.z - P.z) < 60) { list.push(['laby', laby.x, laby.z, '#ff5a8a', 'cave']); if (laby.mesh) laby.mesh.userData.glow.material.opacity = 0.3 + Math.sin(time * 2.5) * 0.15; }
@@ -8405,7 +8602,7 @@ function throwBread() {
 function updateBreads(dt) {
   for (const b of breads) {
     if (b.t < 0.4) { b.t += dt; const k = Math.min(1, b.t / 0.4); b.m.position.set(b.sx + (b.x - b.sx) * k, 0.12 + Math.sin(k * Math.PI) * 1.2, b.sz + (b.z - b.sz) * k); b.m.rotation.y += dt * 10; continue; }
-    let eater = null, bd = 7; for (const n of npcs) { if (n.dead || !n.hostile || n.orc) continue; const d = Math.hypot(n.x - b.x, n.z - b.z); if (d < bd) { bd = d; eater = n; } }
+    let eater = null, bd = 7; for (const n of npcs) { if (n.dead || !n.hostile || n.orc || n.armyK) continue; if (n.sniper) { if (!b.snp && Math.hypot(n.x - b.x, n.z - b.z) < 7) { b.snp = true; if (gate('snipB', 3000)) floater(b.x, b.z, "Ron's gunmen won't come out for bread", '#ffd166'); } continue; } const d = Math.hypot(n.x - b.x, n.z - b.z); if (d < bd) { bd = d; eater = n; } }
     if (!eater) continue; eater.eating = b;
     if (bd < 0.7) { b.eaten += dt; eater.pm.inner.rotation.x = 0.4 + Math.sin(time * 18) * 0.15;
       if (b.eaten > 1.4) { b.done = true; scene.remove(b.m); eater.eating = null; befriend(eater); } }
@@ -8413,6 +8610,7 @@ function updateBreads(dt) {
   if (breads.some(b => b.done)) breads = breads.filter(b => !b.done);
 }
 function befriend(n) {
+  if (n.sniper || n.armyK) return; /* v1.59 Ron's window gunmen can't be won over (they stayed in the window shooting, but guns stopped targeting them) */
   n.hostile = false; n.raid = false; repu = Math.min(10, repu + 1); hearts(n.x, n.z); SFX.levelUp();
   if (n.kind === 'raider' && recruitCount() < 3) { n.kind = 'recruit'; n.pm.body.material = NPCM.blue; if (n.pm.flame) n.pm.flame.visible = false; banner('A raider joined you!', 'They head home to guard the crystal', 2.4); n.x = tc(crystal.i) + 1.2; n.z = tc(crystal.j) - 1.2; }
   else { banner('They are friendly now', 'Bread works wonders', 2); n.calm = true; }
@@ -8424,6 +8622,8 @@ const repName = () => repu >= 6 ? ['Hero', '#5fe08a'] : repu >= 2 ? ['Liked', '#
 const recruitCount = () => npcs.filter(n => n.kind === 'recruit' && !n.dead).length;
 const NPCM = { blue: M(0x5d8fb8), sage: M(0xb9c99a), pack: M(0xa0703a), pack2: M(0xc99a5b), straw: M(0xe9b949), coin: B(0xffd166), dark: M(0x3a3238), scarf: M(0xc0392b), mask: M(0x2a2326), spike: M(0x8c949c), goggle: B(0xff6b3d), flame: B(0xff9f43), flame2: B(0xffd166), band: M(0xd8312a) };
 function makeNpcMesh(kind) {
+  if (ARMY_KIND[kind]) return armyMesh(kind);
+  if (kind === 'msol') { const pm = makeSoldierMesh(); return pm; }
   const pm = makePerson(kind === 'trader' ? NPCM.sage : kind === 'recruit' ? NPCM.blue : NPCM.dark), r = pm.roll;
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), mat.skin); head.position.y = 0.36; r.add(head);
   for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo.eye, kind === 'trader' ? mat.black : NPCM.goggle); e.position.set(0.07 * sx, 0.4, 0.18); if (kind !== 'trader') e.scale.setScalar(1.6); r.add(e); }
@@ -8532,6 +8732,7 @@ function npcHitFx(n, dmg, nx, nz, gun) {
 }
 function npcBarTick(n, dt) { if (!n.bar) return; if (n.dead || (n.barT -= dt) <= 0) { n.bar.visible = false; return; } const g = n.pm.g; n.bar.position.set(0, (n.kind === 'orcking' ? 3.4 : n.orc ? 2.5 : 2.1) / (g.scale.y || 1), 0); n.bar.quaternion.copy(g.quaternion).invert().multiply(camera.quaternion); }
 function hitNpc(n, dmg, nx, nz, gun) {
+  if (n.armyK) { armyHit(n, dmg, gun); return; }
   if (n.dead || (n.hitCd > 0 && !gun)) return; if (n.sniper && !gun) { if (!guestCtx && gate('snipM', 1200)) floater(n.x, n.z, 'Out of reach. Use a ranged weapon', '#ffd166'); return; } if (!gun) n.hitCd = 0.15;
   if (n.orc && n.kneel) return;
   if (n.orc) { if (!n.hostile) { n.hostile = true; for (const o of npcs) if (o.orc && !o.dead && Math.hypot(o.x - n.x, o.z - n.z) < 10) o.hostile = true; }
@@ -8543,9 +8744,9 @@ function hitNpc(n, dmg, nx, nz, gun) {
   if (n.kind === 'recruit') { n.pm.body.material = NPCM.blue; return; }
   if (!n.hostile) { repu -= 2; n.hostile = true; n.angry = true; if (tradeWith === n) closeTrade(); const bd = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 6, 14), NPCM.band); bd.rotation.x = Math.PI / 2; bd.position.y = 0.46; n.pm.roll.add(bd); if (n.pm.coin) n.pm.coin.visible = false; tip('The trader turned hostile!'); }
   if (n.hp <= 0) {
-    n.dead = true; scene.remove(n.pm.g); if (n.mule) scene.remove(n.mule.mesh); if (n.sling) { gunAmmo += 300; weapon = 'minigun'; showLoot('scrap', 'Minigun!', '', '#ff9f43'); } if (n.kind === 'raider') repu = Math.min(10, repu + 1); else repu -= 2; burst(n.x, 0.5, n.z, n.kind === 'trader' ? NPCM.sage : NPCM.dark, 10, 3); SFX.kill();
-    const v = n.kind === 'raider' ? 15 + (RND() * 11 | 0) : 10; scrap += v; floater(n.x, n.z, '+' + v, '#ffe066');
-    if (RND() < (n.kind === 'raider' ? 0.35 : 0.2)) setTimeout(() => dropGear(n.x, n.z, 0.6), 250);
+    n.dead = true; scene.remove(n.pm.g); if (n.mule) scene.remove(n.mule.mesh); if (n.sling) { gunAmmo += 300; weapon = 'minigun'; showLoot('scrap', 'Minigun!', '', '#ff9f43'); } if (n.kind === 'raider' || n.kind === 'msol') repu = Math.min(10, repu + (n.kind === 'msol' ? 0 : 1)); else repu -= 2; burst(n.x, 0.5, n.z, n.kind === 'trader' ? NPCM.sage : NPCM.dark, 10, 3); SFX.kill();
+    const v = n.kind === 'raider' ? 15 + (RND() * 11 | 0) : n.kind === 'msol' ? 25 + (RND() * 16 | 0) : 10; scrap += v; floater(n.x, n.z, '+' + v, '#ffe066');
+    if (RND() < (n.kind === 'raider' || n.kind === 'msol' ? 0.35 : 0.2)) setTimeout(() => dropGear(n.x, n.z, 0.6), 250);
     if (RND() < 0.3) dropBone(n.x + 0.3, n.z);
   }
 }
@@ -8785,6 +8986,7 @@ function updatePeaceUI() {
   setHidden('peacePill', !(peaceT > 0) || phase !== 'live'); if (peaceT > 0) setText('peaceN', fmtT(Math.ceil(peaceT)));
 }
 function npcHurt(n, d) {
+  if (n.armyK) { armyZHit(n, d); return; }
   if (n.dead || n.down > 0 || n.jump) return; n.hp -= d; n.agro = 6; n.flash = 0.1; n.pm.body.material = mat.white; n.hurtT = 0;
   if (n.fishing) { n.hp = n.max; return; }
   if (n.hero && n.hp <= 0) { if (n.hired && sendFishing(n)) return; if (n.hired) { n.down = 30; n.hp = 0; n.pm.g.visible = false; n.hulk = false; n.pm.g.scale.setScalar(1); burst(n.x, 0.5, n.z, n.base, 12, 3); SFX.crumble(); return; } }
@@ -8798,6 +9000,7 @@ function updateNpcs(dt) {
   const night = stage !== 'day';
   for (const n of npcs) {
     if (n.dead) { if (n.bar) npcBarTick(n, dt); continue; }
+    if (n.armyK) { armyPostAI(n, dt); continue; }
     if (heroHid(n)) { n.pm.g.visible = false; n.hidH = true; continue; } else if (n.hidH) { n.hidH = false; n.pm.g.visible = true; }
     if (n.bar) npcBarTick(n, dt);
     if (n.orc) { orcAI(n, dt); continue; }
@@ -9000,8 +9203,10 @@ function lootTrim() { while (lootQ.length > 4) { const q = lootQ.findIndex(e => 
 let lootCur = null;
 /* v1.45 one-time tips the first time something matters (stored per device, never in the save) */
 const COACH_KEY = 'hoarder.coach'; let coachSeen = null, coachT = 0;
-function coach(k, title, sub, ic, force) { if (!coachSeen) { try { coachSeen = new Set(JSON.parse(localStorage.getItem(COACH_KEY) || '[]')); } catch (e) { coachSeen = new Set(); } } if (coachSeen.has(k) || attract || (guide && !force) || lootQ.some(e => e[5] === k) || (lootCur && lootCur[5] === k)) return false; if (guestCtx) return false; lootQ.push([ic || 'gem', title, sub, '#ffd166', 4.5, k]); lootTrim(); return true; }
-function coachSpent(k) { if (!coachSeen) return; coachSeen.add(k); try { localStorage.setItem(COACH_KEY, JSON.stringify([...coachSeen])); } catch (e) { } }
+/* v1.59 story tips are remembered per world (saved), so a new world tells the story again */
+const STORY_COACH = new Set(['alscout', 'corrupt', 'corwait', 'magma', 'milcamp', 'ronhouse', 'cavern', 'milraid']); let storySeen = new Set();
+function coach(k, title, sub, ic, force) { if (!coachSeen) { try { coachSeen = new Set(JSON.parse(localStorage.getItem(COACH_KEY) || '[]')); } catch (e) { coachSeen = new Set(); } } if ((STORY_COACH.has(k) ? storySeen.has(k) : coachSeen.has(k)) || attract || (guide && !force) || lootQ.some(e => e[5] === k) || (lootCur && lootCur[5] === k)) return false; if (guestCtx) return false; lootQ.push([ic || 'gem', title, sub, '#ffd166', 4.5, k]); lootTrim(); return true; }
+function coachSpent(k) { if (STORY_COACH.has(k)) { storySeen.add(k); return; } if (!coachSeen) return; coachSeen.add(k); try { localStorage.setItem(COACH_KEY, JSON.stringify([...coachSeen])); } catch (e) { } }
 /* v1.50 riding a bike trail to the end pays out: Bike Uzi, then Bike turret, then a free upgrade point */
 function bikePrize(pz) { pzDone(pz); SFX.levelUp(); dropGear(pz.x, pz.z + 1, 2.0);
   const free = ['uzi', 'uziauto'].find(k => !owned.has(k));
@@ -9074,6 +9279,17 @@ function applyGear() { if (guestCtx) return;
   gearMesh.chestMat.color.setHex(gear.chest ? [0, 0x3a9a8a, 0x3f6fb0, 0xc9971a][gear.chest] : playerBase);
   if (skinApplied) skinHat();
 }
+/* v1.59 Buried relics: harvesting wheat can dig up much more than the two scythes */
+function heirDig(x, z) { const rr = RND(); let c = 0; const hit = p => (c += p) > rr, say = (t, d, col) => { SFX.levelUp(); showLoot('chest', t, d, col); burst(x, 0.4, z, FARMM.ripe, 10, 3); };
+  if (hit(0.00083)) { spawnGearItem('scythe', 2, x, z); say('Ancient scythe', 'Dug up! Pick it up', '#c86bff'); }
+  else if (hit(0.003)) { spawnGearItem('scythe', 1, x, z); say('Farmer\'s scythe', 'Dug up! Pick it up', '#d9a24a'); }
+  else if (hit(0.0008)) { points++; say('Old war medal', '+1 upgrade point', '#ffd166'); if (treeOpen) renderTree(); }
+  else if (hit(0.0006)) { const sl = ['head', 'chest', 'legs', 'feet'][(RND() * 4) | 0]; spawnGearItem(sl, 4, x, z); say('Buried orc ' + SLOT_NAME[sl], 'Orc-forged armour. Pick it up', hexC(TIER_COL[4])); }
+  else if (hit(0.001) && !jetOn) { spawnGearItem('jetpack', 1, x, z); say('A rusty jetpack', 'Dug up! Pick it up', '#5fe0ff'); }
+  else if (hit(0.0035)) { const sl = ['head', 'chest', 'legs', 'feet'][(RND() * 4) | 0]; spawnGearItem(sl, 3, x, z); say('Buried ' + SLOT_NAME[sl], 'Rare armour. Pick it up', hexC(TIER_COL[3])); }
+  else if (hit(0.006) && crystal.planted) { const v = crystal.max * 0.2; crystal.hp = Math.min(crystal.max, crystal.hp + v * corHealK()); say('Crystal shard', 'Your crystal healed', '#43c6ea'); }
+  else if (hit(0.01)) { dropBone(x, z); say('An old bone', 'Dogs love these', '#e8e0c8'); }
+  else if (hit(0.012)) { const v = Math.round((60 + 8 * level) * lootK()); scrap += v; say('A pot of old coins', '+' + v + ' scrap', '#ffe066'); } }
 function dropGear(x, z, bias) {
   const slots = ['head', 'chest', 'legs', 'feet'], sl = slots[(RND() * 4) | 0];
   let t = 1; if (RND() < 0.3 + bias * 0.2) { t = 2; if (RND() < 0.167 + bias * 0.15) t = 3; }
@@ -10067,7 +10283,7 @@ function updateZombies(dt) {
     if (phase === 'live' && !inBonus && !z.boss && !z.gold && !(z.held > 0) && !z.inPit && !z.under && !z.frozen && (z.stkC = (z.stkC ?? 3) - dt) <= 0) { z.stkC = 3; const mv = Math.hypot(z.x - (z.stX ?? 1e9), z.z - (z.stZ ?? 1e9)); z.stX = z.x; z.stZ = z.z; const zi = tt(z.x), zj = tt(z.z); let chew = false; for (const [di, dj] of D8) { const a = zi + di, b = zj + dj; if (inb(a, b) && built[idx(a, b)] && SOLID_Z[grid[idx(a, b)]]) { chew = true; break; } } const C1 = crystalFor(z.x, z.z);
       if (mv < 0.6 && !chew && Math.hypot(z.x - tc(C1.i), z.z - tc(C1.j)) > 2.5) z.stkT = (z.stkT || 0) + 3; else z.stkT = 0;
       if (z.stkT >= 21) { z.stkT = 0; let best = -1, bd = 1e9; for (let r = 1; r <= 5 && best < 0; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; const a = zi + di, b = zj + dj; if (!inb(a, b)) continue; const m = idx(a, b); if (dist[m] < 0 || !zPass(m) || grid[m] === PIT || grid[m] === MOAT) continue; const dd = di * di + dj * dj; if (dd < bd) { bd = dd; best = m; } } if (best >= 0) { puff(z.x, 0.4, z.z, 0xb8ab95); z.x = tc(best % N); z.z = tc((best / N) | 0); z.g.position.set(z.x, 0, z.z); puff(z.x, 0.4, z.z, 0xb8ab95); } } }
-    const CR = crystalFor(z.x, z.z), cx = tc(CR.i), cz = tc(CR.j);
+    const CR = z.armyC && !z.armyC.dead && milState.st === 2 ? z.armyC : crystalFor(z.x, z.z), cx = tc(CR.i), cz = tc(CR.j);
     z.hitCd -= dt; if (z.flash > 0 && (z.flash -= dt) <= 0) z.body.material = z.baseMat;
     const i = tt(z.x), j = tt(z.z), n = inb(i, j) ? idx(i, j) : -1;
     if (z.gold) { goldStep(z, dt, cx, cz); continue; }
@@ -10106,11 +10322,11 @@ function updateZombies(dt) {
     if (dc < 1.05) {
       z.climb = (z.climb || 0) + dt; z.roll.position.y += Math.min(1, z.climb / Math.max(0.01, climbTime)) * (crystal.towerH || 0);
       if ((crystal.towerH || 0) > 0.05 && z.climb < climbTime) { z.inner.rotation.x = -0.45 + Math.sin(time * 16 + z.seed) * 0.18; z.inner.rotation.z = Math.sin(time * 8 + z.seed) * 0.22; z.roll.position.y += Math.abs(Math.sin(time * 16 + z.seed)) * 0.08; if (RND() < dt * 3) puff(z.x, z.roll.position.y + 0.2, z.z, 0xb8ab95); } else if (z.climb >= climbTime) { z.inner.rotation.x = -0.25; }
-      { const hitting = z.climb >= climbTime; CR.hp -= z.dps * dt * (hitting ? 0.8 : 0.25); CR.hitT = 0.15; if (CR.decoy) { if (gate('decoyHit', 1400)) snd(z.x, z.z, () => tone({ type: TR, f: 520, f2: 460, t: 0.06, v: 0.025 })); } else if (hitting || gate('crysClaw', 300)) { snd(z.x, z.z, () => SFX.crystalHit(CR.hp / CR.max)); if (gate('crysChip', 250)) burst(tc(CR.i), 0.9, tc(CR.j), mat.gem, 3, 2.2); } } tx = dcx / dc * 0.05; tz = dcz / dc * 0.05;
-      tip('Crystal under attack!', 'crys');
+      { const hitting = z.climb >= climbTime; CR.hp -= z.dps * dt * (hitting ? 0.8 : 0.25); CR.hitT = 0.15; if (CR.decoy) { if (gate('decoyHit', 1400)) snd(z.x, z.z, () => tone({ type: TR, f: 520, f2: 460, t: 0.06, v: 0.025 })); } else if (!CR.armyK && (hitting || gate('crysClaw', 300))) { snd(z.x, z.z, () => SFX.crystalHit(CR.hp / CR.max)); if (gate('crysChip', 250)) burst(tc(CR.i), 0.9, tc(CR.j), mat.gem, 3, 2.2); } } tx = dcx / dc * 0.05; tz = dcz / dc * 0.05;
+      if (!CR.armyK) tip('Crystal under attack!', 'crys');
       if (CR.hp <= 0) { crystalFell(CR); break; }
     } else {
-      let nt = n >= 0 ? nextT[n] : -1;
+      let nt = n >= 0 ? nextT[n] : -1; { const an = armyNt(z, n); if (an !== null) nt = an; }
       if (z.padWise && nt >= 0 && (grid[nt] === JUMPPAD || grid[nt] === GRAVPAD)) { const i0 = n % N, j0 = (n / N) | 0; let bd2 = dist[n] + 2, bn2 = -1; for (const [di, dj] of D8) { const a = i0 + di, b = j0 + dj; if (!inb(a, b)) continue; const m = idx(a, b); if (dist[m] < 0 || grid[m] === JUMPPAD || grid[m] === GRAVPAD || (di && dj && (dist[idx(a, j0)] < 0 || dist[idx(i0, b)] < 0))) continue; if (dist[m] < bd2) { bd2 = dist[m]; bn2 = m; } } if (bn2 >= 0) nt = bn2; }
       if (nt >= 0) { const gx = tc(nt % N) - z.x, gz = tc((nt / N) | 0) - z.z, gl = Math.hypot(gx, gz) || 1; tx = gx / gl; tz = gz / gl; }
       else { tx = dcx / dc; tz = dcz / dc; }
@@ -10289,7 +10505,7 @@ const LIGHT = {
   mine: { bg: new THREE.Color(0x060508), sun: new THREE.Color(0x8a7a6a), si: 0.12, hi: 0.22, gem: 2 },
   blood: { bg: new THREE.Color(0x3a0f18), sun: new THREE.Color(0xff5a4a), si: 1.1, hi: 0.95, gem: 18 },
   ash: { bg: new THREE.Color(0x3a2a26), sun: new THREE.Color(0xff8a4a), si: 1.3, hi: 1.15, gem: 11 },
-  cave: { bg: new THREE.Color(0x120806), sun: new THREE.Color(0xff7a3a), si: 0.35, hi: 0.4, gem: 4 }
+  cave: { bg: new THREE.Color(0x1e0c08), sun: new THREE.Color(0xffa06a), si: 0.85, hi: 0.85, gem: 6 } /* v1.59 brighter: it was hard to see on phones */
 };
 function updateLight(dt) {
   const L = inBonus && BL && BL.laby ? LIGHT.laby : inBonus && BL && BL.mine ? LIGHT.mine : inBonus && BL && BL.safari ? LIGHT.night : inBonus && BL && BL.cave ? LIGHT.cave : !inBonus && VOLC.erupt > 0 && phase === 'live' && stage !== 'night' ? LIGHT.ash : LIGHT[phase === 'live' ? (bloodMoon && stage === 'night' ? 'blood' : stage) : phase === 'placing' ? 'day' : 'dusk'], k = 1 - Math.exp(-dt * 0.6);
