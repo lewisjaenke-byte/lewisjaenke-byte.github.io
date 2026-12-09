@@ -109,7 +109,7 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 #treeBody{transform-origin:50% 50%}
 .tzoom{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:6px;z-index:3}
 .tzoom button{width:34px;height:34px;border-radius:50%;border:0;padding:0;background:rgba(20,16,28,.82);color:#fff8ec;font:900 20px/1 Nunito,sans-serif;box-shadow:0 0 0 2px rgba(255,255,255,.18);cursor:pointer}
-.tmid .map{width:min(100cqw,100cqh,560px)}
+.tmid .map{width:min(100cqw,560px);height:min(100cqh,760px)}
 .tfoot{width:min(calc(100vw - 24px),440px);display:flex;flex-direction:column;gap:8px}
 .feedbtn{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:16px;padding:10px 14px;background:linear-gradient(90deg,rgba(67,198,234,.28),rgba(67,198,234,.12));box-shadow:inset 0 0 0 2px var(--cyan);color:var(--ink);cursor:pointer;touch-action:none;text-align:left;font:inherit}
 .feedbtn .ring{position:relative;width:46px;height:46px;flex:none;border-radius:50%;background:conic-gradient(var(--rc,#f2b632) calc(var(--p,0) * 1%),rgba(255,255,255,.15) 0)}
@@ -122,7 +122,7 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 .tree[hidden]{display:none}
 .tree h2{font:28px/1 'Lilita One',sans-serif;margin:2px 0 2px}
 .tree .pts{color:var(--gold);margin:0 0 4px}
-.map{position:relative;aspect-ratio:1}
+.map{position:relative}
 .map svg.links{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .core{position:absolute;left:50%;top:50%;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;border:0;padding:0;cursor:pointer;touch-action:none;
   background:conic-gradient(var(--rc,#f2b632) calc(var(--p,0) * 1%), rgba(255,255,255,.12) 0)}
@@ -131,10 +131,10 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 .core.feeding{transform:translate(-50%,-50%) scale(1.08)}
 .core.cool{--rc:#9aa3d6}
 .tstatus{min-height:22px;margin:6px 0 0;font-weight:800;color:var(--gold);text-align:center}
-.nd{position:absolute;transform:translate(-50%,-50%);width:8.6%;aspect-ratio:1;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;background:#2a2138;color:var(--ink);box-shadow:0 0 0 2px rgba(255,255,255,.15);transition:transform .15s}
+.nd{position:absolute;transform:translate(-50%,-50%);width:calc(8.6% * var(--nz, 1));aspect-ratio:1;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;background:#2a2138;color:var(--ink);box-shadow:0 0 0 2px rgba(255,255,255,.15);transition:transform .15s}
 .nd svg{width:56%;height:56%}
 .nd::after{content:'';position:absolute;inset:-9px;border-radius:50%}
-@media (pointer:coarse){.nd:not(.tease){min-width:36px;min-height:36px}}
+@media (pointer:coarse){.nd:not(.tease){min-width:calc(36px * var(--nz, 1));min-height:calc(36px * var(--nz, 1))}}
 @media (max-height:440px){#guide.top{top:auto!important;bottom:6px}}
 #gSkip{position:relative}#gSkip::after{content:'';position:absolute;inset:-12px}
 #guide.nudge{animation:gnudge .6s ease-in-out 3}@keyframes gnudge{50%{transform:translateX(-50%) scale(1.08)}}
@@ -159,7 +159,7 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 .tscrap{display:flex;align-items:center;gap:6px;justify-content:center;font:900 18px/1 Nunito,sans-serif;color:#fff8ec;margin-top:4px}
 .tscrap svg{width:18px;height:18px}
 .tlv{font:900 13px/1 Nunito,sans-serif;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 9px;margin-right:6px;color:#ffe9a8}
-.nd.tease{width:4.6%;background:rgba(255,255,255,.12);box-shadow:none;cursor:default;font:800 11px/1 Nunito,sans-serif;color:rgba(255,248,236,.5)}
+.nd.tease{width:calc(4.6% * var(--nz, 1));background:rgba(255,255,255,.12);box-shadow:none;cursor:default;font:800 11px/1 Nunito,sans-serif;color:rgba(255,248,236,.5)}
 .nd.sel{transform:translate(-50%,-50%) scale(1.15)}
 .nd .lbl{position:absolute;top:104%;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 11px/1.1 Nunito,sans-serif;color:var(--ink);text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .ncost{font:800 13px/1.35 Nunito,sans-serif;color:#ffd166;margin:4px 0 2px}.ncost .nut{width:14px;height:14px;vertical-align:-2px}
@@ -712,7 +712,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.64</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.65</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -2934,6 +2934,9 @@ function tryPlant() { if (netRole !== 'guest' && !plantTile()) { SFX.bonk(); ret
 
 /* ---------- crystal levels ---------- */
 const BR_ICON = {
+  Sky: '<path d="M6 17 a4 4 0 0 1 1-7.9 a5 5 0 0 1 9.6 1 a3.5 3.5 0 0 1 1 6.9 Z" fill="#fff"/><path d="M10 23 C9 20 13 19 12 16" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  Arsenal: '<path d="M12 2 L14.5 9 L22 12 L14.5 15 L12 22 L9.5 15 L2 12 L9.5 9 Z" fill="#fff"/>',
+  Yard: '<circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M12 2 V6 M12 18 V22 M2 12 H6 M18 12 H22 M4.9 4.9 L7.8 7.8 M16.2 16.2 L19.1 19.1 M4.9 19.1 L7.8 16.2 M16.2 7.8 L19.1 4.9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
   Hover: '<ellipse cx="12" cy="16" rx="10" ry="3.5" fill="#fff"/><rect x="6" y="9" width="12" height="5" rx="2" fill="#fff"/><circle cx="12" cy="6" r="3" fill="none" stroke="#fff" stroke-width="1.8"/>',
   Spin: '<path d="M12 3 A9 9 0 1 1 3.5 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M1 6 L4 10.5 L7.5 6.5 Z" fill="#fff"/><path d="M9 13 L12 9 L15 13 L12 17 Z" fill="#fff"/>',
   Respawn: '<path d="M12 4 A8 8 0 1 0 20 12" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M16 2 L21 6 L15 8 Z" fill="#fff"/><path d="M12 8 V12 L15 14" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
@@ -2962,7 +2965,7 @@ const BR_ICON = {
   Farm: '<path d="M12 21 V8" stroke="#fff" stroke-width="2"/><ellipse cx="12" cy="6" rx="2.2" ry="3.4" fill="#fff"/><ellipse cx="8.5" cy="11" rx="1.8" ry="3" fill="#fff" transform="rotate(-30 8.5 11)"/><ellipse cx="15.5" cy="11" rx="1.8" ry="3" fill="#fff" transform="rotate(30 15.5 11)"/><ellipse cx="8.5" cy="16" rx="1.8" ry="3" fill="#fff" transform="rotate(-30 8.5 16)"/><ellipse cx="15.5" cy="16" rx="1.8" ry="3" fill="#fff" transform="rotate(30 15.5 16)"/>',
   Garage: '<rect x="3" y="11" width="18" height="6" rx="2" fill="#fff"/><circle cx="7" cy="18" r="2.6" fill="#fff"/><circle cx="17" cy="18" r="2.6" fill="#fff"/><rect x="9" y="6" width="6" height="5" rx="1" fill="#fff"/><path d="M15 8 H21" stroke="#fff" stroke-width="2"/>'
 };
-const BR_COL = { Hover: '#3f86b8', Spin: '#e0507a', Respawn: '#5fd4a0', Bell: '#e9b949', Lure: '#b0412e', Truck: '#6b7a44', Bike: '#5a8fc0', Armory: '#c0563a', Hangar: '#7a9a5a', Launch: '#b06bd0', Speed: '#43c6ea', Workshop: '#a8703f', Traps: '#8a6fd0', Offence: '#d8643c', Walls: '#b8ab95', Pits: '#8a5a3a', Mobility: '#5fa04a', Base: '#d4a017', Crystal: '#2fa9d6', Garage: '#e07b39', Farm: '#c9a227', Roll: '#e0507a', Moat: '#3f86b8', Gadgets: '#9aa1a8', Kennel: '#b5763a', Powers: '#c86bff', Scarecrow: '#e9c35a' };
+const BR_COL = { Sky: '#5fc8f0', Arsenal: '#8a8f7a', Yard: '#9a7a5a', Hover: '#3f86b8', Spin: '#e0507a', Respawn: '#5fd4a0', Bell: '#e9b949', Lure: '#b0412e', Truck: '#6b7a44', Bike: '#5a8fc0', Armory: '#c0563a', Hangar: '#7a9a5a', Launch: '#b06bd0', Speed: '#43c6ea', Workshop: '#a8703f', Traps: '#8a6fd0', Offence: '#d8643c', Walls: '#b8ab95', Pits: '#8a5a3a', Mobility: '#5fa04a', Base: '#d4a017', Crystal: '#2fa9d6', Garage: '#e07b39', Farm: '#c9a227', Roll: '#e0507a', Moat: '#3f86b8', Gadgets: '#9aa1a8', Kennel: '#b5763a', Powers: '#c86bff', Scarecrow: '#e9c35a' };
 let selNode = null;
 const UPG = [
   { name: 'Offence', nodes: [
@@ -3103,19 +3106,20 @@ const TAB_OF = { Sky: 0, Arsenal: 0, Yard: 0, Hover: 2, Spin: 0, Respawn: 0, Bel
 let treeTab = 0;
 const brHidden = br => (br.name === 'Arsenal' && !rode.has('cordon')) || (br.name === 'Sky' && skyState.st < 1); /* v1.55 appears after the army compound */
 const tabBranches = t => UPG.map((b, q) => q).filter(q => TAB_OF[UPG[q].name] === t && !brHidden(UPG[q]));
-/* v1.59 nodes never overlap: start from the fan layout, then push apart any two closer than a node's on-screen size (phones force 36px nodes) */
-const TL = { key: '', pos: null };
+/* v1.65 tree layout: every branch is a straight ray out from the core (lines never cross), neighbouring rays staggered by half a
+   step. When a tab has too many nodes to fit at full size, everything is scaled down together (TL.nz, CSS --nz) so nothing overlaps;
+   zoom in (pinch / + / wheel) to see full size. */
+const TL = { key: '', pos: null, nz: 1 };
 function nodePos(bi, ni) {
-  const t = TAB_OF[UPG[bi].name], vis = tabBranches(t), b = $('treeBody'), w = (b && b.offsetWidth) || 340, D = Math.max(8.6, (window.matchMedia && matchMedia('(pointer:coarse)').matches ? 36 : 0) / w * 100) + 8 / w * 100 + 1, key = t + '|' + vis.join(',') + '|' + D.toFixed(2);
-  if (TL.key !== key) { TL.key = key; TL.pos = new Map(); const P = [];
-    for (const q of vis) for (let n = 0; n < UPG[q].nodes.length; n++) { const [x, y] = nodePos0(q, n); P.push({ q, n, x, y, ox: x, oy: y }); }
-    const lo = D / 2 + 0.5, hi = 100 - lo, cr = 9.5 + D / 2 + 1;
-    for (let it = 0; it < 400; it++) { let moved = 0;
-      for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const A = P[i], B = P[j]; let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy); if (d >= D) continue; if (d < 1e-3) { dx = 1; dy = 0; d = 1; } const k = (D - d) / 2 / d * 1.02; A.x -= dx * k; A.y -= dy * k; B.x += dx * k; B.y += dy * k; moved++; }
-      if (it < 300) for (const A of P) { if (!moved) break; A.x += (A.ox - A.x) * 0.01; A.y += (A.oy - A.y) * 0.01; }
-      for (const A of P) { const dx = A.x - 50, dy = A.y - 50, d = Math.hypot(dx, dy) || 1; if (d < cr) { A.x = 50 + dx / d * cr; A.y = 50 + dy / d * cr; } A.x = Math.max(lo, Math.min(hi, A.x)); A.y = Math.max(lo, Math.min(hi, A.y)); }
-      if (!moved && it > 2) break; }
-    for (const A of P) TL.pos.set(A.q + ':' + A.n, [+A.x.toFixed(2), +A.y.toFixed(2)]); }
+  const t = TAB_OF[UPG[bi].name], vis = tabBranches(t), b = $('treeBody'), w = (b && b.offsetWidth) || 340, A = Math.max(0.6, Math.min(2.2, ((b && b.offsetHeight) || w) / w)), D = Math.max(8.6, (window.matchMedia && matchMedia('(pointer:coarse)').matches ? 36 : 0) / w * 100) + 8 / w * 100 + 1, key = t + '|' + vis.join(',') + '|' + D.toFixed(2) + '|' + A.toFixed(2);
+  if (TL.key !== key) { TL.key = key; TL.pos = new Map(); const nb = vis.length, st = nb >= 4 && nb % 2 === 0;
+    /* slots round the core; the roomiest slots (towards the long sides of the screen) get the longest branches */
+    const slots = vis.map((q, k) => ((nb === 2 ? 0 : -90) + k * 360 / nb) * Math.PI / 180), room = a => Math.min(49 / (Math.abs(Math.cos(a)) || 1e-6), 49 * A / (Math.abs(Math.sin(a)) || 1e-6));
+    const bySize = vis.slice().sort((p, q) => UPG[q].nodes.length - UPG[p].nodes.length || p - q), slotOrder = slots.map((a, k) => k).sort((p, q) => room(slots[q]) - room(slots[p]) || p - q), slotOf = new Map(); bySize.forEach((q, k) => slotOf.set(q, slotOrder[k]));
+    const R0 = d => Math.max(9.5 + d / 2 + 1.5, nb >= 3 ? (st ? 0.8 : 1) * d / (2 * Math.sin(Math.PI / nb)) : 0), fits = d => vis.every(q => { const k = slotOf.get(q); return R0(d) + (st && k % 2 ? d / 2 : 0) + (UPG[q].nodes.length - 1) * d + d / 2 <= room(slots[k]); });
+    let d = D; while (d > 3 && !fits(d)) d -= 0.05; TL.nz = d / D;
+    for (const q of vis) { const k = slotOf.get(q), ang = slots[k], r0 = R0(d) + (st && k % 2 ? d / 2 : 0);
+      for (let n = 0; n < UPG[q].nodes.length; n++) { const r = r0 + n * d; TL.pos.set(q + ':' + n, [+(50 + Math.cos(ang) * r).toFixed(2), +(50 + Math.sin(ang) * r / A).toFixed(2)]); } } }
   return TL.pos.get(bi + ':' + ni) || nodePos0(bi, ni);
 }
 function nodePos0(bi, ni) {
@@ -3141,7 +3145,7 @@ function renderTree() {
       prev = [x, y];
     }
   });
-  $('treeBody').innerHTML = '<svg class="links">' + links + '</svg><button class="core" id="treeCore" aria-label="Upgrade"><span class="cin" id="coreIn"></span></button>' + nodes; coreKey = '';
+  $('treeBody').style.setProperty('--nz', TL.nz.toFixed(3)); $('treeBody').innerHTML = '<svg class="links">' + links + '</svg><button class="core" id="treeCore" aria-label="Upgrade"><span class="cin" id="coreIn"></span></button>' + nodes; coreKey = '';
   updateTreeLive(true);
   renderDetail();
 }
@@ -4213,7 +4217,7 @@ $('bLure').addEventListener('click', () => { if (lureT > 0 || lureCd > 0 || scra
 $('tTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; treeTab = +b.dataset.t; selNode = null; SFX.click(); renderTree(); });
 /* v1.51 the upgrade map zooms: pinch, mouse wheel or the +/- buttons, drag to move around when zoomed in */
 const TZ = { s: 1, x: 0, y: 0, pts: new Map(), d0: 0, s0: 1, drag: false, sx: 0, sy: 0, x0: 0, y0: 0 };
-function tzApply() { const b = $('treeBody'); if (!b) return; const w = b.offsetWidth || 300, h = b.offsetHeight || 300; TZ.s = Math.max(1, Math.min(2.6, TZ.s)); const mx = w * (TZ.s - 1) / 2, my = h * (TZ.s - 1) / 2; TZ.x = Math.max(-mx, Math.min(mx, TZ.x)); TZ.y = Math.max(-my, Math.min(my, TZ.y)); b.style.transform = TZ.s === 1 ? '' : 'translate(' + TZ.x.toFixed(1) + 'px,' + TZ.y.toFixed(1) + 'px) scale(' + TZ.s.toFixed(3) + ')'; $('tzOut').disabled = TZ.s <= 1; }
+function tzApply() { const b = $('treeBody'); if (!b) return; const w = b.offsetWidth || 300, h = b.offsetHeight || 300; TZ.s = Math.max(1, Math.min(Math.max(2.6, 1.8 / TL.nz), TZ.s)); const mx = w * (TZ.s - 1) / 2, my = h * (TZ.s - 1) / 2; TZ.x = Math.max(-mx, Math.min(mx, TZ.x)); TZ.y = Math.max(-my, Math.min(my, TZ.y)); b.style.transform = TZ.s === 1 ? '' : 'translate(' + TZ.x.toFixed(1) + 'px,' + TZ.y.toFixed(1) + 'px) scale(' + TZ.s.toFixed(3) + ')'; $('tzOut').disabled = TZ.s <= 1; }
 function tzReset() { TZ.s = 1; TZ.x = TZ.y = 0; TZ.pts.clear(); TZ.drag = false; tzApply(); }
 $('tzIn').addEventListener('click', e => { e.stopPropagation(); TZ.s *= 1.35; tzApply(); SFX.click(); });
 $('tzOut').addEventListener('click', e => { e.stopPropagation(); TZ.s /= 1.35; if (TZ.s < 1.05) { TZ.s = 1; TZ.x = TZ.y = 0; } tzApply(); SFX.click(); });
