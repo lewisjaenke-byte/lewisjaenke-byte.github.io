@@ -712,7 +712,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.67</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.68</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -3214,7 +3214,7 @@ function openTree(open, mode) {
     selNode = null; renderTree(); SFX.click(); updatePeaceUI(); } }
 let shedPay = 0; const SL = { w: { lv: 1, ch: 0, pts: 0, cd: 0 }, c: { lv: 1, ch: 0, pts: 0, cd: 0 } };
 /* v1.40 the crystal only shows 'upgrade ready' (green, arrow, gold ring) while there is something left to buy */
-function upgAvail() { return points > 0 && UPG.some(b => TAB_OF[b.name] !== 2 && b.name !== 'Sky' && b.nodes.some(nd => !owned.has(nd[0]))); }
+function upgAvail() { return points > 0 && UPG.some((b, bi) => TAB_OF[b.name] === 1 && !brHidden(b) && b.nodes.some((nd, ni) => nodeState(bi, ni) === 'can')); } /* v1.68 only crystal-tab upgrades you can actually buy now (compiler nodes use their own points; owned-out trees no longer glow) */
 function menuDone(tab) { return UPG.every(b => TAB_OF[b.name] !== tab || b.nodes.every(nd => owned.has(nd[0]))); }
 const coopCount = () => netRole === 'host' ? [...net.guests.values()].filter(G => G.inGame).length : 0;
 const needS = (L, k) => Math.round((30 + 25 * (L - 1) + 2 * (L - 1) ** 2) * (k === 'c' ? 1.75 * (1 + 0.2 * coopCount()) : 1.2) * 1.25);
@@ -3340,8 +3340,9 @@ const upSign = new THREE.Group(); { const gm = new THREE.MeshBasicMaterial({ col
 let awayHp = null, crysAlertT = 0, lastCHp = null, crysHitT = 0; const _cv = new THREE.Vector3(), _pv = new THREE.Vector3();
 function updateHoardeArrow(live) {
   const el = $('hArr'), show = live && !attract && !treeOpen && hoardeDir !== null && (hoardeOn ? hoardeLeft > hoardeCount * 0.5 : (hoardeT <= 60 || (guide && guideStage() >= 4 && guideStage() <= 8)));
-  if (!show) { if (!el.hidden) el.hidden = true; return; }
-  const wx = tc(crystal.i) + Math.cos(hoardeDir) * 20, wz = tc(crystal.j) + Math.sin(hoardeDir) * 20; _pv.set(wx, 0.5, wz).project(camera);
+  const far = Math.hypot(P.x - tc(crystal.i), P.z - tc(crystal.j)) > 30; /* v1.68 away from the base the arrow made no sense: hide it there */
+  if (!show || far) { if (!el.hidden) el.hidden = true; return; }
+  const wx = tc(crystal.i) + Math.cos(hoardeDir) * 60, wz = tc(crystal.j) + Math.sin(hoardeDir) * 60; _pv.set(wx, 0.5, wz).project(camera);
   let x = (_pv.x + 1) / 2 * innerWidth, y = (1 - _pv.y) / 2 * innerHeight; const mx = innerWidth / 2, my = innerHeight / 2, dx = x - mx, dy = y - my, k = Math.min(1, (mx - 40) / Math.abs(dx || 1e-6), (dy < 0 ? my - (hudB || 90) - 40 : my - 60) / Math.abs(dy || 1e-6));
   x = mx + dx * k; y = my + dy * k; if (x > innerWidth - 200 && y > innerHeight - 200) { x = Math.min(x, innerWidth - 200); } if (bannerTimer > 0) { if (!el.hidden) el.hidden = true; return; } el.hidden = false; el.style.left = x.toFixed(0) + 'px'; el.style.top = y.toFixed(0) + 'px'; el.querySelector('svg').style.transform = 'rotate(' + Math.atan2(dy, dx).toFixed(2) + 'rad)';
 }
@@ -3677,7 +3678,7 @@ function endHoarde() {
   if (boss && !zombies.includes(boss)) boss = null;
   if (boss && !boss.dead && hoardeOn) { if (!hoardeWait) banner('BOSS', 'Defeat the boss to end the Horde', 2.4); hoardeWait = true; return; } hoardeWait = false;
   spawnOff = spawnOff.map(o => Math.max(-16, Math.min(16, o + Math.round((RND() - 0.5) * 18)))); flowDirty = true;
-  hoardeOn = false; if (!guide || guideStage() > 9) { hoardeDir = null; hoardeDir2 = null; } const bonus = Math.round((25 + 8 * level) * lootK()); scrap += bonus; charge += need(level) * 0.3;
+  hoardeOn = false; if (!guide || guideStage() > 9) { hoardeDir = null; hoardeDir2 = null; if (!guide && netRole !== 'guest') hoardeDir = hordeSide(); } /* v1.68 the next horde's side is picked now, so the build path shows it all peace long */ const bonus = Math.round((25 + 8 * level) * lootK()); scrap += bonus; charge += need(level) * 0.3;
   crystal.hp = Math.min(crystal.max, crystal.hp + crystal.max * 0.2 * corHealK());
   if (netRole === 'host') netSend({ t: 'bn', a: ['Horde survived!', '+' + bonus + ' scrap · crystal charged and healed', 3] }); SFX.hoardeWin(); if (!attract && netRole !== 'guest') hordeSummary(); if (!netRole && !attract) coach('coop', 'Bring friends!', 'Co-op on the main menu: up to 5 players share your world', 'heart'); setTimeout(() => SFX.coins(8), 700);
   graceT = gameMode === 'easy' ? 45 : gameMode === 'hard' ? 22 : 32; surgeT = 90; if (peaceT <= 0) { peaceT = Math.round((bossPeace ? 210 : Math.min(180, 70 + Math.round(hoardeCount * 1.2))) * (gameMode === 'hard' ? 0.75 : 1)); bossPeace = false; peaceFree = true; toSpawn = 0; spawnBias = null; }
@@ -6827,10 +6828,12 @@ function craterBuild(r) { /* inside genVolcano, after the lava rivers (v1.64) */
 const BC_M = new THREE.MeshLambertMaterial({ color: 0x6ad8ff, emissive: 0x1a5a8a, flatShading: true }), BC_G = new THREE.OctahedronGeometry(0.16, 0);
 function blueCrysMesh(i, j) { const g = new THREE.Group(); for (let q = 0; q < 4; q++) { const s = new THREE.Mesh(BC_G, BC_M); s.scale.set(0.8 + volH(i, j, q + 20) * 0.5, 1.6 + volH(j, i, q + 21) * 1.6, 0.8); s.position.set((volH(i, j, q + 22) - 0.5) * 0.45, 0.2 + volH(j, i, q + 23) * 0.15, (volH(i, j, q + 24) - 0.5) * 0.45); s.rotation.set((volH(i, j, q + 25) - 0.5) * 0.6, q, (volH(j, i, q + 26) - 0.5) * 0.6); g.add(s); } g.userData.hp = 2; g.userData.bc = true; return g; }
 function craterLook(gaps) { const g = new THREE.Group(), cx = CRATER.x, cz = CRATER.z;
-  const floor = new THREE.Mesh(new THREE.RingGeometry(CR_HOLE - 0.2, CR_RIM + 0.6, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x3a342e })); floor.position.set(cx, 0.014, cz); floor.receiveShadow = true; g.add(floor);
-  const inner = new THREE.Mesh(new THREE.RingGeometry(CR_HOLE + 0.2, CR_RIM - 2, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x2a2622 })); inner.position.set(cx, 0.016, cz); g.add(inner);
-  const hole = new THREE.Mesh(new THREE.CircleGeometry(CR_HOLE, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x050608 })); hole.position.set(cx, 0.02, cz); g.add(hole);
-  const glow = new THREE.Mesh(new THREE.RingGeometry(CR_HOLE * 0.4, CR_HOLE, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4ab8ff, transparent: true, opacity: 0.0, depthWrite: false })); glow.position.set(cx, 0.025, cz); g.add(glow); CRATER.hole = glow;
+  /* v1.68 the rings no longer overlap and sit on a polygon offset: overlapping discs 2 mm apart z-fought into dark wedges on phones */
+  const po = m => { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -6; return m; };
+  const floor = new THREE.Mesh(new THREE.RingGeometry(CR_RIM - 2, CR_RIM + 0.6, 48).rotateX(-Math.PI / 2), po(new THREE.MeshLambertMaterial({ color: 0x3a342e }))); floor.position.set(cx, 0.04, cz); floor.receiveShadow = true; g.add(floor);
+  const inner = new THREE.Mesh(new THREE.RingGeometry(CR_HOLE, CR_RIM - 2, 48).rotateX(-Math.PI / 2), po(new THREE.MeshLambertMaterial({ color: 0x2a2622 }))); inner.position.set(cx, 0.04, cz); inner.receiveShadow = true; g.add(inner);
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(CR_HOLE, 40).rotateX(-Math.PI / 2), po(new THREE.MeshBasicMaterial({ color: 0x050608 }))); hole.position.set(cx, 0.04, cz); g.add(hole);
+  const glow = new THREE.Mesh(new THREE.RingGeometry(CR_HOLE * 0.55, CR_HOLE + 0.3, 40).rotateX(-Math.PI / 2), po(new THREE.MeshBasicMaterial({ color: 0x4ab8ff, transparent: true, opacity: 0.0, depthWrite: false }))); glow.position.set(cx, 0.1, cz); g.add(glow); CRATER.hole = glow;
   const n = 120, im = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.5, 0), new THREE.MeshLambertMaterial({ color: 0x5a5048, flatShading: true }), n), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
   const inGap = a => gaps.some(gp => { let d = Math.abs(((a - gp) % 6.283 + 6.283) % 6.283); d = Math.min(d, 6.283 - d); return d < 0.2; });
   for (let q = 0; q < n; q++) { const a = q / n * 6.283 + volH(q, 3, 86) * 0.05; if (inGap(a)) continue; const rr = CR_RIM + 0.4 + volH(q, 4, 86) * 1.5, s = 0.9 + volH(q, 5, 86) * 1.1, x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr; if (regionAt(tt(x), tt(z)) !== CRATER.r) continue;
@@ -6841,7 +6844,12 @@ function craterLook(gaps) { const g = new THREE.Group(), cx = CRATER.x, cz = CRA
    tremors at night (36), a purple tinge at night (41). Stage from the level, so nothing extra to save. */
 const CR_STAGE_TXT = ['', 'The crater glows a little brighter...', 'Cracks are spreading across the crater...', 'The ground trembles near the crater...', 'Something stirs deep in the crater...'];
 function craterStage() { return skyState.wk ? 5 : level < 24 ? 0 : level < 30 ? 1 : level < 36 ? 2 : level < 41 ? 3 : 4; }
-function craterCracks(cs) { if (!CRATER.cracks) { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0x5fd4ff, transparent: true, opacity: 0.5, depthWrite: false }); for (let q = 0; q < 10; q++) { const a = volH(q, 8, 87) * 6.283, len = 2 + volH(q, 9, 87) * 2.5, c = new THREE.Mesh(new THREE.PlaneGeometry(0.1, len).rotateX(-Math.PI / 2), m); c.position.set(CRATER.x + Math.cos(a) * (CR_HOLE + len / 2), 0.03, CRATER.z + Math.sin(a) * (CR_HOLE + len / 2)); c.rotation.y = -a + Math.PI / 2; c.visible = false; g.add(c); } CRATER.g.add(g); CRATER.cracks = g; CRATER.crM = m; }
+function craterCracks(cs) { if (!CRATER.cracks) { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0x5fd4ff, transparent: true, opacity: 0.5, depthWrite: false }); m.polygonOffset = true; m.polygonOffsetFactor = -3; m.polygonOffsetUnits = -8;
+    /* v1.68 jagged, tapering cracks (3–4 kinked pieces) instead of straight laser lines, kept inside the dark floor */
+    for (let q = 0; q < 10; q++) { const c = new THREE.Group(); let a = volH(q, 8, 87) * 6.283, r = CR_HOLE + 0.1, x = CRATER.x + Math.cos(a) * r, z = CRATER.z + Math.sin(a) * r; const parts = 3 + (volH(q, 9, 87) > 0.5 ? 1 : 0);
+      for (let k = 0; k < parts; k++) { const len = 0.7 + volH(q, 10 + k, 87) * 0.8, dir = a + (volH(q, 20 + k, 87) - 0.5) * 1.1, w = 0.11 * (1 - k / (parts + 1)), nx = x + Math.cos(dir) * len, nz = z + Math.sin(dir) * len; if (Math.hypot(nx - CRATER.x, nz - CRATER.z) > CR_RIM - 2.3) break;
+        const sg = new THREE.Mesh(new THREE.PlaneGeometry(w, len).rotateX(-Math.PI / 2), m); sg.position.set((x + nx) / 2, 0.07, (z + nz) / 2); sg.rotation.y = -dir + Math.PI / 2; c.add(sg); x = nx; z = nz; }
+      c.visible = false; g.add(c); } CRATER.g.add(g); CRATER.cracks = g; CRATER.crM = m; }
   const n = cs >= 5 ? 10 : [0, 0, 3, 6, 10][cs]; CRATER.cracks.children.forEach((c, k) => { c.visible = k < n; }); }
 function craterTick(dt) { if (CRATER.r < 0 || !CRATER.g || regionBiome[CRATER.r] !== 'volcano') return; const night = stage === 'night', cs = craterStage(), pul = 0.5 + 0.5 * Math.sin(time * (1.3 + Math.min(cs, 4) * 0.35)), boost = [1, 1.3, 1.6, 2, 2.6, 3][cs];
   if (CRATER.light) CRATER.light.intensity = (night ? 2.2 : 0.8) * pul * (1 + (boost - 1) * 0.35); if (CRATER.hole) CRATER.hole.material.opacity = Math.min(0.45, (night ? 0.35 : 0.14) * pul * Math.sqrt(boost));
@@ -9871,17 +9879,19 @@ function buggyGunUpdate(v, dt) {
   const head = v.mesh.userData.head; if (!head) return; v.gcd = (v.gcd || 0) - dt;
   autoGun(v, v.x, 0.95, v.z, 8, 0.3, turretDmg(), dt);
 }
-let pathMesh = null, pathPts = [], pathT = 0, pathShowT = 0, pathVer = -1;
+let pathMesh = null, pathPts = [], pathT = 0, pathShowT = 0, pathVer = -1, pathK = '';
 function calcPath() {
   pathPts = []; if (!crystal.planted) return; const W = SPAWN_W * 2 + 1, starts = [];
-  for (let k = 0; k * W < spawnTiles.length; k++) starts.push(spawnTiles[k * W + Math.max(0, Math.min(W - 1, SPAWN_W + spawnOff[k]))]);
+  if (hoardeDir !== null && spawnTiles.length) { /* v1.68 once the next horde's side is known, show only the route(s) it will take */
+    for (const d of [hoardeDir, hoardeDir2]) { if (d === null) continue; let best = -1, bg = 9; for (let q = 0; q < spawnTiles.length; q += 2) { const g = angGap(sideOf(spawnTiles[q]), d); if (g < bg) { bg = g; best = spawnTiles[q]; } } if (best >= 0) starts.push(best); } }
+  else for (let k = 0; k * W < spawnTiles.length; k++) starts.push(spawnTiles[k * W + Math.max(0, Math.min(W - 1, SPAWN_W + spawnOff[k]))]);
   for (const st of starts) { let n = st, guard = 0; while (n >= 0 && guard++ < 700) { pathPts.push(n); const nn = nextT[n]; if (nn < 0 || nn === n) break; n = nn; } }
 }
 function updatePathVis(dt) {
   const show = (buildMode || pathShowT > 0) && phase === 'live' && crystal.planted && !inBonus; if (pathShowT > 0) pathShowT -= dt;
   if (!pathMesh) { const sh = new THREE.Shape(); sh.moveTo(0, 0.2); sh.lineTo(0.2, -0.04); sh.lineTo(0.09, -0.04); sh.lineTo(0, 0.07); sh.lineTo(-0.09, -0.04); sh.lineTo(-0.2, -0.04); sh.closePath(); pathMesh = new THREE.InstancedMesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8fd35a, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }), 1500); pathMesh.renderOrder = 5; pathMesh.frustumCulled = false; pathMesh.count = 0; scene.add(pathMesh); }
   pathMesh.visible = show; if (!show) return;
-  if ((pathT -= dt) <= 0 || pathVer !== version) { pathT = 0.4; pathVer = version; calcPath(); }
+  const pk = hoardeDir + '|' + hoardeDir2; if ((pathT -= dt) <= 0 || pathVer !== version || pathK !== pk) { pathT = 0.4; pathVer = version; pathK = pk; calcPath(); }
   const m4 = new THREE.Matrix4(); let c = 0;
   const rq = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sv = new THREE.Vector3(), pv = new THREE.Vector3();
   for (let k = 0; k < pathPts.length - 1 && c < 1500; k++) { const n = pathPts[k], m = pathPts[k + 1], di = m % N - n % N, dj = ((m / N) | 0) - ((n / N) | 0); if (Math.abs(di) > 1 || Math.abs(dj) > 1 || (!di && !dj)) continue; const ph = ((k * 0.5 - time * 6) % 4 + 4) % 4, sc = ph < 1 ? 1.45 : 1; rq.setFromAxisAngle(up, Math.atan2(di, dj) + Math.PI); sv.set(sc, 1, sc); pv.set(tc(n % N), 0.06, tc((n / N) | 0)); m4.compose(pv, rq, sv); pathMesh.setMatrixAt(c++, m4); }
