@@ -349,8 +349,8 @@ body.attract .hud,body.attract #onceBar,body.attract #floaters,body.attract #mar
 #guide .gn{border-radius:11px!important;font-size:11px!important}
 #guide .gp{display:block;font-size:11px;opacity:.75;margin-top:2px}
 #guide{font-size:12px!important;padding:5px 7px 5px 7px!important;max-width:min(72vw,320px)!important;background:rgba(30,22,40,.55)!important;transition:opacity .25s,max-width .25s}
-#guide.mini{max-width:min(78vw,300px)!important;opacity:.82;padding:3px 7px 3px 4px!important;border-width:1.5px!important}
-#guide.mini #gT{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}#guide.mini>span:nth-child(2){min-width:0;display:flex;align-items:center;gap:6px}
+#guide.mini{max-width:min(86vw,340px)!important;opacity:.82;padding:3px 7px 3px 4px!important;border-width:1.5px!important}
+#guide.mini #gT{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;min-width:0;flex:1;font-size:13px;line-height:1.25} /* v1.70 the shrunk tip keeps 2 lines instead of cutting off mid-sentence */#guide.mini>span:nth-child(2){min-width:0;display:flex;align-items:center;gap:6px}
 #guide.mini .gp{display:inline;margin:0;white-space:nowrap;flex:none}#guide.mini:not(.pctr) .gp{display:none}#guide.mini #gSkip{display:none}#guide.mini{overflow:hidden}#guide.mini>span:nth-child(2){flex:1}
 #guide button{flex:none;background:none;border:0;color:rgba(255,255,255,.5);font:800 11px Nunito,sans-serif;padding:4px;cursor:pointer}
 #gHand{display:block;position:fixed;z-index:63;width:38px;height:38px;margin:-4px 0 0 -14px;pointer-events:none;animation:gbob .8s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
@@ -414,7 +414,7 @@ body.attract .hud,body.attract #onceBar,body.attract #floaters,body.attract #mar
   .bag{top:calc(env(safe-area-inset-top) + 8px)!important;right:calc(env(safe-area-inset-right) + 84px)!important;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);overflow-y:auto;overscroll-behavior:contain}
   .loot{left:calc(env(safe-area-inset-left) + 12px);top:calc(var(--hudB, 50px) + 10px);transform:translate(0,10px) scale(.9);transform-origin:left top;max-width:min(36vw,300px)}
   .loot.show{transform:translate(0,0) scale(1)}
-  .banner{top:calc(var(--hudB, 46px) + 4px)!important;font-size:20px!important;display:flex;justify-content:center;align-items:baseline;gap:10px;flex-wrap:nowrap;padding:0 12px}.banner .bsub{margin:0;font-size:12px}.banner .bsub:empty{display:none}body.bnr #pcAct,body.bagopen #pcAct{visibility:hidden}
+  .banner{top:calc(var(--hudB, 46px) + 4px)!important;font-size:20px!important;display:flex;justify-content:center;align-items:baseline;gap:10px;flex-wrap:nowrap;padding:0 12px}.banner .bsub{margin:0;font-size:12px}.banner .bsub:empty{display:none}.banner,.banner .bsub{text-shadow:0 0 3px rgba(0,0,0,.9),0 0 7px rgba(0,0,0,.65),0 3px 0 rgba(0,0,0,.45)!important} /* v1.70 readable on snow and other bright ground */body.bnr #pcAct,body.bagopen #pcAct{visibility:hidden}
 #bossBar{bottom:auto!important;top:calc(var(--hudB, 46px) + 34px);width:min(40vw,300px)!important}
   .tree .thead{grid-column:2;grid-row:1}.tree h2{font-size:20px}
   .tree .ttabs{grid-column:2;grid-row:2}
@@ -693,7 +693,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
     <button class="btn dark" id="bWard"><span class="wbIco" id="wbIco"></span>Wardrobe<b class="wbNew" id="wbNew" hidden>NEW</b></button>
     <button class="btn dark" id="bTut">Tutorial</button>
     <button class="btn dark" id="bSet">Settings</button>
-    <input type="checkbox" id="mAim" hidden><div class="mtogs"><input type="checkbox" id="mAuto" hidden><label class="sw"><input type="checkbox" id="mGoals"><i></i>Goal list</label><label class="sw"><input type="checkbox" id="mStory"><i></i>Story tips</label></div><div class="setrow gfxrow" style="max-width:330px;margin:8px auto">Targeting <span class="gfxseg"><button type="button" data-aim="off" title="You aim and attack yourself">Manual</button><button type="button" data-aim="assist" title="Auto-attacks zombies in front of you">Assist</button><button type="button" data-aim="lock" title="Locks on and attacks all around you">Full auto</button></span></div>
+    <input type="checkbox" id="mAim" hidden><div class="mtogs"><input type="checkbox" id="mAuto" hidden><label class="sw"><input type="checkbox" id="mGoals"><i></i>Goal list</label><label class="sw"><input type="checkbox" id="mStory"><i></i>Story tips</label></div><div class="setrow" style="max-width:330px;margin:8px auto"><button type="button" class="btn dark" id="bOpening" style="padding:6px 14px;font-size:14px">Watch the opening</button></div><div class="setrow gfxrow" style="max-width:330px;margin:8px auto">Targeting <span class="gfxseg"><button type="button" data-aim="off" title="You aim and attack yourself">Manual</button><button type="button" data-aim="assist" title="Auto-attacks zombies in front of you">Assist</button><button type="button" data-aim="lock" title="Locks on and attacks all around you">Full auto</button></span></div>
     <div class="coop" id="setBox" hidden>
       <label class="setrow">Volume <input type="range" id="sVol" min="0" max="100" value="80"></label>
       <label class="setrow">Zoom <input type="range" id="sZoom" min="60" max="130" value="100"></label>
@@ -712,7 +712,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.69</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.70</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -959,7 +959,7 @@ function zParts(p, bm) { if (!ZEYES) { ZEYES = mergeGeos([[geo.eye, -0.09, 0.2, 
 const ZEYE_T = new THREE.MeshBasicMaterial({ color: 0xff4a3a, transparent: true }), zHandCache = new Map();
 function zHandMat(bm) { let m = zHandCache.get(bm); if (!m) { m = bm.clone(); m.transparent = true; zHandCache.set(bm, m); } return m; }
 const SET = { vol: 0.8, shake: true, lefty: false, music: true, auto: null, goals: false, low: false, gfx: null, story: true };
-try { Object.assign(SET, JSON.parse(localStorage.getItem('hoarder.set') || '{}')); } catch (e) { }
+try { const raw = localStorage.getItem('hoarder.set'); Object.assign(SET, JSON.parse(raw || '{}')); if (!raw) SET.aimMode = 'lock'; } catch (e) { } /* v1.70 brand-new players start on Full auto (testers asked for auto aim + swing; they never found the setting) */
 /* v1.44 weak phones (≤3 GB memory or ≤4 cores) start on Low; the player can still pick anything in Settings */
 const WEAK_DEV = matchMedia('(pointer:coarse)').matches && ((navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4);
 const GFX = () => SET.gfx || (SET.low ? 'low' : WEAK_DEV ? 'low' : matchMedia('(pointer:coarse)').matches ? 'normal' : 'high');
@@ -2225,7 +2225,7 @@ function genPuzzle(r, bm, h) {
     for (let u = 0; u <= 13; u++) for (const v of [-2, 2]) { const [i, j] = W(u, v); wallAt(i, j, PZ_G.wall, PZ_M.fence, 0.55); } for (let v = -1; v <= 1; v++) { const [i, j] = W(13, v); wallAt(i, j, PZ_G.wall, PZ_M.fence, 0.55); }
     { const [i, j] = W(12, 0); h.richCrate(i, j); pz.crate = idx(i, j); }
     const [a0, b0] = W(0, 0), [a1, b1] = W(1, 0); pz.ax = [tc(a0), tc(b0), Math.sign(a1 - a0), Math.sign(b1 - b0)];
-    pz.beams = [3.5, 6.5, 9.5].map((u0, k) => { const m = pzDecal(pz, PZ_G.beam, PZ_M.beam, 0, 0.55, 0); if (vert) m.rotation.y = 0; else m.rotation.y = Math.PI / 2; return { u0, m, w: 0.9 + k * 0.35 + RND() * 0.3, ph: RND() * 6.28, amp: 1.1 }; });
+    pz.beams = [3.5, 6.5, 9.5].map((u0, k) => { const m = pzDecal(pz, PZ_G.beam, PZ_M.beam, pz.ax[0] + pz.ax[2] * u0, 0.55, pz.ax[1] + pz.ax[3] * u0); /* v1.70 placed straight away: before planting they sat at the map centre as a stray red line */ if (vert) m.rotation.y = 0; else m.rotation.y = Math.PI / 2; return { u0, m, w: 0.9 + k * 0.35 + RND() * 0.3, ph: RND() * 6.28, amp: 1.1 }; });
     { const [ci, cj] = W(12, 0); pz.x = tc(ci); pz.z = tc(cj); const [hi, hj] = W(-1, 0); pz.hx = tc(hi); pz.hz = tc(hj); }
     pz.hint = () => 'Laser tripwires! Time your run past the red beams';
   } else if (bm === 'groundzero') {
@@ -4327,7 +4327,7 @@ function newGame(opts) {
   player.blade.material = mat.blade; updateBuildButtons(); setTowerLook(); wallHp.fill(0); wallMax.fill(0);
   scrap = 60; buildMode = 0; setBuild(0); phase = 'placing'; timer = 60; computeFlow(); recount();
   let opSeen = false; try { opSeen = !!localStorage.getItem('hz-opening2'); } catch (e) { }
-  if (!opSeen && !fromSave && !attract && gameMode !== 'tutorial' && gameMode !== 'hard' && netRole !== 'guest' && SET.story !== false) { storySeen.add('opening'); try { localStorage.setItem('hz-opening2', '1'); } catch (e) { } /* v1.69 only marked seen when it really plays (loading a save or a Hard/tutorial game used to use it up) */ setTimeout(() => { if (phase === 'placing') cutPlay('opening'); }, 700); } /* v1.63 the opening: a crystal falls from the sky beside you */
+  if (!opSeen && !fromSave && !attract && gameMode !== 'tutorial' && gameMode !== 'hard' && netRole !== 'guest') { storySeen.add('opening'); try { localStorage.setItem('hz-opening2', '1'); } catch (e) { } /* v1.69 only marked seen when it really plays (loading a save or a Hard/tutorial game used to use it up) */ setTimeout(() => { if (phase === 'placing') cutPlay('opening'); }, 700); } /* v1.63 the opening: a crystal falls from the sky beside you */
   $('menu').hidden = true; $('over').hidden = true; $('bPlant').hidden = false; guideStart(); if (gameMode === 'tutorial' && !attract) guide = { s: 0, base: 0, t: 0, init: -1, tut: true };
   camTarget.set(P.x, 0, P.z);
   seenTips.clear(); tip('Carry the crystal somewhere good. Plant it.');
@@ -4816,7 +4816,7 @@ $('qVol').addEventListener('input', () => { SET.vol = $('qVol').value / 100; app
 for (const [id, k] of [['qShake', 'shake'], ['qLefty', 'lefty'], ['qAuto', 'auto'], ['qGoals', 'goals'], ['qStory', 'story'], ['mStory', 'story'], ['qLow', 'low'], ['sLow', 'low']]) $(id).addEventListener('change', () => { SET[k] = $(id).checked; applySet(); syncSetUI(); SFX.click(); });
 { const mo = new MutationObserver(() => { document.body.classList.toggle('qmenu', !$('quitBox').hidden); if (!$('quitBox').hidden) syncSetUI(); }); mo.observe($('quitBox'), { attributes: true, attributeFilter: ['hidden'] }); }
 new MutationObserver(() => { if (!$('menu').hidden) syncSetUI(); }).observe($('menu'), { attributes: true, attributeFilter: ['hidden'] });
-$('mStory').checked = $('qStory').checked = SET.story !== false; $('mGoals').checked = !!SET.goals; $('mGoals').addEventListener('change', () => { SET.goals = $('mGoals').checked; applySet(); SFX.click(); });
+$('bOpening').addEventListener('click', () => { const a0 = attract; attract = false; try { cutPlay('opening'); } finally { attract = a0; } }); $('mStory').checked = $('qStory').checked = SET.story !== false; $('mGoals').checked = !!SET.goals; $('mGoals').addEventListener('change', () => { SET.goals = $('mGoals').checked; applySet(); SFX.click(); });
 setTimeout(drawRuns, 0);
 { const PFX = 'HORDER1:', box = $('bkBox'), txt = $('bkTxt'), msg = $('bkMsg'), hint = $('bkHint'); let armed = 0;
   const enc = str => PFX + btoa(unescape(encodeURIComponent(str))), dec = c => { c = c.trim().replace(/\s+/g, ''); if (c.startsWith(PFX)) c = c.slice(PFX.length); return decodeURIComponent(escape(atob(c))); };
@@ -5950,7 +5950,7 @@ function milApply() { if (milState.st >= 1 && milState.r >= 0) { if (MIL.built =
 function milSync() { if (netRole === 'host') netSend({ t: 'ml', s: milSaveObj() }); }
 function milSaveObj() { const ac = [0, 1, 2].map(id => { if ((milState.sd || 0) & (1 << id)) return 0; const n = npcs.find(o => o.armyP === id && !o.dead); return n ? +(n.hp / n.mhp).toFixed(3) : milState.ac ? milState.ac[id] : 1; }); milState.ac = ac; const rf = [0, 1, 2].map(id => { const n = npcs.find(o => o.armyP === id && !o.dead); return n ? n.rf | 0 : milState.rf ? milState.rf[id] | 0 : 0; }); milState.rf = rf; return { st: milState.st, r: milState.r, pat: milState.pat, ac, rf, sd: milState.sd || 0, mn: milState.mn || 0, lt: milState.lt || 0, hq: milState.hq || 0 }; }
 function milRecv(s) { Object.assign(milState, s); milApply(); }
-function milReset(s) { milUnbuild(); for (const n of npcs) if (n.armyK && !n.dead) { n.dead = true; scene.remove(n.pm.g); } MILX.drone = null; Object.assign(milState, { st: 0, r: -1, pat: 0, ac: null, rf: null, sd: 0, mn: 0, lt: 0, hq: 0 }); MIL.droneT = 150; MIL.jetT = undefined; MIL.trapT = 0; MIL.spT = 0; MIL.raidQ = false; MIL.jets = []; MIL.patT = 5; MIL.warned = false; airOn = false; airRe = 0; if (s && typeof s === 'object' && s.r >= 0) Object.assign(milState, { st: s.st | 0, r: s.r | 0, pat: s.pat ? 1 : 0, ac: Array.isArray(s.ac) ? s.ac.slice(0, 3) : null, rf: Array.isArray(s.rf) ? s.rf.slice(0, 3) : null, sd: s.sd | 0, mn: s.mn | 0, lt: s.lt | 0, hq: s.hq ? 1 : 0 }); }
+function milReset(s) { milUnbuild(); for (const n of npcs) if (n.armyK && !n.dead) { n.dead = true; scene.remove(n.pm.g); } MILX.drone = null; Object.assign(milState, { st: 0, r: -1, pat: 0, ac: null, rf: null, sd: 0, mn: 0, lt: 0, hq: 0 }); MIL.droneT = 150; MIL.jetT = undefined; MIL.trapT = 0; MIL.spT = 0; MIL.raidQ = false; for (const j of MIL.jets || []) scene.remove(j.m); MIL.jets = []; MIL.patT = 5; MIL.warned = false; airOn = false; airRe = 0; if (s && typeof s === 'object' && s.r >= 0) Object.assign(milState, { st: s.st | 0, r: s.r | 0, pat: s.pat ? 1 : 0, ac: Array.isArray(s.ac) ? s.ac.slice(0, 3) : null, rf: Array.isArray(s.rf) ? s.rf.slice(0, 3) : null, sd: s.sd | 0, mn: s.mn | 0, lt: s.lt | 0, hq: s.hq ? 1 : 0 }); }
 const milKeep = q => !(q === milState.r && milState.st >= 1);
 function milArrive() {
   if (milState.st || phase !== 'live' || netRole === 'guest' || inBonus || attract || !crystal.planted || level < 26) return;
@@ -9759,6 +9759,7 @@ const GEAR_GEO = { head: new THREE.SphereGeometry(0.2, 10, 6, 0, Math.PI * 2, 0,
 const ARR_GEO = new THREE.ConeGeometry(0.13, 0.26, 4), ARR_UP = new THREE.MeshBasicMaterial({ color: 0x5fe08a }), ARR_DN = new THREE.MeshBasicMaterial({ color: 0xff5a4a }), ARR_EQ = new THREE.MeshBasicMaterial({ color: 0xc9c2b4 });
 function spawnGearItem(sl, t, x, z) {
   { const x0 = x, z0 = z; for (let k = 0; k < 16; k++) { if (!gearDrops.some(o => !o.dead && Math.hypot(o.x - x, o.z - z) < 1.0) && !pickups.some(o => !o.dead && Math.hypot(o.x - x, o.z - z) < 0.8)) break; const a = k * 2.4, r = 1.0 + k * 0.18; x = x0 + Math.cos(a) * r; z = z0 + Math.sin(a) * r; } }
+  if (!inBonus && iceMask[idx(tt(x), tt(z))]) { /* v1.70 on the ice puzzle you slide past items and can never stop next to them: drop it just off the ice */ let bx = null, bd = 1e9; for (let r = 1; r < 14 && !bx; r++) for (let a = 0; a < 16; a++) { const i = tt(x) + Math.round(Math.cos(a * 0.3927) * r), j = tt(z) + Math.round(Math.sin(a * 0.3927) * r), n = idx(i, j); if (inb(i, j) && !iceMask[n] && grid[n] === EMPTY) { const d = Math.hypot(i - tt(x), j - tt(z)); if (d < bd) { bd = d; bx = [tc(i), tc(j)]; } } } if (bx) [x, z] = bx; }
   if (!inBonus) [x, z] = safeSpot(x, z);
   const g = new THREE.Group(), m = sl === 'jetpack' ? M(0x5fe0ff) : sl === 'scythe' ? M(SCY_COL[t]) : M(TIER_COL[t]), item = new THREE.Group();
   if (sl === 'jetpack') { for (const sx of [-0.12, 0.12]) { const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.4, 8), M(0xd8dce2)); t2.position.x = sx; item.add(t2); } const st = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.08), m); item.add(st); }
@@ -11003,7 +11004,7 @@ function updateCamera(dt) {
   const touch = lastInput === 'touch';
   let k = camera.aspect < 0.8 ? (touch ? 2.05 : 1.6) : camera.aspect < 1.2 ? 1.35 : 1.1;
   const lead = touch ? 0.6 : 1.2, down = touch && camera.aspect < 1 ? 2.2 : 0;
-  camTarget.lerp(tmpV.set(P.x + P.ax * lead, 0, P.z + P.az * lead + down), 1 - Math.exp(-dt * 6));
+  if (!crysBoom) camTarget.lerp(tmpV.set(P.x + P.ax * lead, 0, P.z + P.az * lead + down), 1 - Math.exp(-dt * 6)); /* v1.70 the two pulls used to meet in the middle, so far from base the camera stopped on empty ground */
   shake = Math.max(0, shake - dt * 1.6);
   if (P.dead) camTarget.lerp(tmpV.set(tc(crystal.i), 0, tc(crystal.j) + 1), 1 - Math.exp(-dt * 2));
   if (crysBoom) camTarget.lerp(tmpV.set(crysBoom.x, 0, crysBoom.z + 1), 1 - Math.exp(-dt * 14));
