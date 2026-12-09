@@ -134,7 +134,7 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 .nd{position:absolute;transform:translate(-50%,-50%);width:calc(8.6% * var(--nz, 1));aspect-ratio:1;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;background:#2a2138;color:var(--ink);box-shadow:0 0 0 2px rgba(255,255,255,.15);transition:transform .15s}
 .nd svg{width:56%;height:56%}
 .nd::after{content:'';position:absolute;inset:-9px;border-radius:50%}
-@media (pointer:coarse){.nd:not(.tease){min-width:calc(36px * var(--nz, 1));min-height:calc(36px * var(--nz, 1))}}
+@media (pointer:coarse){.nd:not(.tease){min-width:calc(36px * var(--nz, 1) * var(--ns, 1));min-height:calc(36px * var(--nz, 1) * var(--ns, 1))}}
 @media (max-height:440px){#guide.top{top:auto!important;bottom:6px}}
 #gSkip{position:relative}#gSkip::after{content:'';position:absolute;inset:-12px}
 #guide.nudge{animation:gnudge .6s ease-in-out 3}@keyframes gnudge{50%{transform:translateX(-50%) scale(1.08)}}
@@ -712,7 +712,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.68</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.69</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -3113,11 +3113,12 @@ const tabBranches = t => UPG.map((b, q) => q).filter(q => TAB_OF[UPG[q].name] ==
    zoom in (pinch / + / wheel) to see full size. */
 const TL = { key: '', pos: null, nz: 1 };
 function nodePos(bi, ni) {
-  const t = TAB_OF[UPG[bi].name], vis = tabBranches(t), b = $('treeBody'), w = (b && b.offsetWidth) || 340, A = Math.max(0.6, Math.min(2.2, ((b && b.offsetHeight) || w) / w)), D = Math.max(8.6, (window.matchMedia && matchMedia('(pointer:coarse)').matches ? 36 : 0) / w * 100) + 8 / w * 100 + 1, key = t + '|' + vis.join(',') + '|' + D.toFixed(2) + '|' + A.toFixed(2);
+  const t = TAB_OF[UPG[bi].name], vis = tabBranches(t), b = $('treeBody'), w = TL.w0 || (b && b.offsetWidth) || 340, A = Math.max(0.6, Math.min(2.2, TL.ar ? 1 / TL.ar : ((b && b.offsetHeight) || w) / ((b && b.offsetWidth) || w))), D = Math.max(8.6, (window.matchMedia && matchMedia('(pointer:coarse)').matches ? 36 : 0) / w * 100) + 8 / w * 100 + 1, key = t + '|' + vis.join(',') + '|' + D.toFixed(2) + '|' + A.toFixed(2);
   if (TL.key !== key) { TL.key = key; TL.pos = new Map(); const nb = vis.length, st = nb >= 4 && nb % 2 === 0;
     /* slots round the core; the roomiest slots (towards the long sides of the screen) get the longest branches */
     const slots = vis.map((q, k) => ((nb === 2 ? 0 : -90) + k * 360 / nb) * Math.PI / 180), room = a => Math.min(49 / (Math.abs(Math.cos(a)) || 1e-6), 49 * A / (Math.abs(Math.sin(a)) || 1e-6));
-    const bySize = vis.slice().sort((p, q) => UPG[q].nodes.length - UPG[p].nodes.length || p - q), slotOrder = slots.map((a, k) => k).sort((p, q) => room(slots[q]) - room(slots[p]) || p - q), slotOf = new Map(); bySize.forEach((q, k) => slotOf.set(q, slotOrder[k]));
+    const sk = t + '|' + vis.join(','); TL.slotM = TL.slotM || new Map(); let slotOf = TL.slotM.get(sk) || null; /* v1.69 which branch goes where is decided once per tab, so opening the details panel (map gets shorter) can't flip the layout */
+    if (!slotOf) { const bySize = vis.slice().sort((p, q) => UPG[q].nodes.length - UPG[p].nodes.length || p - q), slotOrder = slots.map((a, k) => k).sort((p, q) => room(slots[q]) - room(slots[p]) || p - q); slotOf = new Map(); bySize.forEach((q, k) => slotOf.set(q, slotOrder[k])); TL.slotM.set(sk, slotOf); }
     const R0 = d => Math.max(9.5 + d / 2 + 1.5, nb >= 3 ? (st ? 0.8 : 1) * d / (2 * Math.sin(Math.PI / nb)) : 0), fits = d => vis.every(q => { const k = slotOf.get(q); return R0(d) + (st && k % 2 ? d / 2 : 0) + (UPG[q].nodes.length - 1) * d + d / 2 <= room(slots[k]); });
     let d = D; while (d > 3 && !fits(d)) d -= 0.05; TL.nz = d / D;
     for (const q of vis) { const k = slotOf.get(q), ang = slots[k], r0 = R0(d) + (st && k % 2 ? d / 2 : 0);
@@ -3130,7 +3131,11 @@ function nodePos0(bi, ni) {
   return [50 + Math.cos(ang) * r * 100, 50 + Math.sin(ang) * r * 100];
 }
 function nodePoor(bi, ni) { return menuPts() <= 0; }
-function renderTree() {
+function treeShape() { /* v1.69 the map keeps the shape it had when the menu opened: opening the details panel shrinks it evenly instead of squashing it */
+  const b = $('treeBody'); if (!b) return; if (!TL.ar) { b.style.aspectRatio = ''; b.style.width = ''; b.style.maxWidth = ''; const w = b.offsetWidth, h = b.offsetHeight; if (w > 50 && h > 50) { TL.ar = w / h; TL.w0 = w; b.style.aspectRatio = String(TL.ar); b.style.width = 'auto'; b.style.maxWidth = 'min(100cqw,560px)'; } }
+  if (TL.w0) b.style.setProperty('--ns', Math.min(1, b.offsetWidth / TL.w0).toFixed(3)); }
+addEventListener('resize', () => { TL.ar = 0; }); try { new ResizeObserver(() => { if (TL.w0 && $('treeBody').offsetWidth) $('treeBody').style.setProperty('--ns', Math.min(1, $('treeBody').offsetWidth / TL.w0).toFixed(3)); }).observe($('treeBody')); } catch (e) { }
+function renderTree() { treeShape();
   let links = '', nodes = '';
   document.querySelectorAll('#tTabs button').forEach(b => { const t = +b.dataset.t; if (t === 2) { b.style.display = 'none'; return; } b.classList.toggle('on', t === treeTab); b.classList.toggle('dot', points > 0 && tabBranches(t).some(q => UPG[q].nodes.some((nd, ni) => nodeState(q, ni) === 'can'))); });
   UPG.forEach((br, bi) => {
@@ -3201,7 +3206,7 @@ function buyNode(bi, ni) {
   if (key) SL[key].pts--; else points--; owned.add(nd[0]); nd[3](); if (!guestCtx) { SFX.buy(); unlockCard(nd[0]); } updateBuildButtons(); 
   if (!guestCtx) selNode = ni + 1 < UPG[bi].nodes.length ? [bi, ni + 1] : null; if (treeOpen) renderTree(); if (netRole === 'host') netActNow();
 }
-function openTree(open, mode) {
+function openTree(open, mode) { if (open) { if (TL.slotM) TL.slotM.clear(); TL.ar = 0; }
   if (open && !guestCtx) closeMenus();
   if (guestCtx) { try { guestCtx.conn.send({ t: 'tree', open, mode: mode || 'crystal' }); } catch (e) { } return; }
   if (!open && treeOpen) pauseFx(false); if (open && !treeOpen) { treeOpenedAt = performance.now(); try { tzReset(); } catch (e) { } } treeOpen = open; feeding = false; $('tree').hidden = !open;
@@ -4321,8 +4326,8 @@ function newGame(opts) {
   sentryMax = 0; sentryRate = 0.55; shieldMax = 0; climbTime = 0; pulseOn = false; pulseT = 8; spikedWalls = false; sentries = []; shields = [];
   player.blade.material = mat.blade; updateBuildButtons(); setTowerLook(); wallHp.fill(0); wallMax.fill(0);
   scrap = 60; buildMode = 0; setBuild(0); phase = 'placing'; timer = 60; computeFlow(); recount();
-  let opSeen = false; try { opSeen = !!localStorage.getItem('hz-opening'); localStorage.setItem('hz-opening', '1'); } catch (e) { }
-  if (!opSeen && !fromSave && !attract && gameMode !== 'tutorial' && gameMode !== 'hard' && netRole !== 'guest' && SET.story !== false) { storySeen.add('opening'); setTimeout(() => { if (phase === 'placing') cutPlay('opening'); }, 700); } /* v1.63 the opening: a crystal falls from the sky beside you */
+  let opSeen = false; try { opSeen = !!localStorage.getItem('hz-opening2'); } catch (e) { }
+  if (!opSeen && !fromSave && !attract && gameMode !== 'tutorial' && gameMode !== 'hard' && netRole !== 'guest' && SET.story !== false) { storySeen.add('opening'); try { localStorage.setItem('hz-opening2', '1'); } catch (e) { } /* v1.69 only marked seen when it really plays (loading a save or a Hard/tutorial game used to use it up) */ setTimeout(() => { if (phase === 'placing') cutPlay('opening'); }, 700); } /* v1.63 the opening: a crystal falls from the sky beside you */
   $('menu').hidden = true; $('over').hidden = true; $('bPlant').hidden = false; guideStart(); if (gameMode === 'tutorial' && !attract) guide = { s: 0, base: 0, t: 0, init: -1, tut: true };
   camTarget.set(P.x, 0, P.z);
   seenTips.clear(); tip('Carry the crystal somewhere good. Plant it.');
@@ -5271,7 +5276,7 @@ function guestBonus(m) {
 }
 function bonusDispose(g) { if (!g) return; g.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry && o.geometry.dispose) o.geometry.dispose(); }); }
 function guestBonusEnd(m) { P.y = 0; player.g.position.y = 0; if (m.w && m.ty) profWin(m.ty); if (m.w && m.ty === 'ron') unlockSkin('ron'); if (m.w && m.ty === 'mil') unlockSkin('rebel'); if (m.w && m.ty === 'core') unlockSkin('saviour'); if (m.w && m.ty === 'lava') { unlockSkin('lava'); lavaWalk = fireScy = true; } ronShotsClear(); setHidden('bossBar', true); if (BL && BL.laby) { setHidden('labyMap', true); setHidden('bossBar', true); } if (BL && BL.group) { scene.remove(BL.group); bonusDispose(BL.group); } bossTeleClear(); inBonus = false; BL = null; P.x = m.x; P.z = m.z; if (blocked(P.x, P.z, 0.3, true)) [P.x, P.z] = safeSpot(P.x, P.z); P.vx = P.vz = 0; camTarget.set(P.x, 0, P.z); }
-function bonusStep(dt) { reloadTick(dt); updateBeams(dt); bossFxTick(dt); /* v1.51 spin rings and beams fade in mini-games too (they were left on the ground) */
+function bonusStep(dt) { comboT -= dt; if (comboT <= 0 && combo) combo = 0; updateComboHud(); /* v1.69 the combo also runs out inside mini-games */ reloadTick(dt); updateBeams(dt); bossFxTick(dt); /* v1.51 spin rings and beams fade in mini-games too (they were left on the ground) */
   if (BL.safari) { BL.t += dt; const sk = kills - BL.kills0; setText('bonusN', BL.done ? 'Exit open!' : Math.min(100, sk) + ' / 100'); BL.exitRing.visible = !!BL.done; if (!BL.done && sk >= 100) { BL.done = true; const rw = Math.round((120 + 12 * level) * lootK()); scrap += rw; banner('Safari'); SFX.levelUp(); showLoot('gem', '100 zombies down!', '+' + rw + ' scrap · the exit is open', '#8fa8ff'); BL.exitRing.position.set(P.x + 2, 0.1, P.z); } if (safLight) safLight.position.set(P.x, 2.4, P.z);
     if ((BL.sp -= dt) <= 0 && zombies.length < Math.min(110, 34 + BL.t / 5)) { BL.sp = Math.max(0.3, 1.3 - BL.t / 200); for (let tr = 0, got = 0, want = zombies.length < 18 ? 3 : 1; tr < 12 && got < want; tr++) { const an = RND() * 6.283, d = 15 + RND() * 8, x = P.x + Math.cos(an) * d, z = P.z + Math.sin(an) * d; if (bTile(x, z) !== 0) continue;
       const r = RND(), kind = BL.t > 150 && r < 0.06 ? 'brute' : r < 0.2 + Math.min(0.35, BL.t / 600) ? 'runner' : 'walker'; spawnZombie(kind, x, z); const z2 = zombies[zombies.length - 1]; if (z2) { z2.hoarde = false; z2.speed *= 1 + Math.min(0.5, BL.t / 500); } got++; } } }
