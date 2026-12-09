@@ -498,7 +498,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
 @keyframes cShake{0%{transform:none}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-4px,3px)}80%{transform:translate(3px,-2px)}100%{transform:none}}
 @keyframes cShake2{0%{transform:none}20%{transform:translate(8px,-4px)}40%{transform:translate(-6px,5px)}60%{transform:translate(4px,-3px)}80%{transform:translate(-3px,2px)}100%{transform:none}}
 .cb{position:absolute;overflow:hidden;background:var(--c1);animation:cbIn .42s cubic-bezier(.2,1.3,.4,1) both;transition:filter .5s}
-.cb.old{filter:brightness(.5) saturate(.65)}
+.cb.old{filter:brightness(.5) saturate(.65)}.cbPh{position:absolute;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 10px,rgba(255,255,255,.02) 10px 20px);pointer-events:none}
 @keyframes cbIn{0%{transform:scale(1.5) rotate(-4deg);opacity:0;filter:brightness(2.4)}55%{opacity:1}100%{transform:none;filter:none}}
 .cbB{position:absolute;left:-100%;top:-100%;width:300%;height:300%;background:repeating-conic-gradient(var(--c1) 0 7deg,var(--c2) 7deg 14deg);animation:cbSpin 40s linear infinite}
 @keyframes cbSpin{to{transform:rotate(360deg)}}
@@ -712,7 +712,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.70</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.71</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -1087,7 +1087,7 @@ const P = { extend: 0, wasRolling: false, x: 0, z: 0, y: 0, vx: 0, vz: 0, ax: 0,
 let zombies = [], gibs = [], floaters = [], bullets = [], barrels = [], spawnTiles = [], spawnStrips = [];
 let phase = 'menu', timer = 0, toSpawn = 0, spawnT = 0, scrap = 0, buildMode = 0, lastPaint = -1, drawId = null;
 let gameMode = 'normal', shieldT = 0, shieldMesh = null; const easyK = () => gameMode === 'easy' ? 0.7 : gameMode === 'tutorial' ? 0.6 : gameMode === 'hard' ? 1.25 : 1;
-const STORY = () => gameMode !== 'hard'; /* v1.67 Hard mode: no story arcs, just the horde */
+const STORY = () => gameMode !== 'hard'; let opWant = false; /* v1.67 Hard mode: no story arcs, just the horde */
 let level = 1, charge = 0, liveTime = 0, graceT = 0, surgeT = 90, trickleT = 2, feedT = 0, feeding = false, scy = 1, regen = 0, wallTough = 100, barrelUnlocked = false;
 let hoardeDir2 = null, lastHordeDir = null;
 let hoardeDir = null, hoardeWarned = false, hoardeWarn10 = false, hoardeT = 600, hoardeLeft = 0, hoardeOn = false, hoardeCount = 0, hoardes = 0, stage = 'day';
@@ -4326,8 +4326,8 @@ function newGame(opts) {
   sentryMax = 0; sentryRate = 0.55; shieldMax = 0; climbTime = 0; pulseOn = false; pulseT = 8; spikedWalls = false; sentries = []; shields = [];
   player.blade.material = mat.blade; updateBuildButtons(); setTowerLook(); wallHp.fill(0); wallMax.fill(0);
   scrap = 60; buildMode = 0; setBuild(0); phase = 'placing'; timer = 60; computeFlow(); recount();
-  let opSeen = false; try { opSeen = !!localStorage.getItem('hz-opening2'); } catch (e) { }
-  if (!opSeen && !fromSave && !attract && gameMode !== 'tutorial' && gameMode !== 'hard' && netRole !== 'guest') { storySeen.add('opening'); try { localStorage.setItem('hz-opening2', '1'); } catch (e) { } /* v1.69 only marked seen when it really plays (loading a save or a Hard/tutorial game used to use it up) */ setTimeout(() => { if (phase === 'placing') cutPlay('opening'); }, 700); } /* v1.63 the opening: a crystal falls from the sky beside you */
+  let opSeen = false; opWant = false; try { opSeen = !!localStorage.getItem('hz-opening3'); } catch (e) { }
+  if (!opSeen && !fromSave && !attract && gameMode !== 'tutorial' && gameMode !== 'hard' && netRole !== 'guest') { storySeen.add('opening'); opWant = true; } /* v1.71 played from the game loop as soon as the world is up (see opTick); marked seen only when it really opens */ /* v1.63 the opening: a crystal falls from the sky beside you */
   $('menu').hidden = true; $('over').hidden = true; $('bPlant').hidden = false; guideStart(); if (gameMode === 'tutorial' && !attract) guide = { s: 0, base: 0, t: 0, init: -1, tut: true };
   camTarget.set(P.x, 0, P.z);
   seenTips.clear(); tip('Carry the crystal somewhere good. Plant it.');
@@ -6511,15 +6511,18 @@ function cutBands(n, W, H) { const land = W > H * 1.05, out = [], g = 4;
   if (land) { const sl = W * 0.06; for (let k = 0; k < n; k++) { const a = k / n * W, b = (k + 1) / n * W, ta = k ? a + sl : -2 * sl, ba = k ? a - sl : -2 * sl, tb = k < n - 1 ? b + sl : W + 2 * sl, bb = k < n - 1 ? b - sl : W + 2 * sl; out.push({ pts: [[ta + g, 0], [tb - g, 0], [bb - g, H], [ba + g, H]], x0: Math.max(0, Math.min(ta, ba)), x1: Math.min(W, Math.max(tb, bb)), y0: 0, y1: H }); } }
   else { const sl = H * 0.045; for (let k = 0; k < n; k++) { const a = k / n * H, b = (k + 1) / n * H, la = k ? a + sl : -2 * sl, ra = k ? a - sl : -2 * sl, lb = k < n - 1 ? b + sl : H + 2 * sl, rb = k < n - 1 ? b - sl : H + 2 * sl; out.push({ pts: [[0, la + g], [W, ra + g], [W, rb - g], [0, lb - g]], x0: 0, x1: W, y0: Math.max(0, Math.min(la, ra)), y1: Math.min(H, Math.max(lb, rb)) }); } }
   for (const b of out) { b.w = b.x1 - b.x0; b.h = b.y1 - b.y0; b.land = land; } return out; }
+function opTick() { if (!opWant || attract) return; if (phase !== 'placing' && phase !== 'live') { if (phase === 'menu' || phase === 'over') opWant = false; return; } opWant = false; cutPlay('opening'); }
 function cutPlay(id, fromNet) { if (!CUTS[id] || attract || (window.__T && !window.__cutsOn)) return; if (netRole === 'host' && !fromNet) netSend({ t: 'cut', id }); if (CUT.open || quitPause || mg || cardOpen) { if (!CUT.q.includes(id)) CUT.q.push(id); return; } if (treeOpen) openTree(false); /* v1.57 the upgrade map drew over it */
   const st = CUTS[id], W = innerWidth, H = innerHeight, bands = cutBands(st.filter(p => !p.intro).length, W, H), sc = v => Math.max(8, Math.round(v)); let bi = 0;
   const list = st.map(p => { if (p.intro) { const k = Math.min(1, 760 / Math.max(W, H)); return Object.assign({}, p, { W: sc(W * k), H: sc(H * k) }); } const b = bands[bi++], k = Math.min(1, 640 / Math.max(b.w, b.h)); return Object.assign({}, p, { W: sc(b.w * k), H: sc(b.h * k) }); });
   const pics = cutRender(list); if (!pics) return;
-  Object.assign(CUT, { open: true, id, k: -1, pk: 0, pics, steps: st, bands, tapAt: 0 }); $('cutStage').innerHTML = ''; $('cutIntro').hidden = true; $('cut').hidden = false;
+  if (id === 'opening') try { localStorage.setItem('hz-opening3', '1'); } catch (e) { }
+  Object.assign(CUT, { open: true, id, k: -1, pk: 0, pics, steps: st, bands, tapAt: 0 }); $('cutStage').innerHTML = '';
+  bands.forEach((b, k) => { const ph = cutEl('div', 'cbPh'); ph.dataset.k = k; Object.assign(ph.style, { left: b.x0 + 'px', top: b.y0 + 'px', width: b.w + 'px', height: b.h + 'px', clipPath: 'polygon(' + b.pts.map(([x, y]) => (x - b.x0).toFixed(1) + 'px ' + (y - b.y0).toFixed(1) + 'px').join(',') + ')' }); $('cutStage').appendChild(ph); }); /* v1.71 empty frames for the panels still to come, so the page doesn't look half-loaded */ $('cutIntro').hidden = true; $('cut').hidden = false;
   if (ac && musGain) { musGain.gain.cancelScheduledValues(ac.currentTime); musGain.gain.setTargetAtTime(0, ac.currentTime, 0.15); musMode = 'none'; } cutSting(CUT_MOOD[id]); cutNext(); }
 function cutNext() { if (!CUT.open) return; $('cutIntro').hidden = true; if (++CUT.k >= CUT.steps.length) { cutClose(); return; } const p = CUT.steps[CUT.k], pic = CUT.pics[CUT.k]; if (p.intro) cutIntroShow(p, pic); else cutPanelShow(p, pic, CUT.pk++); $('cutN').textContent = (CUT.k + 1) + ' / ' + CUT.steps.length; }
 function cutEl(tag, cls, txt) { const e = document.createElement(tag); e.className = cls; if (txt) e.textContent = txt; return e; }
-function cutPanelShow(p, pic, k) { const b = CUT.bands[k], stg = $('cutStage'), W = innerWidth, H = innerHeight; for (const e of stg.querySelectorAll('.cb')) e.classList.add('old'); for (const e of stg.querySelectorAll('.cbCap,.cbSay')) e.remove(); const [c1, c2] = cutCols(CUT.id, k);
+function cutPanelShow(p, pic, k) { const b = CUT.bands[k], stg = $('cutStage'), W = innerWidth, H = innerHeight; { const ph = stg.querySelector('.cbPh[data-k="' + k + '"]'); if (ph) ph.remove(); } for (const e of stg.querySelectorAll('.cb')) e.classList.add('old'); for (const e of stg.querySelectorAll('.cbCap,.cbSay')) e.remove(); const [c1, c2] = cutCols(CUT.id, k);
   const el = cutEl('div', 'cb'); Object.assign(el.style, { left: b.x0 + 'px', top: b.y0 + 'px', width: b.w + 'px', height: b.h + 'px', clipPath: 'polygon(' + b.pts.map(([x, y]) => (x - b.x0).toFixed(1) + 'px ' + (y - b.y0).toFixed(1) + 'px').join(',') + ')' }); el.style.setProperty('--c1', c1); el.style.setProperty('--c2', c2);
   const img = document.createElement('img'); img.alt = ''; img.src = pic; img.style.setProperty('--kx', (k % 2 ? -3 : 3) + '%'); img.style.setProperty('--ky', ((k % 3) - 1) * 2 + '%'); el.append(cutEl('div', 'cbB'), img); stg.appendChild(el);
   stg.classList.remove('shake'); if (SET.shake !== false) { void stg.offsetWidth; stg.classList.add('shake'); }
@@ -6529,7 +6532,7 @@ function cutPanelShow(p, pic, k) { const b = CUT.bands[k], stg = $('cutStage'), 
   cutHit(CUT_MOOD[CUT.id], k); }
 function cutIntroShow(p, pic) { const el = $('cutIntro'); el.hidden = false; el.style.setProperty('--c1', p.burst[0]); el.style.setProperty('--c2', p.burst[1]); $('ciImg').src = pic; $('ciKick').textContent = p.kick; $('ciN1').textContent = p.intro[0]; $('ciN2').textContent = p.intro[1]; $('ciTag').textContent = p.tag;
   el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); cutIntroSting(); }
-function cutQTick() { if (!CUT.open && CUT.q.length && !quitPause && !mg && !cardOpen && !treeOpen && phase === 'live') { const id = CUT.q.shift(); cutPlay(id, true); } }
+function cutQTick() { if (!CUT.open && CUT.q.length && !quitPause && !mg && !cardOpen && !treeOpen && (phase === 'live' || (phase === 'placing' && CUT.q[0] === 'opening'))) { const id = CUT.q.shift(); cutPlay(id, true); } }
 function cutClose() { CUT.open = false; CUT.pics = []; $('cut').hidden = true; $('cutIntro').hidden = true; $('cutStage').innerHTML = ''; $('ciImg').removeAttribute('src'); }
 /* dramatic music: a sting per mood, a stab chord + thump as each panel slams in, a power-chord hit for intro cards */
 const CUT_NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
@@ -11474,7 +11477,7 @@ function frame(now) {
   if (!isFinite(scrap)) scrap = 0; if (!isFinite(charge)) charge = 0;
   if (!isFinite(P.x) || !isFinite(P.z)) { P.x = tc(crystal.i); P.z = tc(crystal.j) + 1.5; P.vx = P.vz = 0; P.ax = 0; P.az = 1; P.face = 0; camTarget.set(P.x, 0, P.z); }
   if (!isFinite(camTarget.x) || !isFinite(camTarget.z)) camTarget.set(P.x, 0, P.z);
-  const raw = (now - last) / 1000, dt = Math.min(0.05, raw); cutQTick(); last = now; if (raw > 0 && raw < 1) BUGFPS = BUGFPS * 0.95 + 0.05 / raw; if (!((quitPause || mg || cardOpen || CUT.open) && !hostHasGuests() && netRole !== 'guest')) time += dt; if (raw < 1) adaptQuality(raw);
+  const raw = (now - last) / 1000, dt = Math.min(0.05, raw); opTick(); cutQTick(); last = now; if (raw > 0 && raw < 1) BUGFPS = BUGFPS * 0.95 + 0.05 / raw; if (!((quitPause || mg || cardOpen || CUT.open) && !hostHasGuests() && netRole !== 'guest')) time += dt; if (raw < 1) adaptQuality(raw);
   if (spinAim && (spinAimT += dt) > 4) setSpinAim(false);
   { const mh = $('menu').hidden; if (hudCache.mm !== mh) { hudCache.mm = mh; $('bMusic').hidden = mh; if (musBus && ac) musBus.gain.setTargetAtTime(menuMusicOff() ? 0 : 1, ac.currentTime, 0.1); } }
   updateGuide(dt);
