@@ -1,5 +1,5 @@
 // Bump VERSION whenever the game changes so phones pick up the new build.
-const VERSION = 'hoarder-v1.66';
+const VERSION = 'hoarder-v1.67';
 const CORE = ['./', './index.html', './three.module.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './creepster.woff2', './lilitaone.woff2', './nunito700.woff2', './nunito800.woff2', './logo.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 // Only clear our own old caches: the live game and the /beta/ copy share one origin.
