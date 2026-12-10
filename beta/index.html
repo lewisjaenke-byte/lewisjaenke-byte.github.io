@@ -10,7 +10,21 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<style>/* v1.44 fonts are bundled (SIL Open Font License) – no request to Google Fonts */@font-face{font-family:'Lilita One';src:url(lilitaone.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:Nunito;src:url(nunito700.woff2) format('woff2');font-weight:700;font-display:swap}@font-face{font-family:Nunito;src:url(nunito800.woff2) format('woff2');font-weight:800 900;font-display:swap}</style>
+<style>/* v1.44 fonts are bundled (SIL Open Font License) – no request to Google Fonts */@font-face{font-family:'Lilita One';src:url(lilitaone.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:Nunito;src:url(nunito700.woff2) format('woff2');font-weight:700;font-display:swap}@font-face{font-family:Nunito;src:url(nunito800.woff2) format('woff2');font-weight:800 900;font-display:swap}
+/* v1.74 phone UI polish (Fable review): one look for the action buttons, readable banner subtitles, a solid bag, even menus */
+.pad .cbtn{border:2px solid rgba(255,255,255,.28);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 4px 10px rgba(0,0,0,.35)}
+#bAct{background:radial-gradient(circle at 35% 30%,#7fe0f5,#2aa9cf);border-color:#bff3ff;color:#06303d}
+#bDodge{background:rgba(32,20,40,.85);color:#fff8ec}
+.banner .bsub{background:rgba(20,12,28,.62);padding:4px 10px;border-radius:10px;width:fit-content}
+.loot small{-webkit-line-clamp:4}
+@media (orientation:portrait){.loot{max-width:min(92vw,360px)!important}}
+.bag{background:rgba(32,20,40,.97)}.bagT{font:900 15px/1 Nunito,sans-serif;color:#fff8ec;padding:2px 28px 2px 2px;letter-spacing:.5px}
+@media (orientation:landscape) and (max-height:520px){.bag{top:calc(var(--saT, env(safe-area-inset-top)) + 52px)!important;max-height:calc(100vh - 64px);overflow:auto}#overSum{grid-template-columns:repeat(4,1fr)!important}#overWhy{font-size:22px!important}}
+#quitBox .btn{width:min(260px,72vw);justify-content:center;display:flex;align-items:center;box-sizing:border-box}
+.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 rgba(0,0,0,.35)}
+#lobTitle{margin-bottom:10px}#bLobLeave{justify-content:center;text-align:center}
+#over{background:rgba(14,9,20,.92)}
+</style>
 <style>
 /* VOICE: playful toy-diorama horror, calm HUD that stays out of the way
    IDEA: a wooden tabletop board at dusk where a tiny harvest war plays out
@@ -54,7 +68,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 .loot .licon{flex:none;width:34px;height:34px;border-radius:12px;background:var(--c,#ffe066);display:grid;place-items:center}
 .loot .licon svg{width:24px;height:24px}
 .loot b{display:block;font:14px/1.15 'Lilita One',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.loot small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.85;font-size:12px;margin-top:2px;white-space:normal}.loot>span:last-child{min-width:0}
+.loot small{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;opacity:.85;font-size:12px;margin-top:2px;white-space:normal}.loot>span:last-child{min-width:0}
 
 .combo{position:absolute;left:calc(var(--saL, env(safe-area-inset-left)) + 14px);top:38%;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none;opacity:0;transition:opacity .25s;--k:1;--cc:#ffd166}
 #labyMap[hidden]{display:none!important}
@@ -187,7 +201,7 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 @media(max-width:480px){.bar{width:62px}}
 @media(max-width:400px){#bMute{top:calc(var(--saT, env(safe-area-inset-top)) + 104px)}.bagbtn{top:calc(var(--saT, env(safe-area-inset-top)) + 152px) !important}.bag{top:calc(var(--saT, env(safe-area-inset-top)) + 200px)}}
 @media (max-width:600px) and (orientation:portrait){
-.top{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:6px;row-gap:5px;padding:0 50px 0 46px}
+.top{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:6px;row-gap:5px;padding:0 calc(var(--saR, env(safe-area-inset-right)) + 50px) 0 calc(var(--saL, env(safe-area-inset-left)) + 46px)}
 .top .row{display:contents}
 #scrapPill{grid-row:1;grid-column:1;justify-self:end}#bTree{grid-row:1;grid-column:2;justify-self:start}
 #cPill{grid-row:2;grid-column:1}#mazePill{grid-row:2;grid-column:2}#hpPill{grid-row:3;grid-column:1}#hoarde{grid-row:3;grid-column:2}
@@ -492,6 +506,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
 .setrow input[type=checkbox]{width:20px;height:20px;accent-color:#f2b632}
 .lefty .pad{right:auto;left:calc(var(--saL, env(safe-area-inset-left)) + 16px);transform:scaleX(-1)}
 .lefty .pad .cbtn{transform:scaleX(-1)}
+#cutHint{opacity:.25;transition:opacity .15s}#cut.go #cutHint{opacity:1}
 #cut{position:fixed;inset:0;z-index:80;background:#0a0710;overflow:hidden;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #cut[hidden],#cutIntro[hidden]{display:none}
 #cutStage{position:absolute;inset:0}
@@ -563,7 +578,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
   <div class="screen" id="bugBox" hidden><div class="card qcard"><h2>Report a bug</h2><p class="bkhint" style="margin:0">What happened? (optional)</p><textarea id="bugNote" rows="3" maxlength="600" placeholder="e.g. my scythe stopped working after I got off the bike" style="width:100%;box-sizing:border-box;font:600 14px/1.35 Nunito,sans-serif;border-radius:10px;border:1.5px solid #bba;padding:8px;resize:none"></textarea><button class="btn" id="bBugCopy">Copy report</button><button class="btn dark" id="bBugShare">Share</button><button class="btn dark" id="bBugClose">Back to game</button><p class="bkhint" id="bugMsg" style="margin:0"></p><p class="bkhint" style="margin:0;opacity:.7">The report includes your game version, device, recent actions and a save code so the bug can be recreated.</p></div></div><button id="bugToast" hidden>Something went wrong · Tap to report it</button>
   <button class="btn" id="bAir" hidden aria-label="Air strike"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 9 H21 M12 9 V5 M8 13 H16 L14 18 H10 Z" stroke="#2a1d10" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><small>Air</small></button>
   <button class="btn dark mute bagbtn" id="bBag" aria-label="Inventory"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 V4.5 a2.5 2.5 0 0 1 5 0 V5.5" fill="none" stroke="#e8c48a" stroke-width="1.8"/><rect x="5" y="5.5" width="14" height="16" rx="4.5" fill="#c99a5b"/><rect x="7.5" y="13" width="9" height="6" rx="2" fill="#a97a43"/><path d="M7.5 15.5 H16.5" stroke="#6b4a2b" stroke-width="1.2"/><rect x="5" y="9" width="14" height="1.6" fill="#a97a43"/></svg><i class="bagdot" id="bagDot" hidden></i></button>
-  <div class="bag" id="bag" hidden><button class="bagx" id="bBagX" aria-label="Close">✕</button>
+  <div class="bag" id="bag" hidden><button class="bagx" id="bBagX" aria-label="Close">✕</button><div class="bagT">Bag</div>
     <div class="bagrow" id="bagWpn"></div>
     <div class="bagrow" id="bagGear"></div>
     <div class="bagrep" id="bagFx" style="text-align:left;line-height:1.35"></div>
@@ -660,6 +675,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
   <div class="tmid" id="treeMid"><div class="map" id="treeBody"></div><div class="tzoom"><button id="tzIn" aria-label="Zoom in">+</button><button id="tzOut" aria-label="Zoom out">&minus;</button></div></div>
   <div class="tfoot">
     <button class="peacebtn" id="bPeace"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3 Q18 4 18 12 V16 L20 18 H4 L6 16 V12 Q6 4 12 3 Z" fill="#fff8ec"/><circle cx="12" cy="20.5" r="1.8" fill="#fff8ec"/></svg><span id="peaceTxt">Peace</span></button>
+    <button class="peacebtn" id="bCallH" hidden style="background:#a83a3a"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 15 L14 9 L20 4 V20 L14 15 Z" fill="#fff8ec"/><rect x="2" y="12" width="4" height="6" rx="1" fill="#fff8ec"/></svg><span>Horde now +25%</span></button>
     <button class="peacebtn" id="bLure" hidden style="background:#b0412e"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 10 H7 L15 4 V20 L7 14 H3 Z" fill="#fff8ec"/><path d="M18 8 Q21 12 18 16" stroke="#fff8ec" stroke-width="2" fill="none"/></svg><span id="lureTxt">Lure</span></button>
     <button class="peacebtn" id="bQuake" style="display:none;background:#8a5a3a"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M2 14 L6 10 L9 15 L13 8 L16 13 L19 11 L22 14" stroke="#fff8ec" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M3 19 H21" stroke="#fff8ec" stroke-width="2" stroke-dasharray="3 2"/></svg><span id="quakeTxt">Earthquake 500</span></button>
     <button class="peacebtn" id="bRoll" style="display:none;background:#7a3aa8"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2 L21 7 V17 L12 22 L3 17 V7 Z" fill="none" stroke="#fff8ec" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="8" r="1.6" fill="#fff8ec"/><circle cx="8" cy="14" r="1.6" fill="#fff8ec"/><circle cx="16" cy="14" r="1.6" fill="#fff8ec"/></svg><span id="rollTxt">Random event · 500 scrap</span></button>
@@ -1103,7 +1119,7 @@ let treeOpenedAt = -1e9;
 let seenZ = new Set(), scaredCats = [], peaceT = 0, peaceCd = 0, peaceFree = false, bossPeace = false, lureOn = false, lureT = 0, lureCd = 0, lureDir = 0, frenzyOn = false, frenzyCharge = 0, frenzyT = 0, scareLv = 0, scares = new Map(), kennelOn = false, leashOn = false, petCap = 3, kennelAt = -1, bearOn = false, spinnerMax = 0, spinFast = false, moatOn = false, drawOn = false, deepMoat = false, rollHit = 0, farmSpeed = 1, siloOn = false, bakeOn = false, siloAt = -1, wheat = 0, bread = 0, pies = 0, farms = new Map(), tarOn = false, jumpOn = false, totemMax = 0, lavaPits = false, wallsOn = false, pitsOn = false, climbOn = false, wallGuard = false, longScy = false, wallSwap = false, wireOn = false, electric = false, points = 0, owned = new Set(), levelCd = 0, treeOpen = false;
 let runSpeed = 5.2, wallSpeed = 3.6, rollSpeed = 12.5, rollCd = 0.6, wallRunner = false, sentryMax = 0, sentryRate = 0.55, shieldMax = 0, climbTime = 0, pulseOn = false, pulseT = 8, spikedWalls = false;
 let sentries = [], shields = [];
-const levelCdFor = L => Math.round((30 + 10 * (L - 2)) * 1.25);
+const levelCdFor = L => Math.round(Math.min(30 + 10 * (L - 2), 312) * 1.25); /* v1.74 capped at 6.5 min from level 30 (Fable pacing review) */
 const autoZ = () => netRole === 'guest' ? (inBonus && BL && BL.gron && BL.gron.size ? [...net.gz.values(), ...BL.gron.values()] : inBonus && BL && BL.gboss && !BL.gboss.dead ? [...net.gz.values(), BL.gboss] : npcs.some(n => n.hostile && !n.dead && !n.hero) ? [...net.gz.values(), ...npcs.filter(n => n.hostile && !n.dead && !n.hero)] : net.gz.values()) : foes();
 const heroHid = n => !!n.hero && !n.hired && !n.free && gameMode === 'normal' && level < 5;
 const danPits = () => npcs.some(n => n.heroType === 'dan' && n.hired && !n.dead) ? 3 : 0;
@@ -3364,7 +3380,7 @@ function undoReady() { while (undoStack.length) { const n = undoStack[undoStack.
 function undoBuild() { const n = undoReady(); if (n < 0) { SFX.bonk(); return; } const keep = buildMode; const ok = place(n % N, (n / N) | 0, ERASE) !== false && (netRole === 'guest' || grid[n] === EMPTY); buildMode = keep; if (!ok) { if (gate('undofar', 500)) floater(tc(n % N), tc((n / N) | 0), 'Get closer to undo', '#ffd166'); return; } undoStack.pop(); floater(tc(n % N), tc((n / N) | 0), 'Undone · refunded', '#7be08a'); }
 const isUnlocked = t => t === BELL ? level >= 5 : t === SHED ? (hoardes >= 1 && !hoardeOn) || hoardes >= 2 || level >= 7 : (hoardes >= 2 && !hoardeOn) || hoardes >= 3 || level >= 8;
 const UNLOCK_TXT = { [COMPILER]: ['Compiler unlocked', 'Place it free. Feed it scrap for power upgrades', 'bComp'], [SHED]: ['Workshop unlocked', 'Place it free. Feed it scrap for vehicles, pets & gear', 'bShed'], [BELL]: ['Peace bell unlocked', 'Place it free. Ring it to hold off the Horde', 'bBell'] };
-function announceUnlock() { if (attract) return; updateBuildButtons(); for (const t of [SHED, COMPILER, BELL]) if (isUnlocked(t) && !unlockAnn.has(t) && (unlockAnn.add(t), true) && (t === COMPILER ? compAt : t === SHED ? shedAt : bellAt) < 0) { const [h, sub, id] = UNLOCK_TXT[t]; later(() => { banner(h, sub, 3.4); SFX.surge(); unlockCard(t); const b = $(id); if (b) { b.classList.add('newb'); setTimeout(() => b.classList.remove('newb'), 9000); } }, 3600); } }
+function announceUnlock() { if (attract) return; qdBump(); updateBuildButtons(); for (const t of [SHED, COMPILER, BELL]) if (isUnlocked(t) && !unlockAnn.has(t) && (unlockAnn.add(t), true) && (t === COMPILER ? compAt : t === SHED ? shedAt : bellAt) < 0) { const [h, sub, id] = UNLOCK_TXT[t]; later(() => { banner(h, sub, 3.4); SFX.surge(); unlockCard(t); const b = $(id); if (b) { b.classList.add('newb'); setTimeout(() => b.classList.remove('newb'), 9000); } }, 3600); } }
 function levelUp() {
   charge -= need(level); level++;
   crystal.max += 60; crystal.hp = Math.min(crystal.max, crystal.hp + crystal.max * 0.27 * corHealK());
@@ -3374,7 +3390,7 @@ function levelUp() {
   if (level >= 15 && orcR < 0 && netRole !== 'guest') later(orcArrive, level % 7 === 0 ? 9000 : 4500);
   if (level >= 8 && netRole !== 'guest' && !laby && !labyUsed && RND() < 0.1) later(() => labySpawn(), 6500);
   if (level >= 18 && netRole !== 'guest' && volcState.r < 0) later(volcanoArrive, 7500); /* v1.54 the volcano always comes at 18 */
-  if (STORY()) { milLevel(); corLevel(); skyLevel(); } else hardLevel();
+  if (STORY()) { milLevel(); corLevel(); skyLevel(); storyGapLevel(); } else hardLevel();
   if (volcState.r >= 0 && netRole !== 'guest') { if (!volcState.n) volcState.n = level + 1; else if (level >= volcState.n) { volcState.n = level + 3; later(() => volcErupt(false), 9000); } }
   if (level >= 22 && netRole !== 'guest' && !AL.st && STORY()) later(alienStart, 6000);
   if (level >= 10 && netRole !== 'guest' && ronState.st === 0 && STORY()) later(ronArrive, level % 7 === 0 ? 9500 : 5500);
@@ -3428,7 +3444,7 @@ function zombieStats() {
   let hp = (40 + 10.5 * level) * (gameMode === 'hard' ? 1 + 0.012 * level : 1); if (level > 10) hp *= Math.pow(1.06, Math.min(level, 14) - 10) * Math.pow(1.04, Math.min(6, Math.max(0, level - 14))) * Math.pow(1.02, Math.max(0, level - 20)); /* v1.49: slightly gentler past level 20 */ /* v1.29: gentler after level 14 */
   return { hp, speed: Math.min(2.8, 1.55 + 0.055 * level) };
 }
-function startHoarde() {
+function startHoarde() { qdBump();
   hoardes++; if (netRole !== 'guest' && RND() < 0.2) later(spawnGold, 8000 + RND() * 15000);
   let defence = 0; for (let n = 0; n < N * N; n++) { if (grid[n] === WALL) defence += 0.12; else if (grid[n] === PIT) defence += 0.5; }
   let count = Math.round(14 + 6 * Math.min(level, 30) + 3 * Math.max(0, level - 30) + 3 * Math.min(hoardes, 25) + Math.min(30, defence)); /* v1.57 growth slows past 30 (Fable v1.56) */
@@ -3791,7 +3807,7 @@ function endHoarde() {
   if (boss && !zombies.includes(boss)) boss = null;
   if (boss && !boss.dead && hoardeOn) { if (!hoardeWait) banner('BOSS', 'Defeat the boss to end the Horde', 2.4); hoardeWait = true; return; } hoardeWait = false;
   spawnOff = spawnOff.map(o => Math.max(-16, Math.min(16, o + Math.round((RND() - 0.5) * 18)))); flowDirty = true;
-  hoardeOn = false; if (!guide || guideStage() > 9) { hoardeDir = null; hoardeDir2 = null; if (!guide && netRole !== 'guest') hoardeDir = hordeSide(); } /* v1.68 the next horde's side is picked now, so the build path shows it all peace long */ const bonus = Math.round((25 + 8 * level) * lootK()); scrap += bonus; charge += need(level) * 0.3;
+  hoardeOn = false; if (!guide || guideStage() > 9) { hoardeDir = null; hoardeDir2 = null; if (!guide && netRole !== 'guest') hoardeDir = hordeSide(); } /* v1.68 the next horde's side is picked now, so the build path shows it all peace long */ const bonus = Math.round((25 + 8 * level) * lootK() * hordeCallK); hordeCallK = 1; scrap += bonus; charge += need(level) * 0.3;
   crystal.hp = Math.min(crystal.max, crystal.hp + crystal.max * 0.2 * corHealK());
   if (netRole === 'host') netSend({ t: 'bn', a: ['Horde survived!', '+' + bonus + ' scrap · crystal charged and healed', 3] }); SFX.hoardeWin(); if (!attract && netRole !== 'guest') hordeSummary(); if (!netRole && !attract) coach('coop', 'Bring friends!', 'Co-op on the main menu: up to 5 players share your world', 'heart'); setTimeout(() => SFX.coins(8), 700);
   graceT = gameMode === 'easy' ? 45 : gameMode === 'hard' ? 22 : 32; surgeT = 90; if (peaceT <= 0) { peaceT = Math.round((bossPeace ? 210 : Math.min(180, 70 + Math.round(hoardeCount * 1.2))) * (gameMode === 'hard' ? 0.75 : 1)); bossPeace = false; peaceFree = true; toSpawn = 0; spawnBias = null; }
@@ -4333,11 +4349,12 @@ addEventListener('pointerup', () => { if (treeOpen) feeding = false; }); addEven
 /* v1.51 the tap that opens the workshop/crystal menu must not also press Lure/Quake/Peace under the finger */
 for (const id of ['bLure', 'bQuake', 'bPeace', 'bShedUp', 'bRoll']) $(id).addEventListener('click', e => { if (performance.now() - treeOpenedAt < 600) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 for (const id of ['bQuake', 'bPeace', 'bShedUp']) $(id).addEventListener('click', e => { if (netRole !== 'guest') return; e.stopImmediatePropagation(); netSend({ t: 'tb', b: id }); SFX.click(); }, true);
-$('bPeace').addEventListener('click', startPeace); $('bShedUp').addEventListener('click', upgradeShed); const doQuake = () => { if (quakeCd > 0 || scrap < 500) { SFX.bonk(); return; } scrap -= 500; quakeCd = 600; openTree(false); shake = 1.2; SFX.boom(); setTimeout(() => SFX.boom(), 300); banner('Earthquake'); swapBiome(); };
+$('bPeace').addEventListener('click', startPeace); $('bCallH').addEventListener('click', callHorde); $('bShedUp').addEventListener('click', upgradeShed); const doQuake = () => { if (quakeCd > 0 || scrap < 500) { SFX.bonk(); return; } scrap -= 500; quakeCd = 600; openTree(false); shake = 1.2; SFX.boom(); setTimeout(() => SFX.boom(), 300); banner('Earthquake'); swapBiome(); };
 $('bRoll').addEventListener('click', () => { if (ROLL.cd > 0 || ROLL.spin > 0 || scrap < ROLL_COST || hoardeOn) { rollUse(); return; } const go = () => { if (netRole === 'guest') netSend({ t: 'tb', b: 'bRoll' }); else { openTree(false); rollUse(); } }; cardQ.push([go, 'Roll a random event?', 'A random portal, mini-game or world event happens: a gateway, the labyrinth, a golden zombie, a boss, a blood moon...', 'Costs ' + ROLL_COST + ' scrap. Then 10 minutes before the next roll', 'Roll it!']); if (!cardOpen) nextCard(); });
 $('bQuake').addEventListener('click', () => { let seen = false; try { seen = localStorage.getItem('hoarderQuake') === '1'; localStorage.setItem('hoarderQuake', '1'); } catch (e) { } if (seen || quakeCd > 0 || scrap < 500) { doQuake(); return; } cardQ.push([doQuake, 'Earthquake', 'Shakes up the world: the lands around your base turn into new biomes with new loot, landmarks and heroes.', 'Costs 500 scrap, then 10 minutes to recharge. Your base is safe.', 'Shake it!']); if (!cardOpen) nextCard(); }); $('mazePill').style.pointerEvents = 'auto'; $('mazePill').style.cursor = 'pointer'; $('mazePill').addEventListener('click', () => { pathShowT = pathShowT > 0 ? 0 : 8; SFX.click(); $('mazeTip').hidden = pathShowT <= 0; clearTimeout(window.__mzT); window.__mzT = setTimeout(() => { $('mazeTip').hidden = true; }, 4000); }); { const mc = document.querySelector('#menu .card'); if (mc) { const upd = () => mc.classList.toggle('more', mc.scrollHeight - mc.scrollTop - mc.clientHeight > 6); mc.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); setInterval(upd, 1000); } } /* v1.57 landscape menu shows there's more below */
-$('cut').addEventListener('click', e => { if (e.target.id === 'cutSkip') { cutClose(); return; } const now = performance.now(); if (now < CUT.tapAt) return; cutNext(); CUT.tapAt = now + cutWait(); });
-addEventListener('keydown', e => { if (!CUT.open) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; if (e.key === 'Escape') cutClose(); else if (e.key === ' ' || e.key === 'Enter') { const now = performance.now(); if (now < CUT.tapAt) return; cutNext(); CUT.tapAt = now + cutWait(); } }, true);
+$('cut').addEventListener('pointerdown', () => { CUT.down = true; }); /* v1.74 only taps that start on the cutscene count (a held Swing released later used to skip a panel) */
+$('cut').addEventListener('click', e => { if (!CUT.down) return; CUT.down = false; const now = performance.now(); if (e.target.id === 'cutSkip') { if (now < CUT.tapAt && CUT.k <= 0) return; cutClose(); return; } if (now < CUT.tapAt) return; cutNext(); cutArm(cutWait()); });
+addEventListener('keydown', e => { if (!CUT.open) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; if (e.key === 'Escape') cutClose(); else if (e.key === ' ' || e.key === 'Enter') { const now = performance.now(); if (now < CUT.tapAt) return; cutNext(); cutArm(cutWait()); } }, true);
 $('bLure').addEventListener('click', () => { if (lureT > 0 || lureCd > 0 || scrap < 300) { startLure(); return; } const go = () => { if (netRole === 'guest') netSend({ t: 'tb', b: 'bLure' }); else startLure(); }; cardQ.push([go, 'Lure the horde?', 'For 90 seconds every zombie comes from the ' + compass(Math.cos(lureSide()), Math.sin(lureSide())) + '.', 'Costs 300 scrap. Are you sure?', 'Lure them!']); if (!cardOpen) nextCard(); }); /* v1.55 confirm: it sat right under the zoom buttons */
 $('tTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; treeTab = +b.dataset.t; selNode = null; SFX.click(); renderTree(); });
 /* v1.51 the upgrade map zooms: pinch, mouse wheel or the +/- buttons, drag to move around when zoomed in */
@@ -4914,7 +4931,7 @@ function guestStep(dt) { hostWaitTick(); updateLoot(dt);
   updatePuzzles(dt); updateOrc(dt); updateArrows(dt); vehSmoke(dt); updateAir(dt); if (reaperT > 0) reaperT -= dt; if (harvestT > 0) harvestT -= dt; updateCopter(dt); updateJet(dt); updateTraps(dt, true); updateComboHud(); updateSpinFx(dt); updFlames(dt); antiTick(dt); updateCracks(); lakeTick(dt); volcTick(dt); alienTick(dt); reloadTick(dt); updateFx(dt); updateFog(); updateLight(dt); updateCamera(dt); updateHud(dt); updatePuffs(dt);
   if ((net.posT -= dt) <= 0 && net.conn && net.conn.open) { net.posT = 0.05; netSend({ t: 'p', x: +P.x.toFixed(2), z: +P.z.toFixed(2), f: +P.face.toFixed(2), ax: +P.ax.toFixed(2), az: +P.az.toFixed(2), w: P.onWall ? 1 : 0, r: P.dodgeT > 0 ? 1 : 0, d: P.dash > 0 && P.dodgeT > 0 ? 1 : 0, s: P.spin ? 1 : 0, y: +(P.y || 0).toFixed(2), sf: spinAim || quitPause || treeOpen || mg || CUT.open || !$('trade').hidden ? 1 : 0 }); }
 }
-const menuShow = id => { const e = $(id); if (!e.hidden) setTimeout(() => { try { e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) { } }, 30); };
+const menuShow = id => { const e = $(id); if (!e.hidden) setTimeout(() => { try { e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { } }, 30); };
 $('bCoop').addEventListener('click', () => { $('coopBox').hidden = !$('coopBox').hidden; $('setBox').hidden = true; menuShow('coopBox'); });
 $('bSet').addEventListener('click', () => { $('setBox').hidden = !$('setBox').hidden; $('coopBox').hidden = true; menuShow('setBox'); });
 $('sVol').value = Math.round(SET.vol * 100); $('sShake').checked = SET.shake; $('sLefty').checked = SET.lefty; applySet();
@@ -5028,7 +5045,7 @@ function buildSave() {
 }
 function readSave() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return d && d.v === SAVE_VER ? d : null; } catch (e) { return null; } }
 function clearSave() { if (adoptedWorld) { refreshMenu(); return; } try { localStorage.removeItem(SAVE_KEY); } catch (e) { } refreshMenu(); }
-function refreshMenu() { applyUpdate(); const d = readSave(); $('bContinue').hidden = false; $('bContinue').disabled = !d; $('contLv').innerHTML = d ? 'Lv ' + d.level : '<small>No saved game</small>'; }
+function refreshMenu() { applyUpdate(); const d = readSave(); $('bContinue').hidden = !d; $('bContinue').disabled = !d; /* v1.74 no greyed-out Continue when there's no save */ $('contLv').innerHTML = d ? 'Lv ' + d.level : '<small>No saved game</small>'; }
 function wipeDynamic() {
   for (const v of vehicles) scene.remove(v.mesh); vehicles = [];
   for (const pt of pets) scene.remove(pt.mesh); pets = [];
@@ -6079,14 +6096,14 @@ function milArrive() {
   const swap = r < 0; if (swap) { for (const q of outer) { const s = bScore(q) * 10 + RND() * 5; if (s < bs) { bs = s; r = q; } } }
   Object.assign(milState, { st: 1, r, pat: 0, ac: null, sd: 0, mn: 0, lt: 0, hq: 0 });
   if (swap) { const key = (RND() * 1e9) | 0; doSwap(r, 'army', key); swaps.push([r, 'army', key]); if (netRole === 'host') { netSend({ t: 'swap', r, nb: 'army', key }); net.prevGrid && net.prevGrid.set(grid); } visited.delete(r); }
-  milApply(); milSync(); cutPlay('army'); const gp = milGatePos(); tempMark(gp.x, gp.z + 1, '#c8d08a', 'skull', 20); SFX.raid(); shake = Math.max(shake, 0.4);
+  milApply(); milSync(); cutPlay(npcs.some(n => n.hero && n.heroType === 'pat' && n.hired && !n.dead) ? 'armyPat' : 'army'); const gp = milGatePos(); tempMark(gp.x, gp.z + 1, '#c8d08a', 'skull', 20); SFX.raid(); shake = Math.max(shake, 0.4);
   banner('THE ARMY HAS ARRIVED', 'Commander Cordon took over the land ' + compass(gp.x - tc(crystal.i), gp.z - tc(crystal.j)) + ' of your base', 4);
   if (AL.dead && AL.ms && !AL.jet) later(milJets, 5500); /* v1.72 the jets only come once you've beaten the Big Brain */
-  later(milPatLeaves, 9500); later(milNote, AL.st >= 2 && !AL.dead ? 16000 : 13000);
-  later(() => coach('milcamp', 'The army base', 'Commander Cordon wants your crystal. His soldiers, turrets and mines hit anyone who comes close. At level 28 the shields on his 3 crystals drop: destroy them to get into his HQ', 'star', true), 21000); }
+  later(milPatLeaves, 9500); /* v1.74 the note is shown in the army cutscene, no separate card */
+  later(() => coach('milcamp', 'The army base', 'Cordon wants your crystal. Keep clear of his base until its shields drop at level 28.', 'star', true), 21000); }
 function milNote() { if (phase !== 'live' || inBonus) return; const x = tc(crystal.i) + 2, z = tc(crystal.j) + 2; puff(x, 0.5, z, 0xc8d08a); burst(x, 1, z, MILM.olive, 8, 3); SFX.drop();
   showLoot('star', 'A note from the army', '"The shards we cut from the crater are dying. Your crystal is alive. Hand it over." – Commander Cordon', '#c8d08a', 5); }
-function milPatLeaves() { if (netRole === 'guest') return; const p = npcs.find(n => n.hero && n.heroType === 'pat' && n.hired && !n.dead); if (!p) return; milState.pat = 1; milSync(); cutPlay('pat');
+function milPatLeaves() { if (netRole === 'guest') return; const p = npcs.find(n => n.hero && n.heroType === 'pat' && n.hired && !n.dead); if (!p) return; milState.pat = 1; milSync(); /* v1.74 his goodbye is one panel in the army cutscene */
   floater(p.x, p.z + 0.4, 'Pat: "Sorry, mate. The army needs me."', '#ffd166'); later(() => { if (p.dead) return; puff(p.x, 0.6, p.z, 0xc8d08a); burst(p.x, 0.8, p.z, MILM.olive, 10, 3); p.dead = true; scene.remove(p.pm.g); showLoot('heart', 'Patriot Pat left you', 'He walked off to join Commander Cordon\'s army', '#ff8a7a', 4.5); }, 2600); }
 function milJets() { if (!AL.ms || AL.jet) return; const tx = AL.x, tz = AL.z; for (let q = 0; q < 2; q++) { const m = new THREE.Group(), f = new THREE.Mesh(new THREE.ConeGeometry(0.35, 2.6, 8).rotateX(Math.PI / 2), MILM.steel), w = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 0.8), MILM.steel), t = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.6, 0.5), MILM.steel); w.position.z = -0.3; t.position.set(0, 0.3, -1.0); m.add(f, w, t); scene.add(m); MIL.jets.push({ m, t: -q * 0.5, x0: tx - 60, z0: tz + (q ? 3 : -3), x1: tx + 60, z1: tz + (q ? 3 : -3), hit: false, tx, tz }); }
   banner('ARMY JETS INCOMING', 'They\'re going for the mothership', 2.6); SFX.surge(); }
@@ -6159,7 +6176,8 @@ function armyDown(n, byP) { if (n.dead) return; n.dead = true; scene.remove(n.pm
     if (!milState.ac) milState.ac = [1, 1, 1]; milState.ac[n.armyP] = 0; const left = ARMY_POSTS.filter(([kk], id) => kk === 'cry' && !(milState.sd & (1 << id))).length;
     if (left) banner('Army crystal destroyed', left + ' left. ' + (byP ? 'Keep going!' : 'The zombies got that one!'), 3); else armyHQOpen(); version++; flowDirty = true; }
   milSync(); }
-function armyHQOpen() { if (milState.hq) return; milState.hq = 1; milApply(); milSync(); const g = milGatePos(); tempMark(g.x, g.z, '#ff6b6b', 'skull', 40); SFX.raid(); shake = Math.max(shake, 0.5); banner('THE HQ IS OPEN', 'All 3 army crystals are down. Cordon is inside his HQ', 4); }
+function armyHQOpenJets() { if (AL.ms && !AL.jet && AL.st >= 2 && !MIL.jets.length) later(milJets, 4000); }
+function armyHQOpen() { if (milState.hq) return; milState.hq = 1; milApply(); milSync(); const g = milGatePos(); tempMark(g.x, g.z, '#ff6b6b', 'skull', 40); SFX.raid(); shake = Math.max(shake, 0.5); banner('THE HQ IS OPEN', 'All 3 army crystals are down. Cordon is inside his HQ', 4); armyHQOpenJets(); /* v1.74 the jets strip the mothership before Cordon can run off with the brain */ }
 /* traps: mines (anyone who steps on one) and spike strips at the gates */
 function armyTraps(dt) { if (netRole === 'guest' || inBonus || phase !== 'live' || !armyOn() || MIL.built !== milState.r || MIL.ruin) return; const s = milSite(milState.r), L = 1 + 0.04 * Math.min(level, 30);
   if ((MIL.trapT = (MIL.trapT || 0) - dt) > 0) return; MIL.trapT = 0.2;
@@ -6182,7 +6200,7 @@ function armyTick(dt) { if (MIL.pumps) MIL.pumps.forEach((pk, q) => { pk.positio
   if (MIL.mineM) for (const m of MIL.mineM) { const l = m.children[1]; if (l) l.visible = Math.sin(time * 4 + m.position.x) > 0.3; } }
 function milTick(dt) { armyTick(dt);
   /* v1.59 the jets also come if the mothership lands after the army (they used to fly only once, at arrival), and a crippled ship smokes */
-  if (netRole !== 'guest' && milState.st >= 1 && milState.st < 3 && AL.st >= 2 && AL.ms && !AL.jet && (AL.dead || level >= 30) && !MIL.jets.length && !inBonus && phase === 'live' && (MIL.jetT = (MIL.jetT ?? 8) - dt) <= 0) { MIL.jetT = 30; milJets(); }
+  if (netRole !== 'guest' && milState.st >= 1 && AL.st >= 2 && AL.ms && !AL.jet && (AL.dead || level >= 30 || milState.hq) && !MIL.jets.length && !inBonus && phase === 'live' && (MIL.jetT = (MIL.jetT ?? 150) - dt) <= 0) { MIL.jetT = 30; milJets(); }
   if (AL.jet && AL.ms) { if (!AL.ms.userData.wrecked) msWreck(AL.ms); for (const f of AL.ms.userData.fires || []) { const k = 0.8 + Math.sin(time * 13 + f.position.x * 3) * 0.2 + SYS_RAND() * 0.12; f.scale.set(1, k, 1); } }
   if (AL.jet && AL.ms && AL.ms.visible !== false && SYS_RAND() < dt * 7) { const a = SYS_RAND() * 6.28; puff(AL.x + Math.cos(a) * 2.5, AL.ms.position.y + 1, AL.z + Math.sin(a) * 2.5, SYS_RAND() < 0.5 ? 0x3a3a3a : 0x5a5450); if (SYS_RAND() < 0.25) burst(AL.x + Math.cos(a) * 2.5, AL.ms.position.y + 0.8, AL.z + Math.sin(a) * 2.5, mat.fire || LVM.core, 4, 2); } milJetTick(dt); milDroneTick(dt); airOnTick(dt); if (MIL.heli && MIL.heli.visible) MIL.heli.userData.rot.rotation.y += dt * 0.6; if (MIL.flag) MIL.flag.rotation.y = Math.sin(time * 2) * 0.2;
   if (netRole === 'guest' || !milState.pat || (MIL.patT -= dt) > 0) return; MIL.patT = 5; for (const n of npcs) if (n.hero && n.heroType === 'pat' && !n.dead) { n.dead = true; scene.remove(n.pm.g); } }
@@ -6197,7 +6215,7 @@ function milRaid() { if (netRole === 'guest' || milState.st !== 2 || !crystal.pl
   for (let t = 0; t < 80; t++) { const a = a0 + (RND() - 0.5) * (0.8 + t * 0.05), d = 20 + RND() * 6, i = Math.round(cx + Math.cos(a) * d), j = Math.round(cz + Math.sin(a) * d);
     if (!inb(i, j) || grid[idx(i, j)] !== EMPTY || nextT[idx(i, j)] < 0) continue; const c = Math.min(10, 4 + Math.floor((level - 28) / 2)), L = 1 + 0.04 * Math.min(level, 40);
     for (let q = 0; q < c; q++) { const r2 = addNpc('msol', tc(i) + (RND() - 0.5) * 1.5, tc(j) + (RND() - 0.5) * 1.5); Object.assign(r2, { raid: true, crew: true, gunR: q % 3 !== 2, sabo: true, mil: true }); r2.hostile = true; r2.baseMat = r2.pm.body.material; r2.hp = r2.mhp = Math.round(190 * L); }
-    MIL.raidQ = false; SFX.raid(); SFX.dusk(); tempMark(tc(i), tc(j), '#ff6b6b', 'skull', 12); banner('MILITARY RAID', 'Cordon is done waiting. Storm his HQ to stop the raids', 3.6); later(() => coach('milraid', 'Military raids', 'Cordon sends a squad every level until you destroy his 3 army crystals and storm his HQ', 'skull', true), 4000); return; } }
+    MIL.raidQ = false; SFX.raid(); SFX.dusk(); tempMark(tc(i), tc(j), '#ff6b6b', 'skull', 12); banner('MILITARY RAID', 'Cordon is done waiting. Storm his HQ to stop the raids', 3.6); later(() => coach('milraid', 'Military raids', 'A squad attacks every level until you storm Cordon\'s HQ.', 'skull', true), 4000); return; } }
 
 /* v1.55 the military arc, part 2: the army compound (bonus type 'mil'). Get through the gate, destroy the three crystal pylons
    (soldiers, sandbag cover, a patrolling tank, a strafing chopper and mines in the dirt), then the HQ opens. Inside: Patriot Pat if
@@ -6324,7 +6342,7 @@ function milGuestStep(dt) { if (!BL || !BL.mil) return; milMineLook(); let b = n
   const H = BL.hel; if (H && H.tgt) { H.x += (H.tgt[0] - H.x) * Math.min(1, dt * 8); H.y += (H.tgt[1] - H.y) * Math.min(1, dt * 8); H.z += (H.tgt[2] - H.z) * Math.min(1, dt * 8); H.m.position.set(H.x, H.y, H.z); H.m.rotation.y = H.tgt[3]; H.m.visible = !!H.tgt[4]; H.m.userData.rot.rotation.y += dt * 25; }
   setHidden('bossBar', !b); if (b) $('bossFill').style.width = (b.hpP * 100).toFixed(1) + '%'; BL.exitRing.visible = BL.exitBeam.visible = !!BL.done; setText('bonusN', BL.done ? 'Exit open!' : b ? (b.cord ? 'Commander Cordon' : 'Boss') : 'Army compound'); }
 function milInteractIn() { if (!BL || !BL.mil || netRole === 'guest' || BL.done) return null; if (Math.hypot(bwx(BL.start[0]) - P.x, bwz(BL.start[1]) - P.z) < 1.3) return { label: 'Retreat', act: () => endBonus(false) }; return null; }
-function milOnEnd(won) { ronShotsClear(); setHidden('bossBar', true); if (won && BL && BL.cordEsc) { milState.st = 3; milApply(); milSync(); rode.add('cordon'); unlockSkin('rebel'); if (level >= 30 && !corState.st) later(() => corSpread(true), 25000); /* v1.57 the corruption waits for the compound */ later(() => showLoot('star', 'ARSENAL unlocked', 'New on the upgrade map: Air strike on call', '#c8d08a', 5), 1400); } }
+function milOnEnd(won) { ronShotsClear(); setHidden('bossBar', true); if (BL && BL.cordEsc) { /* v1.74 counts even if you die before the exit */ milState.st = 3; milApply(); milSync(); rode.add('cordon'); unlockSkin('rebel'); /* v1.74 the corruption starts at the next level-up, not a minute after the escape (corLevel) */ later(() => showLoot('star', 'ARSENAL unlocked', 'New on the upgrade map: Air strike on call', '#c8d08a', 5), 1400); } }
 
 /* v1.56 the corruption (levels 30–40). Cordon's experiment with the alien brain goes wrong. From level 30 a purple corruption
    creeps around the outer ring of regions, one more region every 2 levels (never your home region). Corrupted ground slowly eats
@@ -6433,9 +6451,9 @@ function corNext() { const done = new Set(corState.regs); if (!done.size) { cons
   for (let d = 1; d < 8; d++) for (const r of corState.regs) { const k = COR_RING.indexOf(r); for (const s of [1, -1]) { const q = COR_RING[(k + s * d + 8) % 8]; if (!done.has(q)) return q; } } return -1; }
 function corSpread(first) { if (netRole === 'guest' || corState.st === 2) return; const r = corNext(); if (r < 0) return; corState.regs.push(r); if (!corState.st) corState.l0 = level; corState.st = 1; corState.n = level + 2; corApply(); corSync();
   const cx = tc((r % 3) * REG + 36), cz = tc(((r / 3) | 0) * REG + 36); tempMark(cx, cz, '#c860ff', 'skull', 20); SFX.raid(); shake = Math.max(shake, 0.3);
-  if (first) { cutPlay('corrupt'); banner('THE CORRUPTION HAS BEGUN', 'Cordon\'s experiment with the alien brain went wrong', 4); later(() => coach('corrupt', 'The corruption', 'It spreads to another outer region every 2 levels. It slowly eats your buildings out there. Smash the purple pustules for loot', 'star', true), 5000); }
+  if (first) { cutPlay('corrupt'); banner('THE CORRUPTION HAS BEGUN', 'Cordon\'s experiment with the Big Brain went wrong', 4); later(() => coach('corrupt', 'The corruption', 'It takes another region every 2 levels and eats buildings there. Smash pustules for loot.', 'star', true), 5000); }
   else banner('The corruption spreads', 'Another region has turned', 3); }
-function corLevel() { if (netRole === 'guest') return; if (level >= 30 && !corState.st && milState.st !== 3) { if (milState.st >= 1) later(() => coach('corwait', 'Cordon is still in his HQ', 'Destroy the army crystals and storm his HQ first. Something worse is coming after that...', 'star', true), 6000); return; } if (level >= 30 && !corState.st) later(() => corSpread(true), 6000); else if (corState.st === 1 && level >= corState.n) later(() => corSpread(false), 6000); if (level >= Math.max(35, (corState.l0 || 0) + 3) && !corState.th && corState.st >= 1) { corState.th = 1; later(corTheft, 25000); } if (corState.fb && !corState.vo) later(voidOpen, 9000); }
+function corLevel() { if (netRole === 'guest') return; if (level >= 30 && !corState.st && milState.st !== 3) { if (milState.st >= 1) later(() => coach('corwait', 'Cordon is still in his HQ', 'Destroy the 3 army crystals and storm Cordon\'s HQ. Worse is coming.', 'star', true), 6000); return; } if (level >= 30 && !corState.st) later(() => corSpread(true), 6000); else if (corState.st === 1 && level >= corState.n) later(() => corSpread(false), 6000); if (level >= Math.max(35, (corState.l0 || 0) + 3) && !corState.th && corState.st >= 1) { corState.th = 1; later(corTheft, 25000); } if (corState.fb && !corState.vo) later(voidOpen, 9000); }
 /* v1.59 the theft waits until everyone is away from the base (it felt disjointed happening in front of you). After 10 minutes of
    waiting, 'away' shrinks so a player who never leaves still gets it. */
 function corAway() { corState.tw = (corState.tw || 0) + 10; if (corState.tw > 1200) return true; const R = corState.tw > 600 ? 12 : 24, x = tc(crystal.i), z = tc(crystal.j); return [P, ...liveGuests()].every(q => Math.hypot(q.x - x, q.z - z) > R); }
@@ -6539,7 +6557,7 @@ function coreStep(dt) { const K = 3 + level * 0.12; if ((BL.ctT -= dt) <= 0) { B
 function coreGuestRecv(m) { if (m.t !== 'cox') return false; if (inBonus && BL && BL.corC) { for (const n of m.sl || []) coreSlime(bwx(n % BL.w), bwz((n / BL.w) | 0)); if (m.d) BL.done = true; } return true; }
 function coreGuestStep() { if (!BL || !BL.corC) return; let gb = null; for (const e of net.gz.values()) if (e.ccord) gb = e; setHidden('bossBar', !gb || !!BL.done); if (gb) $('bossFill').style.width = (gb.hpP * 100).toFixed(1) + '%'; BL.exitRing.visible = BL.exitBeam.visible = !!BL.done; setText('bonusN', BL.done ? 'Exit open!' : gb ? 'Corrupted Cordon' : 'Corruption core'); }
 function coreInteractIn() { if (!BL || !BL.corC || netRole === 'guest' || BL.done) return null; if (Math.hypot(bwx(BL.start[0]) - P.x, bwz(BL.start[1]) - P.z) < 1.3) return { label: 'Leave the core', act: () => endBonus(false) }; return null; }
-function coreOnEnd(won) { setHidden('bossBar', true); if (won && BL && BL.ccDead) { corState.th = 3; corState.fb = 1; corState.st = 2; corSync(); corDoorLook(); unlockSkin('saviour'); const x = tc(crystal.i), z = tc(crystal.j); later(() => { burst(x, 1.2, z, mat.gem, 30, 5); SFX.levelUp(); crystal.hp = crystal.max; banner('YOU TOOK YOUR CRYSTAL BACK', 'The corruption stops spreading. Now hold out as long as you can', 4.5); }, 1200); if (!corState.vo) later(voidOpen, 20000); } }
+function coreOnEnd(won) { setHidden('bossBar', true); if (BL && BL.ccDead) { corState.th = 3; corState.fb = 1; corState.st = 2; corSync(); corDoorLook(); unlockSkin('saviour'); const x = tc(crystal.i), z = tc(crystal.j); later(() => { burst(x, 1.2, z, mat.gem, 30, 5); SFX.levelUp(); crystal.hp = crystal.max; banner('YOU TOOK YOUR CRYSTAL BACK', 'The corruption stops spreading. Now hold out as long as you can', 4.5); }, 1200); if (!corState.vo) later(voidOpen, 20000); } }
 
 /* v1.56 story cutscenes, comic-book style. Each cutscene is a page of 3–4 slanted panels (like a comic splash page) that slam in
    one at a time over colour bursts with speed lines and halftone dots; each picture slowly zooms and pans, the screen shakes as a
@@ -6600,8 +6618,8 @@ const CUTS = {
   army: [
     { cap: 'The army rolled in overnight.', bg: 0xa8c0cc, ground: 0x7a8550, cam: [6, 4, 9], look: [0, 0.6, 0], build: S => { cTent(S, -2.5, -2); cTent(S, 1.5, -3); cBags(S, -3, 2.2, 6); cAt(S, milHeliMesh(), 3.5, 0.5, 0.8, 0.8); cSol(S, -0.5, 1, 0.4); cSol(S, 0.8, 0.2, -0.3); cSol(S, -1.6, -0.2, 0.9); } },
     CUT_INTRO.cordon,
-    { who: 'Commander Cordon', say: 'I am Commander Cordon. The army takes what it needs.', bg: 0x8aa0aa, ground: 0x6a7548, cam: [0.4, 1.6, 3.2], look: [0, 1.2, 0], build: S => { cCord(S, 0, 0, 0.15); cSol(S, -1.4, -1.6, 0.3); cSol(S, 1.5, -1.8, -0.3); cTent(S, 0, -5); } },
-    { cap: 'A note was left by your crystal...', say: '"The shards we cut from the crater are dying. Your crystal is alive. Hand it over." – Commander Cordon', bg: 0xb8d0e0, ground: 0x8aa050, cam: [1.8, 2, 3.2], look: [0, 0.8, 0], build: S => { cCrys(S, 0, 0); cNote(S, 0.45, 0.32, 0.35); cYou(S, -0.9, 0.6, 1.1); } },
+    { drop: 1, who: 'Commander Cordon', say: 'I am Commander Cordon. The army takes what it needs.', bg: 0x8aa0aa, ground: 0x6a7548, cam: [0.4, 1.6, 3.2], look: [0, 1.2, 0], build: S => { cCord(S, 0, 0, 0.15); cSol(S, -1.4, -1.6, 0.3); cSol(S, 1.5, -1.8, -0.3); cTent(S, 0, -5); } },
+    { cap: 'A note was left by your crystal...', say: '"Our crater shards are dying. Yours is alive. Hand it over." – Cordon', bg: 0xb8d0e0, ground: 0x8aa050, cam: [1.8, 2, 3.2], look: [0, 0.8, 0], build: S => { cCrys(S, 0, 0); cNote(S, 0.45, 0.32, 0.35); cYou(S, -0.9, 0.6, 1.1); } },
     { who: 'You', say: 'Not a chance.', bg: 0xffc890, ground: 0x8aa050, cam: [0.3, 1.3, 3.2], look: [0.5, 0.9, 0], build: S => { cYou(S, 0, 0, 0.1); cCrys(S, -1, -1.4); } }],
   pat: [
     CUT_INTRO.pat,
@@ -6613,7 +6631,7 @@ const CUTS = {
     { cap: 'Cordon got away... with a piece of the Big Brain.', bg: 0xffa070, sky: 0xffd8b0, ground: 0x7a7258, cam: [0, 1, 5], look: [0, 3, -2], build: S => { const h = cAt(S, milHeliMesh(), 0, -2, 0.6, 4.2); h.rotation.z = 0.2; cJar(S, 0.2, 3.2, -2); } },
     { who: 'You', say: 'He\'ll be back. They always come back.', bg: 0xffa070, ground: 0x7a7258, cam: [0.5, 0.9, 3.4], look: [0.6, 1.1, 0], build: S => { cYou(S, 0, 0, 0.4); } }],
   corrupt: [
-    { cap: 'In his lab, Cordon tried to use the alien brain...', bg: 0x2a2a3a, hemi: 0.8, sun: 0.8, ground: 0x3a3a40, cam: [1.4, 1.7, 3.4], look: [0, 1, 0], build: S => { const t = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 0.8), MILM.steel); t.position.set(0.6, 0.35, -0.4); S.add(t); cJar(S, 0.6, 1, -0.4); cCord(S, -0.5, 0.2, 0.9); cSol(S, -1.8, -1.5, 0.6); } },
+    { cap: 'In his lab, Cordon wired himself to the Big Brain...', bg: 0x2a2a3a, hemi: 0.8, sun: 0.8, ground: 0x3a3a40, cam: [1.4, 1.7, 3.4], look: [0, 1, 0], build: S => { const t = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 0.8), MILM.steel); t.position.set(0.6, 0.35, -0.4); S.add(t); cJar(S, 0.6, 1, -0.4); cCord(S, -0.5, 0.2, 0.9); cSol(S, -1.8, -1.5, 0.6); } },
     { who: 'Commander Cordon', say: 'AAARGH! It\'s... inside... my HEAD!', bg: 0x3a1a4a, hemi: 0.9, sun: 0.6, ground: 0x2a1a30, cam: [0.4, 2.0, 4.8], look: [0.7, 1.4, 0], build: S => { cAt(S, ccordMesh(), 0, 0, 0.2); cBlobs(S, 0, 0, 2.2, 22, 3); const l = new THREE.PointLight(0xc860ff, 12, 6, 1.4); l.position.set(0, 1.5, 1); S.add(l); } },
     CUT_INTRO.ccord,
     { cap: 'Something went very, very wrong. The corruption began to spread.', bg: 0x4a2a5a, hemi: 1.0, sun: 0.9, ground: 0x4a2a58, cam: [0, 5, 9], look: [0, 0, -2], build: S => { cTrees(S, 16, 5, 7, true); cBlobs(S, 0, -2, 6, 40, 5); cZom(S, -1, 0, 0.3, true); cZom(S, 1.2, -1, -0.4, true); cZom(S, 0.2, -2.5, 0, true); } }],
@@ -6633,16 +6651,20 @@ function cutBands(n, W, H) { const land = W > H * 1.05, out = [], g = 4;
   else { const sl = H * 0.045; for (let k = 0; k < n; k++) { const a = k / n * H, b = (k + 1) / n * H, la = k ? a + sl : -2 * sl, ra = k ? a - sl : -2 * sl, lb = k < n - 1 ? b + sl : H + 2 * sl, rb = k < n - 1 ? b - sl : H + 2 * sl; out.push({ pts: [[0, la + g], [W, ra + g], [W, rb - g], [0, lb - g]], x0: 0, x1: W, y0: Math.max(0, Math.min(la, ra)), y1: Math.min(H, Math.max(lb, rb)) }); } }
   for (const b of out) { b.w = b.x1 - b.x0; b.h = b.y1 - b.y0; b.land = land; } return out; }
 function opTick() { if (!opWant || attract) return; if (phase !== 'placing' && phase !== 'live') { if (phase === 'menu' || phase === 'over') opWant = false; return; } opWant = false; cutPlay('opening'); }
-function cutPlay(id, fromNet) { if (!CUTS[id] || attract || (window.__T && !window.__cutsOn)) return; if (netRole === 'host' && !fromNet) netSend({ t: 'cut', id }); if (CUT.open || quitPause || mg || cardOpen) { if (!CUT.q.includes(id)) CUT.q.push(id); return; } if (treeOpen) openTree(false); /* v1.57 the upgrade map drew over it */
+/* v1.74 story cutscenes wait for the horde (or boss) to end; the ones that belong inside a fight or end the game don't */
+const CUT_NOWAIT = new Set(['escape', 'win', 'bigbrain', 'ending', 'skygolem', 'opening']), cutBusy = id => !CUT_NOWAIT.has(id) && !inBonus && (hoardeOn || (boss && !boss.dead));
+function cutPlay(id, fromNet) { if (!CUTS[id] || attract || (window.__T && !window.__cutsOn)) return; if (netRole === 'host' && !fromNet) netSend({ t: 'cut', id }); if (CUT.open || quitPause || mg || cardOpen || cutBusy(id)) { if (!CUT.q.includes(id)) CUT.q.push(id); return; } if (treeOpen) openTree(false); /* v1.57 the upgrade map drew over it */
+  for (const p of CUTS[id]) { if (p.freeLine) p.say = skyState.gs === 2 ? 'Thank... you... Keep... the little one... safe.' : 'Thank... you... Your crystal... is one of us.'; if (p.endCap) p.cap = skyState.gs === 2 ? 'The Heartstone broke... then the Sky Golem dropped through the clouds.' : 'The Heartstone broke... then something huge came down through the clouds.'; } /* v1.74 lines that depend on whether you saved the Sky Golem */
   const st = CUTS[id], W = innerWidth, H = innerHeight, bands = cutBands(st.filter(p => !p.intro).length, W, H), sc = v => Math.max(8, Math.round(v)); let bi = 0;
   const list = st.map(p => { if (p.intro) { const k = Math.min(1, 760 / Math.max(W, H)); return Object.assign({}, p, { W: sc(W * k), H: sc(H * k) }); } const b = bands[bi++], k = Math.min(1, 640 / Math.max(b.w, b.h)); return Object.assign({}, p, { W: sc(b.w * k), H: sc(b.h * k) }); });
   const pics = cutRender(list); if (!pics) return;
   if (id === 'opening') try { localStorage.setItem('hz-opening3', '1'); } catch (e) { }
-  Object.assign(CUT, { open: true, id, k: -1, pk: 0, pics, steps: st, bands, tapAt: performance.now() + 900 }); /* v1.72 a tap meant for the game no longer skips the first panel */ $('cutStage').innerHTML = '';
+  Object.assign(CUT, { open: true, id, k: -1, pk: 0, pics, steps: st, bands, down: false }); cutArm(900); qdBump(); /* v1.72 a tap meant for the game no longer skips the first panel */ $('cutStage').innerHTML = '';
   bands.forEach((b, k) => { const ph = cutEl('div', 'cbPh'); ph.dataset.k = k; Object.assign(ph.style, { left: b.x0 + 'px', top: b.y0 + 'px', width: b.w + 'px', height: b.h + 'px', clipPath: 'polygon(' + b.pts.map(([x, y]) => (x - b.x0).toFixed(1) + 'px ' + (y - b.y0).toFixed(1) + 'px').join(',') + ')' }); $('cutStage').appendChild(ph); }); /* v1.71 empty frames for the panels still to come, so the page doesn't look half-loaded */ $('cutIntro').hidden = true; $('cut').hidden = false;
   if (ac && musGain) { musGain.gain.cancelScheduledValues(ac.currentTime); musGain.gain.setTargetAtTime(0, ac.currentTime, 0.15); musMode = 'none'; } cutSting(CUT_MOOD[id]); cutNext(); }
 /* v1.72 stray taps: each panel holds for a moment, the last one longer, so a mistimed tap can't skip it */
-function cutWait() { const p = CUT.open && CUT.steps[CUT.k]; return !p ? 0 : p.intro ? 1500 : CUT.k >= CUT.steps.length - 1 ? 1500 : 900; }
+function cutWait() { const p = CUT.open && CUT.steps[CUT.k]; return !p ? 0 : p.intro ? 1200 : 900; }
+function cutArm(ms) { CUT.tapAt = performance.now() + ms; $('cut').classList.remove('go'); clearTimeout(CUT.goT); CUT.goT = setTimeout(() => $('cut').classList.add('go'), ms); }
 function cutNext() { if (!CUT.open) return; $('cutIntro').hidden = true; if (++CUT.k >= CUT.steps.length) { cutClose(); return; } const p = CUT.steps[CUT.k], pic = CUT.pics[CUT.k]; if (p.intro) cutIntroShow(p, pic); else cutPanelShow(p, pic, CUT.pk++); $('cutN').textContent = (CUT.k + 1) + ' / ' + CUT.steps.length; $('cutHint').textContent = CUT.k >= CUT.steps.length - 1 ? 'Tap to close' : 'Tap to continue'; }
 function cutEl(tag, cls, txt) { const e = document.createElement(tag); e.className = cls; if (txt) e.textContent = txt; return e; }
 function cutPanelShow(p, pic, k) { const b = CUT.bands[k], stg = $('cutStage'), W = innerWidth, H = innerHeight; { const ph = stg.querySelector('.cbPh[data-k="' + k + '"]'); if (ph) ph.remove(); } for (const e of stg.querySelectorAll('.cb')) e.classList.add('old'); for (const e of stg.querySelectorAll('.cbCap,.cbSay')) e.remove(); const [c1, c2] = cutCols(CUT.id, k);
@@ -6656,7 +6678,7 @@ function cutPanelShow(p, pic, k) { const b = CUT.bands[k], stg = $('cutStage'), 
   cutHit(CUT_MOOD[CUT.id], k); }
 function cutIntroShow(p, pic) { const el = $('cutIntro'); el.hidden = false; el.style.setProperty('--c1', p.burst[0]); el.style.setProperty('--c2', p.burst[1]); $('ciImg').src = pic; $('ciKick').textContent = p.kick; $('ciN1').textContent = p.intro[0]; $('ciN2').textContent = p.intro[1]; $('ciTag').textContent = p.tag;
   el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); cutIntroSting(); }
-function cutQTick() { if (!CUT.open && CUT.q.length && !quitPause && !mg && !cardOpen && !treeOpen && (phase === 'live' || (phase === 'placing' && CUT.q[0] === 'opening'))) { const id = CUT.q.shift(); cutPlay(id, true); } }
+function cutQTick() { if (!CUT.open && CUT.q.length && !quitPause && !mg && !cardOpen && !treeOpen && !cutBusy(CUT.q[0]) && (phase === 'live' || (phase === 'placing' && CUT.q[0] === 'opening'))) { const id = CUT.q.shift(); cutPlay(id, true); } }
 function cutClose() { CUT.open = false; CUT.pics = []; $('cut').hidden = true; $('cutIntro').hidden = true; $('cutStage').innerHTML = ''; $('ciImg').removeAttribute('src'); }
 /* dramatic music: a sting per mood, a stab chord + thump as each panel slams in, a power-chord hit for intro cards */
 const CUT_NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
@@ -6690,10 +6712,18 @@ const ROLL_EVENTS = [
   ['A boss zombie', () => (!boss || boss.dead) && level >= 6, () => { spawnBoss(); return !!(boss && !boss.dead); }],
   ['A blood moon tonight', () => !bloodMoon && !ROLL.blood, () => { ROLL.blood = true; return true; }]];
 function rollSpot() { return { x: tc(crystal.i), z: tc(crystal.j) + 0.6 }; }
-function rollTick(dt) { if (!crystal.planted || phase !== 'live' || netRole === 'guest') return; const s = rollSpot(); if (ROLL.cd > 0 && !hoardeOn) ROLL.cd -= dt;
+/* v1.74 quiet-time director: after 4 minutes of live play with nothing new (no horde, mini-game or cutscene), either send a free event or point at something the player hasn't done */
+const QD = { t: 0, alt: 0 }; function qdBump() { QD.t = 0; }
+function qdTick(dt) { if (netRole === 'guest' || phase !== 'live' || inBonus || hoardeOn || CUT.open || guide || attract || !crystal.planted) return; QD.t += dt; if (QD.t < 240) return; QD.t = 0; QD.alt ^= 1;
+  if (QD.alt) { const opts = ROLL_EVENTS.filter(e => { try { return e[1]() && e[0] !== 'A boss zombie'; } catch (x) { return false; } }); for (let t = 0; t < 6 && opts.length; t++) { const e = opts.splice((RND() * opts.length) | 0, 1)[0]; try { if (e[2]()) { banner('Something stirs...', e[0] + '!', 2.8); return; } } catch (x) { } } }
+  const cands = []; for (const pz of puzzles) if (!pz.solved && !pz.noMark && pz.x !== undefined) cands.push([pz.x, pz.z, 'Something glints out there', 'star']);
+  for (const n of npcs) if (n.hero && !n.hired && !n.dead && !n.free) cands.push([n.x, n.z, 'Someone out there could use a hand', 'heart']);
+  for (const sh of SWAMP.shops) cands.push([sh.x, sh.z, sh.who === 'witch' ? 'Smoke rises from a cauldron in the swamp' : 'A lamp burns in the swamp', 'star']);
+  if (!cands.length) return; const c = cands[(RND() * cands.length) | 0], dir = compass(c[0] - P.x, c[1] - P.z); banner(c[2], 'To the ' + dir, 3); tempMark(c[0], c[1], '#ffd166', c[3], 30); }
+function rollTick(dt) { qdTick(dt); if (!crystal.planted || phase !== 'live' || netRole === 'guest') return; const s = rollSpot(); if (ROLL.cd > 0 && !hoardeOn) ROLL.cd -= dt;
   if (ROLL.spin > 0) { ROLL.spin -= dt; if ((ROLL.tick -= dt) <= 0) { ROLL.tick = 0.13 + (1.8 - ROLL.spin) * 0.05; const e = ROLL_EVENTS[(SYS_RAND() * ROLL_EVENTS.length) | 0]; floater(s.x, s.z, e[0], '#c86bff'); tone({ type: 'square', f: 700 + SYS_RAND() * 500, t: 0.04, v: 0.04 }); }
     if (ROLL.spin <= 0) rollLand(); } }
-function rollLand() { const opts = ROLL_EVENTS.filter(e => { try { return e[1](); } catch (x) { return false; } }); let got = null;
+function rollLand() { qdBump(); const opts = ROLL_EVENTS.filter(e => { try { return e[1](); } catch (x) { return false; } }); let got = null;
   for (let t = 0; t < 6 && opts.length && !got; t++) { const k = (RND() * opts.length) | 0, e = opts.splice(k, 1)[0]; try { if (e[2]()) got = e; } catch (x) { bugErr(x, 'roll'); } }
   const s = rollSpot(); burst(s.x, 0.9, s.z, mat.gem, 16, 4); SFX.levelUp();
   if (got) { banner('Crystal event roller', got[0] + '!', 2.8); } else { scrap += ROLL_COST; ROLL.cd = 0; banner('Crystal event roller', 'Nothing could happen right now. Scrap refunded', 2.6); } }
@@ -6832,8 +6862,8 @@ function cGolemMesh(kind) { const g = new THREE.Group(), inner = new THREE.Group
 function golemPose(o, pose) { const k = pose === 'kneel'; o.inner.position.y = k ? -0.9 : 0; o.inner.rotation.x = k ? 0.25 : 0; o.head.rotation.x = k ? 0.45 : 0; o.armL.rotation.x = o.armR.rotation.x = k ? -0.5 : 0; }
 const CUT_SKYGOLEM = [
   { who: 'The Sky Golem', say: 'Little one... you came all this way. Thank you.', bg: 0x9fd0ff, sky: 0xe8f4ff, ground: 0x7ac85a, cam: [1.6, 2.6, 7.5], look: [0, 2.4, 0], build: S => { cAt(S, cGolemMesh('sky'), 0.8, -0.5, -0.3); cYou(S, -1.4, 1.4, 0.8); } },
-  { who: 'The Sky Golem', say: 'The dead got my brother. I pushed him off the edge of the sky island.', bg: 0x1a2a4a, sky: 0x2a3a6a, ground: 0x3a4a3a, cam: [0, 1.0, 7.0], look: [0, 3.2, 0], build: S => { const z = cAt(S, cGolemMesh('zom'), 0, -2, 0.4, 2.2); z.g.rotation.z = 1.2; z.g.scale.setScalar(0.6); const t = new THREE.Mesh(new THREE.ConeGeometry(0.5, 4, 6), new THREE.MeshBasicMaterial({ color: 0xff8a5a, transparent: true, opacity: 0.6 })); t.position.set(1.2, 4.6, -2); t.rotation.z = 2.4; S.add(t); } },
-  { who: 'The Sky Golem', say: 'The crystal you guard is one of us. A baby. When it wakes... they will ALL come for it.', bg: 0x1a3a5a, sky: 0x4a6a9a, ground: 0x4a5a3a, cam: [0.4, 1.3, 3.4], look: [0, 0.8, 0], build: S => { cCrys(S, 0, 0); } },
+  { who: 'The Sky Golem', say: 'The dead took my brother. I had to push him off.', bg: 0x1a2a4a, sky: 0x2a3a6a, ground: 0x3a4a3a, cam: [0, 1.0, 7.0], look: [0, 3.2, 0], build: S => { const z = cAt(S, cGolemMesh('zom'), 0, -2, 0.4, 2.2); z.g.rotation.z = 1.2; z.g.scale.setScalar(0.6); const t = new THREE.Mesh(new THREE.ConeGeometry(0.5, 4, 6), new THREE.MeshBasicMaterial({ color: 0xff8a5a, transparent: true, opacity: 0.6 })); t.position.set(1.2, 4.6, -2); t.rotation.z = 2.4; S.add(t); } },
+  { who: 'The Sky Golem', say: 'Your crystal is a baby golem. When it wakes, they ALL come.', bg: 0x1a3a5a, sky: 0x4a6a9a, ground: 0x4a5a3a, cam: [0.4, 1.3, 3.4], look: [0, 0.8, 0], build: S => { cCrys(S, 0, 0); } },
   { who: 'You', say: 'Then I\'ll be ready.', bg: 0xffc890, ground: 0x7ac85a, cam: [0.4, 1.4, 3.6], look: [0.3, 1.0, 0], build: S => { cYou(S, 0, 0, 0.3); } }];
 const SIEGE_W = [{ t: 32, kinds: ['walker', 'walker', 'runner'] }, { t: 32, kinds: ['alien', 'walker', 'runner', 'alien'] }, { t: 36, kinds: ['zorc', 'brute', 'alien', 'runner', 'zorc'] }];
 function skyGolemBuild() { if (!BL || !BL.sky || !BL.golem) return; const [i, j] = BL.golem, o = cGolemMesh('sky'); o.g.position.set(bwx(i), 0, bwz(j)); o.g.rotation.y = Math.PI; golemPose(o, skyState.gs === 2 ? 'stand' : 'kneel'); BL.group.add(o.g);
@@ -6865,7 +6895,7 @@ function skySiegeStep(dt) { const G = BL.gol; if (!G) return; G.o.head.rotation.
   if (gate('skgS', 400)) skyGolSync(); setText('bonusN', 'Golem ' + Math.max(0, Math.round(G.hp / G.max * 100)) + '% · Wave ' + (sg.w + 1) + '/3'); }
 function skyGolInteractIn() { if (!BL || !BL.sky || !BL.gol) return null; for (const p of BL.pyl) { if (p.on || Math.hypot(p.x - P.x, p.z - P.z) > 1.6) continue; if (netRole === 'guest' || guestCtx) return { label: 'Only the host can build pylons', act: () => {} };
     return { label: 'Build crystal pylon (400 scrap)', act: () => { if (scrap < 400) { SFX.bonk(); floater(P.x, P.z, 'Need 400 scrap', '#ff8a7a'); return; } scrap -= 400; skyPylonOn(p); SFX.buy(); skyGolSync(); } }; }
-  const G = BL.gol; if (skyState.gs === 2 && Math.hypot(G.x - P.x, G.z - P.z) < 3.4) return { label: 'Talk to the Sky Golem', act: () => { cutPlay('skygolem'); if (P.hp < 100) { P.hp = 100; floater(P.x, P.z, 'The golem heals you', '#7ae8ff'); } } };
+  const G = BL.gol; if (skyState.gs === 2 && Math.hypot(G.x - P.x, G.z - P.z) < 3.4) return { label: 'Talk to the Sky Golem', act: () => { cutPlay('skygolem', true); if (P.hp < 100) { P.hp = 100; floater(P.x, P.z, 'The golem heals you', '#7ae8ff'); } } };
   return null; }
 CUTS.skygolem = CUT_SKYGOLEM; CUT_MOOD.skygolem = 'hero';
 /* v1.63 THE ENDGAME. Level 45: the crater wakes and the Crystal Zombie Golem (the sky golem's brother, thrown down at level 18)
@@ -6883,16 +6913,15 @@ const CUT_ZGOLEM = [
   { who: 'You', say: 'That\'s the golem\'s brother. And he\'s heading for my crystal.', bg: 0xffa070, ground: 0x7a7258, cam: [0.4, 1.4, 3.4], look: [0.4, 1.0, 0], build: S => { cYou(S, 0, 0, 0.4); } }];
 const CUT_ZFREE = [
   { cap: 'The red crystals cracked... and the dead let go.', bg: 0x1a3a5a, sky: 0x8ac8ff, ground: 0x4a5a3a, cam: [0, 2.4, 7], look: [0, 1.6, 0], build: S => { const z = cAt(S, cGolemMesh('sky'), 0, 0, 0.3); golemPose(z, 'kneel'); } },
-  { who: 'Freed Golem', say: 'Thank... you... Keep... the little one... safe.', bg: 0x9fd0ff, sky: 0xe8f4ff, ground: 0x7ac85a, cam: [0.6, 2.8, 6.5], look: [0, 2.6, 0], build: S => { cAt(S, cGolemMesh('sky'), 0, 0, 0.3); } },
+  { freeLine: 1, who: 'Freed Golem', say: 'Thank... you... Keep... the little one... safe.', bg: 0x9fd0ff, sky: 0xe8f4ff, ground: 0x7ac85a, cam: [0.6, 2.8, 6.5], look: [0, 2.6, 0], build: S => { cAt(S, cGolemMesh('sky'), 0, 0, 0.3); } },
   { cap: 'Back at your base, your crystal began to shake.', bg: 0x1a3a5a, sky: 0x4a6a9a, ground: 0x4a5a3a, cam: [0.4, 1.3, 3.4], look: [0, 0.8, 0], build: S => { cCrys(S, 0, 0); } }];
 const CUT_HATCH = [
-  { cap: 'CRACK.', bg: 0x1a3a5a, sky: 0x4a6a9a, ground: 0x4a5a3a, cam: [0.4, 1.3, 3.4], look: [0, 0.8, 0], build: S => { cCrys(S, 0, 0); const l = new THREE.PointLight(0xffffff, 20, 5, 1.4); l.position.set(0, 1.4, 0.6); S.add(l); } },
-  { cap: 'Your crystal hatched!', bg: 0x9fd0ff, sky: 0xe8f4ff, ground: 0x7ac85a, cam: [0.3, 1.2, 3.2], look: [0, 0.7, 0], build: S => { cBaby(S, 0.4, 0, -0.3); cYou(S, -0.9, -0.2, 0.7); } },
+  { cap: 'CRACK. Your crystal hatched!', bg: 0x9fd0ff, sky: 0xe8f4ff, ground: 0x7ac85a, cam: [0.3, 1.2, 3.2], look: [0, 0.7, 0], build: S => { cBaby(S, 0.4, 0, -0.3); cYou(S, -0.9, -0.2, 0.7); } },
   { who: 'Baby golem', say: 'Mmm...!? ♪', bg: 0xffd890, ground: 0x7ac85a, cam: [0.2, 1.0, 2.2], look: [0, 0.8, 0], build: S => { cBaby(S, 0, 0, 0.2); } },
-  { cap: 'What\'s left of the crystal glows gold. The Heartstone.', bg: 0x3a2a10, sky: 0xc89a4a, ground: 0x5a4a2a, cam: [0.4, 1.3, 3.4], look: [0, 0.8, 0], build: S => { const c = cCrys(S, 0, 0); c.traverse(o => { if (o.isMesh && o.geometry === gem.geometry) o.material = new THREE.MeshLambertMaterial({ color: HEART_C, emissive: HEART_E, flatShading: true }); }); } },
-  { who: 'You', say: 'Everyone will come for you now, little one. I\'ll hold them off as long as I can.', bg: 0xffc890, ground: 0x7ac85a, cam: [0.4, 1.3, 3.4], look: [0.3, 0.9, 0], build: S => { cYou(S, -0.3, 0, 0.5); cBaby(S, 0.6, 0.2, -0.4); } }];
+  { cap: 'The shell glows gold: the Heartstone.', bg: 0x3a2a10, sky: 0xc89a4a, ground: 0x5a4a2a, cam: [0.4, 1.3, 3.4], look: [0, 0.8, 0], build: S => { const c = cCrys(S, 0, 0); c.traverse(o => { if (o.isMesh && o.geometry === gem.geometry) o.material = new THREE.MeshLambertMaterial({ color: HEART_C, emissive: HEART_E, flatShading: true }); }); } },
+  { who: 'You', say: 'They\'ll all come for you now. I\'ll hold them off.', bg: 0xffc890, ground: 0x7ac85a, cam: [0.4, 1.3, 3.4], look: [0.3, 0.9, 0], build: S => { cYou(S, -0.3, 0, 0.5); cBaby(S, 0.6, 0.2, -0.4); } }];
 const CUT_ENDING = [
-  { cap: 'The horde finally broke the Heartstone... and then the Sky Golem came down through the clouds.', bg: 0x9fd0ff, sky: 0xe8f4ff, ground: 0x7a8a50, cam: [0, 2.6, 9], look: [0, 3.4, 0], build: S => { const g = cAt(S, cGolemMesh('sky'), 0, -1, 0); g.g.position.y = 2.5; cZom(S, -3, 2, 0.5); cZom(S, 3.2, 1.6, -0.5); cZom(S, -1.8, 3, 0.2); } },
+  { endCap: 1, cap: 'The Heartstone broke... then the Sky Golem dropped through the clouds.', bg: 0x9fd0ff, sky: 0xe8f4ff, ground: 0x7a8a50, cam: [0, 2.6, 9], look: [0, 3.4, 0], build: S => { const g = cAt(S, cGolemMesh('sky'), 0, -1, 0); g.g.position.y = 2.5; cZom(S, -3, 2, 0.5); cZom(S, 3.2, 1.6, -0.5); cZom(S, -1.8, 3, 0.2); } },
   { who: 'The Sky Golem', say: 'Climb on, both of you. We are going home.', bg: 0x9fd0ff, sky: 0xe8f4ff, ground: 0x7ac85a, cam: [0.6, 2.8, 7], look: [0, 2.4, 0], build: S => { const g = cAt(S, cGolemMesh('sky'), 0.6, -0.6, -0.2); golemPose(g, 'kneel'); cYou(S, -1.3, 1.2, 0.8); cBaby(S, -0.6, 1.6, 0.6); } },
   { cap: 'Far below, the horde reached for an empty sky.', bg: 0xffa070, sky: 0xffd8b0, ground: 0x6a6040, cam: [0, 6, 8], look: [0, 0, -2], build: S => { for (let q = 0; q < 9; q++) cZom(S, (q % 3 - 1) * 1.6, (((q / 3) | 0) - 1) * 1.6 - 2, Math.PI, q % 4 === 0); } },
   { cap: 'You and your little golem escaped. THE END... for now.', bg: 0x3a6aaa, sky: 0xffc890, ground: 0x9fd0ff, cam: [0, 2, 10], look: [0, 4, 0], build: S => { const g = cAt(S, cGolemMesh('sky'), 0, 0, 2.6); g.g.position.y = 3; g.g.scale.setScalar(0.7); const b = cBaby(S, 0.75, 0.2, 2.6); b.g.position.y = 4.9; const y = cYou(S, -0.75, 0.2, 2.6); (y.g || y).position.y = 4.9; } }];
@@ -6918,10 +6947,10 @@ const CUT_RON = [
 const CUT_ORCS = [
   { cap: 'A castle rose in the outer lands overnight.', bg: 0x4a5a3a, sky: 0x9aa070, ground: 0x5a6a3a, cam: [0, 2.6, 9], look: [0, 1.6, 0], build: S => { for (const [x, h] of [[-2.6, 3], [2.6, 3], [0, 2.2]]) { const t = new THREE.Mesh(new THREE.BoxGeometry(1.6, h, 1.6), new THREE.MeshLambertMaterial({ color: 0x6a6a62, flatShading: true })); t.position.set(x, h / 2, -2); S.add(t); } cIdol(S, 0, 0.5); } },
   { who: 'The Orc King', say: 'These lands belong to the Orc King now!', bg: 0x5a3a2a, sky: 0xa06040, ground: 0x4a4a30, cam: [0.4, 1.9, 4.2], look: [0, 1.3, 0], build: S => { cOrc(S, 0, 0, 0.2, true); cOrc(S, -1.6, -1.2, 0.5); cOrc(S, 1.7, -1.4, -0.5); } },
-  { cap: 'They worship a statue of a crystal golem... and they want a real one.', bg: 0x2a3a4a, sky: 0x4a6a8a, ground: 0x3a4a3a, cam: [0, 1.4, 4.6], look: [0, 1.5, 0], build: S => { cIdol(S, 0, -0.5); cOrc(S, -1.3, 0.8, 2.6); cOrc(S, 1.3, 0.9, -2.6); } }];
+  { cap: 'They worship a crystal golem statue... and want a real one.', bg: 0x2a3a4a, sky: 0x4a6a8a, ground: 0x3a4a3a, cam: [0, 1.4, 4.6], look: [0, 1.5, 0], build: S => { cIdol(S, 0, -0.5); cOrc(S, -1.3, 0.8, 2.6); cOrc(S, 1.3, 0.9, -2.6); } }];
 const CUT_FALL = [
   { cap: 'Something burning fell out of the sky...', bg: 0x2a1418, sky: 0x8a3a2a, hemi: 0.8, sun: 0.7, sunC: 0xff8a6a, ground: 0x4a3a30, cam: [0, 1.4, 8], look: [0, 3.5, 0], build: S => { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8, 0), new THREE.MeshBasicMaterial({ color: 0xff9a7a })); m.position.set(1.4, 4.6, -2); S.add(m); const t = new THREE.Mesh(new THREE.ConeGeometry(0.7, 5, 8), new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, opacity: 0.55 })); t.position.set(3, 6.4, -2.4); t.rotation.z = 2.3; S.add(t); cTrees(S, 6, 5, 9); } },
-  { cap: 'It hit so hard the ground split open. A volcano tore out of the earth.', bg: 0x3a1a10, sky: 0xd85a2a, hemi: 0.9, sun: 1.0, sunC: 0xff7a3a, ground: 0x3a2a24, cam: [0, 3, 9], look: [0, 1.5, -2], build: S => { const v = new THREE.Mesh(new THREE.ConeGeometry(3, 3.4, 9), new THREE.MeshLambertMaterial({ color: 0x4a3a34, flatShading: true })); v.position.set(-1.8, 1.7, -4); S.add(v); cBoom(S, -1.8, 3.6, -4, 0.9); const c = new THREE.Mesh(new THREE.RingGeometry(0.6, 1.8, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x2a2422 })); c.position.set(2, 0.02, 0); S.add(c); } },
+  { cap: 'It split the ground open. A volcano tore out.', bg: 0x3a1a10, sky: 0xd85a2a, hemi: 0.9, sun: 1.0, sunC: 0xff7a3a, ground: 0x3a2a24, cam: [0, 3, 9], look: [0, 1.5, -2], build: S => { const v = new THREE.Mesh(new THREE.ConeGeometry(3, 3.4, 9), new THREE.MeshLambertMaterial({ color: 0x4a3a34, flatShading: true })); v.position.set(-1.8, 1.7, -4); S.add(v); cBoom(S, -1.8, 3.6, -4, 0.9); const c = new THREE.Mesh(new THREE.RingGeometry(0.6, 1.8, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x2a2422 })); c.position.set(2, 0.02, 0); S.add(c); } },
   { cap: 'Back home, your crystal flickered... as if it knew what had fallen.', bg: 0x1a3a5a, sky: 0x4a6a9a, ground: 0x4a5a3a, cam: [0.4, 1.3, 3.4], look: [0, 0.8, 0], build: S => { cCrys(S, 0, 0); } }];
 const CUT_ALIENS = [
   { cap: 'Strange lights over the fields...', bg: 0x101830, sky: 0x2a3a6a, hemi: 0.7, sun: 0.5, sunC: 0x8aa0ff, ground: 0x2a3a2a, cam: [0, 1.6, 8], look: [0, 2.6, 0], build: S => { cShip(S, 0, 3.4, -2, 0.08); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 1.4, 3.2, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x9aff8a, transparent: true, opacity: 0.3, side: THREE.DoubleSide })); b.position.set(0, 1.6, -2); S.add(b); } },
@@ -6949,6 +6978,8 @@ Object.assign(CUTS, {
     { cap: 'The shields on Cordon\'s crystals are down.', bg: 0x5a3a2a, sky: 0xd88a5a, ground: 0x6a6040, cam: [0, 2, 6], look: [0, 0.6, 0], build: S => { for (const [x, z] of [[-2, -1], [0, -2], [2, -1]]) cAt(S, milCrysMesh(), x, z, 0, 0.35); cSol(S, -1, 0.6, 0.3); cSol(S, 1.1, 0.4, -0.3); } },
     { who: 'Commander Cordon', say: 'Hold the line! Nobody touches my crystals!', bg: 0x8a5a3a, ground: 0x6a6040, cam: [0.4, 1.6, 3.4], look: [0, 1.1, 0], build: S => { cCord(S, 0, 0, 0.2); cAt(S, milCrysMesh(), -1.4, -1.6, 0, 0.35); } }] });
 Object.assign(CUT_MOOD, { mship: 'mystery', bigbrain: 'hero', storm: 'army' });
+CUTS.army = CUTS.army.filter(p => !p.drop); /* v1.74 Fable: shorter, and Pat's goodbye folded in when he's hired */
+CUTS.armyPat = [...CUTS.army.slice(0, -1), { who: 'Patriot Pat', say: 'Sorry, mate. They pay better.', bg: 0xb8d0e0, ground: 0x8aa050, cam: [0.4, 1.6, 4], look: [0.7, 1.0, 0], build: S => { cPat(S, 0, 0, 0.25); cYou(S, -1.7, -1.8, 0.6); } }, CUTS.army[CUTS.army.length - 1]]; CUT_MOOD.armyPat = 'army';
 CUTS.zgolem = CUT_ZGOLEM; CUTS.zfree = CUT_ZFREE; CUTS.hatch = CUT_HATCH; CUTS.ending = CUT_ENDING; Object.assign(CUT_MOOD, { zgolem: 'dread', zfree: 'hero', hatch: 'hero', ending: 'hero' });
 function endLevel() { if (netRole === 'guest') return;
   if (level >= 45 && !skyState.wk) later(craterWake, 6000);
@@ -6975,7 +7006,7 @@ function craterRecolor() { if (!CRATER.hole) return; const red = skyState.wk ===
 function hatchNow() { if (netRole === 'guest' || skyState.hb || skyState.wk !== 2) return; if (phase !== 'live' || inBonus || !crystal.planted) { later(hatchNow, 8000); return; }
   skyState.hb = 1; skySync(); const x = tc(crystal.i), z = tc(crystal.j); shake = Math.max(shake, 1); SFX.crumble(); SFX.levelUp(); tone({ type: 'sine', f: 600, f2: 1600, t: 0.6, v: 0.07 }); burst(x, 1.5, z, GOLM.blue, 40, 6); burst(x, 1.5, z, mat.gold, 30, 5);
   crystal.hp = crystal.max; banner('YOUR CRYSTAL HATCHED!', 'A baby golem! Guard the Heartstone as long as you can', 5); cutPlay('hatch'); babyBuild(true);
-  later(() => coach('hatch', 'The baby golem', 'It follows you and fights. Everyone wants it now, so the hordes are bigger. Hold the Heartstone as long as you can – when it finally falls, the Sky Golem will carry you both away.', 'star', true), 6000); }
+  later(() => coach('hatch', 'The baby golem', 'It follows you and fights. Hordes are bigger now. Hold the Heartstone as long as you can.', 'star', true), 6000); }
 function escapeNow() { if (netRole === 'guest' || skyState.hb !== 1 || phase !== 'live') return; skyState.hb = 2; skySync(); crystal.hp = 0; shake = 1; buzz(500); SFX.boom(); burst(tc(crystal.i), 1.2, tc(crystal.j), mat.gold, 40, 6); banner('THE HEARTSTONE FELL', '...but help came from the sky', 3); later(() => cutPlay('ending'), 1500);
   const done = () => { if (CUT.open || CUT.q.length) { later(done, 500); return; } unlockSkin('golem'); phase = 'live'; gameOver('You escaped with your baby golem!'); }; later(done, 2300); }
 function babyBuild(pop) { if (BABY.o || skyState.hb < 1) return; const o = cGolemMesh('baby'); o.g.scale.setScalar(0.55); BABY.o = o; BABY.x = P.x + 1.2; BABY.z = P.z + 1; o.g.position.set(BABY.x, 0, BABY.z); scene.add(o.g); if (pop) burst(BABY.x, 0.8, BABY.z, GOLM.blue, 16, 4); }
@@ -7028,6 +7059,10 @@ function craterLook(gaps) { const g = new THREE.Group(), cx = CRATER.x, cz = CRA
 /* v1.63b the crater quietly changes every few levels until it wakes at 45: brighter and faster pulse (24), glowing cracks (30),
    tremors at night (36), a purple tinge at night (41). Stage from the level, so nothing extra to save. */
 const CR_STAGE_TXT = ['', 'The crater glows a little brighter...', 'Cracks are spreading across the crater...', 'The ground trembles near the crater...', 'Something stirs deep in the crater...'];
+/* v1.74 fill the long late-game gaps (Fable pacing): the crater stages show from home at 36 and 41, and the crystal stirs every level from 46 to 49 */
+function storyGapLevel() { if (netRole === 'guest') return;
+  if ((level === 36 || level === 41) && CRATER.r >= 0) later(() => { if (inBonus) return; shake = Math.max(shake, 0.6); SFX.boom(); banner(level === 36 ? 'The crater is cracking' : 'Something stirs in the crater', 'Far away, the ground shook', 3); tempMark(CRATER.x, CRATER.z, '#9ad8ff', 'star', 30); }, 7000);
+  if (level >= 46 && level <= 49 && skyState.wk === 2 && !skyState.hb) later(() => { const L = ['Hairline cracks run across your crystal...', 'Your crystal hums, and the nearest zombies reel back', 'Two eyes glint inside your crystal...', 'It\'s almost time...'][level - 46]; crystalStir(L); if (level === 47) { const x = tc(crystal.i), z = tc(crystal.j); for (const zb of zombies) if (!zb.dead && Math.hypot(zb.x - x, zb.z - z) < 8) { zb.dazeT = time + 2.5; } } }, 6000); }
 function craterStage() { return skyState.wk ? 5 : level < 24 ? 0 : level < 30 ? 1 : level < 36 ? 2 : level < 41 ? 3 : 4; }
 function craterCracks(cs) { if (!CRATER.cracks) { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0x5fd4ff, transparent: true, opacity: 0.5, depthWrite: false }); m.polygonOffset = true; m.polygonOffsetFactor = -3; m.polygonOffsetUnits = -8;
     /* v1.68 jagged, tapering cracks (3–4 kinked pieces) instead of straight laser lines, kept inside the dark floor */
@@ -7965,7 +8000,7 @@ function shipGuestRecv(m) { if (!BL || !BL.ship) return; BL.gpyl = m.p; if (Arra
 function shipInteract(consider) { if (inBonus || AL.st !== 4 || AL.dead || !AL.ms) return; consider(AL.x, AL.z + 7.4, { label: 'Beam me up', act: shipTryEnter }); }
 function shipTryEnter() { if (inBonus || AL.dead) return; const tell = s => { if (guestCtx) { try { guestCtx.conn.send({ t: 'fl', x: +P.x.toFixed(2), z: +P.z.toFixed(2), s, c: '#7dff9a' }); } catch (e) { } } else tip(s); };
   if (hoardeOn || (boss && !boss.dead)) { tell('Not while the horde is attacking'); return; } const ex = AL.x, ez = AL.z + 7.4, hx = guestCtx ? labyHostXZ[0] : P.x, hz = guestCtx ? labyHostXZ[1] : P.z;
-  if ((Math.hypot(hx - ex, hz - ez) > 2.8 && !P.dead) || liveGuests().some(G => G.hp > 0 && Math.hypot(G.x - ex, G.z - ez) > 2.8)) { tell('Everyone needs to stand at the ramp'); return; }
+  if ((Math.hypot(hx - ex, hz - ez) > 2.8 && !P.dead) || liveGuests().some(G => G.hp > 0 && Math.hypot(G.x - ex, G.z - ez) > 2.8)) { tell('Everyone needs to stand in the beam'); return; }
   setTimeout(() => { if (inBonus || netRole === 'guest') return; saveGame(); if (P.mount) dismount(); const keep = gateway; gateway = { type: 'ship', x: ex, z: ez + 0.8, mesh: new THREE.Group() }; startBonus(); gateway = keep; }, 0); }
 function shipRamp() { const ms = AL.ms; if (!ms || ms.userData.ramp) return; ms.rotation.y = 0; /* the beam is always on the south side, where boarding is checked. v1.72 a tractor beam + circle (was a ramp) */
   const r = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.25, 3.8, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0x9dffb0, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); r.position.set(0, -2.2, 7.4);
@@ -9689,7 +9724,10 @@ function startPeace() {
   setTimeout(() => { zombies = zombies.filter(z => !z.dead); }, 2200);
   for (const n of npcs) if (n.raid) { n.raid = false; n.hostile = true; n.hx = n.x; n.hz = n.z; }
 }
-function updatePeaceUI() {
+/* v1.74 bored? Ring for the horde now: it comes in 10 s and pays 25% more */
+let hordeCallK = 1;
+function callHorde() { if (hoardeOn || peaceT > 0 || hoardeT <= 12 || phase !== 'live' || netRole === 'guest') { SFX.bonk(); return; } hoardeT = 11; hordeCallK = 1.25; banner('You called the horde', '+25% scrap when you beat it', 2.4); SFX.raid(); qdBump(); }
+function updatePeaceUI() { setHidden('bCallH', !(phase === 'live' && !hoardeOn && peaceT <= 0 && hoardeT > 12 && !inBonus && crystal.planted && level >= 3 && netRole !== 'guest' && !guide && !decoy));
   lureBtn();
   { const rb = $('bRoll'); if (rb) { rb.disabled = ROLL.cd > 0 || ROLL.spin > 0 || scrap < ROLL_COST || hoardeOn; const t = ROLL.spin > 0 ? 'Rolling...' : ROLL.cd > 0 ? 'Random event · ready in ' + fmtT(Math.ceil(ROLL.cd)) : 'Random event · ' + ROLL_COST + ' scrap'; if ($('rollTxt').textContent !== t) $('rollTxt').textContent = t; } }
   { const qb = $('bQuake'); if (qb) { qb.disabled = quakeCd > 0 || scrap < 500; const t = quakeCd > 0 ? 'Earthquake · ready in ' + fmtT(Math.ceil(quakeCd)) : 'Earthquake · 500 scrap'; if ($('quakeTxt').textContent !== t) $('quakeTxt').textContent = t; } }
@@ -9962,7 +10000,7 @@ function renderBag() {
   { const fx = ['head', 'chest', 'legs', 'feet'].filter(k => gear[k]).map(k => '<b>' + TIER[gear[k]] + ' ' + SLOT_NAME[k] + '</b>: ' + GEAR_FX(k, gear[k])); if (scyRare) fx.push('<b>' + (scyRare === 2 ? 'Ancient' : 'Farmer\'s') + ' scythe</b>: ' + GEAR_FX('scythe', scyRare)); if (jetOn) fx.push('<b>Jetpack</b>: ' + GEAR_FX('jetpack', 1)); for (const k in ATT_INFO) if (att[k]) fx.push('<b>' + ATT_INFO[k][0] + '</b>: ' + ATT_INFO[k][1]); if (bowOwned) fx.push('<span style="opacity:.8">' + (gunTier ? GUNS[gunTier].n : 'Bow') + ': ' + magCap() + ' shots per magazine</span>'); $('bagFx').innerHTML = fx.length ? fx.join('<br>') : 'No gear yet. Traders, chests and bosses drop armour.'; }
   { const [nm, col] = repName(); $('bagRep').innerHTML = 'Reputation: <span style="color:' + col + '">' + nm + '</span>' + (repK() > 1 ? ' <small style="opacity:.8">· prices +' + Math.round((repK() - 1) * 100) + '%</small>' : ''); }
   $('bagFx').innerHTML += (bread ? '<br><span style="color:#ffd166">Tap bread to eat it (+40 health)</span>' : '') + (decoys ? '<br><span style="color:#d9a6ff">Tap the decoy crystal to plant it here (12+ tiles from your crystal)</span>' : '') + (potS || potD || potH ? '<br><span style="color:#9aff7a">Tap a potion to drink it</span>' : '') + (bogBoots ? '<br><b>Marsh boots</b>: the swamp bog doesn\'t slow you' : '');
-  $('bagItems').innerHTML = [['fish', fish], ['bone', bones], ['wheat', wheat], ['bread', bread], ...(pies ? [['pie', pies]] : []), ...(landOn ? [['cactus', cactusBag]] : []), ...(ybird ? [['ybird', ybird]] : []), ...(decoys ? [['decoy', decoys]] : []), ...(frogs ? [['frogs', frogs]] : []), ...(potS ? [['potS', potS]] : []), ...(potD ? [['potD', potD]] : []), ...(potH ? [['potH', potH]] : [])].map(([k, n]) => '<div class="slot' + ((k === 'bread' || k === 'pie' || k === 'decoy' || k === 'potS' || k === 'potD' || k === 'potH') && n ? ' eat' : '') + '" data-k="' + k + '" style="--o:' + (n ? 1 : 0.25) + '"><svg viewBox="0 0 24 24">' + (k === 'decoy' ? '<path d="M12 2 L18 10 L12 22 L6 10 Z" fill="#b36bff" stroke="#5a2a8a"/><path d="M6 10 H18" stroke="#5a2a8a"/>' : k === 'ybird' ? '<ellipse cx="11" cy="14" rx="7" ry="5" fill="#ffd21f" stroke="#a88400"/><circle cx="17" cy="9" r="3.5" fill="#ffd21f" stroke="#a88400"/><path d="M20 9l3 1-3 1z" fill="#ff8a1a"/><circle cx="17.8" cy="8.4" r="0.8" fill="#222"/>' : ICON[k] || '<path d="M11 21V6a2 2 0 0 1 4 0v15M8 13V9a1.5 1.5 0 0 1 3 0v4M15 11V8a1.5 1.5 0 0 1 3 0v4h-3" fill="#5fae4a" stroke="#3a7a2e" stroke-width="1.4"/>') + '</svg><b>' + n + '</b></div>').join('');
+  $('bagItems').innerHTML = [['fish', fish], ['bone', bones], ['wheat', wheat], ['bread', bread], ...(pies ? [['pie', pies]] : []), ...(landOn ? [['cactus', cactusBag]] : []), ...(ybird ? [['ybird', ybird]] : []), ...(decoys ? [['decoy', decoys]] : []), ...(frogs ? [['frogs', frogs]] : []), ...(potS ? [['potS', potS]] : []), ...(potD ? [['potD', potD]] : []), ...(potH ? [['potH', potH]] : [])].filter(([k, n]) => n > 0).map(([k, n]) => '<div class="slot' + ((k === 'bread' || k === 'pie' || k === 'decoy' || k === 'potS' || k === 'potD' || k === 'potH') && n ? ' eat' : '') + '" data-k="' + k + '" style="--o:' + (n ? 1 : 0.25) + '"><svg viewBox="0 0 24 24">' + (k === 'decoy' ? '<path d="M12 2 L18 10 L12 22 L6 10 Z" fill="#b36bff" stroke="#5a2a8a"/><path d="M6 10 H18" stroke="#5a2a8a"/>' : k === 'ybird' ? '<ellipse cx="11" cy="14" rx="7" ry="5" fill="#ffd21f" stroke="#a88400"/><circle cx="17" cy="9" r="3.5" fill="#ffd21f" stroke="#a88400"/><path d="M20 9l3 1-3 1z" fill="#ff8a1a"/><circle cx="17.8" cy="8.4" r="0.8" fill="#222"/>' : ICON[k] || '<path d="M11 21V6a2 2 0 0 1 4 0v15M8 13V9a1.5 1.5 0 0 1 3 0v4M15 11V8a1.5 1.5 0 0 1 3 0v4h-3" fill="#5fae4a" stroke="#3a7a2e" stroke-width="1.4"/>') + '</svg><b>' + n + '</b></div>').join('');
 }
 function breadTip() { let seen = false; try { seen = localStorage.getItem('hoarderBread') === '1'; localStorage.setItem('hoarderBread', '1'); } catch (e) { } if (seen || guestCtx) return false; showLoot('bread', 'Bread!', 'Tap it in your bag to eat (+40 health). Raiders and traders love it too', '#c98a3e'); const bb = $('bBag'); if (bb) { bb.classList.add('newb'); setTimeout(() => bb.classList.remove('newb'), 8000); } return true; }
 /* v1.73 the witch's potions */
