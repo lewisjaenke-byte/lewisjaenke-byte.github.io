@@ -979,7 +979,7 @@ function zParts(p, bm) { if (!ZEYES) { ZEYES = mergeGeos([[geo.eye, -0.09, 0.2, 
 const ZEYE_T = new THREE.MeshBasicMaterial({ color: 0xff4a3a, transparent: true }), zHandCache = new Map();
 function zHandMat(bm) { let m = zHandCache.get(bm); if (!m) { m = bm.clone(); m.transparent = true; zHandCache.set(bm, m); } return m; }
 const SET = { vol: 0.8, shake: true, lefty: false, music: true, auto: null, goals: false, low: false, gfx: null, story: true };
-try { const raw = localStorage.getItem('hoarder.set'); Object.assign(SET, JSON.parse(raw || '{}')); if (!raw) SET.aimMode = 'lock'; } catch (e) { } /* v1.70 brand-new players start on Full auto (testers asked for auto aim + swing; they never found the setting) */
+try { const raw = localStorage.getItem('hoarder.set'); Object.assign(SET, JSON.parse(raw || '{}')); if (!raw) SET.aimMode = 'lock'; if (!SET.g174) { SET.goals = false; SET.g174 = 1; try { localStorage.setItem('hoarder.set', JSON.stringify(SET)); } catch (x) { } } } catch (e) { } /* v1.74 the goal list goes off once for everyone (old settings had it on); it can be switched back on in Settings */ /* v1.70 brand-new players start on Full auto (testers asked for auto aim + swing; they never found the setting) */
 /* v1.44 weak phones (≤3 GB memory or ≤4 cores) start on Low; the player can still pick anything in Settings */
 const WEAK_DEV = matchMedia('(pointer:coarse)').matches && ((navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4);
 const GFX = () => SET.gfx || (SET.low ? 'low' : WEAK_DEV ? 'low' : matchMedia('(pointer:coarse)').matches ? 'normal' : 'high');
