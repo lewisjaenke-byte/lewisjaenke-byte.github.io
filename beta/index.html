@@ -78,12 +78,12 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 .gcombo b{font-size:22px}
 .gcombo.ready b{font-size:26px;animation:gpulse .5s ease-in-out infinite alternate}
 @keyframes gpulse{from{filter:brightness(1)}to{filter:brightness(1.5)}}
-.combo b{font:calc(26px + 4px * var(--k))/1 'Lilita One',sans-serif;color:var(--cc);text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 calc(6px * var(--k)) var(--cc);transform-origin:left center}
+.combo b{font:calc(18px + 3px * min(var(--k), 3))/1 'Lilita One',sans-serif; /* v1.76 smaller, capped */color:var(--cc);text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 calc(6px * var(--k)) var(--cc);transform-origin:left center}
 .combo.pop b{animation:cpop .18s ease-out}
 @keyframes cpop{50%{transform:scale(1.35) rotate(-4deg)}}
-.combo i{display:block;width:70px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:5px;overflow:hidden}
+.combo i{display:block;width:56px;height:4px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:5px;overflow:hidden}
 .combo u{display:block;height:100%;background:var(--cc);width:100%}
-.combo small{font-weight:800;font-size:12px;color:#fff8ec;margin-top:3px;letter-spacing:.06em;text-transform:uppercase}
+.combo small{font-weight:800;font-size:10px;color:#fff8ec;margin-top:3px;letter-spacing:.06em;text-transform:uppercase}
 .spinhint{position:absolute;left:50%;top:24%;transform:translateX(-50%);font:28px/1 'Lilita One',sans-serif;color:#ff6b3d;text-shadow:0 3px 0 rgba(0,0,0,.4);pointer-events:none;animation:pz 0.8s ease-in-out infinite}
 .spinhint[hidden],.pcspin[hidden]{display:none}
 .pcspin{display:none}
@@ -398,6 +398,7 @@ body.attract .hud,body.attract #onceBar,body.attract #floaters,body.attract #mar
 #bJet{right:108px;bottom:288px;width:62px;height:62px;background:#2f9ec2;color:#fff8ec;animation:glow .9s ease-in-out infinite}
 #bFrenzy{right:108px;bottom:218px;width:62px;height:62px;background:#e0507a;color:#fff8ec;animation:glow .9s ease-in-out infinite}
 #bCopter{right:108px;bottom:148px;width:62px;height:62px;background:#c86bff;color:#fff8ec;animation:glow .9s ease-in-out infinite}
+#bJet,#bFrenzy{right:108px;bottom:148px}#bHop{right:26px;bottom:110px} /* v1.76 one power button at a time, in one spot; Hop sits above Swing */
 .cbtn.power,#bSpin{transition:opacity .3s}
 #bBuild{right:108px;bottom:76px;width:62px;height:62px;background:rgba(32,20,40,.85);color:#fff8ec;border:2px solid #b8ab95}
 #bBuild.on{background:var(--amber);color:#2a1d10;border-color:var(--amber)}
@@ -10016,9 +10017,9 @@ function updateComboHud() {
   { const t = [reaperT > 0 ? 'Reaper ' + Math.ceil(reaperT) + 's' : '', harvestT > 0 ? 'Harvest ' + Math.ceil(harvestT) + 's' : '', potSpdT > 0 ? 'Swift ' + Math.ceil(potSpdT) + 's' : '', potStrT > 0 ? 'Strength ' + Math.ceil(potStrT) + 's' : ''].filter(Boolean).join(' · '); setText('pwN', t); setHidden('pwPill', !t || phase !== 'live'); }
   if ((spinCharges > 0 || copterCharge || frenzyCharge || jetCharge) && !spinAim && powerT > 0 && phase === 'live' && !treeOpen) { powerT -= 1 / 60; if (powerT <= 0) { spinCharges = 0; copterCharge = 0; frenzyCharge = 0; jetCharge = 0; } }
   $('bJet').style.opacity = Math.min(1, Math.max(0.15, powerT / 3)); setHidden('bJet', !jetCharge || phase !== 'live'); setHidden('bHop', !jetOn || !!jetCharge || jetT > 0 || phase !== 'live' || !!P.mount || inBonus); $('bHop').style.opacity = jetHopCd > 0 || jetHopT > 0 ? 0.4 : 1; setHidden('pcJet', !jetCharge || phase !== 'live');
-  $('bFrenzy').style.opacity = Math.min(1, Math.max(0.15, powerT / 3)); setHidden('bFrenzy', !frenzyCharge || phase !== 'live'); setHidden('pcFrenzy', !frenzyCharge || !!copterCharge || phase !== 'live');
+  $('bFrenzy').style.opacity = Math.min(1, Math.max(0.15, powerT / 3)); setHidden('bFrenzy', !frenzyCharge || !!copterCharge || !!jetCharge || phase !== 'live'); setHidden('pcFrenzy', !frenzyCharge || !!copterCharge || !!jetCharge || phase !== 'live');
   const fade = Math.min(1, Math.max(0.15, powerT / 3)); $('bSpin').style.opacity = spinAim ? 1 : fade; $('bCopter').style.opacity = fade;
-  setHidden('bCopter', !copterCharge || phase !== 'live'); setHidden('pcCopter', !copterCharge || phase !== 'live');
+  setHidden('bCopter', !copterCharge || !!jetCharge || phase !== 'live'); setHidden('pcCopter', !copterCharge || !!jetCharge || phase !== 'live'); /* v1.76 only the best ready power shows */
   setHidden('bSpin', !(spinCharges > 0 || spinAim) || phase !== 'live'); setText('spinN', spinCharges > 1 ? 'x' + spinCharges : '');
   setHidden('pcSpin', !(spinCharges > 0) || spinAim || phase !== 'live' || !!P.spin);
 }
@@ -11271,7 +11272,7 @@ function startAir() {
   airStock--; airT = 120; airF = 0; banner('Air strike', 'The helicopter guards your base for 2 minutes', 2.8); SFX.surge(); tone({ type: SQ, f: 660, f2: 990, t: 0.2, v: 0.08 });
 }
 function updateAir(dt) {
-  const guestSide = netRole === 'guest', on = guestSide ? (net.airT || 0) > 0 : airT > 0; setHidden('bAir', !(airStock > 0) || on || phase !== 'live');
+  const guestSide = netRole === 'guest', on = guestSide ? (net.airT || 0) > 0 : airT > 0; setHidden('bAir', !(airStock > 0) || on || phase !== 'live' || !(hoardeOn || (hoardeT > 0 && hoardeT < 30))); /* v1.76 only when a horde is on or due within 30 s */
   if (!on) { if (airOwned) { airOwned = false; if (heli.t < 0) { heliShadow.visible = false; heliMesh.visible = false; heliMesh.rotation.set(0, 0, 0); } } return; }
   airOwned = true; const cx = tc(crystal.i), cz = tc(crystal.j), a = time * 0.55, hx = cx + Math.cos(a) * 6.5, hz = cz + Math.sin(a) * 6.5; heliShadow.visible = true; heliShadow.position.set(hx, 0.06, hz); heliShadow.rotation.y = -a - Math.PI / 2; heliShadow.userData.rot.rotation.y += dt * 22;
   if (heli.t < 0) { heliMesh.visible = !attract; heliMesh.position.set(hx, 6 + Math.sin(time * 2) * 0.15, hz); heliMesh.rotation.set(0, -a, 0); heliMesh.rotateZ(0.22); heliMesh.userData.rotor.rotation.y += dt * 30; } /* v1.72 the real helicopter flies the loop, nose first and banked into the turn (it was only a shadow flying sideways with a still rotor) */
