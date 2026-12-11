@@ -121,7 +121,7 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 .suck{position:fixed;width:16px;height:16px;z-index:6;pointer-events:none;transition:transform .45s cubic-bezier(.5,0,.9,.6),opacity .45s ease-in}
 .tmid{display:grid;place-items:center;width:100%;min-height:0;container-type:size;position:relative;overflow:hidden;touch-action:none}
 #treeBody{transform-origin:50% 50%}
-.tzoom{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.tzoom{position:absolute;left:calc(var(--saL, env(safe-area-inset-left)) + 12px);top:calc(var(--saT, env(safe-area-inset-top)) + 16px);display:flex;flex-direction:row;gap:6px;z-index:3} /* v1.84 out of the map, so it never covers a node */
 .tzoom button{width:34px;height:34px;border-radius:50%;border:0;padding:0;background:rgba(20,16,28,.82);color:#fff8ec;font:900 20px/1 Nunito,sans-serif;box-shadow:0 0 0 2px rgba(255,255,255,.18);cursor:pointer}
 .tmid .map{width:min(100cqw,560px);height:min(100cqh,760px)}
 .tfoot{width:min(calc(100vw - 24px),440px);display:flex;flex-direction:column;gap:8px}
@@ -721,7 +721,8 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
   <button class="tclose" id="bTreeClose" aria-label="Back to the fight"><svg viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" stroke="#fff8ec" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   <div class="thead"><div class="paused"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>Paused</div><h2>Crystal</h2><div class="lowscrap" id="lowScrap" hidden></div><div class="tscrap"><span id="tLv" class="tlv">Lv 1</span><svg><use href="#nut"/></svg><span id="tScrap">0</span></div><div class="tnext" id="tNext"></div><p class="pts" id="treePts" hidden></p></div>
   <div class="ttabs" id="tTabs" style="display:none"><button data-t="0">Combat</button><button data-t="1">Base</button><button data-t="2">Economy</button></div>
-  <div class="tmid" id="treeMid"><div class="map" id="treeBody"></div><div class="tzoom"><button id="tzIn" aria-label="Zoom in">+</button><button id="tzOut" aria-label="Zoom out">&minus;</button></div></div>
+  <div class="tzoom"><button id="tzOut" aria-label="Zoom out">&minus;</button><button id="tzIn" aria-label="Zoom in">+</button></div>
+  <div class="tmid" id="treeMid"><div class="map" id="treeBody"></div></div>
   <div class="tfoot">
     <button class="peacebtn" id="bPeace"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3 Q18 4 18 12 V16 L20 18 H4 L6 16 V12 Q6 4 12 3 Z" fill="#fff8ec"/><circle cx="12" cy="20.5" r="1.8" fill="#fff8ec"/></svg><span id="peaceTxt">Peace</span></button>
     <button class="peacebtn" id="bCallH" hidden style="background:#a83a3a"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 15 L14 9 L20 4 V20 L14 15 Z" fill="#fff8ec"/><rect x="2" y="12" width="4" height="6" rx="1" fill="#fff8ec"/></svg><span>Horde now +25%</span></button>
@@ -781,7 +782,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.83</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.84</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -1557,6 +1558,7 @@ function moveOnWall(dx, dz) {
   const i = tt(P.x), j = tt(P.z), cx = tc(i), cz = tc(j), cl = (a, b) => inb(a, b) && CLIMB[grid[idx(a, b)]] === 1;
   if (P.x > cx + 0.3 && !cl(i + 1, j)) P.x = cx + 0.3; if (P.x < cx - 0.3 && !cl(i - 1, j)) P.x = cx - 0.3;
   if (P.z > cz + 0.3 && !cl(i, j + 1)) P.z = cz + 0.3; if (P.z < cz - 0.3 && !cl(i, j - 1)) P.z = cz - 0.3;
+  { const ax2 = Math.abs(dx) > Math.abs(dz) * 0.8, az2 = Math.abs(dz) > Math.abs(dx) * 0.8, out = (ax2 && dx > 0.001 && P.x >= cx + 0.3 && !cl(i + 1, j)) || (ax2 && dx < -0.001 && P.x <= cx - 0.3 && !cl(i - 1, j)) || (az2 && dz > 0.001 && P.z >= cz + 0.3 && !cl(i, j + 1)) || (az2 && dz < -0.001 && P.z <= cz - 0.3 && !cl(i, j - 1)); P.edgeN = out ? (P.edgeN || 0) + 1 : 0; if (P.edgeN > 20) { P.edgeN = 0; wallHop(); } } /* v1.84 keep pushing off an edge and you step down */
 }
 
 /* ---------- tiles ---------- */
@@ -4199,9 +4201,9 @@ function swingJunk() {
 const SCY = { dmg: [0, 40, 58, 80, 110, 150], r: [0, 1.8, 2.0, 2.4, 2.6, 2.85], cos: [0, 0.34, 0.2, 0.0, -0.15, -0.25] };
 function ancientSweep(R, dmg) {
   if (guestCtx) { for (const z of zombies) { if (z.dead) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz); if (d < R) hitZombie(z, dmg * 0.6, dx / (d || 1), dz / (d || 1)); } return; }
-  if (P.dead || phase !== 'live') return; trail.position.set(P.x, 0, P.z); trailMesh.material.opacity = 0.9; trailMesh.material.color.setHex(0xc86bff); trail.scale.setScalar(R / 1.8); player.g.rotation.y += Math.PI;
+  if (P.dead || phase !== 'live') return; trail.position.set(P.x, 0, P.z); trailMesh.material.opacity = 0.9; trailMesh.material.color.setHex(0x7af0dc); trail.scale.setScalar(R / 1.8); player.g.rotation.y += Math.PI;
   for (const z of zombies) { if (z.dead) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz); if (d < R) hitZombie(z, dmg * 0.6, dx / (d || 1), dz / (d || 1)); }
-  burst(P.x, 0.5, P.z, M(0xb36bff), 14, 4); SFX.swing(); /* v1.82 the Ancient scythe's spin no longer rolls you forward (Lewis: 'jumps me forward every 2nd or 3rd press') */
+  burst(P.x, 0.5, P.z, M(0x4ae0c8), 14, 4); SFX.swing(); /* v1.82 the Ancient scythe's spin no longer rolls you forward (Lewis: 'jumps me forward every 2nd or 3rd press') */
 }
 function startMine(st) {
   if (inBonus || netRole === 'guest') return; if (gateway && gateway.type !== 'mine') { tip('Another gateway is already open.'); SFX.bonk(); return; } if (gateway) return;
@@ -4285,7 +4287,7 @@ function doSwing() { if (jetHopT > 0 && !guestCtx) return; /* v1.72 no attacks m
   if (YB.b && YB.b.y < 1.6 && Math.hypot(YB.b.x - P.x, YB.b.z - P.z) < sR + 0.4) ybShot();
   if (SWAMP.lurk && SWAMP.lurk.st !== 'hide' && Math.hypot(SWAMP.lurk.x - P.x, SWAMP.lurk.z - P.z) < sR + 1.4) lurkHit(60 + level * 3);
   if (scyRare === 2) { const gc = guestCtx; if (gc) { if ((gc.ancCd || 0) < time) { gc.ancCd = time + 1.8; const gx = P.x, gz = P.z; setTimeout(() => { if (net.guests && [...net.guests.values()].includes(gc) && gc.hp > 0) asGuestFull(gc, () => { P.x = gx; P.z = gz; ancientSweep(sR, sD); }, true); }, 170); } } else if ((P.ancCd || 0) < time) { P.ancCd = time + 1.8; setTimeout(() => ancientSweep(sR, sD), 170); } }
-  trailMesh.material.color.setHex(sweepCol() ?? (scy >= 4 ? 0xffb347 : 0xfff4d6));
+  trailMesh.material.color.setHex(sweepCol() ?? (scyRare === 2 ? 0x7af0dc : scy >= 4 ? 0xffb347 : 0xfff4d6));
   if (ALX.probes.length) alSwing(sR, sD, sC);
   for (const z of zombies) {
     if (z.dead || (!inBonus && !z.fly && !z.climb && !z.swim && !z.wade && grid[idx(tt(z.x), tt(z.z))] !== WATER && solid(tt(z.x), tt(z.z), false))) continue; const dx = z.x - P.x, dz = z.z - P.z, d = Math.hypot(dx, dz); /* v1.72 zombies in water can be hit (from a boat too) */
@@ -4365,6 +4367,11 @@ function fireBullet(x, y, z, dx, dz, dmg, quiet) { if (jetHopT > 0 && !guestCtx)
   bullets.push({ m, x, z, vx: dx * 20, vz: dz * 20, t: 0, life: bulletPl && P.onWall ? 0.55 * 1.25 : undefined, dmg, pl: bulletPl, own: guestCtx ? guestCtx.slot : 0 }); if (quiet) { if (gate('spew', 90)) snd(x, z, () => tone({ type: SQ, f: 1900, f2: 600, t: 0.05, v: 0.035, a: 0.001 })); } else snd(x, z, () => SFX.pew());
 }
 const mountGun = v => !!v && ((v.kind === 'bike' && uziOn) || (v.kind === 'buggy' && buggyGun) || v.kind === 'tank' || v.kind === 'hover');
+/* v1.84 hop off a wall: the free tile next to you that best matches where you're pushing (or facing); a short hop, then you're on the ground */
+function wallHop() { const mx = joy.x + ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0), mz = joy.y + ((keys.KeyS || keys.ArrowDown) ? 1 : 0) - ((keys.KeyW || keys.ArrowUp) ? 1 : 0), ml = Math.hypot(mx, mz);
+  const dx = ml > 0.2 ? mx / ml : (P.ax || Math.sin(P.face)), dz = ml > 0.2 ? mz / ml : (P.az || Math.cos(P.face)), i = tt(P.x), j = tt(P.z); let best = null, bs = -9;
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const ii = i + a, jj = j + b; if (!inb(ii, jj) || solid(ii, jj, true) || CLIMB[grid[idx(ii, jj)]]) continue; if (a && b && (solid(i + a, j, true) && solid(i, j + b, true))) continue; const l = Math.hypot(a, b), sc = (a * dx + b * dz) / l - (l > 1 ? 0.15 : 0); if (sc > bs) { bs = sc; best = [ii, jj]; } }
+  if (!best) return false; const tx = tc(best[0]), tz = tc(best[1]); P.onWall = false; P.hop = { t: 0, sx: P.x, sz: P.z, ex: tx, ez: tz }; P.x = tx; P.z = tz; P.vx = P.vz = 0; P.dodgeCd = 0.25; SFX.drop(); puff(tx, 0.2, tz, 0x9a8a70); return true; }
 function dodge() {
   if (!guestCtx) closeMenus();
   if (P.seatK !== undefined) { const v = vehicles.find(q => q.kind === 'truck'); P.seatK = undefined; P.y = 0; if (v) { P.x = v.x + Math.cos(v.face) * 1.6; P.z = v.z - Math.sin(v.face) * 1.6; } netSend({ t: 'unseat' }); SFX.drop(); return; }
@@ -4372,6 +4379,7 @@ function dodge() {
   if (P.air || (inBonus && BL && BL.mine)) return;
   if (P.pitStuck) { pitOut(joy.x + ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0) || Math.sin(P.face), joy.y + ((keys.KeyS || keys.ArrowDown) ? 1 : 0) - ((keys.KeyW || keys.ArrowUp) ? 1 : 0) || Math.cos(P.face)); P.dodgeCd = 0; }
   if (P.stuck) { P.qsRolls++; burst(P.x, 0.1, P.z, mat.qsand, 5, 2); SFX.roll(); shake = 0.15; if (P.qsRolls >= 4) { P.stuck = false; P.qsImmune = 1.5; tip('Free!'); } else return; }
+  if (P.onWall && !P.dead && phase === 'live' && wallHop()) return; /* v1.84 Roll on a wall = a quick hop down, no full roll */
   if (P.dodgeCd > 0 || P.dodgeT > 0 || phase === 'menu' || phase === 'over') return;
   let mx = joy.x, mz = joy.y;
   if (keys.KeyW || keys.ArrowUp) mz -= 1; if (keys.KeyS || keys.ArrowDown) mz += 1;
@@ -5796,7 +5804,7 @@ function bonusStep(dt) { comboT -= dt; if (comboT <= 0 && combo) combo = 0; upda
 const ANTI = { wizard: { name: 'Dark Warren', w: 'staff', wn: 'Storm Staff' }, anubis: { name: 'Dark Anubis', w: 'curse', wn: 'Sand Curse' }, pat: { name: 'Dark Pat', w: 'liberty', wn: 'Liberty Gun' }, merman: { name: 'Dark Murray', w: 'trident', wn: 'Trident' }, wendy: { name: 'Dark Wendy', w: null, wn: '' } };
 const ANTI_KINDS = ['wizard', 'anubis', 'pat', 'merman'];
 const ANTI_W = { staff: { cd: 1.1, rg: 9 }, curse: { cd: 5, rg: 7 }, liberty: { cd: 0.075, rg: 10 }, trident: { cd: 0.85, rg: 9 } };
-const LBM = { wall: M(0x4a4252), fw: M(0x4c4454), crack: B(0x15101a), floor: 0x2a2530, plate: M(0x3a3a40), spike: M(0xb8bcc4), rope: M(0x8a6a3e), torch: B(0xffb347), aura: new THREE.MeshBasicMaterial({ color: 0xa040ff, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }), tele: new THREE.MeshBasicMaterial({ color: 0xff3a3a, transparent: true, opacity: 0.35, depthWrite: false }), eye: B(0xff2a2a), gate: M(0x2a2228) };
+const LBM = { wall: M(0x4a4252), fw: M(0x5e5268), crack: B(0x15101a), floor: 0x2a2530, plate: M(0x3a3a40), spike: M(0xb8bcc4), rope: M(0x8a6a3e), torch: B(0xffb347), aura: new THREE.MeshBasicMaterial({ color: 0xa040ff, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }), tele: new THREE.MeshBasicMaterial({ color: 0xff3a3a, transparent: true, opacity: 0.35, depthWrite: false }), eye: B(0xff2a2a), gate: M(0x2a2228) };
 let laby = null, labyUsed = false, labyHostXZ = [0, 0], antiOwn = [], libHeat = 0, libHeatT = 0, libOver = 0;
 const labyBossKind = key => key < 0 ? 'wendy' : ANTI_KINDS[Math.abs(key) % 4];
 const labyState = () => laby && { i: laby.i, j: laby.j, kind: laby.kind, key: laby.key, boss: laby.boss, bossHp: laby.bossHp, bossDead: laby.bossDead, broken: laby.broken.slice(), chests: laby.chests.slice() };
@@ -5894,6 +5902,7 @@ function labyBuild(st) {
   BL.bossKind = labyBossKind(BL.key); BL.bossDead = !!st.bossDead; BL.bossHp = st.bossHp ?? -1; BL.done = BL.bossDead;
   for (const n of BL.falseW) { if ((st.broken || []).includes(n)) { BL.G[n] = 0; continue; } const m = new THREE.Group(), box = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), LBM.fw); box.position.y = 1; m.add(box);
     for (const [sx, sz, ry] of [[0, 0.505, 0], [0, -0.505, 0], [0.505, 0, Math.PI / 2], [-0.505, 0, Math.PI / 2]]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.7, 0.01), LBM.crack); c.position.set(sx + (sz ? 0.12 : 0), 1.05, sz + (sx ? 0.12 : 0)); c.rotation.set(0, ry, 0.5); m.add(c); const c2 = c.clone(); c2.scale.y = 0.45; c2.position.y = 0.72; c2.rotation.z = -0.4; m.add(c2); }
+    for (const [x, z, ry, l] of [[-0.1, 0.05, 0.6, 0.8], [0.15, -0.12, -0.5, 0.55], [0.05, 0.25, 1.4, 0.4]]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.01, l), LBM.crack); c.position.set(x, 2.006, z); c.rotation.y = ry; m.add(c); } /* v1.84 cracks on top too, so hollow walls read from above */
     m.position.set(bwx(n % w), 0, bwz((n / w) | 0)); g.add(m); BL.fwMesh[n] = m; }
   for (const [i, j] of BL.spikes) { const t = new THREE.Group(), pl = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.05, 0.92), LBM.plate); pl.position.y = 0.025; t.add(pl); const sp = new THREE.Group(); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.42, 5), LBM.spike); c.position.set(a * 0.27, 0.21, b * 0.27); sp.add(c); } sp.position.y = -0.4; t.add(sp); t.position.set(bwx(i), 0, bwz(j)); g.add(t); BL.spk.push({ i, j, sp, off: ((i * 7 + j * 3) % 10) / 10 * 2.4, cd: {} }); }
   for (const [i, j] of BL.torches) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22, 6), LBM.torch), stick = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.05), LBM.rope); stick.position.set(bwx(i), 1.25, bwz(j) - 0.42); f.position.set(bwx(i), 1.5, bwz(j) - 0.42); g.add(stick, f); }
@@ -7289,7 +7298,7 @@ Object.assign(CUT_MOOD, { ron: 'sneak', orcs: 'army', fall: 'dread', aliens: 'my
 const cBeam = (S, x, z, y) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.2, y, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0x9dffb0, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide })); b.position.set(x, y / 2, z); S.add(b); const r = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.3, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x7dff9a })); r.position.set(x, 0.03, z); S.add(r); };
 Object.assign(CUTS, {
   mship: [
-    { cap: 'The mothership sank low over the land...', bg: 0x101830, sky: 0x2a3a6a, hemi: 0.8, sun: 0.6, sunC: 0x8aa0ff, ground: 0x2a3a2a, cam: [0, 2.4, 10], look: [0, 2.6, 0], build: S => { cShip(S, 0, 3.6, -2, 0.04); cBeam(S, 0.4, 0.4, 3.2); } },
+    { cap: 'The mothership sank low over the land...', bg: 0x101830, sky: 0x2a3a6a, hemi: 0.8, sun: 0.6, sunC: 0x8aa0ff, ground: 0x2a3a2a, cam: [0, 2.4, 10], look: [0, 2.6, 0], build: S => { cShip(S, 0, 3.6, -2, 0.04); cBeam(S, 0, -2, 3.35); } }, /* v1.84 beam straight under the ship (it hung in front of it) */
     { who: 'You', say: 'That beam... it wants me to step in.', bg: 0x1a2a3a, sky: 0x4a6a5a, ground: 0x3a4a3a, cam: [1.4, 1.4, 4.2], look: [-0.4, 1.0, 0], build: S => { cYou(S, 0.4, 0.6, -0.6); cBeam(S, -1.3, -0.6, 4); } }],
   bigbrain: [
     { cap: 'The Big Brain shrieked... and went still.', bg: 0x2a1030, sky: 0x8a4a9a, hemi: 1.0, sun: 0.8, ground: 0x2a2030, cam: [0.4, 1.9, 4.2], look: [0, 1.4, 0], build: S => { const b = bigBrainMesh(); b.rotation.z = -0.25; b.position.set(0.2, -0.1, 0); S.add(b); cBlobs(S, 0, 0, 1.8, 10, 4); } },
@@ -10389,7 +10398,7 @@ function updateSpinMove(dt) {
   if ((sp.hitT -= dt) <= 0) { sp.hitT = 0.07; burst(P.x, 0.5, P.z, scy >= 4 ? mat.lava : mat.white, 2, 3); if (scy >= 4) addFire(P.x, P.z); SFX.swing(); }
   player.g.position.set(P.x, 0.25, P.z); player.g.rotation.y += dt * 38; player.scythe.visible = true; player.gun.visible = false;
   player.scythe.scale.setScalar(1 + 0.2 * scy);
-  trail.position.set(P.x, 0, P.z); trail.rotation.y += dt * 38; trailMesh.material.opacity = 0.85; trail.scale.setScalar(R / 1.8); trailMesh.material.color.setHex(sweepCol() ?? (scy >= 4 ? 0xffb347 : 0xfff4d6));
+  trail.position.set(P.x, 0, P.z); trail.rotation.y += dt * 38; trailMesh.material.opacity = 0.85; trail.scale.setScalar(R / 1.8); trailMesh.material.color.setHex(sweepCol() ?? (scyRare === 2 ? 0x7af0dc : scy >= 4 ? 0xffb347 : 0xfff4d6));
   if (sp.seg >= sp.path.length) {
     if (blocked(P.x, P.z, 0.3, true)) { let best = null; for (let r = 0.5; r <= 2 && !best; r += 0.5) for (let a = 0; a < 16; a++) { const x = P.x + Math.cos(a * 0.393) * r, z = P.z + Math.sin(a * 0.393) * r; if (!blocked(x, z, 0.3, true) && !(inb(tt(x), tt(z)) && grid[idx(tt(x), tt(z))] === WATER)) { best = [x, z]; break; } } if (best) { puff(P.x, 0.4, P.z, 0xd8d0c0); P.x = best[0]; P.z = best[1]; } }
     P.spin = null; player.scythe.scale.setScalar(1); P.vx = P.vz = 0; shake = 0.35;
@@ -10535,8 +10544,8 @@ function dropGear(x, z, bias) {
   showLoot(sl, TIER[t] + ' ' + SLOT_NAME[sl], c > 0 ? 'Better ▲ · pick it up' : c === 0 ? 'Same as yours' : 'Worse ▼ than yours', c > 0 ? hexC(TIER_COL[t]) : '#8a8f96');
 }
 let gearDrops = [];
-const SCY_COL = [0, 0xd9a24a, 0xb36bff];
-function setBladeLook() { if (guestCtx) return; if (!player.blade) return; player.blade.material = scyRare ? new THREE.MeshLambertMaterial({ color: SCY_COL[scyRare], emissive: scyRare === 2 ? 0x3a1066 : 0x2a1a00 }) : scy >= 4 ? mat.bladeHot : mat.blade; player.blade.scale.setScalar([1, 1.3, 1.6][scyRare]); }
+const SCY_COL = [0, 0xd9a24a, 0x4ae0c8]; /* v1.84 the Ancient scythe is jade-teal now; purple belongs to the Grim Reaper */
+function setBladeLook() { if (guestCtx) return; if (!player.blade) return; player.blade.material = scyRare ? new THREE.MeshLambertMaterial({ color: SCY_COL[scyRare], emissive: scyRare === 2 ? 0x0a4a44 : 0x2a1a00 }) : scy >= 4 ? mat.bladeHot : mat.blade; player.blade.scale.setScalar([1, 1.3, 1.6][scyRare]); }
 const GEAR_GEO = { head: new THREE.SphereGeometry(0.2, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), chest: new THREE.BoxGeometry(0.34, 0.3, 0.2), legs: new THREE.BoxGeometry(0.12, 0.32, 0.12), feet: new THREE.BoxGeometry(0.14, 0.1, 0.24) };
 const ARR_GEO = new THREE.ConeGeometry(0.13, 0.26, 4), ARR_UP = new THREE.MeshBasicMaterial({ color: 0x5fe08a }), ARR_DN = new THREE.MeshBasicMaterial({ color: 0xff5a4a }), ARR_EQ = new THREE.MeshBasicMaterial({ color: 0xc9c2b4 });
 function spawnGearItem(sl, t, x, z) {
@@ -10759,13 +10768,14 @@ function heliUpdate(v, dt) {
 function droneUpdate(v, dt) {
   const cx = tc(crystal.i), cz = tc(crystal.j);
   if ((baseRT -= dt) <= 0) { baseRT = 3; calcBaseR(); }
-  if (!v.drone) { if (Math.hypot(v.x - cx, v.z - cz) < baseR + 10) { v.drone = true; v.wd = 1; v.stk = 0; v.wa = Math.atan2(v.z - cz, v.x - cx); tip('Drone on patrol!', 'drone'); } else return; }
+  if (!v.drone) { if (Math.hypot(v.x - cx, v.z - cz) < baseR + 10) { v.drone = true; v.wd = vehicles.some(o => o !== v && o.drone && (o.wd || 1) > 0) ? -1 : 1; v.stk = 0; v.wa = Math.atan2(v.z - cz, v.x - cx); tip('Drone on patrol!', 'drone'); } else return; }
   const R = baseR, myA = Math.atan2(v.z - cz, v.x - cx);
   let tgt = null, bd = 5; for (const z of foes()) { if (z.dead) continue; const dc = Math.hypot(z.x - cx, z.z - cz); if (dc < R - 1.5 || dc > R + 9) continue; const d = Math.hypot(z.x - v.x, z.z - v.z); if (d < bd) { bd = d; tgt = z; } }
   if (time < (v.noTgt || 0)) tgt = null; if ((v.dmg || 0) >= 55 && !v.ret) { v.ret = true; floater(v.x, v.z, 'Drone backing off to repair', '#ffb347'); } else if ((v.dmg || 0) < 25) v.ret = false; if (v.ret) tgt = null;
   let tx, tz; if (tgt) { tx = tgt.x; tz = tgt.z; } else { const a = myA + v.wd * 0.35; tx = cx + Math.cos(a) * R; tz = cz + Math.sin(a) * R; }
   let dx = tx - v.x, dz = tz - v.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d;
   if ((v.escT || 0) > 0) { v.escT -= dt; dx = Math.cos(v.escA); dz = Math.sin(v.escA); }
+  { let rx = 0, rz = 0; for (const o of vehicles) { if (o === v || !o.drone) continue; const ox = v.x - o.x, oz = v.z - o.z, od = Math.hypot(ox, oz); if (od < 2.6 && od > 0.001) { const k = (2.6 - od) / 2.6; rx += ox / od * k * 2.2; rz += oz / od * k * 2.2; if (od < 1.6 && v.kind === 'hover' && o.kind !== 'hover') v.wd = -(o.wd || 1); } } if (rx || rz) { dx += rx; dz += rz; const l2 = Math.hypot(dx, dz) || 1; dx /= l2; dz /= l2; } } /* v1.84 drones keep apart (Lewis: buggy and hovercraft drove inside each other) */
   if ((v.chkT = (v.chkT ?? 1.1) - dt) <= 0) { const prog = Math.hypot(v.x - (v.cx0 ?? v.x + 9), v.z - (v.cz0 ?? v.z + 9)); v.chkT = 1.1; v.cx0 = v.x; v.cz0 = v.z;
     if (prog < 0.6 && !(tgt && bd < 1.2)) { v.esc = (v.esc || 0) + 1; v.wd = -(v.wd || 1); v.escT = 0.9; v.noTgt = time + 4; v.escA = Math.atan2(-dz, -dx) + (RND() - 0.5) * 1.6; if (v.esc >= 2) { v.esc = 0; v.stk = 3.1; } } else v.esc = 0; }
   const spd = tgt || v.ret ? 4.2 : 2.8; let moved = false;
@@ -12145,7 +12155,7 @@ function renderWardrobe() {
   const cell = k => { const own = !!PROF.sk[k.id]; if (k.lim && !own) return '<button class="wsk lock lim" data-s="' + k.id + '">' + WARD_Q + '<b>' + k.n + '</b><small>' + limTxt(k) + '</small></button>';
     return '<button class="wsk' + (own ? '' : ' lock') + (PROF.cur === k.id ? ' on' : '') + (k.id === 'elite' ? ' elite' : '') + '" data-s="' + k.id + '">' + (own ? wardFace(k.b, k.h, '', k.acc === 'beard') : WARD_Q) + '<b>' + (own || k.lv || k.wl || k.ml ? k.n : '???') + '</b><small>' + (own ? (PROF.cur === k.id ? 'Wearing' : 'Tap to wear') : k.secret ? 'A secret…' : k.how) + (k.lim ? '<em>' + k.lim + '</em>' : '') + '</small></button>'; };
   const hcell = H => { const own = !H || !!PROF.sk[H.id], id = H ? H.id : '', on = hat === id;
-    return '<button class="wsk wht' + (own ? '' : ' lock') + (on ? ' on' : '') + '" data-h="' + id + '">' + (own ? wardFace(cur.b, cur.h, id, cur.acc === 'beard') : WARD_Q) + '<b>' + (H ? H.n : 'No hat') + '</b><small>' + (own ? (on ? 'Wearing' : 'Tap to wear') : H.lim ? limTxt(H) : H.secret ? 'A secret…' : H.how) + (H && H.lim ? '<em>' + H.lim + '</em>' : '') + '</small></button>'; };
+    return '<button class="wsk wht' + (own ? '' : ' lock') + (on ? ' on' : '') + '" data-h="' + id + '">' + (own ? wardFace(cur.b, cur.h, id, cur.acc === 'beard') : WARD_Q) + '<b>' + (H ? H.n : 'Farmer\'s hat') + '</b><small>' + (own ? (on ? 'Wearing' : 'Tap to wear') : H.lim ? limTxt(H) : H.secret ? 'A secret…' : H.how) + (H && H.lim ? '<em>' + H.lim + '</em>' : '') + '</small></button>'; };
   const sec = (t, list, f, note, ev) => list.length ? '<h3 class="wsec' + (ev ? ' ev' : '') + '">' + t + '</h3>' + (note ? '<p class="wsecp">' + note + '</p>' : '') + '<div class="wgrid">' + list.map(f).join('') + '</div>' : '';
   let h = '';
   if (wardTab === 'lvl') h = sec('Character level', lvls.filter(k => k.id === 'default' || k.lv).sort((a, b) => (a.lv || 0) - (b.lv || 0)), cell, 'Your level carries over to every world.') + sec('World level · any mode', lvls.filter(k => k.wl), cell) + sec('Normal & Easy', lvls.filter(k => k.ml === 'ne'), cell) + sec('Hard mode', lvls.filter(k => k.ml === 'hard'), cell, '', true);
