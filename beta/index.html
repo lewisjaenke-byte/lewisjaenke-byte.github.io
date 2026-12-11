@@ -716,7 +716,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
     <button class="btn dark" id="bWard"><span class="wbIco" id="wbIco"></span>Wardrobe<b class="wbNew" id="wbNew" hidden>NEW</b></button>
     <button class="btn dark" id="bTut">Tutorial</button>
     <button class="btn dark" id="bSet">Settings</button>
-    <input type="checkbox" id="mAim" hidden><div class="mtogs"><input type="checkbox" id="mAuto" hidden><label class="sw"><input type="checkbox" id="mGoals"><i></i>Goal list</label><label class="sw"><input type="checkbox" id="mStory"><i></i>Story tips</label></div><div class="setrow" style="max-width:330px;margin:8px auto"><button type="button" class="btn dark" id="bOpening" style="padding:6px 14px;font-size:14px">Watch the opening</button></div><div class="setrow gfxrow" style="max-width:330px;margin:8px auto">Targeting <span class="gfxseg"><button type="button" data-aim="off" title="You aim and attack yourself">Manual</button><button type="button" data-aim="assist" title="Auto-attacks zombies in front of you">Assist</button><button type="button" data-aim="lock" title="Locks on and attacks all around you">Full auto</button></span></div>
+    <input type="checkbox" id="mAim" hidden><div class="mtogs"><input type="checkbox" id="mAuto" hidden><label class="sw"><input type="checkbox" id="mGoals"><i></i>Goal list</label><label class="sw"><input type="checkbox" id="mStory"><i></i>Story tips</label></div><div class="setrow" style="max-width:330px;margin:8px auto"></div><div class="setrow gfxrow" style="max-width:330px;margin:8px auto">Targeting <span class="gfxseg"><button type="button" data-aim="off" title="You aim and attack yourself">Manual</button><button type="button" data-aim="assist" title="Auto-attacks zombies in front of you">Assist</button><button type="button" data-aim="lock" title="Locks on and attacks all around you">Full auto</button></span></div>
     <div class="coop" id="setBox" hidden>
       <label class="setrow">Volume <input type="range" id="sVol" min="0" max="100" value="80"></label>
       <label class="setrow">Zoom <input type="range" id="sZoom" min="60" max="130" value="100"></label>
@@ -4598,7 +4598,7 @@ function newGame(opts) {
   player.blade.material = mat.blade; updateBuildButtons(); setTowerLook(); wallHp.fill(0); wallMax.fill(0);
   scrap = 60; buildMode = 0; setBuild(0); phase = 'placing'; timer = 60; computeFlow(); recount();
   let opSeen = false; opWant = false; try { opSeen = !!localStorage.getItem('hz-opening3'); } catch (e) { }
-  if (!opSeen && !fromSave && !attract && gameMode !== 'tutorial' && gameMode !== 'hard' && netRole !== 'guest') { storySeen.add('opening'); opWant = true; } /* v1.71 played from the game loop as soon as the world is up (see opTick); marked seen only when it really opens */ /* v1.63 the opening: a crystal falls from the sky beside you */
+  if (!fromSave && !attract && gameMode !== 'tutorial' && gameMode !== 'hard' && netRole !== 'guest') { storySeen.add('opening'); opWant = true; } /* v1.78 every new world opens with it (was once per device; Skip still works) */ /* v1.71 played from the game loop as soon as the world is up (see opTick); marked seen only when it really opens */ /* v1.63 the opening: a crystal falls from the sky beside you */
   $('menu').hidden = true; $('over').hidden = true; $('bPlant').hidden = false; guideStart(); if (gameMode === 'tutorial' && !attract) guide = { s: 0, base: 0, t: 0, init: -1, tut: true };
   camTarget.set(P.x, 0, P.z);
   seenTips.clear(); tip('Carry the crystal somewhere good. Plant it.');
@@ -5089,7 +5089,7 @@ $('qVol').addEventListener('input', () => { SET.vol = $('qVol').value / 100; app
 for (const [id, k] of [['qShake', 'shake'], ['qLefty', 'lefty'], ['qAuto', 'auto'], ['qGoals', 'goals'], ['qStory', 'story'], ['mStory', 'story'], ['qLow', 'low'], ['sLow', 'low']]) $(id).addEventListener('change', () => { SET[k] = $(id).checked; applySet(); syncSetUI(); SFX.click(); });
 { const mo = new MutationObserver(() => { document.body.classList.toggle('qmenu', !$('quitBox').hidden); if (!$('quitBox').hidden) syncSetUI(); }); mo.observe($('quitBox'), { attributes: true, attributeFilter: ['hidden'] }); }
 new MutationObserver(() => { if (!$('menu').hidden) syncSetUI(); }).observe($('menu'), { attributes: true, attributeFilter: ['hidden'] });
-$('bOpening').addEventListener('click', () => { const a0 = attract; attract = false; try { cutPlay('opening'); } finally { attract = a0; } }); $('mStory').checked = $('qStory').checked = SET.story !== false; $('mGoals').checked = !!SET.goals; $('mGoals').addEventListener('change', () => { SET.goals = $('mGoals').checked; applySet(); SFX.click(); });
+/* v1.78 'Watch the opening' removed: it plays at the start of every new world */ $('mStory').checked = $('qStory').checked = SET.story !== false; $('mGoals').checked = !!SET.goals; $('mGoals').addEventListener('change', () => { SET.goals = $('mGoals').checked; applySet(); SFX.click(); });
 setTimeout(drawRuns, 0);
 { const PFX = 'HORDER1:', box = $('bkBox'), txt = $('bkTxt'), msg = $('bkMsg'), hint = $('bkHint'); let armed = 0;
   const enc = str => PFX + btoa(unescape(encodeURIComponent(str))), dec = c => { c = c.trim().replace(/\s+/g, ''); if (c.startsWith(PFX)) c = c.slice(PFX.length); return decodeURIComponent(escape(atob(c))); };
