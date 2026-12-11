@@ -499,7 +499,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
 .sum span b{display:block;font:22px/1 'Lilita One',sans-serif;color:var(--gold)}
 .newbest{color:var(--amber);font:22px/1 'Lilita One',sans-serif;margin:-6px 0 10px;animation:pz 1s infinite}
 .modeb{display:block;margin:10px auto 0;min-width:240px}.modeb b{display:block;font-size:19px}.modeb small{display:block;font:700 12px/1.3 Nunito,sans-serif;opacity:.85;margin-top:2px}
-.card #bTut,.card #bSet,.card #bContinue,.card #bPlay,.card #bCoop,.card #bWard{display:block;margin:10px auto 0;min-width:220px}
+.card #bTut[hidden]{display:none}.mico{width:19px;height:19px;vertical-align:-4px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.card #bTut,.card #bSet,.card #bContinue,.card #bPlay,.card #bCoop,.card #bWard{display:block;margin:10px auto 0;min-width:220px}
 .coop{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .coop[hidden]{display:none}
 .joinrow{display:flex;gap:8px}
@@ -712,10 +712,10 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
     <p>Fight the horde &amp; defend your crystal</p>
     <button class="btn" id="bContinue">Continue <span id="contLv"></span></button>
     <button class="btn" id="bPlay">New game</button>
-    <button class="btn dark" id="bCoop">Co-op</button>
+    <button class="btn dark" id="bCoop"><svg class="mico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 13.5c2.8.1 4.8 2.2 4.8 5"/></svg>Co-op</button>
     <button class="btn dark" id="bWard"><span class="wbIco" id="wbIco"></span>Wardrobe<b class="wbNew" id="wbNew" hidden>NEW</b></button>
-    <button class="btn dark" id="bTut">Tutorial</button>
-    <button class="btn dark" id="bSet">Settings</button>
+    <button class="btn dark" id="bTut" hidden>Tutorial</button>
+    <button class="btn dark" id="bSet"><svg class="mico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"/><circle cx="12" cy="12" r="6.4"/></svg>Settings</button>
     <input type="checkbox" id="mAim" hidden><div class="mtogs"><input type="checkbox" id="mAuto" hidden><label class="sw"><input type="checkbox" id="mGoals"><i></i>Goal list</label><label class="sw"><input type="checkbox" id="mStory"><i></i>Story tips</label></div><div class="setrow" style="max-width:330px;margin:8px auto"></div><div class="setrow gfxrow" style="max-width:330px;margin:8px auto">Targeting <span class="gfxseg"><button type="button" data-aim="off" title="You aim and attack yourself">Manual</button><button type="button" data-aim="assist" title="Auto-attacks zombies in front of you">Assist</button><button type="button" data-aim="lock" title="Locks on and attacks all around you">Full auto</button></span></div>
     <div class="coop" id="setBox" hidden>
       <label class="setrow">Volume <input type="range" id="sVol" min="0" max="100" value="80"></label>
@@ -724,7 +724,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
       <label class="setrow"><input type="checkbox" id="sShake" checked> Screen shake</label>
       <label class="setrow"><input type="checkbox" id="sLefty"> Left-handed controls</label>
       <div class="setrow gfxrow">Graphics <span class="gfxseg"><button type="button" data-gfx="low">Low</button><button type="button" data-gfx="normal">Normal</button><button type="button" data-gfx="high">High</button></span></div><input type="checkbox" id="sLow" hidden>
-      <div class="bkrow"><button class="btn dark bksm" id="bBack">Back up save</button><button class="btn dark bksm" id="bRest">Restore save</button></div>
+      <div class="bkrow"><button class="btn bksm" id="bSaveF">Save to file</button><button class="btn bksm" id="bLoadF">Load from file</button></div><input type="file" id="bkPick" accept=".txt,text/plain,application/octet-stream" hidden><div class="bkrow"><button class="btn dark bksm" id="bBack">Save code</button><button class="btn dark bksm" id="bRest">Enter code</button></div>
       <div id="bkBox" hidden><p class="bkhint" id="bkHint"></p><textarea id="bkTxt" rows="3" spellcheck="false" autocomplete="off"></textarea><div class="bkrow"><button class="btn bksm" id="bkCopy">Copy</button><button class="btn dark bksm" id="bkFile">Download</button><button class="btn bksm" id="bkLoad">Load</button></div><p class="bkhint" id="bkMsg"></p></div>
     </div>
     <div class="coop" id="coopBox" hidden>
@@ -4520,8 +4520,8 @@ let newAskFn = null;
 function askNew(fn) { const d = readSave(); if (!d) { fn(); return; } newAskFn = fn; $('newAskTxt').textContent = 'Your saved world (Level ' + (d.level || 1) + ') will be erased. This cannot be undone.'; $('newAsk').hidden = false; SFX.click(); }
 $('bNewYes').addEventListener('click', () => { $('newAsk').hidden = true; const f = newAskFn; newAskFn = null; if (f) f(); });
 $('bNewNo').addEventListener('click', () => { $('newAsk').hidden = true; newAskFn = null; SFX.click(); });
-let modeFn = null; function pickMode(fn) { modeFn = fn; let first = false; try { first = !readSave() && localStorage.getItem(GUIDE_KEY) !== 'done'; } catch (e) { } $('bModeTut').hidden = !first; const hb = (PROF.best || {}).hard; $('hardBest').textContent = hb ? 'Your best: level ' + hb : ''; $('modeAsk').hidden = false; SFX.click(); }
-$('bModeTut').addEventListener('click', () => { $('modeAsk').hidden = true; modeFn = null; newGame({ mode: 'tutorial' }); });
+let modeFn = null; function pickMode(fn) { modeFn = fn; let first = false; try { first = !readSave() && localStorage.getItem(GUIDE_KEY) !== 'done'; } catch (e) { } $('bModeTut').hidden = false; $('bModeTut').classList.toggle('tutNew', first); $('bModeTut').querySelector('small').textContent = first ? 'New here? Learn the basics in 5 minutes' : (readSave() ? 'Practice the basics. Your saved world is safe' : 'Learn the basics in 5 minutes'); /* v1.78 Tutorial lives here now, always */ const hb = (PROF.best || {}).hard; $('hardBest').textContent = hb ? 'Your best: level ' + hb : ''; $('modeAsk').hidden = false; SFX.click(); }
+$('bModeTut').addEventListener('click', () => { $('modeAsk').hidden = true; modeFn = null; const has = !!readSave(); newGame({ mode: 'tutorial', practice: has }); if (has) banner('Practice run', 'Your saved world is safe', 3); });
 $('bModeNormal').addEventListener('click', () => { $('modeAsk').hidden = true; const f = modeFn; modeFn = null; if (f) f('normal'); });
 $('bModeEasy').addEventListener('click', () => { $('modeAsk').hidden = true; const f = modeFn; modeFn = null; if (f) f('easy'); });
 $('bModeHard').addEventListener('click', () => { $('modeAsk').hidden = true; const f = modeFn; modeFn = null; if (f) f('hard'); });
@@ -5093,12 +5093,20 @@ new MutationObserver(() => { if (!$('menu').hidden) syncSetUI(); }).observe($('m
 setTimeout(drawRuns, 0);
 { const PFX = 'HORDER1:', box = $('bkBox'), txt = $('bkTxt'), msg = $('bkMsg'), hint = $('bkHint'); let armed = 0;
   const enc = str => PFX + btoa(unescape(encodeURIComponent(str))), dec = c => { c = c.trim().replace(/\s+/g, ''); if (c.startsWith(PFX)) c = c.slice(PFX.length); return decodeURIComponent(escape(atob(c))); };
-  const open = mode => { box.hidden = false; box.dataset.m = mode; msg.textContent = ''; armed = 0; $('bkCopy').hidden = $('bkFile').hidden = mode !== 'out'; $('bkLoad').hidden = mode !== 'in'; };
-  $('bBack').addEventListener('click', () => { SFX.click(); if (phase === 'live') saveGame(); let raw = null; try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { } open('out'); /* v1.33: the code also carries the wardrobe (skins, character level), so it moves to a new phone too */
+  const open = mode => { box.hidden = false; box.dataset.m = mode; msg.textContent = ''; armed = 0; $('bkCopy').hidden = mode !== 'out'; $('bkFile').hidden = true; $('bkLoad').hidden = mode !== 'in'; };
+  const code = () => { if (phase === 'live') saveGame(); let raw = null; try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { } /* v1.33: the code also carries the wardrobe (skins, character level), so it moves to a new phone too */
     let d = null; try { d = raw ? JSON.parse(raw) : null; } catch (e) { d = null; } const wp = JSON.parse(JSON.stringify(PROF));
-    if (!d) { hint.textContent = 'No world saved yet, so this code holds just your wardrobe (skins and character level). Copy it somewhere safe.'; txt.value = enc(JSON.stringify({ v: SAVE_VER, wardOnly: 1, wp })); txt.readOnly = true; return; }
-    d.wp = wp; hint.textContent = 'Your save code, with your wardrobe (skins and character level) inside. Copy it somewhere safe (notes, email to yourself).'; txt.value = enc(JSON.stringify(d)); txt.readOnly = true; });
-  $('bRest').addEventListener('click', () => { SFX.click(); open('in'); hint.textContent = 'Paste a save code here, then tap Load.'; txt.value = ''; txt.readOnly = false; txt.focus(); });
+    if (!d) return { lv: 0, c: enc(JSON.stringify({ v: SAVE_VER, wardOnly: 1, wp })) }; d.wp = wp; return { lv: d.lv || d.level || 1, c: enc(JSON.stringify(d)) }; };
+  $('bBack').addEventListener('click', () => { SFX.click(); open('out'); const k = code();
+    hint.textContent = k.lv ? 'Your save code, with your wardrobe (skins and character level) inside. Copy it somewhere safe (notes, email to yourself).' : 'No world saved yet, so this code holds just your wardrobe (skins and character level). Copy it somewhere safe.'; txt.value = k.c; txt.readOnly = true; });
+  /* v1.78 save to a file named so it's easy to find: "Horder save - Level 23 - 11 Dec 2026.txt" (Downloads); the Android app writes it through HorderApp.saveFile */
+  const fileName = lv => 'Horder save - ' + (lv ? 'Level ' + lv : 'Wardrobe') + ' - ' + new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/[\/:*?"<>|]/g, '') + '.txt';
+  const saveFile = (name, text) => { if (window.HorderApp && window.HorderApp.saveFile) { const r = String(window.HorderApp.saveFile(name, text)); return r.startsWith('ok') ? 'Saved to your Downloads folder as "' + name + '".' : 'Could not save the file (' + r + '). Use Save code instead.'; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); return 'Saved as "' + name + '" in your Downloads folder. Keep it somewhere safe.'; };
+  $('bSaveF').addEventListener('click', () => { SFX.click(); open('file'); const k = code(), name = fileName(k.lv); hint.textContent = 'Your world and wardrobe in one file. To get it back: Settings > Load from file.'; txt.value = k.c; txt.readOnly = true; try { msg.textContent = saveFile(name, k.c); SFX.coin(); } catch (e) { msg.textContent = 'Saving files is not supported here. Use Save code instead.'; } });
+  $('bLoadF').addEventListener('click', () => { SFX.click(); const pk = $('bkPick'); pk.value = ''; pk.click(); });
+  $('bkPick').addEventListener('change', () => { const f = $('bkPick').files && $('bkPick').files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { open('in'); txt.readOnly = false; txt.value = String(rd.result || '').trim(); hint.textContent = 'Loaded "' + f.name + '". Tap Load to restore it.'; }; rd.onerror = () => { open('in'); msg.textContent = 'Could not read that file.'; }; rd.readAsText(f); });
+  $('bRest').addEventListener('click', () => { SFX.click(); open('in'); hint.textContent = 'Paste a save code here, then tap Load.'; txt.readOnly = false; txt.value = ''; txt.readOnly = false; txt.focus(); });
   $('bkCopy').addEventListener('click', async () => { txt.select(); let ok = false; try { await navigator.clipboard.writeText(txt.value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) { } } msg.textContent = ok ? 'Copied!' : 'Select the code and copy it yourself.'; SFX.coin(); });
   $('bkFile').addEventListener('click', () => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt.value], { type: 'text/plain' })); a.download = 'horder-save-' + new Date().toISOString().slice(0, 10) + '.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); msg.textContent = 'Downloading… if nothing happens, use Copy instead.'; } catch (e) { msg.textContent = 'Download not supported here, use Copy instead.'; } });
   $('bkLoad').addEventListener('click', () => { let raw, d; try { raw = dec(txt.value); d = JSON.parse(raw); } catch (e) { msg.textContent = "That code doesn't look right. Check you copied all of it."; SFX.bonk(); return; }
@@ -10136,7 +10144,7 @@ function coachTick(dt) { if (phase === 'live' && !inBonus && P.mount && P.mount.
   if (npcs.some(n => n.kind === 'trader' && !n.hostile && !n.dead && near(n.x, n.z, 8)) && coach('trader', 'A trader!', tw + ' them to swap scrap for gear. Never hit them', 'scrap')) return;
   if (gateway && gateway.mesh && near(gateway.mesh.position.x, gateway.mesh.position.z, 12) && coach('gate', 'A glowing gateway', 'Step in for a mini-game. Your base waits for you', 'gem')) return;
   if (pets.some(pt => !pt.tamed && !pt.dead && pt.kind !== 'zombie' && near(pt.x, pt.z, 6)) && coach('pet', 'A wild animal!', 'Feed it to tame it: dogs love bones, cats love fish, boars love wheat. Wolves bite! Only a rare yellow bird from the trees calms them', 'bone')) return;
-  if (level >= 5 && netRole !== 'guest' && coach('backup', 'Keep your world safe', 'Settings > Back up save gives you a code to restore it', 'gem')) return;
+  if (level >= 5 && netRole !== 'guest' && coach('backup', 'Keep your world safe', 'Settings > Save to file keeps a copy of your world', 'gem')) return;
 }
 function updateLoot(dt) { coachTick(dt); lootFrame = frameNo;
   if ((bannerTimer -= dt) <= 0) { $('banner').classList.remove('show'); if (bannerTimer < -0.35) document.body.classList.remove('bnr'); }
