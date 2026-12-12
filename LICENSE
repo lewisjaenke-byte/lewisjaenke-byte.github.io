@@ -1,0 +1,13 @@
+Horder: Zombie Base Defence
+Copyright (c) 2026 ruffmin. All rights reserved.
+
+The game, its name, characters, story, artwork, sounds and code may not be copied,
+modified, republished or distributed without written permission from the author.
+Being able to view this code in a browser or on GitHub does not grant any licence.
+
+Open-source parts keep their own licences (see credits.html):
+- three.js (three.module.min.js): MIT License, (c) 2010-2024 three.js authors
+- PeerJS (loaded from jsDelivr): MIT License, (c) 2015 Michelle Bu and Eric Zhang
+- Creepster, Lilita One and Nunito fonts (*.woff2): SIL Open Font License 1.1
+
+Contact: hoarderthemobilegame@gmail.com
