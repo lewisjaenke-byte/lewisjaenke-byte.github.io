@@ -782,7 +782,7 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.91</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v1.92</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -2033,6 +2033,7 @@ function orcApply() {
   pz.gob.m.visible = pz.gob.st.visible = orcState.king === 'hired';
   if (netRole !== 'guest') for (const n of npcs) { if (!n.orc || n.dead) continue; if (n.kind === 'orcking' && orcState.king === 'yield') { n.kneel = true; n.hostile = false; n.hp = 1; } if (orcState.king === 'hired' || orcState.king === 'yield') { if (!n.orcRaid) n.hostile = false; } }
   pz.levers.forEach((lv, k) => { lv.lamp.material = orcState.lamps[k] ? OM.lampOn : OM.lampOff; lv.lev.rotation.x = orcState.lamps[k] ? -0.6 : 0.6; });
+  oaGateLook();
   if (netRole !== 'guest') { let ch = false; if (orcState.gate) for (const n of pz.gateN) if (n >= 0 && grid[n] === LMK) { removeTile(n); ch = true; } if (orcState.door && pz.doorN >= 0 && grid[pz.doorN] === LMK) { removeTile(pz.doorN); ch = true; } if (ch) { version++; computeFlow(); } }
 }
 function orcSync() { if (netRole === 'host') netSend({ t: 'orc', s: orcState }); }
@@ -2082,13 +2083,13 @@ function orcInteract(consider) {
   if (!orcState.door) pz.levers.forEach((lv, k) => consider(lv.x, lv.z, { label: 'Work the levers', act: () => orcLeverPanel(true) })); /* v1.81 an on-screen lever puzzle (they were hard to see) */
   if (orcState.gate && !orcState.door && orcState.king === 'alive' && pz.levers.some(lv => Math.hypot(lv.x - P.x, lv.z - P.z) < 10) && gate('levmark', 45000)) pz.levers.forEach(lv => tempMark(lv.x, lv.z, '#ffd166', 'star', 40)); /* v1.50 levers marked on screen: walls can hide them */
   { const kg = npcs.find(q => q.kind === 'orcking' && !q.dead && q.kneel); if (kg) consider(kg.x, kg.z, { label: 'Decide his fate', act: kingAsk }); }
-  if (oaOpen() && !guestCtx) consider(pz.throne[0], pz.throne[1] + 1.2, { label: orcState.ar ? 'The Orc Arena (best: round ' + orcState.ar + ' of 5)' : 'Enter the Orc Arena', act: oaEnter }); /* v1.91 */
+  if (oaOpen() && !guestCtx && pz.oaAt) consider(pz.oaAt[0], pz.oaAt[1], { label: orcState.ar ? 'The Orc Arena (best: round ' + orcState.ar + ' of 5)' : 'Enter the Orc Arena', act: oaEnter }); /* v1.91 */
   consider(pz.chest[0], pz.chest[1], { label: orcState.king === 'alive' || orcState.king === 'yield' ? 'Royal chest (locked)' : 'Open the royal chest', act: orcChest });
 }
 const orcHit = new WeakMap();
 function updateOrc(dt) {
   orcRaidTick(dt); boarRaidTick(dt); const rg = orcRage(); if (rg && !P.rageOn) { floater(P.x, P.z, 'ORC RAGE!', '#ff3a1a'); tone({ type: 'sawtooth', f: 110, f2: 220, t: 0.4, v: 0.08 }); } P.rageOn = rg;
-  const pz = castle; if (!pz) return; if (netRole !== 'guest') orcClock += dt; else orcClock += dt;
+  const pz = castle; if (!pz) return; oaGateTick(); if (netRole !== 'guest') orcClock += dt; else orcClock += dt;
   if (pz.roof) { const [a, b, c, d] = pz.roofBox, inside = P.x > a && P.x < b && P.z > c && P.z < d; pz.roof.visible = !inside; }
   for (const col of pz.cols) { const ph = (orcClock + col.c * 0.42) % 2.1, on = ph < 0.95, warn = ph > 1.75; for (const f of col.fl) { f.visible = on; if (on) f.scale.set(1, 0.85 + Math.sin(time * 30 + col.c) * 0.15, 1); } for (const w of col.wn) w.visible = warn || on;
     if (on && netRole !== 'guest') { const who = [[P, null]]; if (netRole === 'host') for (const G of liveGuests()) who.push([G, G]); for (const [o, G] of who) { if (G ? G.hp <= 0 : P.dead) continue; const n = idx(tt(o.x), tt(o.z)); if (!col.tiles.includes(n)) continue; if ((orcHit.get(o) || 0) > time) continue; orcHit.set(o, time + 0.8);
@@ -2210,7 +2211,7 @@ function kingApply(c) {
   n.dead = true; scene.remove(n.pm.g);
   if (c === 'hire') { orcState.king = 'hired'; const h = addHero('orcking', n.x, n.z); h.hired = true; h.mode = 'follow'; h.owner = guestCtx; hearts(n.x, n.z); for (const o of npcs) if (o.orc && !o.dead) o.hostile = false; banner('The Orc King joins you!', 'The orcs lay down their arms', 3.5); SFX.levelUp(); orcState.rt = 1500 + RND() * 900; }
   else { orcState.king = 'dead'; burst(n.x, 0.8, n.z, ORC_SKIN, 30, 5); burst(n.x, 0.8, n.z, OM.gold, 16, 4); SFX.boom(); shake = Math.max(shake, 0.8); scrap += 400; showLoot('star', 'The Orc crown: +400 scrap', 'The orcs will never forgive you', '#d4a017'); later(() => crystalStir('Your crystal hums...'), 5000); for (const o of npcs) if (o.orc && !o.dead) o.hostile = true; banner('The Orc King is dead', 'The orcs will hunt you forever', 3.5); orcGearDrop(n.x, n.z + 1, 1); orcState.rt = 500 + RND() * 300; }
-  orcSync(); later(() => { if (castle && oaOpen()) { coach('oarena0', 'The Orc Arena', 'A fighting pit has opened under the throne. Stand by the throne to enter.', 'skull'); tempMark(castle.throne[0], castle.throne[1], '#ffd166', 'skull', 40); } }, 9000);
+  orcSync(); oaGateLook(); later(() => { if (castle && oaOpen()) { coach('oarena0', 'The Orc Arena', 'A fighting pit has opened in the throne room. Follow the skull marker to the torch-lit archway.', 'skull'); if (castle.oaAt) tempMark(castle.oaAt[0], castle.oaAt[1], '#ffd166', 'skull', 40); } }, 9000);
 }
 function orcGearDrop(x, z, k) { const miss = ['head', 'chest', 'legs', 'feet'].filter(sl => gear[sl] < 4).rshuf(); for (let q = 0; q < k && q < miss.length; q++) spawnGearItem(miss[q], 4, x + q * 0.9, z); return Math.min(k, miss.length); }
 function orcChest() {
@@ -8112,8 +8113,26 @@ function genOrcArena() { const w = 25, h = 25, G = new Uint8Array(w * h); for (l
   for (const [i, j] of [[7, 7], [17, 7], [7, 17], [17, 17]]) G[j * w + i] = 1; /* four pillars to duck behind */
   return { w, h, G, start: [OA_R, 20], exit: [OA_R, 20] }; }
 const oaOpen = () => castle && (orcState.king === 'hired' || orcState.king === 'dead');
+/* v1.92 Lewis: the arena entrance should be obvious. A torch-lit stone archway over a stairwell in front of the throne, a pulsing gold ring,
+   a big axes-and-shield sign that sticks up through the throne room roof, and an edge marker until you've been in once. */
+function oaGateLook() { const pz = castle; if (!pz) return; const want = oaOpen();
+  if (want && !pz.oaGate) { const g = new THREE.Group(), [x, z] = pz.W2(13.5, 6.2), [tx, tz] = pz.throne, blk = new THREE.MeshBasicMaterial({ color: 0x0a0604 }); g.position.set(x, 0, z); g.rotation.y = Math.atan2(-(tx - x), -(tz - z));
+    const hole = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.4).rotateX(-Math.PI / 2), blk); hole.position.y = 0.04; g.add(hole);
+    for (let q = 0; q < 3; q++) { const st = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.04, 0.3), OM.stone2); st.position.set(0, 0.045, 0.45 - q * 0.32); st.scale.x = 1 - q * 0.12; g.add(st); }
+    for (const [w, d, px, pzz] of [[2.1, 0.18, 0, 0.8], [2.1, 0.18, 0, -0.8], [0.18, 1.6, 1.0, 0], [0.18, 1.6, -1.0, 0]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(w, 0.16, d), OM.stone); r.position.set(px, 0.08, pzz); g.add(r); }
+    for (const sx of [-1.25, 1.25]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.34, 2.3, 0.34), OM.stone); post.position.set(sx, 1.15, -0.75); post.castShadow = true; g.add(post); const tg = new THREE.Group(); tg.position.set(sx, 0, -0.75); orcTorch(tg, 2.35); g.add(tg); }
+    const lin = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.34, 0.4), OM.stone2); lin.position.set(0, 2.3, -0.75); g.add(lin);
+    const ban = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 0.04), OM.red); ban.position.set(0, 1.75, -0.53); g.add(ban);
+    for (const r of [-0.7, 0.7]) { const ax = new THREE.Group(), hd = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.8, 0.04), OM.wood), bl = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.04), OM.iron); bl.position.set(0.1, 0.3, 0); ax.add(hd, bl); ax.rotation.z = r; ax.position.set(0, 1.78, -0.5); g.add(ax); }
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.32, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffb03a, transparent: true, opacity: 0.7, depthWrite: false })); ring.position.y = 0.05; g.add(ring);
+    const sign = new THREE.Group(); sign.position.set(x, 4.7, z); const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.1, 16).rotateX(Math.PI / 2), OM.red), rim = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.06, 6, 20), OM.gold); sign.add(disc, rim);
+    for (const r of [-0.75, 0.75]) { const ax = new THREE.Group(), hd = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.9, 0.06), OM.wood), bl = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, 0.06), OM.bone); bl.position.set(0.12, 0.32, 0); ax.add(hd, bl); ax.rotation.z = r; ax.position.z = 0.08; sign.add(ax); }
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.4, 6), OM.woodD); pole.position.y = -0.8; sign.add(pole); sign.rotation.x = -0.85; sign.scale.setScalar(1.7); scene.add(sign); pz.meshes.push(sign); pz.oaSign = sign; /* world-aligned so it always faces the camera, above the roof */
+    g.userData = { ring, sign }; scene.add(g); pz.meshes.push(g); pz.oaGate = g; pz.oaAt = [x, z]; }
+  if (pz.oaGate) { pz.oaGate.visible = want; pz.oaSign.visible = want; } }
+function oaGateTick() { const pz = castle; if (!pz || !pz.oaGate || !pz.oaGate.visible) return; const u = pz.oaGate.userData; u.ring.material.opacity = 0.45 + Math.sin(time * 4) * 0.3; u.ring.scale.setScalar(1 + Math.sin(time * 4) * 0.05); u.sign.position.y = 4.7 + Math.sin(time * 2) * 0.15; u.sign.rotation.z = Math.sin(time * 0.9) * 0.12; }
 function oaEnter() { if (netRole === 'guest' || guestCtx || inBonus || !oaOpen()) return; if (hostHasGuests()) { floater(P.x, P.z, 'Solo only for now', '#ffd166'); SFX.bonk(); return; }
-  if (hoardeOn) { floater(P.x, P.z, 'Not during a horde!', '#ff8a7a'); return; } const keep = gateway; gateway = { type: 'arena', x: castle.throne[0], z: castle.throne[1] + 1.6, mesh: new THREE.Group() }; startBonus(); gateway = keep; }
+  if (hoardeOn) { floater(P.x, P.z, 'Not during a horde!', '#ff8a7a'); return; } const keep = gateway; gateway = { type: 'arena', x: castle.oaAt ? castle.oaAt[0] : castle.throne[0], z: castle.oaAt ? castle.oaAt[1] + 1.6 : castle.throne[1] + 1.6, mesh: new THREE.Group() }; startBonus(); gateway = keep; }
 function oaSetup() { const g = BL.group, cx = bwx(OA_R), cz = bwz(OA_R); if (BL.exitRing) BL.exitRing.visible = false; if (BL.exitBeam) BL.exitBeam.visible = false;
   BL.oaCrowd = []; for (let q = 0; q < 14; q++) { const a = q / 14 * 6.283 + 0.2, pm = makeOrcMesh(q % 3 ? 'orcarch' : 'orc'); scene.remove(pm.g); pm.g.position.set(cx + Math.cos(a) * 11.3, 1.4, cz + Math.sin(a) * 11.3); pm.g.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); pm.g.scale.setScalar(1.1); g.add(pm.g); BL.oaCrowd.push({ pm, a, s: q * 1.7 }); }
   BL.oaFire = []; for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const x = cx + dx * 7.4, z = cz + dz * 7.4, post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.3, 6), OM.woodD); post.position.set(x + dx * 0.9, 0.65, z + dz * 0.9); g.add(post);
@@ -9578,6 +9597,7 @@ const inObst = (x, y) => hudObst().some(r => x > r[0] && x < r[2] && y > r[1] &&
 function updateMarkers() {
   const list = [];
   if (cosmic && cosmic.t <= 0 && !inBonus) list.push(['cosmic', cosmic.x, cosmic.z, '#c86bff', 'star']);
+  if (!inBonus && castle && castle.oaAt && oaOpen() && orcState.ar === undefined) list.push(['oarena', castle.oaAt[0], castle.oaAt[1], '#ff6b3d', 'skull']); /* v1.92 until you've been in once */
   if (!inBonus && (RUSTY.st === 1 || (RUSTY.st === 3 && RUSTY.t <= 0))) list.push(['rusty', RUSTY.x, RUSTY.z, '#d8a860', 'star']);
   if (heli.crate >= 0 && grid[heli.crate] === CRATE) list.push(['drop', tc(heli.crate % N), tc((heli.crate / N) | 0), '#8fd36a', 'scrap']);
   for (const n of npcs) if (n.wanderer && !n.dead && !n.hostile) list.push(['w' + n.hx, n.x, n.z, n.sling ? '#ff9f43' : '#ffd166', 'coin']);
