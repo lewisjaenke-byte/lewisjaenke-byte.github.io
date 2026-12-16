@@ -613,8 +613,9 @@ body.attract #menu .card.more{box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 -38
 /* v2.01 the logo floats on its own at the top of the menu (Lewis), with a drop-in, a slow float and the scythe giving a swing now and then */
 #logoTop{position:fixed;z-index:2;left:50%;top:calc(var(--saT, env(safe-area-inset-top)) + 14px);width:min(66vw,420px);transform:translateX(-50%);text-align:center;pointer-events:none;display:none}
 body:has(#menu:not([hidden])):not(:has(.screen:not(#menu):not([hidden]))):not(:has(#menu .coop:not([hidden]))) #logoTop{display:block}
+#bModeBack{margin-top:22px!important;background:rgba(255,255,255,.12)!important;border:2px solid rgba(255,255,255,.45)!important;color:#fff!important} /* v2.03 Lewis: Back was too close to Daily and hard to see */
 /* v2.01 Fable 6.2, 6.4: prompts never wider than the phone; a bug report box you can read */
-.pcact{max-width:calc(100vw - 16px);white-space:normal;line-height:1.15}
+.pcact{width:max-content;max-width:calc(100vw - 16px);white-space:normal;line-height:1.15} /* max-content: the text no longer re-wraps as you walk (Lewis: it flickered) */
 #bugNote{min-height:56px}
 .modeb.slim span{display:flex!important;flex-direction:column;align-items:flex-start;gap:1px}.modeb.slim span b,.modeb.slim span small{display:block;margin:0}
 #logoTop .lgWrap{position:relative;margin:0;line-height:0;animation:lgIn .8s cubic-bezier(.3,1.5,.5,1) both,lgFloat 4.5s ease-in-out .8s infinite alternate}
@@ -818,7 +819,7 @@ body:has(.screen:not(#menu):not([hidden])) #menu > .card{visibility:hidden}
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v2.02</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v2.03</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -5894,7 +5895,10 @@ function genBonus(type) {
      It only adds space to the right of the old map, so it can never cut the way to the exit */
   { const BPK = { city: 'climb', canyon: 'boulder', swamp: 'bridge', mine: 'ramp', dungeon: 'climb', tomb: 'switch', ice: 'bridge', train: 'bridge', descent: 'switch' }[type]; /* batch 2 adds the dungeon, tomb, ice cave, party train and crater descent, and the two-step switch puzzle */ if (BPK && typeof at === 'function' && w && h > 12) {
     const ow = w, PW = 7, nw = w + PW, NG = new Uint8Array(nw * h).fill(1); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) NG[j * nw + i] = G[j * w + i]; G = NG; w = nw;
-    const lo = Math.max(6, Math.round(h * 0.3)), hi = Math.min(h - 8, Math.round(h * 0.7)); let jm = lo + ((RND() * (hi - lo)) | 0); if (BPK === 'climb') jm = 3 + 9 * (1 + ((RND() * 2) | 0)) - 1; /* city: line up with a street */
+    const lo = Math.max(6, Math.round(h * 0.3)), hi = Math.min(h - 8, Math.round(h * 0.7)); let jm = lo + ((RND() * (hi - lo)) | 0); if (type === 'city') jm = 3 + 9 * (1 + ((RND() * 2) | 0)) - 1; /* city: line up with a street */
+    else { /* v2.02 pick the row with the shortest way in, away from the exit and the start (Lewis: the dungeon's tunnel ran along the edge and roofed over the exit) */
+      const tun = j => { let n = 0; for (let i = ow - 1; i > 0 && at(i, j) === 1; i--) n++; return n; }; let best = null, bs = 1e9;
+      for (let j = lo; j <= hi; j++) { const t = tun(j); if (ow - 1 - t <= 1) continue; const sc = t + (Math.abs(j - exit[1]) < 3 ? 50 : 0) + (Math.abs(j - start[1]) < 2 ? 50 : 0) + RND() * 0.5; if (sc < bs) { bs = sc; best = j; } } if (best !== null) jm = best; }
     let ei = ow - 1; for (let i = ow - 1; i > 0 && at(i, jm) === 1; i--) { set(i, jm, 0); ei = i; } const j0 = jm - 2, c0 = ow;
     for (let j = j0; j <= j0 + 4; j++) for (let i = c0; i <= c0 + 5; i++) set(i, j, 0);
     const bp = { k: BPK, c0, j0, jm, e: [ei, jm] };
@@ -6151,7 +6155,7 @@ function bpSetup(g0) { const b = BL.bp; if (!b) return; const g = g0 || BL.group
     const lv = new THREE.Group(), base = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.3), M2(0x5a5a62)), st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 5), M2(0x3a3a40)), kn = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), M2(0xd04030)); base.position.y = 0.06; st.position.set(0, 0.3, 0); st.rotation.z = 0.4; kn.position.set(-0.11, 0.55, 0); lv.add(base, st, kn); lv.position.set(...[bpCell(...b.lever)].map(([x, z]) => [x, 0, z])[0]); g.add(lv); }
   if (b.k === 'ramp') { const [x, z] = bpCell(...b.back), pd = makeJumpPad(); pd.position.set(x, 0, z); pd.rotation.y = -Math.PI / 2; g.add(pd); }
   if (b.k === 'climb') { const [x, z] = bpCell(b.c0 + 3, b.jm), sg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.4, 0.7), M2(0xe8d8a0)); sg.position.set(x - 0.53, 1.2, z); g.add(sg); }
-  { const cfg2 = BL.bpWallCol || 0x6a6058, wh = BL.bpWallH || 1.6, roofM = new THREE.MeshLambertMaterial({ color: new THREE.Color(cfg2).multiplyScalar(0.72), transparent: true, opacity: 1, flatShading: true }), x0r = bwx(b.e[0]) + 0.5, x1r = bwx(b.c0 + 5) + 0.5, roof = new THREE.Mesh(new THREE.BoxGeometry(x1r - x0r, 0.14, 5.0), roofM); roof.position.set((x0r + x1r) / 2, wh + 0.02, bwz(b.jm)); g.add(roof); BL.bpM.roof = roof; BL.bpM.roofK = 1;
+  { const cfg2 = BL.bpWallCol || 0x6a6058, wh = BL.bpWallH || 1.6, roofM = new THREE.MeshLambertMaterial({ color: new THREE.Color(cfg2).multiplyScalar(0.72), transparent: true, opacity: 1, flatShading: true }), x0r = bwx(Math.max(b.e[0], b.c0 - 2)) + 0.5, x1r = bwx(b.c0 + 5) + 0.5, /* v2.02 the roof only covers the pocket, never a long tunnel */ roof = new THREE.Mesh(new THREE.BoxGeometry(x1r - x0r, 0.14, 5.0), roofM); roof.position.set((x0r + x1r) / 2, wh + 0.02, bwz(b.jm)); g.add(roof); BL.bpM.roof = roof; BL.bpM.roofK = 1;
     const [dx, dz] = bpCell(...b.e), doorM = new THREE.MeshLambertMaterial({ color: cfg2, map: BSTY[BL.type] ? bTex(BSTY[BL.type][0]) : null, transparent: true, opacity: 1 }), door = new THREE.Mesh(new THREE.BoxGeometry(0.98, wh, 0.98), doorM); door.position.set(dx, wh / 2, dz); g.add(door); BL.bpM.door = door;
     const vine = new THREE.MeshLambertMaterial({ color: BL.type === 'city' ? 0x5a5a52 : 0x3e7a2e }); for (let q = 0; q < 5; q++) { const v = new THREE.Mesh(new THREE.BoxGeometry(0.06, wh * (0.5 + cellH(q, b.jm, 3) * 0.45), 0.04), vine); v.position.set(dx - 0.5, wh - v.geometry.parameters.height / 2, dz - 0.4 + q * 0.2); g.add(v); } }
   if (BL.bpPend) { const s = BL.bpPend; BL.bpPend = null; bpApply(s); } }
@@ -10924,7 +10928,12 @@ function startSite(st) {
 function finishSite(st) {
   if (siteDone(st)) return; const inf = SITE_INFO[st.kind], k = coopK(); st.done.add(inf.team ? 'all' : playerKey()); SFX.levelUp(); burst(st.x, 1, st.z, mat.gold, 18, 4);
   if (st.kind === 'plane') { if (RND() < 0.7 * k) { const sl = ['head', 'chest', 'legs', 'feet'][(RND() * 4) | 0]; spawnGearItem(sl, 3, P.x + 0.8, P.z); showLoot('chest', 'Rare ' + SLOT_NAME[sl], 'Lock picked!', '#d4a017'); } else { const v = Math.round(150 * k); scrap += v; showLoot('scrap', '+' + v + ' scrap', 'Lock picked', '#f2b632'); } }
-  else if (st.kind === 'bank') { const v = Math.round(500 * k); scrap += v; showLoot('scrap', '+' + v + ' scrap', 'Vault cracked!', '#f2b632'); }
+  else if (st.kind === 'bank') { /* v2.02 the vault shows its prize like the Cosmic Chest (a tester got the scrap but never noticed it) */
+    const r = RND(), x = P.x + 0.8, z = P.z; let name, rar, icon, give;
+    if (r < 0.55) { const v = Math.round(500 * k); name = v + ' scrap'; rar = 1; icon = 'scrap'; give = () => { scrap += v; }; }
+    else if (r < 0.85) { const sl = ['head', 'chest', 'legs', 'feet'][(RND() * 4) | 0], v = Math.round(250 * k); name = 'Rare ' + SLOT_NAME[sl] + ' + ' + v + ' scrap'; rar = 2; icon = sl; give = () => { scrap += v; spawnGearItem(sl, 3, x, z); }; }
+    else { const v = Math.round(300 * k); name = 'Ammo mod + ' + v + ' scrap'; rar = 2; icon = 'scrap'; give = () => { scrap += v; amGive(); }; }
+    if (guestCtx) { give(); showLoot(icon, name, 'Vault cracked!', '#f2b632'); } else { showReveal(name, rar, icon, 'The Vault'); setTimeout(give, 900); } }
   else if (st.kind === 'petrol') { fuel = Math.max(fuel, 300); st.fueled = true; showLoot('scrap', 'Flamer fuel full', 'Cans filled', '#ff9f43'); }
   else if (st.kind === 'mill') { millOn = true; millT = 0; let made = 0; const ci = tt(st.x), cj = tt(st.z); loadingSave = true; for (let r = 1; r <= 3 && made < 3; r++) for (let dj = -r; dj <= r && made < 3; dj++) for (let di = -r; di <= r && made < 3; di++) { const i = ci + di, j = cj + dj; if (!inb(i, j) || grid[idx(i, j)] !== EMPTY || spawnMask[idx(i, j)]) continue; place(i, j, FARM); made++; } loadingSave = false; computeFlow(); showLoot('bread', 'Windmill fixed', 'It bakes 1 bread every 5 min. Collect it here.', '#f1c27d'); }
   else if (st.kind === 'sub') { const add = Math.max(0, 2 - lightStock - lights.length); lightStock += add; showLoot('star', add ? add + ' light tower' + (add > 1 ? 's' : '') : 'No more light towers', add ? 'Place it near your base. At night, zombies in its light are slower and weaker' : 'This world already has 2', '#ffe066'); updateBuildButtons(); }
@@ -11648,21 +11657,47 @@ function lureBtn() {
   b.disabled = lureT > 0 || lureCd > 0 || scrap < 300; { const t = lureT > 0 ? 'Lure Horde on · ' + fmtT(Math.ceil(lureT)) : lureCd > 0 ? 'Lure Horde · ready in ' + fmtT(Math.ceil(lureCd)) : 'Lure Horde · 300 scrap · from ' + compass(Math.cos(lureSide()), Math.sin(lureSide())); if ($('lureTxt').textContent !== t) $('lureTxt').textContent = t; }
 }
 let padNodes = null;
-function pauseFx(on) {
-  if (!ac || muted) return;
-  if (on) { [[523, 0], [659, 0.07], [784, 0.14], [1047, 0.21]].forEach(([f, d]) => tone({ type: SQ, f, t: 0.06, v: 0.06, delay: d }));
-    if (padNodes) return;
-    // bouncy menu loop: I - vi - IV - V in C, plucky arpeggio + walking bass, 132 bpm
-    const B = 60 / 132 / 2, CH = [[262, 330, 392, 523], [220, 262, 330, 440], [175, 220, 262, 349], [196, 247, 294, 392]], BASS = [131, 110, 87, 98], ARP = [0, 1, 2, 3, 2, 1, 2, 3];
-    let bar = 0, step = 0; const tick = () => { if (!padNodes || muted || document.hidden) return; for (let k = 0; k < 4; k++, step++) { const c = CH[bar % 4], d = k * B, n = ARP[step % 8];
-        tone({ type: 'triangle', f: c[n] * 2, t: 0.09, v: 0.03, delay: d + 0.05 });
-        if (step % 4 === 0) tone({ type: 'sine', f: BASS[bar % 4], t: 0.22, v: 0.06, delay: d + 0.05 });
-        if (step % 4 === 2) tone({ type: 'sine', f: BASS[bar % 4] * 1.5, t: 0.12, v: 0.035, delay: d + 0.05 });
-        if (step % 8 === 6 && bar % 2 === 1) tone({ type: SQ, f: c[3] * 2, f2: c[3] * 2.25, t: 0.05, v: 0.018, delay: d + 0.05 });
-        if (step % 8 === 7) { bar++; } } };
-    padNodes = { iv: setInterval(tick, B * 4 * 1000) }; tick(); }
-  else if (padNodes) { clearInterval(padNodes.iv); padNodes = null; [[784, 0], [1047, 0.07]].forEach(([f, d]) => tone({ type: SQ, f, t: 0.06, v: 0.05, delay: d })); }
-}
+/* ---------- v2.02 dreamy ambient for the upgrade menus and the pause menu ----------
+   Lewis: "like the No Man's Sky galaxy map music, it should feel dreamy". Warm, wide synth pads that slowly open and close,
+   a soft arpeggio echoing left and right, a few twinkling high notes, a low hum, all in a big reverb. Major and hopeful,
+   not spooky. Opening a menu swells up into a rising sparkle; closing sinks back down. The pause menu gets just the pads
+   and the twinkles, quieter. Built from oscillators, so there is nothing to download */
+const AMB = { kind: '', g: null, fx: null, dry: null, iv: null, bar: 0, arp: 0 };
+function ambBus() { if (AMB.g) return; const g = ac.createGain(); g.gain.value = 0;
+  /* reverb: a long, soft, made-up hall */ const len = Math.round(ac.sampleRate * 4.2), ir = ac.createBuffer(2, len, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  const rv = ac.createConvolver(); rv.buffer = ir; const wet = ac.createGain(), wlp = ac.createBiquadFilter(); wlp.type = 'lowpass'; wlp.frequency.value = 3200; wet.gain.value = 0.9; rv.connect(wlp); wlp.connect(wet); wet.connect(g);
+  const dry = ac.createGain(); dry.gain.value = 0.55; dry.connect(g); dry.connect(rv);
+  /* ping-pong echo for the arpeggio */ const dl = ac.createDelay(2), dr = ac.createDelay(2), fbl = ac.createGain(), fbr = ac.createGain(), pl = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain(), pr = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain(), elp = ac.createBiquadFilter();
+  dl.delayTime.value = 0.59; dr.delayTime.value = 0.59; fbl.gain.value = 0.42; fbr.gain.value = 0.42; if (pl.pan) { pl.pan.value = -0.7; pr.pan.value = 0.7; } elp.type = 'lowpass'; elp.frequency.value = 2400;
+  const ein = ac.createGain(); ein.connect(elp); elp.connect(dl); dl.connect(pl); dl.connect(fbl); fbl.connect(dr); dr.connect(pr); dr.connect(fbr); fbr.connect(dl); pl.connect(dry); pr.connect(dry); pl.connect(rv); pr.connect(rv);
+  g.connect(master); AMB.g = g; AMB.dry = dry; AMB.rv = rv; AMB.echo = ein; }
+/* chords (midi): Dmaj9, Bm9, Gmaj7(#11), A(add9) - each lasts two bars */
+const AMB_CH = [[38, [62, 66, 69, 73, 76]], [35, [62, 66, 69, 71, 73]], [31, [62, 66, 67, 71, 73]], [33, [61, 64, 69, 71, 76]]];
+const AMB_BAR = 4.8, AMB_STEP = AMB_BAR / 8;
+function ambPan(node, p) { if (!ac.createStereoPanner) return node; const s = ac.createStereoPanner(); s.pan.value = p; node.connect(s); return s; }
+function ambPad(at, f, dur, v, pan) { const g = ac.createGain(), lp = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain(); lp.type = 'lowpass'; lp.Q.value = 0.7; lp.frequency.value = 900; lfo.frequency.value = 0.06 + SYS_RAND() * 0.05; lg.gain.value = 650; lfo.connect(lg); lg.connect(lp.frequency);
+  for (const [type, det, k] of [['sawtooth', -7, 0.5], ['sawtooth', 7, 0.5], ['triangle', 0, 0.9]]) { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = det; const og = ac.createGain(); og.gain.value = k; o.connect(og); og.connect(lp); o.start(at); o.stop(at + dur + 0.1); }
+  g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(v, at + Math.min(3.2, dur * 0.4)); g.gain.setValueAtTime(v, at + dur * 0.6); g.gain.linearRampToValueAtTime(0.0001, at + dur); lp.connect(g); ambPan(g, pan).connect(AMB.dry); lfo.start(at); lfo.stop(at + dur + 0.1); }
+function ambPluck(at, f, v) { const o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(); o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = f; o2.frequency.value = f * 2; lp.type = 'lowpass'; lp.frequency.setValueAtTime(2600, at); lp.frequency.exponentialRampToValueAtTime(700, at + 0.5); const g2 = ac.createGain(); g2.gain.value = 0.25;
+  g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(v, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.9); o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(AMB.dry); g.connect(AMB.echo); o.start(at); o2.start(at); o.stop(at + 1); o2.stop(at + 1); }
+function ambStar(at, f, v) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(v, at + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, at + 3); o.connect(g); ambPan(g, SYS_RAND() * 1.6 - 0.8).connect(AMB.dry); o.start(at); o.stop(at + 3.1); }
+function ambSub(at, f, dur, v) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(v, at + 2); g.gain.setValueAtTime(v, at + dur - 2); g.gain.linearRampToValueAtTime(0.0001, at + dur); o.connect(g); g.connect(AMB.g); o.start(at); o.stop(at + dur + 0.1); }
+function ambAir(at, dur, v) { if (!noiseBuf) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(500, at); f.frequency.exponentialRampToValueAtTime(1400, at + dur * 0.5); f.frequency.exponentialRampToValueAtTime(450, at + dur); g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(v, at + dur * 0.5); g.gain.linearRampToValueAtTime(0.0001, at + dur); s.connect(f); f.connect(g); ambPan(g, SYS_RAND() - 0.5).connect(AMB.dry); s.start(at); s.stop(at + dur + 0.1); }
+const AMB_ARP = [[0, 2, 1, 3, 2, 4, 3, 1], [0, 1, 2, 4, 3, 2, 1, 2], [4, 3, 1, 2, 0, 2, 3, 1]];
+function ambBarTick() { if (!AMB.kind || !ac || muted || document.hidden) return; const at = ac.currentTime + 0.05, pause = AMB.kind === 'pause', b = AMB.bar++, ci = (b >> 1) % 4, [root, tones] = AMB_CH[ci], R = SYS_RAND;
+  if (b % 2 === 0) { const pv = pause ? 0.012 : 0.016, dur = AMB_BAR * 2.3; tones.slice(0, 4).forEach((t, q) => ambPad(at + q * 0.15, NT(t - 12), dur, pv, [-0.6, 0.6, -0.25, 0.25][q])); ambSub(at, NT(root + 12), dur, pause ? 0.02 : 0.03); }
+  if (!pause && b >= 2) { if (b % 8 === 0) AMB.arp = (AMB.arp + 1) % AMB_ARP.length; const pat = AMB_ARP[AMB.arp], up = b % 4 >= 2 ? 12 : 0; for (let k = 0; k < 8; k++) { if (b % 16 >= 12 && k % 2) continue; ambPluck(at + k * AMB_STEP, NT(tones[pat[k]] + up), 0.018 * (k % 4 === 0 ? 1 : 0.7)); } }
+  const ns = pause ? (b % 2 ? 1 : 0) : 1 + ((R() * 2) | 0); for (let q = 0; q < ns; q++) ambStar(at + R() * AMB_BAR, NT(tones[(R() * tones.length) | 0] + 24), pause ? 0.006 : 0.008);
+  if (b % 4 === 1) ambAir(at, AMB_BAR * 1.8, pause ? 0.0015 : 0.0025); }
+function ambSet(kind) { if (!ac) return; if (kind === AMB.kind) return; ambBus(); const now = ac.currentTime; AMB.kind = kind; clearInterval(AMB.iv); AMB.iv = null;
+  if (!kind) { AMB.g.gain.cancelScheduledValues(now); AMB.g.gain.setTargetAtTime(0, now, 0.6); return; }
+  AMB.g.gain.cancelScheduledValues(now); AMB.g.gain.setTargetAtTime(kind === 'pause' ? 1.1 : 1.6, now, 0.9); AMB.bar = 0; AMB.arp = (SYS_RAND() * 3) | 0; ambBarTick(); AMB.iv = setInterval(ambBarTick, AMB_BAR * 1000); }
+/* open: a soft swell rising into a sparkle (D-F#-A-C#-E); close: the sparkle falling and a sigh down */
+function menuSwoosh(open, soft) { if (!ac || muted) return; ambBus(); const k = (soft ? 0.6 : 1) * sndK, at = ac.currentTime + 0.01;
+  if (noiseBuf) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(open ? 400 : 3000, at); f.frequency.exponentialRampToValueAtTime(open ? 3200 : 350, at + 0.6); g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(0.012 * k, at + (open ? 0.55 : 0.15)); /* v2.02 softer (Lewis: the opening sting was too loud) */ g.gain.linearRampToValueAtTime(0.0001, at + 0.7); s.connect(f); f.connect(g); g.connect(AMB.dry); s.start(at); s.stop(at + 0.8); }
+  const notes = open ? [74, 78, 81, 85, 88] : [88, 85, 81, 78]; notes.forEach((m, q) => { const t = at + (open ? 0.35 : 0.05) + q * 0.07, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = NT(m); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.011 * k, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6); o.connect(g); g.connect(AMB.dry); o.start(t); o.stop(t + 1.5); }); }
+function ambSync() { const want = muted || attract || phase !== 'live' || SET.music === false ? '' : treeOpen ? 'tree' : !$('quitBox').hidden ? 'pause' : ''; if (want === AMB.kind) return; const was = AMB.kind; if (want === 'pause' && !was) menuSwoosh(true, true); else if (!want && was === 'pause') menuSwoosh(false, true); ambSet(want); }
+function pauseFx(on) { if (!ac || muted) return; menuSwoosh(!!on); } /* v2.02 the bouncy menu loop is replaced by the ambient above (ambSync picks it up) */
 // ---------- music: alternating procedural tracks for Horde / boss / raid / events
 let musBus = null, musGain = null, musMode = 'none', musNext = 0, musBar = 0, musVar = 0, musEventT = 0, musFade = 0, musFading = false;
 function mnote(at, f, t, v, type, f2) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, at); if (f2) o.frequency.exponentialRampToValueAtTime(f2, at + t); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(v, at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, at + t); o.connect(g); g.connect(musGain); o.start(at); o.stop(at + t + 0.02); }
@@ -14116,7 +14151,7 @@ function frameBody(now) {
   if (!isFinite(camTarget.x) || !isFinite(camTarget.z)) camTarget.set(P.x, 0, P.z);
   const raw = (now - last) / 1000, dt = Math.min(0.05, raw); opTick(); cutQTick(); last = now; if (raw > 0 && raw < 1) BUGFPS = BUGFPS * 0.95 + 0.05 / raw; if (!((quitPause || mg || cardOpen || CUT.open) && !hostHasGuests() && netRole !== 'guest')) time += dt; if (raw < 1) adaptQuality(raw);
   if (spinAim && (spinAimT += dt) > 4) setSpinAim(false);
-  { const mh = $('menu').hidden; if (hudCache.mm !== mh) { hudCache.mm = mh; $('bMusic').hidden = mh; if (musBus && ac) musBus.gain.setTargetAtTime(menuMusicOff() ? 0 : 1, ac.currentTime, 0.1); } }
+  try { ambSync(); } catch (e) { } { const mh = $('menu').hidden; if (hudCache.mm !== mh) { hudCache.mm = mh; $('bMusic').hidden = mh; if (musBus && ac) musBus.gain.setTargetAtTime(menuMusicOff() ? 0 : 1, ac.currentTime, 0.1); } }
   updateGuide(dt);
   if (phase === 'menu' || phase === 'over') trailMesh.material.opacity = Math.max(0, trailMesh.material.opacity - dt * 5);
   if (!((quitPause || mg || cardOpen || CUT.open) && !hostHasGuests() && netRole !== 'guest')) { const hs = hitStopT > 0 && !hostHasGuests() ? 0.12 : 1; /* no sim freeze for a host with guests: it would hitch their world */ if (hitStopT > 0) hitStopT -= dt; try { step((spinAim && !hostHasGuests() ? dt * 0.2 : dt) * hs); } catch (e) { bugErr(e, 'step'); } } else if (mg) { try { mgTick(dt); } catch (e) { bugErr(e, 'mg'); } } updateChunks(dt); try { skinTick(dt); } catch (e) { bugErr(e, 'skin'); } renderer.render(scene, camera); frozenDrawn = treeOpen;
