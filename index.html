@@ -920,7 +920,7 @@ body:has(#tray:not([hidden])) #miniMap,body:has(.screen:not([hidden]):not(#menu)
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v2.12</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v2.13</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -11995,15 +11995,15 @@ function throwBread() {
 function updateBreads(dt) {
   for (const b of breads) {
     if (b.t < 0.4) { b.t += dt; const k = Math.min(1, b.t / 0.4); b.m.position.set(b.sx + (b.x - b.sx) * k, 0.12 + Math.sin(k * Math.PI) * 1.2, b.sz + (b.z - b.sz) * k); b.m.rotation.y += dt * 10; continue; }
-    let eater = null, bd = 7; for (const n of npcs) { if (n.dead || !n.hostile || n.orc || n.armyK) continue; if (n.sniper) { if (!b.snp && Math.hypot(n.x - b.x, n.z - b.z) < 7) { b.snp = true; if (gate('snipB', 3000)) floater(b.x, b.z, "Ron's gunmen won't come out for bread", '#ffd166'); } continue; } const d = Math.hypot(n.x - b.x, n.z - b.z); if (d < bd) { bd = d; eater = n; } }
+    let eater = null, bd = 7; for (const n of npcs) { if (n.dead || !n.hostile || n.orc || n.armyK) continue; if (n.mil) { if (!b.milN && Math.hypot(n.x - b.x, n.z - b.z) < 7) { b.milN = true; if (gate('milB', 3000)) floater(b.x, b.z, 'Cordon\'s soldiers are on rations. No bread!', '#ffd166'); } continue; } /* v2.13 Lewis: bread made the crystal guards friendly */ if (n.sniper) { if (!b.snp && Math.hypot(n.x - b.x, n.z - b.z) < 7) { b.snp = true; if (gate('snipB', 3000)) floater(b.x, b.z, "Ron's gunmen won't come out for bread", '#ffd166'); } continue; } const d = Math.hypot(n.x - b.x, n.z - b.z); if (d < bd) { bd = d; eater = n; } }
     if (!eater) continue; eater.eating = b;
     if (bd < 0.7) { b.eaten += dt; eater.pm.inner.rotation.x = 0.4 + Math.sin(time * 18) * 0.15;
-      if (b.eaten > 1.4) { b.done = true; scene.remove(b.m); eater.eating = null; befriend(eater); /* v2.04 one loaf calms the whole group around it (Reddit tester) */ let more = 0; for (const n of npcs) { if (n === eater || n.dead || !n.hostile || n.orc || n.armyK || n.sniper || n.corT) continue; if (Math.hypot(n.x - eater.x, n.z - eater.z) < 7) { befriend(n); more++; } } if (more) floater(eater.x, eater.z, 'They share the bread', '#ffd166'); } }
+      if (b.eaten > 1.4) { b.done = true; scene.remove(b.m); eater.eating = null; befriend(eater); /* v2.04 one loaf calms the whole group around it (Reddit tester) */ let more = 0; for (const n of npcs) { if (n === eater || n.dead || !n.hostile || n.orc || n.armyK || n.mil || n.sniper || n.corT) continue; if (Math.hypot(n.x - eater.x, n.z - eater.z) < 7) { befriend(n); more++; } } if (more) floater(eater.x, eater.z, 'They share the bread', '#ffd166'); } }
   }
   if (breads.some(b => b.done)) breads = breads.filter(b => !b.done);
 }
 function befriend(n) {
-  if (n.sniper || n.armyK) return; /* v1.59 Ron's window gunmen can't be won over (they stayed in the window shooting, but guns stopped targeting them) */
+  if (n.sniper || n.armyK || n.mil) return; /* v1.59 Ron's window gunmen can't be won over (they stayed in the window shooting, but guns stopped targeting them) */
   n.hostile = false; n.raid = false; repu = Math.min(10, repu + 1); hearts(n.x, n.z); SFX.levelUp();
   if (n.kind === 'raider') { /* v1.72 a fed raider opens up their stash: trade, or pay them to guard your crystal */ n.tradeR = true; const pool = OFFERS.filter(o => ['ammo', 'molotov', 'bread', 'fuel', 'fish', 'bone', 'heal'].includes(o.get[0])).slice().rshuf(); n.stock = pool.slice(0, 2).map(o => ({ o, left: 1 })); n.stock.push({ o: { give: [['scrap', 120]], get: ['decoy'], txt: 'Decoy crystal' }, left: 1 }, { o: { give: [['scrap', 60]], get: ['recruit'], txt: 'Join you as a guard' }, left: 1 }); if (n.pm.flame) n.pm.flame.visible = false; banner('The raider is friendly now', 'Talk to them to trade', 2.4); }
   else { banner('They are friendly now', 'Bread works wonders', 2); n.calm = true; }
