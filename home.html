@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Horder: Zombie Base Defence</title>
+<meta name="description" content="Build walls, plant your crystal and hold off the horde. A free zombie base-defence game for your phone and browser, with co-op.">
+<meta name="theme-color" content="#1A1410">
+<meta property="og:title" content="Horder: Zombie Base Defence">
+<meta property="og:description" content="Build walls, plant your crystal and hold off the horde. Free on Android and in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hordergame.com/">
+<meta property="og:image" content="https://hordergame.com/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Lilita;src:url(fonts/lilitaone.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito700.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito800.woff2) format('woff2');font-weight:800;font-display:swap}
+:root{--bg:#1A1410;--bg2:#241b15;--card:#2c221a;--line:#4a3a2c;--green:#8FD35A;--gold:#FFD166;--red:#D9433A;--text:#f3e9da;--dim:#bfae98}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:700 16px/1.5 Nunito,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--gold)}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px}
+h2{font:400 clamp(26px,5vw,34px)/1.1 Lilita,Impact,sans-serif;letter-spacing:.5px;margin:0 0 6px;color:var(--green)}
+.sub{color:var(--dim);margin:0 0 18px}
+section{padding:38px 0;border-top:1px solid #2e241c}
+
+/* top */
+header{padding:22px 0 8px;text-align:center;background:radial-gradient(ellipse at 50% 0,#3a2a1c 0,transparent 70%)}
+.logo{width:min(440px,86vw);height:auto;display:block;margin:0 auto}
+.tag{font:400 clamp(18px,4.2vw,24px) Lilita,Impact,sans-serif;color:var(--gold);text-shadow:0 2px 0 #1C1426;margin:4px 0 0;letter-spacing:.6px}
+
+/* video */
+.vid{position:relative;aspect-ratio:16/9;margin:18px auto 0;border-radius:16px;overflow:hidden;background:#0e0a08;border:2px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.vid video{width:100%;height:100%;object-fit:cover;display:block}
+.slot{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--dim);font-size:14px;padding:16px;background:repeating-linear-gradient(135deg,#17110d 0 14px,#1d1611 14px 28px)}
+.slot b{display:block;font:400 22px Lilita,sans-serif;color:var(--green)}
+
+/* play buttons */
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:22px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:14px;text-decoration:none;font:400 21px Lilita,sans-serif;letter-spacing:.4px;border:2px solid transparent;min-height:56px}
+.btn svg{width:24px;height:24px;flex:none}
+.play{background:var(--green);color:#16240c;box-shadow:0 4px 0 #4e7c2c}
+.play:active{transform:translateY(3px);box-shadow:0 1px 0 #4e7c2c}
+.gp{background:#0e0a08;color:var(--text);border-color:var(--line)}
+.gp small{display:block;font:800 11px Nunito,sans-serif;color:var(--dim);letter-spacing:.3px;margin-bottom:-3px}
+.note{text-align:center;color:var(--dim);font-size:13px;margin:6px 0 0}
+
+/* features */
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.f i{font-style:normal;font-size:26px}
+.f h3{font:400 20px Lilita,sans-serif;margin:6px 0 2px;color:var(--text)}
+.f p{margin:0;color:var(--dim);font-size:14px;line-height:1.4}
+
+/* screenshots */
+.shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.shot{flex:0 0 min(58vw,220px);aspect-ratio:9/19;border-radius:14px;overflow:hidden;position:relative;scroll-snap-align:start;border:2px solid var(--line);background:#0e0a08}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* collect */
+.skins{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;max-width:560px}
+.skins img,.skins span{width:100%;aspect-ratio:1;border-radius:50%;display:block}
+.skins span{display:grid;place-items:center;background:radial-gradient(#3a2a4a,#160c28);color:var(--gold);font:400 30px Lilita,sans-serif;border:3px solid rgba(255,209,102,.4)}
+.count{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0 0}
+.count div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.count b{font:400 26px Lilita,sans-serif;color:var(--gold);margin-right:6px}
+
+/* hub */
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.h{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:var(--text);position:relative}
+a.h:hover{border-color:var(--green)}
+.gi{flex:none;width:48px;height:48px;border-radius:12px;background:#4a3a2c;display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.gi svg{width:36px;height:36px}.gi img{width:38px;height:38px}
+.gb svg{width:28px;height:28px;color:#fff;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gb.fill svg{fill:currentColor;stroke:none;width:30px;height:30px}
+.gr{flex:none;width:48px;height:48px;border-radius:50%}
+.f .gi,.f .gr{margin-bottom:4px}
+.h .ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:#1a130e}
+.h h3{font:400 20px Lilita,sans-serif;margin:0 0 2px}
+.h p{margin:0;color:var(--dim);font-size:14px}
+.pill{display:inline-block;font:800 11px Nunito,sans-serif;letter-spacing:.4px;text-transform:uppercase;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:3px}
+.soon{background:#3a2f22;color:var(--dim)}
+.live{background:#24401a;color:var(--green)}
+
+/* iPhone install steps */
+.ios{margin:16px auto 0;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:left}
+.ios summary{cursor:pointer;list-style:none;padding:14px 16px;font:400 19px Lilita,sans-serif;display:flex;align-items:center;gap:10px}
+.ios summary::-webkit-details-marker{display:none}
+.ios summary::after{content:'+';margin-left:auto;color:var(--gold);font-size:24px}
+.ios[open] summary::after{content:'–'}
+.ios ol{margin:0;padding:0 16px 4px 16px;list-style:none;counter-reset:s}
+.ios li{counter-increment:s;display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #3a2e22}
+.ios li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--green);color:#16240c;display:grid;place-items:center;font:400 17px Lilita,sans-serif}
+.ios .k{display:inline-flex;vertical-align:-5px;width:22px;height:22px;color:#5fb0ff}
+.ios p{margin:0;padding:6px 16px 14px;color:var(--dim);font-size:13px}
+.ipb{display:none}
+.is-ios .gp{display:none}.is-ios .ipb{display:inline-flex}
+footer{border-top:1px solid #2e241c;padding:26px 0 40px;text-align:center;color:var(--dim);font-size:14px}
+footer a{color:var(--dim);margin:0 8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <img class="logo" src="logo.png" alt="Horder" width="779" height="222">
+    <p class="tag">Zombie Base Defence</p>
+
+    <!-- 16:9 gameplay loop: drop horder-loop.mp4 (and horder-loop.jpg as the poster) next to this page -->
+    <div class="vid" id="vid">
+      <video id="loop" autoplay muted loop playsinline preload="metadata" poster="horder-loop.jpg" hidden>
+        <source src="horder-loop.mp4" type="video/mp4">
+      </video>
+      <div class="slot" id="vidSlot"><div><b>Gameplay loop</b>30-second 16:9 video goes here</div></div>
+    </div>
+
+    <div class="cta">
+      <a class="btn play" href="/play/">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z"/></svg>
+        Play in your browser
+      </a>
+      <a class="btn gp" href="https://play.google.com/apps/testing/io.github.lewisjaenke.hoarder">
+        <svg viewBox="0 0 24 24"><path fill="#8FD35A" d="M4 3.2v17.6c0 .5.5.8.9.6l10.2-9.4L5 2.6c-.5-.2-1 .1-1 .6Z"/><path fill="#FFD166" d="m15.1 12 3.3 3 2.6-1.5c.9-.5.9-1.6 0-2.1L18.4 9.9 15.1 12Z"/><path fill="#D9433A" d="M4.9 21.4c.2.1.5.1.7 0l12.8-6.4-3.3-3-10.2 9.4Z"/><path fill="#5fb0e0" d="M5.6 2.6c-.2-.1-.5-.1-.7 0l10.2 9.4 3.3-2.1L5.6 2.6Z"/></svg>
+        <span><small>ANDROID APP</small>Google Play</span>
+      </a>
+      <a class="btn gp ipb" href="#ios" onclick="document.getElementById('ios').open = true">
+        <svg viewBox="0 0 24 24" fill="#f3e9da"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-4.2ZM14 5.3c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4Z"/></svg>
+        <span><small>IPHONE &amp; IPAD</small>Add to Home Screen</span>
+      </a>
+    </div>
+    <details class="ios" id="ios">
+      <summary>On iPhone or iPad? Install it in 3 taps</summary>
+      <ol>
+        <li><span>Open <b>hordergame.com/play</b> in <b>Safari</b>.</span></li>
+        <li><span>Tap the <b>Share</b> button <svg class="k" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v9h14v-9"/></svg> at the bottom (or top on iPad).</span></li>
+        <li><span>Scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>.</span></li>
+      </ol>
+      <p>Horder now opens full screen from its own icon, like any app. Install it before you start: the home-screen app keeps its own saves, separate from Safari. Already playing in Safari? Use Settings › Save to file there, then Load from file in the installed app.</p>
+    </details>
+    <p class="note">Free · no account needed · your world saves on your device</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Hold the line</h2>
+    <p class="sub">Plant your crystal, build your base, and survive the horde. Then go exploring.</p>
+    <div class="feat">
+      <div class="f"><div class="gi"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12.42 10.85) scale(1.04)"><g fill="#fff8ec" stroke="#fff8ec" stroke-linejoin="round" stroke-linecap="round"><path d="M-7.6 -1 L-4.2 -3.108 H3 L-0.4 -1 Z" stroke-width="1.82"/><path d="M-0.4 -1 L3 -3.108 V4.492 L-0.4 6.6 Z" stroke-width="1.82"/><rect x="-7.6" y="-1" width="7.2" height="7.6" stroke-width="1.82"/><path d="M-0.4 -1 L3 -3.108 H10.2 L6.8 -1 Z" stroke-width="1.82"/><path d="M6.8 -1 L10.2 -3.108 V4.492 L6.8 6.6 Z" stroke-width="1.82"/><rect x="-0.4" y="-1" width="7.2" height="7.6" stroke-width="1.82"/><path d="M-5.7 -1.6 L-4.4 -6 L-3.1 -1.6 Z" stroke-width="1.63"/><path d="M-1.5 -2.6 L-0.2 -7 L1.1 -2.6 Z" stroke-width="1.63"/><path d="M2.3 -1.6 L3.6 -6 L4.9 -1.6 Z" stroke-width="1.63"/><path d="M6.1 -2.6 L7.4 -7 L8.7 -2.6 Z" stroke-width="1.63"/><path d="M-7.6 0.4 L-11.2 2.2 L-7.6 2.8 Z" stroke-width="1.63"/><path d="M-7.6 3.6 L-11.2 5.4 L-7.6 6 Z" stroke-width="1.63"/></g><path d="M-7.6 -1 L-4.2 -3.108 H3 L-0.4 -1 Z" fill="#e3e7ee" stroke="#2a2138" stroke-width="0.77" stroke-linejoin="round"/><path d="M-0.4 -1 L3 -3.108 V4.492 L-0.4 6.6 Z" fill="#9ba1ad" stroke="#2a2138" stroke-width="0.77" stroke-linejoin="round"/><rect x="-7.6" y="-1" width="7.2" height="7.6" fill="#c7ccd6" stroke="#2a2138" stroke-width="0.77" stroke-linejoin="round"/><path d="M-0.4 -1 L3 -3.108 H10.2 L6.8 -1 Z" fill="#e3e7ee" stroke="#2a2138" stroke-width="0.77" stroke-linejoin="round"/><path d="M6.8 -1 L10.2 -3.108 V4.492 L6.8 6.6 Z" fill="#9ba1ad" stroke="#2a2138" stroke-width="0.77" stroke-linejoin="round"/><rect x="-0.4" y="-1" width="7.2" height="7.6" fill="#c7ccd6" stroke="#2a2138" stroke-width="0.77" stroke-linejoin="round"/><path d="M-7.6 .8 H6.8 V2.2 H-7.6 Z M-7.6 4 H6.8 V5.4 H-7.6 Z" fill="#6e7684"/><circle cx="-6" cy="1.5" r="0.5" fill="#3a3d48"/><circle cx="-6" cy="4.7" r="0.5" fill="#3a3d48"/><circle cx="-1.8" cy="1.5" r="0.5" fill="#3a3d48"/><circle cx="-1.8" cy="4.7" r="0.5" fill="#3a3d48"/><circle cx="1.4" cy="1.5" r="0.5" fill="#3a3d48"/><circle cx="1.4" cy="4.7" r="0.5" fill="#3a3d48"/><circle cx="5.4" cy="1.5" r="0.5" fill="#3a3d48"/><circle cx="5.4" cy="4.7" r="0.5" fill="#3a3d48"/><path d="M-7.6 -1 H6.8 V6.6 H-7.6 Z M-.4 -1 V6.6" fill="none" stroke="#2a2138" stroke-width="0.77" stroke-linejoin="round"/><path d="M-5.7 -1.6 L-4.4 -6 L-3.1 -1.6 Z" fill="#ffffff" stroke="#2a2138" stroke-width="0.58" stroke-linejoin="miter" stroke-miterlimit="8"/><path d="M-1.5 -2.6 L-0.2 -7 L1.1 -2.6 Z" fill="#ffffff" stroke="#2a2138" stroke-width="0.58" stroke-linejoin="miter" stroke-miterlimit="8"/><path d="M2.3 -1.6 L3.6 -6 L4.9 -1.6 Z" fill="#ffffff" stroke="#2a2138" stroke-width="0.58" stroke-linejoin="miter" stroke-miterlimit="8"/><path d="M6.1 -2.6 L7.4 -7 L8.7 -2.6 Z" fill="#ffffff" stroke="#2a2138" stroke-width="0.58" stroke-linejoin="miter" stroke-miterlimit="8"/><path d="M-7.6 0.4 L-11.2 2.2 L-7.6 2.8 Z" fill="#ffffff" stroke="#2a2138" stroke-width="0.58" stroke-linejoin="miter" stroke-miterlimit="8"/><path d="M-7.6 3.6 L-11.2 5.4 L-7.6 6 Z" fill="#ffffff" stroke="#2a2138" stroke-width="0.58" stroke-linejoin="miter" stroke-miterlimit="8"/></g></svg></div><h3>Build your base</h3><p>Walls, pits, sentries and traps. Every horde finds the weak spot.</p></div>
+      <div class="f"><div class="gi"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(11.91 9.54) scale(0.98)"><g fill="#fff8ec" stroke="#fff8ec" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="0" cy="7.6" rx="11" ry="2.4" stroke-width="1.74"/><g transform="translate(-3.6 -0.6) scale(1.05 1.05)"><path d="M-4.6 1.6 V-2.4 C-4.6 -4 -2.4 -4 -2.4 -2.4 V-.6 H-1.6 V2 H-3.4 C-4.2 2 -4.6 2 -4.6 1.6 Z" stroke-width="1.85"/><path d="M4.4 3.6 V-.4 C4.4 -2 2.4 -2 2.4 -.4 V1.4 H1.6 V4 H3.4 C4.2 4 4.4 4 4.4 3.6 Z" stroke-width="1.85"/><path d="M-1.8 8 V-6 C-1.8 -8.6 1.8 -8.6 1.8 -6 V8 Z" stroke-width="1.85"/></g><g transform="translate(5.6 4.6) scale(1.1 1.1)"><path d="M-5 3.6 L-5.6 -.6 L-2 -4.2 L3.4 -3.6 L5.8 .4 L4.6 3.6 Z" stroke-width="1.77"/></g></g><ellipse cx="0" cy="7.6" rx="11" ry="2.4" fill="#d9a05b" stroke="#2a2138" stroke-width="0.61"/><g transform="translate(-3.6 -0.6) scale(1.05 1.05)"><path d="M-4.6 1.6 V-2.4 C-4.6 -4 -2.4 -4 -2.4 -2.4 V-.6 H-1.6 V2 H-3.4 C-4.2 2 -4.6 2 -4.6 1.6 Z" fill="#5fae4e" stroke="#2a2138" stroke-width="0.78" stroke-linejoin="round"/><path d="M4.4 3.6 V-.4 C4.4 -2 2.4 -2 2.4 -.4 V1.4 H1.6 V4 H3.4 C4.2 4 4.4 4 4.4 3.6 Z" fill="#5fae4e" stroke="#2a2138" stroke-width="0.78" stroke-linejoin="round"/><path d="M-1.8 8 V-6 C-1.8 -8.6 1.8 -8.6 1.8 -6 V8 Z" fill="#5fae4e" stroke="#2a2138" stroke-width="0.78" stroke-linejoin="round"/><path d="M.6 -7.6 C1.4 -7.4 1.8 -6.8 1.8 -6 V8 H.6 Z" fill="#458a3a"/><path d="M-.6 -5 V6" fill="none" stroke="#458a3a" stroke-width="0.49" stroke-linecap="round" stroke-linejoin="round"/><path d="M-1.8 8 V-6 C-1.8 -8.6 1.8 -8.6 1.8 -6 V8 Z" fill="none" stroke="#2a2138" stroke-width="0.78" stroke-linejoin="round"/></g><g transform="translate(5.6 4.6) scale(1.1 1.1)"><path d="M-5 3.6 L-5.6 -.6 L-2 -4.2 L3.4 -3.6 L5.8 .4 L4.6 3.6 Z" fill="#a9a49b" stroke="#2a2138" stroke-width="0.74" stroke-linejoin="round"/><path d="M-2 -4.2 L3.4 -3.6 L5.8 .4 L-.6 .2 Z" fill="#c9c4bb"/><path d="M-.6 .2 L-5 3.6" fill="none" stroke="#7f7a72" stroke-width="0.46" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 3.6 L-5.6 -.6 L-2 -4.2 L3.4 -3.6 L5.8 .4 L4.6 3.6 Z" fill="none" stroke="#2a2138" stroke-width="0.74" stroke-linejoin="round"/></g></g></svg></div><h3>A world that shifts</h3><p>Deserts, swamps, volcanoes, orc castles and an alien mothership.</p></div>
+      <div class="f"><div class="gi gb" style="background:#5b3a86"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 19c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"></path><circle cx="17" cy="9" r="2.6"></circle><path d="M16.2 13.5c2.8.1 4.8 2.2 4.8 5"></path></svg></div><h3>Co-op with friends</h3><p>Share a room code and defend the same crystal together.</p></div>
+      <div class="f"><img class="gr" src="ach/h_wizard.webp" alt=""><h3>Hire heroes</h3><p>Wizards, mermen, a chainsaw guy, and maybe someone darker.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Screenshots</h2>
+    <p class="sub">Swipe for more.</p>
+    <div class="shots">
+      <!-- portrait phone screenshots: shot-1.webp … shot-5.webp -->
+      <div class="shot"><div class="slot"><div><b>1</b>Phone screenshot</div></div></div>
+      <div class="shot"><div class="slot"><div><b>2</b>Phone screenshot</div></div></div>
+      <div class="shot"><div class="slot"><div><b>3</b>Phone screenshot</div></div></div>
+      <div class="shot"><div class="slot"><div><b>4</b>Phone screenshot</div></div></div>
+      <div class="shot"><div class="slot"><div><b>5</b>Phone screenshot</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Collect them all</h2>
+    <p class="sub">Every skin is earned in play: level up, win bonus levels, hire heroes, and find the secrets nobody talks about.</p>
+    <div class="skins">
+      <img src="ach/royal.webp" alt="Royal skin">
+      <img src="ach/magma.webp" alt="Magma skin">
+      <img src="ach/pharaoh.webp" alt="Pharaoh skin">
+      <img src="ach/knight.webp" alt="Knight skin">
+      <img src="ach/h_wizard.webp" alt="Warren Wizard">
+      <img src="ach/astro.webp" alt="Star Pilot skin">
+      <img src="ach/h_orcking.webp" alt="Grukk the Orc King">
+      <img src="ach/w60.webp" alt="Immortal skin">
+      <img src="ach/x60.webp" alt="Unbreakable skin">
+      <img src="ach/legend.webp" alt="Legend skin">
+      <span title="A secret…">?</span>
+      <img src="ach/elite.webp" alt="Eternal skin">
+    </div>
+    <div class="count">
+      <div><b>82</b>skins &amp; Google Play achievements</div>
+      <div><b>17</b>secrets</div>
+      <div><b>19</b>heroes to hire</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Everything Horder</h2>
+    <p class="sub">All in one place.</p>
+    <div class="hub">
+      <a class="h" href="/play/"><div class="gi gb" style="background:rgba(67, 198, 234, 0.85)"><svg aria-hidden="true" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 21.4 L13 4.6" fill="none" stroke="#2a2138" stroke-width="4.2" stroke-linecap="round"></path><path d="M4.6 21.4 L13 4.6" fill="none" stroke="#a8703f" stroke-width="2.2" stroke-linecap="round"></path><path d="M11.4 2.1 Q20.8 1.4 23.2 12 Q17.4 6.8 12 7.6 Z" fill="#fff8ec" stroke="#2a2138" stroke-width="1.3" stroke-linejoin="miter" stroke-miterlimit="8"></path></svg></div><div><h3>Play now<span class="pill live">Free</span></h3><p>Runs in any modern browser, on phone or computer.</p></div></a>
+      <div class="h"><div class="gi"><img src="img/crown.webp" alt=""></div><div><h3>Leaderboards<span class="pill soon">Soon</span></h3><p>Highest level, Hard mode and best combo, in the Android app.</p></div></div>
+      <div class="h"><img class="gr" src="ach/elite.webp" alt=""><div><h3>Achievements<span class="pill soon">Soon</span></h3><p>Every skin is a Google Play achievement in the app.</p></div></div>
+      <div class="h"><div class="gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17 a4 4 0 0 1 1-7.9 a5 5 0 0 1 9.6 1 a3.5 3.5 0 0 1 1 6.9 Z" fill="#fff"/><path d="M10 23 C9 20 13 19 12 16" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><div><h3>Cloud saves<span class="pill soon">Soon</span></h3><p>Your world follows you to a new phone.</p></div></div>
+      <div class="h"><div class="gi gb" style="background:#5b3a86"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 19c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"></path><circle cx="17" cy="9" r="2.6"></circle><path d="M16.2 13.5c2.8.1 4.8 2.2 4.8 5"></path></svg></div><div><h3>Community</h3><p>Find co-op partners, share tips and get sneak peeks on <a href="https://discord.gg/QT8DRerHg" target="_blank" rel="noopener">our Discord</a>.</p></div></div>
+      <div class="h"><div class="gi"><img src="img/chest.webp" alt=""></div><div><h3>Wiki<span class="pill soon">Later</span></h3><p>Heroes, bonus levels and secrets, once the dust settles.</p></div></div>
+      <div class="h"><div class="gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 Q18 4 18 12 V16 L20 18 H4 L6 16 V12 Q6 4 12 3 Z" fill="#fff"/><circle cx="12" cy="20.5" r="1.8" fill="#fff"/></svg></div><div><h3>What's new<span class="pill live">v1.85</span></h3><p>Updated most weeks. The game updates itself; no reinstall needed.</p></div></div>
+      <a class="h" href="mailto:support@hordergame.com"><div class="gi gb" style="background:#3a3046"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"></path><circle cx="12" cy="12" r="6.4"></circle></svg></div><div><h3>Help &amp; bug reports</h3><p>support@hordergame.com, or Settings › Report a bug in the game.</p></div></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a href="/privacy.html">Privacy</a><a href="/credits.html">Credits</a><a href="mailto:support@hordergame.com">Contact</a><a href="https://discord.gg/QT8DRerHg" target="_blank" rel="noopener">Discord</a><a href="/play/">Play</a>
+    <p>© 2026 ruffmin. All rights reserved. · Made in Australia</p>
+  </div>
+</footer>
+
+<script>
+/* iPhone/iPad visitors: swap the Google Play button for the home-screen steps and open them */
+(function () { var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!ios) return; document.documentElement.classList.add('is-ios'); var d = document.getElementById('ios'); if (d) d.open = true; })();
+/* show the video only once it can play; until then (or if the file isn't there yet) the slot stays */
+(function () { var v = document.getElementById('loop'), s = document.getElementById('vidSlot');
+  if (!v) return; v.addEventListener('loadeddata', function () { v.hidden = false; s.hidden = true; });
+  v.addEventListener('error', function () { }, true); try { v.load(); } catch (e) { } })();
+</script>
+</body>
+</html>

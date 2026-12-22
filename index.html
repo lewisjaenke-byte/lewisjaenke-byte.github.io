@@ -954,7 +954,7 @@ body:has(#tray:not([hidden])) #miniMap,body:has(.screen:not([hidden]):not(#menu)
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v2.27</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v2.28</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -5207,11 +5207,20 @@ let bootFrames = 0, bootArm = false; function bootHide() { const b = document.ge
 /* v1.99 (Lewis's video): going back to the menu reloads the page, which used to show a half-built menu over the HUD. A plain Loading screen covers it now */
 /* v1.99 iPhone/iPad Safari can't install like Android: a one-time tip on the menu explains Share → Add to Home Screen */
 function iosTip() { try { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), inst = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-    if (!ios || inst || window.HorderApp || phase !== 'menu' || localStorage.getItem('hoarder.iosTip')) return; } catch (e) { return; }
+    if (!ios || inst || window.HorderApp || phase !== 'menu' || localStorage.getItem('hoarder.iosTip') || document.getElementById('movedTip')) return; } catch (e) { return; }
   const d = document.createElement('div'); d.id = 'iosTip'; d.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:60;width:min(92vw,360px);background:#2a2138;color:#fff8ec;border:2px solid #f2b632;border-radius:16px;padding:12px 14px;font:700 14px/1.35 Nunito,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center';
   d.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34" style="flex:none"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" fill="none" stroke="#5fb0ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="#5fb0ff" stroke-width="2.2" stroke-linecap="round"/></svg><div style="flex:1"><b style="color:#f2b632">Play full screen on iPhone</b><br>Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.<br><small style="opacity:.8">The home screen app keeps its own saves. To bring this world along, use Save to file in Settings first.</small></div><button class="btn" style="margin:0;padding:6px 12px;flex:none">Got it</button>';
   d.querySelector('button').onclick = () => { try { localStorage.setItem('hoarder.iosTip', '1'); } catch (e) { } d.remove(); SFX.click(); }; document.body.appendChild(d);
   const iv = setInterval(() => { if (phase !== 'menu') { d.remove(); clearInterval(iv); } }, 500); }
+/* v2.28 Horder moved to hordergame.com/play/. Web players on the old github.io address get a card (until they tap "Later" this session,
+   or for good with "Don't show again"); Save to file there + Load from file at the new address brings a world across. Not in the app. */
+function movedTip() { try { if (!/github\.io$/.test(location.hostname) || window.HorderApp || phase !== 'menu' || document.getElementById('movedTip') || sessionStorage.getItem('hoarder.movedLater') || localStorage.getItem('hoarder.movedNo')) return; } catch (e) { return; }
+  const d = document.createElement('div'); d.id = 'movedTip'; d.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:61;width:min(92vw,380px);background:#2a2138;color:#fff8ec;border:2px solid #8fd35a;border-radius:16px;padding:12px 14px;font:700 14px/1.35 Nunito,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45)';
+  const url = 'https://hordergame.com/play/' + (BETA ? 'beta/' : '');
+  d.innerHTML = '<b style="color:#8fd35a">Horder has moved to hordergame.com</b><br>Play at <a href="' + url + '" style="color:#ffd166">hordergame.com/play</a> from now on. Saves don\'t move by themselves: use <b>Settings &gt; Save to file</b> here, then <b>Load from file</b> there.<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><a class="btn" href="' + url + '" style="margin:0;padding:6px 12px;text-decoration:none">Go there</a><button class="btn dark" data-k="later" style="margin:0;padding:6px 12px">Later</button><button class="btn dark" data-k="no" style="margin:0;padding:6px 12px">Don\'t show again</button></div>';
+  for (const b of d.querySelectorAll('button')) b.onclick = () => { try { if (b.dataset.k === 'no') localStorage.setItem('hoarder.movedNo', '1'); else sessionStorage.setItem('hoarder.movedLater', '1'); } catch (e) { } d.remove(); SFX.click(); };
+  document.body.appendChild(d); const iv = setInterval(() => { if (phase !== 'menu') { d.remove(); clearInterval(iv); } }, 500); }
+setTimeout(movedTip, 2500);
 /* v1.99 the daily challenge: the same world and the same twist for everyone today. Hard rules, 15 minutes, no saving (your saved world is
    untouched). Score = crystal level × 100 + kills + hordes × 50; the best score for today is kept on this device */
 let dailyRun = false, dailyMod = -1, dailyWarn = 0, dailyGlass = false;
