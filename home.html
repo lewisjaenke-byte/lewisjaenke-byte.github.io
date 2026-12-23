@@ -58,7 +58,7 @@ header{padding:22px 0 8px;text-align:center;background:radial-gradient(ellipse a
 
 /* screenshots */
 .shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
-.shot{flex:0 0 min(58vw,220px);aspect-ratio:9/19;border-radius:14px;overflow:hidden;position:relative;scroll-snap-align:start;border:2px solid var(--line);background:#0e0a08}
+.shot{flex:0 0 min(58vw,220px);aspect-ratio:1/2;border-radius:14px;overflow:hidden;position:relative;scroll-snap-align:start;border:2px solid var(--line);background:#0e0a08}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
 
 /* collect */
@@ -110,12 +110,9 @@ footer a{color:var(--dim);margin:0 8px}
     <img class="logo" src="logo.png" alt="Horder" width="779" height="222">
     <p class="tag">Zombie Base Defence</p>
 
-    <!-- 16:9 gameplay loop: drop horder-loop.mp4 (and horder-loop.jpg as the poster) next to this page -->
+    <!-- 16:9 gameplay loop: horder-loop.mp4 + horder-loop.jpg (poster) sit next to this page -->
     <div class="vid" id="vid">
-      <video id="loop" autoplay muted loop playsinline preload="metadata" poster="horder-loop.jpg" hidden>
-        <source src="horder-loop.mp4" type="video/mp4">
-      </video>
-      <div class="slot" id="vidSlot"><div><b>Gameplay loop</b>30-second 16:9 video goes here</div></div>
+      <img src="horder-trailer-16x9.jpg" alt="Horder: build, fight, defend your crystal" width="1280" height="720" style="display:block;width:100%;height:auto">
     </div>
 
     <div class="cta">
@@ -130,6 +127,10 @@ footer a{color:var(--dim);margin:0 8px}
       <a class="btn gp ipb" href="#ios" onclick="document.getElementById('ios').open = true">
         <svg viewBox="0 0 24 24" fill="#f3e9da"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-4.2ZM14 5.3c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4Z"/></svg>
         <span><small>IPHONE &amp; IPAD</small>Add to Home Screen</span>
+      </a>
+      <a class="btn gp" href="https://discord.gg/QT8DRerHg" target="_blank" rel="noopener" style="display:inline-flex">
+        <svg viewBox="0 0 24 24" fill="#8c9eff"><path d="M19.6 5.3A17 17 0 0 0 15.4 4l-.5 1a15.7 15.7 0 0 0-5.8 0l-.5-1a17 17 0 0 0-4.2 1.3C1.7 9.3 1 13.2 1.3 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 11.4 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3.1-11.7ZM8.5 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg>
+        <span><small>COMMUNITY</small>Join our Discord</span>
       </a>
     </div>
     <details class="ios" id="ios">
@@ -164,11 +165,11 @@ footer a{color:var(--dim);margin:0 8px}
     <p class="sub">Swipe for more.</p>
     <div class="shots">
       <!-- portrait phone screenshots: shot-1.webp … shot-5.webp -->
-      <div class="shot"><div class="slot"><div><b>1</b>Phone screenshot</div></div></div>
-      <div class="shot"><div class="slot"><div><b>2</b>Phone screenshot</div></div></div>
-      <div class="shot"><div class="slot"><div><b>3</b>Phone screenshot</div></div></div>
-      <div class="shot"><div class="slot"><div><b>4</b>Phone screenshot</div></div></div>
-      <div class="shot"><div class="slot"><div><b>5</b>Phone screenshot</div></div></div>
+      <div class="shot"><img src="shot-1.webp" alt="A night horde smashing into a walled maze base while blades, sentries and fly traps fire" width="720" height="1440" loading="lazy"></div>
+      <div class="shot"><img src="shot-2.webp" alt="The Hollow, the boss of Into the Void, sweeping red beams across its arena" width="720" height="1440" loading="lazy"></div>
+      <div class="shot"><img src="shot-3.webp" alt="Piloting the Horder Mech: laser eye and cannon against a crowd of zombies" width="720" height="1440" loading="lazy"></div>
+      <div class="shot"><img src="shot-4.webp" alt="An orc warband raiding the base gate, with the raid counter showing 15 left" width="720" height="1440" loading="lazy"></div>
+      <div class="shot"><img src="shot-5.webp" alt="The Sky Isles: defending the Sky Golem from aliens above the clouds" width="720" height="1440" loading="lazy"></div>
     </div>
   </div>
 </section>
@@ -192,9 +193,9 @@ footer a{color:var(--dim);margin:0 8px}
       <img src="ach/elite.webp" alt="Eternal skin">
     </div>
     <div class="count">
-      <div><b>82</b>skins &amp; Google Play achievements</div>
+      <div><b>100+</b>skins to earn</div>
       <div><b>17</b>secrets</div>
-      <div><b>19</b>heroes to hire</div>
+      <div><b>21</b>heroes to hire</div>
     </div>
   </div>
 </section>
@@ -205,12 +206,12 @@ footer a{color:var(--dim);margin:0 8px}
     <p class="sub">All in one place.</p>
     <div class="hub">
       <a class="h" href="/play/"><div class="gi gb" style="background:rgba(67, 198, 234, 0.85)"><svg aria-hidden="true" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 21.4 L13 4.6" fill="none" stroke="#2a2138" stroke-width="4.2" stroke-linecap="round"></path><path d="M4.6 21.4 L13 4.6" fill="none" stroke="#a8703f" stroke-width="2.2" stroke-linecap="round"></path><path d="M11.4 2.1 Q20.8 1.4 23.2 12 Q17.4 6.8 12 7.6 Z" fill="#fff8ec" stroke="#2a2138" stroke-width="1.3" stroke-linejoin="miter" stroke-miterlimit="8"></path></svg></div><div><h3>Play now<span class="pill live">Free</span></h3><p>Runs in any modern browser, on phone or computer.</p></div></a>
-      <div class="h"><div class="gi"><img src="img/crown.webp" alt=""></div><div><h3>Leaderboards<span class="pill soon">Soon</span></h3><p>Highest level, Hard mode and best combo, in the Android app.</p></div></div>
-      <div class="h"><img class="gr" src="ach/elite.webp" alt=""><div><h3>Achievements<span class="pill soon">Soon</span></h3><p>Every skin is a Google Play achievement in the app.</p></div></div>
-      <div class="h"><div class="gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17 a4 4 0 0 1 1-7.9 a5 5 0 0 1 9.6 1 a3.5 3.5 0 0 1 1 6.9 Z" fill="#fff"/><path d="M10 23 C9 20 13 19 12 16" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><div><h3>Cloud saves<span class="pill soon">Soon</span></h3><p>Your world follows you to a new phone.</p></div></div>
+      <div class="h"><div class="gi"><img src="img/crown.webp" alt=""></div><div><h3>Leaderboards<span class="pill soon">In testing</span></h3><p>Highest level, Challenge mode and best combo, in the Android app.</p></div></div>
+      <div class="h"><img class="gr" src="ach/elite.webp" alt=""><div><h3>Achievements<span class="pill soon">In testing</span></h3><p>Every skin is a Google Play achievement in the app.</p></div></div>
+      <div class="h"><div class="gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17 a4 4 0 0 1 1-7.9 a5 5 0 0 1 9.6 1 a3.5 3.5 0 0 1 1 6.9 Z" fill="#fff"/><path d="M10 23 C9 20 13 19 12 16" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><div><h3>Cloud saves<span class="pill soon">In testing</span></h3><p>Your world follows you to a new phone.</p></div></div>
       <div class="h"><div class="gi gb" style="background:#5b3a86"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 19c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"></path><circle cx="17" cy="9" r="2.6"></circle><path d="M16.2 13.5c2.8.1 4.8 2.2 4.8 5"></path></svg></div><div><h3>Community</h3><p>Find co-op partners, share tips and get sneak peeks on <a href="https://discord.gg/QT8DRerHg" target="_blank" rel="noopener">our Discord</a>.</p></div></div>
       <div class="h"><div class="gi"><img src="img/chest.webp" alt=""></div><div><h3>Wiki<span class="pill soon">Later</span></h3><p>Heroes, bonus levels and secrets, once the dust settles.</p></div></div>
-      <div class="h"><div class="gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 Q18 4 18 12 V16 L20 18 H4 L6 16 V12 Q6 4 12 3 Z" fill="#fff"/><circle cx="12" cy="20.5" r="1.8" fill="#fff"/></svg></div><div><h3>What's new<span class="pill live">v1.85</span></h3><p>Updated most weeks. The game updates itself; no reinstall needed.</p></div></div>
+      <div class="h"><div class="gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 Q18 4 18 12 V16 L20 18 H4 L6 16 V12 Q6 4 12 3 Z" fill="#fff"/><circle cx="12" cy="20.5" r="1.8" fill="#fff"/></svg></div><div><h3>What's new<span class="pill live">v2.30</span></h3><p>Updated most weeks. The game updates itself; no reinstall needed.</p></div></div>
       <a class="h" href="mailto:support@hordergame.com"><div class="gi gb" style="background:#3a3046"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"></path><circle cx="12" cy="12" r="6.4"></circle></svg></div><div><h3>Help &amp; bug reports</h3><p>support@hordergame.com, or Settings › Report a bug in the game.</p></div></a>
     </div>
   </div>
@@ -227,10 +228,10 @@ footer a{color:var(--dim);margin:0 8px}
 /* iPhone/iPad visitors: swap the Google Play button for the home-screen steps and open them */
 (function () { var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (!ios) return; document.documentElement.classList.add('is-ios'); var d = document.getElementById('ios'); if (d) d.open = true; })();
-/* show the video only once it can play; until then (or if the file isn't there yet) the slot stays */
-(function () { var v = document.getElementById('loop'), s = document.getElementById('vidSlot');
-  if (!v) return; v.addEventListener('loadeddata', function () { v.hidden = false; s.hidden = true; });
-  v.addEventListener('error', function () { }, true); try { v.load(); } catch (e) { } })();
+/* the poster shows at once; start the muted loop as soon as it can play (some phones ignore the autoplay attribute until asked) */
+(function () { var v = document.getElementById('loop'); if (!v) return; v.muted = true;
+  var go = function () { try { var p = v.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { } };
+  v.addEventListener('loadeddata', go); go(); })();
 </script>
 </body>
 </html>
