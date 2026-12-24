@@ -20,10 +20,27 @@ async function make(env) {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ expiryInSeconds: LIFE, label: 'horder-auto' }),
   });
-  if (!r.ok) throw new Error('metered ' + r.status);
+  if (!r.ok) { let m = ''; try { m = String((await r.json()).message || '').slice(0, 120); } catch (e) { } throw new Error('metered ' + r.status + (m ? ': ' + m : '')); }
   const j = await r.json();
   if (!j || !j.username || !j.password) throw new Error('metered reply');
   return { u: String(j.username), p: String(j.password), t: Date.now() };
+}
+
+// Free-plan route (Metered refuses to create logins on the free plan): METERED_TURN_KEY is the API key of one
+// login made by hand in the Metered dashboard ("Show API Key" next to it); Metered returns that login's servers.
+async function byKey(env, origin) {
+  const cache = caches.default, K = KEY + '/key';
+  try { const c = await cache.match(K); if (c) return new Response(await c.text(), { headers: cors(origin) }); } catch (e) { }
+  let why = '';
+  try {
+    const r = await fetch('https://' + APP + '/api/v1/turn/credentials?apiKey=' + encodeURIComponent(env.METERED_TURN_KEY));
+    if (r.ok) { const ice = await r.json(); if (Array.isArray(ice) && ice.length) {
+      const body = JSON.stringify({ iceServers: ice.filter(x => x && typeof x.urls === 'string').slice(0, 8), ttl: 3600 });
+      try { await cache.put(K, new Response(body, { headers: { 'cache-control': 'max-age=3600' } })); } catch (e) { }
+      return new Response(body, { headers: cors(origin) }); } why = 'empty'; }
+    else why = 'metered ' + r.status;
+  } catch (e) { why = String(e.message || e); }
+  return new Response(JSON.stringify({ err: 'relay unavailable', why }), { status: 503, headers: cors(origin) });
 }
 
 export async function onRequest({ request, env, waitUntil }) {
@@ -31,6 +48,7 @@ export async function onRequest({ request, env, waitUntil }) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors(origin), 'access-control-allow-methods': 'GET', 'access-control-max-age': '86400' } });
   if (request.method !== 'GET') return new Response('{}', { status: 405, headers: cors(origin) });
   if (origin && !ORIGINS.test(origin)) return new Response('{}', { status: 403, headers: cors(origin) });
+  if (env.METERED_TURN_KEY) return byKey(env, origin);
   if (!env.METERED_SECRET) return new Response('{"err":"not set up"}', { status: 503, headers: cors(origin) });
   const cache = caches.default, now = Date.now();
   let cur = null, next = null;
@@ -38,14 +56,14 @@ export async function onRequest({ request, env, waitUntil }) {
   const age = c => (now - c.t) / 1000;
   // the waiting login becomes the current one once it has had time to spread
   if (next && age(next) > WARM) { cur = next; next = null; }
-  let changed = false;
-  if (!cur || age(cur) > LIFE - 3600) { try { cur = await make(env); changed = true; } catch (e) { cur = null; } }
+  let changed = false, why = '';
+  if (!cur || age(cur) > LIFE - 3600) { try { cur = await make(env); changed = true; } catch (e) { cur = null; why = String(e.message || e); } }
   else if (age(cur) > SHARE && !next) { try { next = await make(env); changed = true; } catch (e) { } }
   if (changed) {
     const keep = new Response(JSON.stringify({ cur, next }), { headers: { 'cache-control': 'max-age=' + LIFE } });
     try { const put = cache.put(KEY, keep); if (waitUntil) waitUntil(put); else await put; } catch (e) { }
   }
-  if (!cur) return new Response('{"err":"relay unavailable"}', { status: 502, headers: cors(origin) });
+  if (!cur) return new Response(JSON.stringify({ err: 'relay unavailable', why }), { status: 503, headers: cors(origin) });
   const ice = [{ urls: 'stun:stun.relay.metered.ca:80' }, ...URLS.map(urls => ({ urls, username: cur.u, credential: cur.p }))];
   return new Response(JSON.stringify({ iceServers: ice, ttl: Math.max(60, Math.round(LIFE - age(cur))) }), { headers: cors(origin) });
 }
