@@ -146,22 +146,22 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 .core.feeding{transform:translate(-50%,-50%) scale(1.08)}
 .core.cool{--rc:#9aa3d6}
 .tstatus{min-height:22px;margin:6px 0 0;font-weight:800;color:var(--gold);text-align:center}
-.nd{position:absolute;transform:translate(-50%,-50%);width:calc(8.6% * var(--nz, 1));aspect-ratio:1;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;background:#2a2138;color:var(--ink);box-shadow:0 0 0 2px rgba(255,255,255,.15);transition:transform .15s}
+.nd{position:absolute;transform:translate(-50%,-50%);width:calc(7.4% * var(--nz, 1));aspect-ratio:1;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;background:#2a2138;color:var(--ink);box-shadow:0 0 0 1.5px rgba(255,255,255,.15);transition:transform .15s}
 .nd svg{width:56%;height:56%}.nd svg.art{width:80%;height:80%;overflow:visible}
 .nd::after{content:'';position:absolute;inset:-9px;border-radius:50%}
 @media (pointer:coarse){.nd:not(.tease){min-width:calc(36px * var(--nz, 1) * var(--ns, 1));min-height:calc(36px * var(--nz, 1) * var(--ns, 1))}}
 @media (max-height:440px){#guide.top{top:auto!important;bottom:6px}}
 #gSkip{position:relative}#gSkip::after{content:'';position:absolute;inset:-12px}
 #guide.nudge{animation:gnudge .6s ease-in-out 3}@keyframes gnudge{50%{transform:translateX(-50%) scale(1.08)}}
-.nd.gdim{opacity:.3;filter:grayscale(1)}.nd.own{background:var(--c);box-shadow:0 0 0 3px rgba(255,255,255,.85)}
-.nd.can{background:#3a2e4c;box-shadow:0 0 0 3px var(--c);animation:ndpulse 2.2s ease-in-out infinite}
+.nd.gdim{opacity:.3;filter:grayscale(1)}.nd.own{background:var(--c);box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}
+.nd.can{background:#3a2e4c;box-shadow:0 0 0 2px var(--c);animation:ndpulse 2.2s ease-in-out infinite}
 #bMusic{position:fixed;top:calc(var(--saT, env(safe-area-inset-top)) + 10px);right:calc(var(--saR, env(safe-area-inset-right)) + 10px);z-index:30;width:38px;height:38px;border-radius:50%;border:0;background:rgba(20,12,28,.45);display:grid;place-items:center;padding:0;opacity:.7;cursor:pointer}#bMusic[hidden]{display:none}#bMusic svg{width:20px;height:20px}
 .card #bContinue:disabled{opacity:.38;filter:grayscale(1);cursor:default;box-shadow:none}.card #bContinue small{display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px}
 #holdTip{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:rgba(20,12,28,.88);border:1.5px solid rgba(255,209,102,.8);color:#ffe9a8;border-radius:12px;padding:8px 14px;max-width:min(84vw,380px);text-align:center;font-weight:700;font-size:14px;pointer-events:none;z-index:40}#holdTip b{display:block;color:#fff;font-size:15px;margin-bottom:2px}#holdTip[hidden]{display:none}
 #hintPop{position:absolute;left:50%;top:calc(var(--stackB, 250px) + 6px);transform:translateX(-50%);background:rgba(20,12,28,.5);border:1.5px solid rgba(255,209,102,.6);color:#ffe9a8;border-radius:10px;padding:5px 10px;width:max-content;max-width:min(80vw,380px);text-align:center;font-weight:700;font-size:13px;pointer-events:none;z-index:7;animation:hpp 1.4s ease-in-out infinite}#hintPop[hidden]{display:none}@keyframes hpp{50%{border-color:#fff8ec}}
 .na{filter:grayscale(1) brightness(.7);opacity:.55}.cbtn.on.na,.hb.on.na{opacity:.8}
-.nd.ride{background:#2a2333;filter:grayscale(1);opacity:.6;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
-.nd.can.poor{animation:none;filter:grayscale(1) brightness(.75);box-shadow:0 0 0 2px rgba(255,255,255,.22)}
+.nd.ride{background:#2a2333;filter:grayscale(1);opacity:.6;box-shadow:0 0 0 1.5px rgba(255,255,255,.25)}
+.nd.can.poor{animation:none;filter:grayscale(1) brightness(.75);box-shadow:0 0 0 1.5px rgba(255,255,255,.22)}
 @keyframes ndpulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.035)}}
 .detail:empty{display:none}
 .core .cin{position:relative;display:grid;place-items:center;width:62%;height:62%;font:900 15px/1 Nunito,sans-serif;color:#fff8ec}
@@ -175,7 +175,7 @@ body:not(.is-touch) .pcspin:not([hidden]){display:block;position:absolute;right:
 .tscrap svg{width:18px;height:18px}
 .tnext{font:800 13px/1 Nunito,sans-serif;color:#ffd166;margin-top:5px;letter-spacing:.02em;text-align:center}.tlv{font:900 13px/1 Nunito,sans-serif;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 9px;margin-right:6px;color:#ffe9a8}
 .nd.tease{width:calc(4.6% * var(--nz, 1));background:rgba(255,255,255,.12);box-shadow:none;cursor:default;font:800 11px/1 Nunito,sans-serif;color:rgba(255,248,236,.5)}
-.nd.sel{transform:translate(-50%,-50%) scale(1.15)}.nd.sel,.nd.sel.can,.nd.sel.own,.nd.sel.lock,.nd.sel.ride{transform:translate(-50%,-50%) scale(1.22)!important;animation:none!important;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--c),0 0 16px rgba(255,255,255,.55)!important;z-index:3;opacity:1!important} /* v1.75 the chosen upgrade stands out without its name label */
+.nd.sel{transform:translate(-50%,-50%) scale(1.15)}.nd.sel,.nd.sel.can,.nd.sel.own,.nd.sel.lock,.nd.sel.ride{transform:translate(-50%,-50%) scale(1.22)!important;animation:none!important;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c),0 0 12px rgba(255,255,255,.45)!important;z-index:3;opacity:1!important} /* v1.75 the chosen upgrade stands out without its name label */
 .nd .lbl{position:absolute;top:104%;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 11px/1.1 Nunito,sans-serif;color:var(--ink);text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .ncost{font:800 13px/1.35 Nunito,sans-serif;color:#ffd166;margin:4px 0 2px}.ncost .nut{width:14px;height:14px;vertical-align:-2px}
 .detail{width:100%;min-height:84px;background:rgba(255,255,255,.06);border-radius:14px;padding:10px 14px;text-align:center}
@@ -411,7 +411,7 @@ body.surfing #skHud,#skHud{margin-top:6px}
 @media (max-height:600px){#modeAsk .card h2{margin:0 0 6px}#modeAsk .modeb{padding:7px 12px}#modeAsk .modeb i{width:28px;height:28px}#modeAsk .modeb small{font-size:11.5px}}
 #setDone{display:block;margin:12px auto 2px;min-width:140px;position:sticky;bottom:4px;z-index:3;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 #modeAsk #bModeBack{position:sticky;bottom:0;z-index:3;background:#2a2036;box-shadow:0 -8px 16px 6px #100a16}
-@media (max-width:340px){#treeBody .nd{min-width:36px;min-height:36px}}
+@media (max-width:340px){#treeBody .nd{min-width:34px;min-height:34px}}
 body.wwmg #mazePill,body.wwmg #hoarde,body.wwmg #miniMap,body.wwmg #bBuild,body.wwmg #tray,body.wwmg #onceBar,body.wwmg #threatPill{display:none!important}#wwLog{position:relative;min-height:26px;padding:5px 12px!important;font-size:12px!important}#wwLog::after{content:'';position:absolute;left:-8px;right:-8px;top:50%;height:44px;transform:translateY(-50%)}#pipBtn{position:fixed;right:calc(var(--saR, env(safe-area-inset-right)) + 10px);top:calc(50% - 31px);z-index:6;width:56px;height:62px;border-radius:18px;border:2px solid #d9a6ff;background:rgba(40,24,64,.88);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;font:900 12px Nunito,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.35);cursor:pointer;pointer-events:auto}#pipBtn[hidden]{display:none}#pipBtn.cd{opacity:.6;border-color:#6a5a80}#pipBtn:active{transform:scale(.94)}body:has(.screen:not([hidden]):not(#menu)) #pipBtn{visibility:hidden}
 body:has(#petBox:not([hidden])) #feed,body:has(#dumBox:not([hidden])) #feed{visibility:hidden}
 body:has(#bag:not([hidden])) #feed>:not(#guide),body:has(#tray:not([hidden])) #feed>:not(#guide):not(#postBar),body:has(#trade:not([hidden])) #feed>:not(#guide),body:has(.screen:not([hidden]):not(#menu)) #feed,body.attract #feed{visibility:hidden}
@@ -966,7 +966,7 @@ body:has(#tray:not([hidden])) #miniMap,body:has(.screen:not([hidden]):not(#menu)
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v2.35</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v2.36</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -4005,12 +4005,12 @@ const tabBranches = t => UPG.map((b, q) => q).filter(q => TAB_OF[UPG[q].name] ==
    zoom in (pinch / + / wheel) to see full size. */
 const TL = { key: '', pos: null, nz: 1 };
 function nodePos(bi, ni) {
-  const t = TAB_OF[UPG[bi].name], vis = tabBranches(t), b = $('treeBody'), w = TL.w0 || (b && b.offsetWidth) || 340, A = Math.max(0.6, Math.min(2.2, TL.ar ? 1 / TL.ar : ((b && b.offsetHeight) || w) / ((b && b.offsetWidth) || w))), D = Math.max(8.6, (window.matchMedia && matchMedia('(pointer:coarse)').matches ? 36 : 0) / w * 100) + 8 / w * 100 + 1, key = t + '|' + vis.join(',') + '|' + D.toFixed(2) + '|' + A.toFixed(2);
-  if (TL.key !== key) { TL.key = key; TL.pos = new Map(); const nb = vis.length, st = nb >= 4 && nb % 2 === 0;
+  const t = TAB_OF[UPG[bi].name], vis = tabBranches(t), b = $('treeBody'), w = TL.w0 || (b && b.offsetWidth) || 340, A = Math.max(0.6, Math.min(2.2, TL.ar ? 1 / TL.ar : ((b && b.offsetHeight) || w) / ((b && b.offsetWidth) || w))), D = Math.max(7.4, (window.matchMedia && matchMedia('(pointer:coarse)').matches ? 34 : 0) / w * 100) + 16 / w * 100 + 2, /* v2.35 Lewis: roomier, smaller nodes with wider gaps */ key = t + '|' + vis.join(',') + '|' + D.toFixed(2) + '|' + A.toFixed(2);
+  if (TL.key !== key) { TL.key = key; TL.pos = new Map(); const all = UPG.map((b2, q) => q).filter(q => TAB_OF[UPG[q].name] === t), nb = all.length, st = nb >= 4 && nb % 2 === 0; /* v2.35 Lewis: every branch keeps its own fixed direction (decided by the tab, not by which branches are showing or the screen shape) */
     /* slots round the core; the roomiest slots (towards the long sides of the screen) get the longest branches */
-    const slots = vis.map((q, k) => ((nb === 2 ? 0 : -90) + k * 360 / nb) * Math.PI / 180), room = a => Math.min(49 / (Math.abs(Math.cos(a)) || 1e-6), 49 * A / (Math.abs(Math.sin(a)) || 1e-6));
-    const sk = t + '|' + vis.join(','); TL.slotM = TL.slotM || new Map(); let slotOf = TL.slotM.get(sk) || null; /* v1.69 which branch goes where is decided once per tab, so opening the details panel (map gets shorter) can't flip the layout */
-    if (!slotOf) { const bySize = vis.slice().sort((p, q) => UPG[q].nodes.length - UPG[p].nodes.length || p - q), slotOrder = slots.map((a, k) => k).sort((p, q) => room(slots[q]) - room(slots[p]) || p - q); slotOf = new Map(); bySize.forEach((q, k) => slotOf.set(q, slotOrder[k])); TL.slotM.set(sk, slotOf); }
+    const slots = all.map((q, k) => ((nb === 2 ? 0 : -90) + k * 360 / nb) * Math.PI / 180), room = a => Math.min(49 / (Math.abs(Math.cos(a)) || 1e-6), 49 * A / (Math.abs(Math.sin(a)) || 1e-6));
+    const sk = t + (A >= 1 ? 'P' : 'L'); TL.slotM = TL.slotM || new Map(); let slotOf = TL.slotM.get(sk) || null; /* v1.69 which branch goes where is decided once per tab, so opening the details panel (map gets shorter) can't flip the layout */
+    if (!slotOf) { const roomP = a => Math.min(49 / (Math.abs(Math.cos(a)) || 1e-6), 49 * (A >= 1 ? 1.8 : 0.6) / (Math.abs(Math.sin(a)) || 1e-6)), bySize = all.slice().sort((p, q) => UPG[q].nodes.length - UPG[p].nodes.length || p - q), slotOrder = slots.map((a2, k) => k).sort((p, q) => roomP(slots[q]) - roomP(slots[p]) || p - q); slotOf = new Map(); bySize.forEach((q, k) => slotOf.set(q, slotOrder[k])); TL.slotM.set(sk, slotOf); } /* longest branches on the roomiest rays of a phone held upright, the same on every screen */
     const R0 = d => Math.max(9.5 + d / 2 + 1.5, nb >= 3 ? (st ? 0.8 : 1) * d / (2 * Math.sin(Math.PI / nb)) : 0), fits = d => vis.every(q => { const k = slotOf.get(q); return R0(d) + (st && k % 2 ? d / 2 : 0) + (UPG[q].nodes.length - 1) * d + d / 2 <= room(slots[k]); });
     let d = D; while (d > 3 && !fits(d)) d -= 0.05; TL.nz = d / D;
     for (const q of vis) { const k = slotOf.get(q), ang = slots[k], r0 = R0(d) + (st && k % 2 ? d / 2 : 0);
@@ -5327,7 +5327,7 @@ $('treeMid').addEventListener('pointermove', e => { if (!TZ.pts.has(e.pointerId)
   else if (TZ.s > 1) { const dx = e.clientX - TZ.sx, dy = e.clientY - TZ.sy; if (TZ.drag || Math.hypot(dx, dy) > 9) { TZ.drag = true; feeding = false; TZ.x = TZ.x0 + dx; TZ.y = TZ.y0 + dy; tzApply(); } } });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('treeMid').addEventListener(ev, e => { TZ.pts.delete(e.pointerId); if (TZ.pts.size === 1) { const [p] = [...TZ.pts.values()]; TZ.sx = p[0]; TZ.sy = p[1]; TZ.x0 = TZ.x; TZ.y0 = TZ.y; } });
 $('treeBody').addEventListener('click', e => { if (TZ.drag) { e.stopImmediatePropagation(); e.preventDefault(); TZ.drag = false; } }, true);
-$('treeBody').addEventListener('click', e => { const b = e.target.closest('.nd[data-b]'); if (b) { const bi = +b.dataset.b, ni = +b.dataset.n; if (selNode && selNode[0] === bi && selNode[1] === ni && nodeState(bi, ni) === 'can') { buyNode(bi, ni); return; } /* v2.04 tap a chosen upgrade again to unlock it (Reddit tester) */ selNode = [bi, ni]; SFX.click(); renderTree(); } });
+$('treeBody').addEventListener('click', e => { const b = e.target.closest('.nd[data-b]'); if (b) { const bi = +b.dataset.b, ni = +b.dataset.n; if (selNode && selNode[0] === bi && selNode[1] === ni) return; /* v2.35 Lewis: tap once to select, then press the yellow Unlock button (no double-tap buying) */ /* v2.04 tap a chosen upgrade again to unlock it (Reddit tester) */ selNode = [bi, ni]; SFX.click(); renderTree(); } });
 addEventListener('pointerdown', audioInit, true); addEventListener('keydown', audioInit, true);
 drawMute();
 function drawMusic() { const on = SET.music !== false; $('bMusic').innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 17 V5 L20 3 V15" stroke="#fff8ec" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.6" fill="#fff8ec"/><circle cx="17.5" cy="15.5" r="2.6" fill="#fff8ec"/>' + (on ? '' : '<path d="M3 3 L21 21" stroke="#ff8a7a" stroke-width="2.4" stroke-linecap="round"/>') + '</svg>'; $('bMusic').setAttribute('aria-label', on ? 'Mute music' : 'Play music'); }
