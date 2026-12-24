@@ -966,7 +966,7 @@ body:has(#tray:not([hidden])) #miniMap,body:has(.screen:not([hidden]):not(#menu)
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v2.33</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v2.34</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -17106,7 +17106,16 @@ function setAct(label, it, dt) {
   el.style.left = Math.max(60, Math.min(innerWidth - 60, (_mv.x + 1) / 2 * innerWidth)) + 'px'; el.style.top = ty + 'px';
 }
 /* v2.26 Lewis: keep every prompt short. One rule for all of them: no 'the'/'your', '(200 scrap)' becomes '· 200', other brackets become '· ...', known long names get short ones */
-const LBL_SHORT = [[/mini saucer/gi, 'UFO'], [/sky guardian helicopter/gi, 'heli'], [/training dummy/gi, 'dummy'], [/ at the silo/gi, ''], [/^Help the farmer: /, ''], [/^Ask to play /, 'Play '], [/ \(hold\)/gi, '']], LBL_CACHE = new Map();
+const LBL_SHORT = [/* v2.33 Lewis: icons carry the meaning, so prompts say as little as possible */
+  [/^Pick up light tower$/, 'Pick up'], [/^Block this window with the fridge$/, 'Block window'], [/^Put the fridge down$/, 'Drop fridge'], [/^Put a decoy crystal on the fire$/, 'Decoy on fire'], [/^Put the decoy crystal here$/, 'Place decoy'],
+  [/^Build crystal pylon \((\d+) scrap\)$/, 'Build pylon · $1'], [/^Only the host can build pylons$/, 'Host only'], [/^Out of fuel · back next level$/, 'Out of fuel'], [/^Farmer: "([^"]+)"$/, '$1'],
+  [/^Ask to play Clear for Landing$/, 'Play Landing'], [/^Clear for Landing/, 'Landing'], [/^No more flights this level$/, 'No flights left'], [/^Goblin: nothing left to sell$/, 'Sold out'], [/^Climb out \(Warren cleared!\)$/, 'Climb out'],
+  [/^Give the scarecrow its hat$/, 'Give hat'], [/^Take the old hat$/, 'Take hat'], [/^Orc cleaver scythe/, 'Orc cleaver'], [/^Goblin hand-cannon/, 'Hand-cannon'], [/^Goblin ammo crate/, 'Ammo crate'], [/^Enter the corruption core$/, 'Enter core'],
+  [/^Set the Rusty Chest down$/, 'Set chest down'], [/^Pick up the Rusty Chest$/, 'Pick up chest'], [/^Open the (Rusty|secret|royal) chest$/i, 'Open chest'], [/^Royal chest \(locked\)$/, 'Locked'], [/^Align the satellite dish$/, 'Align dish'],
+  [/^Too rotten to fish here$/, 'Too rotten'], [/^Dig up the angel grave$/, 'Dig grave'], [/^Talk to the Sky Golem$/, 'Talk to Golem'], [/^Take a delivery order$/, 'Take order'], [/^Call (in )?a supply drop/, 'Supply drop'], [/^Ring the little bell$/, 'Ring bell'],
+  [/^Read the field guide$/, 'Field guide'], [/^Harvest sky crystals$/, 'Harvest'], [/^Fix the jammed blade$/, 'Fix blade'], [/^Climb down to (floor|depth) /, 'Down to $1 '], [/^Climb down the crater \(deepest: floor (\d+)\)$/, 'Climb down · floor $1'], [/^Climb down into the crater$/, 'Climb down'],
+  [/^Scavenge army crate$/, 'Scavenge'], [/^Fix the water tower$/, 'Fix tower'], [/^Trainee at max level: choose another$/, 'Max level: swap'], [/^Choose a hero to train$/, 'Train a hero'], [/^Trade with the .+$/, 'Trade'], [/^Help the farmer: Save the cows$/, 'Save cows'], [/^The Orc Arena \(best: round (\d+)\)$/, 'Orc Arena · round $1'],
+  [/mini saucer/gi, 'UFO'], [/sky guardian helicopter/gi, 'heli'], [/training dummy/gi, 'dummy'], [/ at the silo/gi, ''], [/^Help the farmer: /, ''], [/^Ask to play /, 'Play '], [/ \(hold\)/gi, '']], LBL_CACHE = new Map();
 function shortLbl(t) { if (!t || typeof t !== 'string') return t; let r = LBL_CACHE.get(t); if (r !== undefined) return r; r = t; for (const [a, b] of LBL_SHORT) r = r.replace(a, b); r = r.replace(/ (the|your) /gi, ' ').replace(/\s*\((\d[\d,]*) scrap\)/gi, ' · $1').replace(/\s*\(([^)]{1,24})\)/g, ' · $1').replace(/\s+/g, ' ').trim(); if (LBL_CACHE.size > 400) LBL_CACHE.clear(); LBL_CACHE.set(t, r); return r; }
 function setText(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } }
 function setHidden(id, v) { const k = id + ':h'; if (hudCache[k] !== v) { hudCache[k] = v; $(id).hidden = v; } }
