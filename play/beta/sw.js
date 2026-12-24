@@ -1,5 +1,5 @@
 // Bump VERSION whenever the game changes so phones pick up the new build.
-const VERSION = 'horderplaybeta-v2.34';
+const VERSION = 'horderplaybeta-v2.35';
 // v2.28 hordergame.com shows the home page at the root and the game at /play/. A worker left at the root by an early visit retires itself
 // (clears its caches and unregisters) so it never serves the game over the home page. The github.io root keeps working as before.
 const RETIRE = /(^|\.)hordergame\.com$|\.pages\.dev$/.test(location.hostname) && new URL(self.registration.scope).pathname === '/';
