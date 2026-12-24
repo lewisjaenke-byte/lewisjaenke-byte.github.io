@@ -966,7 +966,7 @@ body:has(#tray:not([hidden])) #miniMap,body:has(.screen:not([hidden]):not(#menu)
       <p class="cstat" id="coopStat" hidden></p>
     </div>
     <div class="runs" id="runs"></div>
-    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v2.30</div>
+    <div class="keys">Best: <span id="menuBest">Lv 0</span><br>v2.31</div>
   </div>
 </div>
 <div class="screen" id="over" hidden>
@@ -5168,7 +5168,7 @@ cv.addEventListener('pointerdown', e => {
     return;
   }
   setInput('touch');
-  if (spinAim && spinId === null && !((SET.lefty ? innerWidth - e.clientX : e.clientX) < innerWidth * 0.45 && e.clientY > innerHeight * 0.55 && (joy.id !== null && joy.id !== undefined))) { spinId = e.pointerId; spinPath = []; aimXY = [e.clientX, e.clientY]; spinAddPoint(e.clientX, e.clientY); return; } /* v2.26 Lewis: a second touch in the move box while the thumb is already moving doesn't become the path */ /* v2.14 Lewis: the path jumped to the old touch (the Throw button) first */
+  if (spinAim && spinId === null && !((SET.lefty ? innerWidth - e.clientX : e.clientX) < innerWidth * 0.45 && e.clientY > innerHeight * 0.55)) { /* v2.31 Lewis: no touch in the move box starts a throw/spin path, moving or not (it moves you instead) */ spinId = e.pointerId; spinPath = []; aimXY = [e.clientX, e.clientY]; spinAddPoint(e.clientX, e.clientY); return; } /* v2.26 Lewis: a second touch in the move box while the thumb is already moving doesn't become the path */ /* v2.14 Lewis: the path jumped to the old touch (the Throw button) first */
   const jx = SET.lefty ? innerWidth - e.clientX : e.clientX, inJoyCorner = jx < innerWidth * 0.45 && e.clientY > innerHeight * 0.55 && !(buildMode && ghosts.length && screenGround(e.clientX, e.clientY) && ghosts.some(g => g.n === idx(tt(hit.x), tt(hit.z))));
   if (inJoyCorner && buildMode && !joyTipped) { joyTipped = true; banner('This corner moves you', 'Walk so the spot you want is outside it', 2.4); }
   if (joy.id === null && inJoyCorner) { /* v1.82 the stick only starts in the bottom corner box, so pinch-zoom elsewhere never grabs it */
@@ -5386,8 +5386,8 @@ function iosTip() { try { const ios = /iPhone|iPad|iPod/.test(navigator.userAgen
 function movedTip() { try { if (!/github\.io$/.test(location.hostname) || window.HorderApp || phase !== 'menu' || document.getElementById('movedTip') || sessionStorage.getItem('hoarder.movedLater') || localStorage.getItem('hoarder.movedNo')) return; } catch (e) { return; }
   const d = document.createElement('div'); d.id = 'movedTip'; d.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:61;width:min(92vw,380px);background:#2a2138;color:#fff8ec;border:2px solid #8fd35a;border-radius:16px;padding:12px 14px;font:700 14px/1.35 Nunito,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45)';
   const url = 'https://hordergame.com/play/' + (BETA ? 'beta/' : '');
-  d.innerHTML = '<b style="color:#8fd35a">Horder has moved to hordergame.com</b><br>Play at <a href="' + url + '" style="color:#ffd166">hordergame.com/play</a> from now on. Saves don\'t move by themselves: use <b>Settings &gt; Save to file</b> here, then <b>Load from file</b> there.<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><a class="btn" href="' + url + '" style="margin:0;padding:6px 12px;text-decoration:none">Go there</a><button class="btn dark" data-k="later" style="margin:0;padding:6px 12px">Later</button><button class="btn dark" data-k="no" style="margin:0;padding:6px 12px">Don\'t show again</button></div>';
-  for (const b of d.querySelectorAll('button')) b.onclick = () => { try { if (b.dataset.k === 'no') localStorage.setItem('hoarder.movedNo', '1'); else sessionStorage.setItem('hoarder.movedLater', '1'); } catch (e) { } d.remove(); SFX.click(); };
+  d.innerHTML = '<b style="color:#8fd35a">Horder has moved to hordergame.com</b><br>Play at <a href="' + url + '" style="color:#ffd166">hordergame.com/play</a> from now on. Tap <b>Move my save</b> to take your world and character with you.<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" data-k="move" style="margin:0;padding:6px 12px">Move my save</button><button class="btn dark" data-k="later" style="margin:0;padding:6px 12px">Later</button><button class="btn dark" data-k="no" style="margin:0;padding:6px 12px">Don\'t show again</button></div>';
+  for (const b of d.querySelectorAll('button')) b.onclick = () => { if (b.dataset.k === 'move') { SFX.click(); let c = ''; try { c = window.__hcode(); } catch (e) { } location.href = url + (c ? '#carry=' + encodeURIComponent(c) : ''); return; } try { if (b.dataset.k === 'no') localStorage.setItem('hoarder.movedNo', '1'); else sessionStorage.setItem('hoarder.movedLater', '1'); } catch (e) { } d.remove(); SFX.click(); };
   document.body.appendChild(d); const iv = setInterval(() => { if (phase !== 'menu') { d.remove(); clearInterval(iv); } }, 500); }
 setTimeout(movedTip, 2500);
 setTimeout(() => { if (!carryMsg || phase !== 'menu') return; const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:61;width:min(92vw,360px);background:#2a2138;color:#fff8ec;border:2px solid #8fd35a;border-radius:16px;padding:12px 14px;font:700 14px/1.35 Nunito,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);text-align:center'; d.innerHTML = '<b style="color:#8fd35a">Welcome back!</b><br>' + carryMsg + '.'; document.body.appendChild(d); setTimeout(() => d.remove(), 7000); d.onclick = () => d.remove(); }, 2000); /* v2.29 app 0.78 */
@@ -5492,11 +5492,15 @@ class LoopPeer extends LoopEm { constructor(id) { super(); this.id = id || 'g' +
 let PeerCls = null;
 /* v1.37 co-op relay: friends on mobile data often can't connect directly. Paste TURN details from a relay provider here (e.g. Metered or Cloudflare)
    and every player's connection falls back to the relay when a direct link fails. Empty = direct connections + public STUN only (as before). */
-/* Metered free plan (20 GB/month), credential 'horder-game' made 3 Dec 2026 in the 'horder' workspace */
-const TURN_U = '0ec0213673165f45633891f7', TURN_C = 'Jz3mv2PIcoUPaJ8o';
-const TURN_SERVERS = [{ urls: 'stun:stun.relay.metered.ca:80' }, ...['turn:standard.relay.metered.ca:80', 'turn:standard.relay.metered.ca:80?transport=tcp', 'turn:standard.relay.metered.ca:443', 'turns:standard.relay.metered.ca:443?transport=tcp'].map(urls => ({ urls, username: TURN_U, credential: TURN_C }))];
+/* v2.31 the relay login is no longer in this file: hordergame.com/turn (a Cloudflare Pages Function holding the Metered secret) hands out
+   short-lived logins. Fetched when a co-op room opens, kept for its lifetime; no answer = direct connections + public STUN, as before v1.37. */
+const TURN_URL = 'https://hordergame.com/turn';
+let TURN_SERVERS = [], turnUntil = 0;
+async function turnLoad() { if (LOOP || Date.now() < turnUntil) return; try { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 3500); const r = await fetch(TURN_URL, { signal: ac.signal, cache: 'no-store' }); clearTimeout(to); if (!r.ok) return; const j = await r.json();
+  const ice = Array.isArray(j && j.iceServers) ? j.iceServers.filter(x => x && typeof x.urls === 'string' && /^(stun|turns?):[a-z0-9.:?=_-]+$/i.test(x.urls) && (x.username === undefined || typeof x.username === 'string') && (x.credential === undefined || typeof x.credential === 'string')).slice(0, 8) : [];
+  if (ice.length) { TURN_SERVERS = ice; turnUntil = Date.now() + Math.min(4 * 3600, Math.max(60, (j.ttl | 0) || 3600)) * 1000 - 60000; } } catch (e) { } }
 const PEER_OPTS = () => ({ debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, ...TURN_SERVERS] } });
-async function loadPeer() { if (LOOP) return LoopPeer; if (!PeerCls) { const m = await import('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm'); PeerCls = m.Peer || m.default; } return PeerCls; }
+async function loadPeer() { if (LOOP) return LoopPeer; await turnLoad(); if (!PeerCls) { const m = await import('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm'); PeerCls = m.Peer || m.default; } return PeerCls; }
 const liveGuests = () => [...net.guests.values()].filter(G => G.conn.open && G.inGame);
 /* v1.45 guests standing in a hazard get hurt too (boars, boulders, fire, raiders, the gunslinger) */
 function guestsIn(x, z, r, anywhere) { if (netRole !== 'host' || (inBonus && !anywhere)) return []; const o = []; for (const G of liveGuests()) if (G.hp > 0 && !G.onWall && Math.hypot(G.x - x, G.z - z) < r) o.push(G); return o; }
@@ -6049,6 +6053,9 @@ setTimeout(drawRuns, 0);
     raw = JSON.stringify(d);
     if (readSave() && armed < 1) { armed = 1; msg.textContent = 'This replaces your current save. Tap Load again to confirm.'; SFX.bonk(); return; }
     try { localStorage.setItem(SAVE_KEY, raw); } catch (e) { msg.textContent = 'Could not store the save.'; return; } armed = 0; msg.textContent = 'Save restored' + (wardMsg ? ' with ' + wardMsg + ' character unlocks' : '') + '! Tap Continue.'; SFX.levelUp(); refreshMenu(); });
+  window.__hcode = () => code().c; /* v2.31 the old site's Move my save button sends this code to hordergame.com in the link's # part (never sent to a server) */
+  if (/^#carry=/.test(location.hash) && /hordergame\.com$|localhost$|127\.0\.0\.1$/.test(location.hostname)) { let c = ''; try { c = decodeURIComponent(location.hash.slice(7)); } catch (e) { c = ''; } try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+    if (c && c.length < 4e6) { let n = 0; const iv = setInterval(() => { if (++n > 40) { clearInterval(iv); return; } const bl = $('bootLoad'); if (phase !== 'menu' || (bl && !bl.hidden && getComputedStyle(bl).display !== 'none')) return; clearInterval(iv); $('setBox').hidden = false; $('coopBox').hidden = true; menuShow('setBox'); open('in'); txt.readOnly = false; txt.value = c; hint.textContent = 'Your save from the old site is here. Tap Load to bring it over.'; window.__carryShown = 1; }, 500); } } /* v2.31 the player still taps Load, which checks the code and asks before replacing a save */
   function worldOk(d) { return !!d && typeof d === 'object' && d.v === SAVE_VER && Array.isArray(d.cr) && d.cr.length >= 2 && Number.isInteger(d.cr[0]) && Number.isInteger(d.cr[1]) && inb(d.cr[0], d.cr[1]) && typeof d.seed === 'number' && isFinite(d.seed) && typeof d.fog === 'string' && typeof d.level === 'number' && isFinite(d.level) && d.level >= 1 && d.level <= 999 && [d.px, d.pz, d.scrap].every(v => v === undefined || (typeof v === 'number' && isFinite(v))); } /* v2.30 sec: a broken world is refused before it replaces the good save */
   /* v2.27 cloud save (Android app 0.76+, Google Play Games Saved Games, one slot). The upload is the same text as Save to file: on quitting to
      the menu, every 5 minutes of play, and when the app goes to the background (the app asks horderCloudText; "" = nothing changed).
