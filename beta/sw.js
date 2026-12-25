@@ -1,5 +1,5 @@
 // Bump VERSION whenever the game changes so phones pick up the new build.
-const VERSION = 'hoarderbeta-v2.38';
+const VERSION = 'hoarderbeta-v2.39';
 // v2.28 hordergame.com shows the home page at the root and the game at /play/. A worker left at the root by an early visit retires itself
 // (clears its caches and unregisters) so it never serves the game over the home page. The github.io root keeps working as before.
 const RETIRE = /(^|\.)hordergame\.com$|\.pages\.dev$/.test(location.hostname) && new URL(self.registration.scope).pathname === '/';
@@ -9,7 +9,7 @@ if (RETIRE) {
 } else {
 const CORE = ['./', './index.html', './three.module.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './creepster.woff2', './lilitaone.woff2', './nunito700.woff2', './nunito800.woff2', './logo.png'];
 // v2.39 language files (lang/<code>.json, see tools/i18n). Cached for offline play, but a missing one never stops the install: the game falls back to English.
-const LANG_FILES = ['./lang/es.json', './lang/fr.json', './lang/pt.json', './lang/de.json'];
+const LANG_FILES = ['./lang/es.json', './lang/fr.json', './lang/pt.json', './lang/de.json', './lang/id.json', './lang/ko.json', './lang/ja.json', './lang/it.json', './lang/ru.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' }))).then(() => Promise.all(LANG_FILES.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => { }))))).then(() => self.skipWaiting())); });
 // Only clear our own old caches: the live game and the /beta/ copy share one origin.
 const FAMILY = VERSION.replace(/v[\d.]+$/, '');
