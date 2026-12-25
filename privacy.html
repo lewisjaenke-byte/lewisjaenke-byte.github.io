@@ -51,10 +51,10 @@
 <h2>Co-op play</h2>
 <p>Co-op only happens if you choose it. When you host or join a room:</p>
 <ul>
-  <li>The game downloads the PeerJS connection library from the jsDelivr content network.</li>
+  <li>The game loads the PeerJS connection library from hordergame.com (if that fails, from the jsDelivr content network) and asks hordergame.com for a short-lived login to the relay server below.</li>
   <li>To set up the connection it uses the free PeerJS connection service and standard address-lookup (STUN) servers run by Google and Metered. These see a random room code and your device's network address.</li>
   <li>Your device then connects to your friends' devices. If a direct link isn't possible, game data (positions, actions and the world) passes through a relay server run by Metered. It is not stored.</li>
-  <li>The name you type in the lobby and your device's network address are visible to the devices of the people in your room.</li>
+  <li>The name you type in the lobby and your device's network address are visible to the devices of the people in your room. Rude names are blocked, the host can remove anyone from the room, and you can report a player by email (address below).</li>
 </ul>
 <p>If you never use co-op, none of these co-op services are contacted.</p>
 
